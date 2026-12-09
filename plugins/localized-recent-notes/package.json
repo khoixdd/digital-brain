@@ -1,0 +1,48 @@
+{
+  "name": "localized-recent-notes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Quartz plugin: recently updated notes on the English and Vietnamese home pages, filtered by language.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  },
+  "quartz": {
+    "name": "localized-recent-notes",
+    "displayName": "Localized Recent Notes",
+    "description": "Recently updated notes in the language of the home page.",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.5.0",
+    "dependencies": [],
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "limit": 6
+    },
+    "components": {
+      "LocalizedRecentNotes": {
+        "displayName": "Localized Recent Notes",
+        "description": "Recent notes in the page language (home pages only)",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 50
+      }
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ]
+}

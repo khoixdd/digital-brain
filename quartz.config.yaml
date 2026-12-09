@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# Quartz 5.5.0 configuration. Do not replace with Quartz 4 TypeScript configuration.
+# Inherits every plugin from quartz.config.default.yaml; entries below override by source.
+extends: default
+configuration:
+  pageTitle: Digital Brain
+  pageTitleSuffix: " · Digital Brain"
+  # Site-wide interface locale. English is the default and canonical language;
+  # Vietnamese interface labels are applied client-side by plugins/language-switcher.
+  locale: en-US
+  analytics: null
+  # Reserved placeholder. CI replaces it with vars.PAGES_BASE_URL (see docs/deployment.md).
+  baseUrl: example.invalid/digital-brain
+  publishAssets: referenced
+  links:
+    # Root-relative wikilinks only: [[Concepts/NLP/Tokenization]] (EN) and
+    # [[vi/Concepts/NLP/Tokenization]] (VI) must never resolve to each other.
+    markdownLinkResolution: absolute
+  ignorePatterns:
+    - "**/private/**"
+    - "**/.obsidian/**"
+    - "**/templates/**"
+    - "**/.env*"
+    - "**/*.secret.*"
+  theme:
+    fontOrigin: local
+    typography:
+      header: system-ui
+      body: system-ui
+      code: monospace
+    colors:
+      lightMode:
+        light: "#fafaf7"
+        secondary: "#205b57"
+        tertiary: "#446e91"
+      darkMode:
+        light: "#161d21"
+        secondary: "#8ed1bf"
+        tertiary: "#a4c7ea"
+plugins:
+  - source: "@quartz-community/explicit-publish"
+    enabled: true
+  - source: "@quartz-community/og-image"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/canvas-page"
+    enabled: false
+  - source: "@quartz-community/bases-page"
+    enabled: false
+  - source: "@quartz-community/encrypted-pages"
+    enabled: false
+  # Lecture-notes-first scope: the properties panel and the graph are hidden for now.
+  - source: "@quartz-community/note-properties"
+    enabled: false
+  - source: "@quartz-community/graph"
+    enabled: false
+  - source: "@quartz-community/tag-list"
+    enabled: true
+  # Replaced by the language-aware ./plugins/localized-recent-notes.
+  - source: "@quartz-community/recent-notes"
+    enabled: false
+  - source: "./plugins/language-switcher"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 1
+  - source: "./plugins/localized-recent-notes"
+    enabled: true
+    options:
+      limit: 6
+    layout:
+      position: afterBody
+      priority: 50
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        Quartz: https://quartz.jzhao.xyz/
+        Markdown Guide: https://www.markdownguide.org/

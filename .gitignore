@@ -1,0 +1,39 @@
+node_modules/
+public/
+.quartz/
+.quartz-cache/
+tsconfig.tsbuildinfo
+prof/
+.DS_Store
+.obsidian/
+.vscode/
+.agents/
+.codex/
+.aws/
+private/
+inbox-private/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret.*
+*.log
+playwright-report/
+test-results/
+quartz/cli/tui/dist/
+
+# Quartz writes absolute local paths for ./plugins/* into this lockfile, so it only
+# works on the machine that created it. External plugins are npm packages pinned by
+# package-lock.json; local plugins are linked from quartz.config.yaml at build time.
+quartz.lock.json
+plugins/*/node_modules/
+plugins/*/package-lock.json
+
+# Original course materials must stay outside the repository.
+*.pdf
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.xlsx

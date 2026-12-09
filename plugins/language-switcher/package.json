@@ -1,0 +1,46 @@
+{
+  "name": "language-switcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Quartz plugin: EN/VI language switcher, language-filtered content index and localized interface labels for Digital Brain.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  },
+  "quartz": {
+    "name": "language-switcher",
+    "displayName": "Language Switcher",
+    "description": "EN/VI switcher with English fallback and language-aware graph/search index.",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.5.0",
+    "dependencies": [],
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "LanguageSwitcher": {
+        "displayName": "Language Switcher",
+        "description": "EN/VI switcher and translation notices",
+        "defaultPosition": "beforeBody",
+        "defaultPriority": 1
+      }
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ]
+}
