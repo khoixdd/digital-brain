@@ -11,7 +11,7 @@ sources:
   - "CS419 - 2026 - Sketch-Based Image Retrieval.pdf (slides 1–31)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, ir, image-retrieval, sketch-based-image-retrieval, metric-learning, zero-shot, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** contain explanations, worked examples, and runnable Python code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Context.** Additional 2026 topic extending visual retrieval beyond the baseline syllabus session S10 (`APCS_CS419.pdf`, §5) and following [[Courses/CS419/Lecture-8-1-Composed-Image-Retrieval|Lecture 8.1]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Some things are easier to draw than to describe: the exact shape of a shoe, a chair, a building's outline. **Sketch-based image retrieval (SBIR)** lets the user draw a quick sketch and finds the matching photos. The difficulty is that a sketch and a photo look nothing alike: a few lines against textures and colours, drawn differently by every person. This lecture shows how the field solved that step by step: hand-made edge features treated like text, then neural networks trained with triplet losses to put sketches and photos in **one shared vector space**, then **zero-shot** methods for categories never seen in training, methods that need less paired data, and finally large pre-trained models (CLIP, diffusion, DINO) and scene-level or sketch-plus-text queries.
 
 In the CS419 course plan, this 2026 advanced lecture builds on classical visual retrieval (SIFT/BoVW) and multimodal querying ([[Courses/CS419/Lecture-8-1-Composed-Image-Retrieval|Lecture 8.1]]) to study **Sketch-Based Image Retrieval (SBIR)**: using a free-hand drawing as a query to search a gallery of natural photos (S1–S4). The slide deck opens with a visual overview of sketch datasets spanning single objects to full scenes—*TU-Berlin*, *QuickDraw*, *The Sketchy Database*, *Sketch Me That Shoe*, *SketchyScene*, and *CMPlaces* (Liu et al., *SceneSketcher-v2*, **S1**)—and traces the field across four eras from hand-crafted edge-map BoVW pipelines through deep triplet metric learning, zero-shot transfer, robust on-the-fly and data-efficient fine-grained matching, foundation-model adaptation (CLIP, Stable Diffusion, DINO), and scene/composed queries (S2–S31).
 
@@ -37,6 +40,19 @@ In the CS419 course plan, this 2026 advanced lecture builds on classical visual 
 - describe on-the-fly RL retrieval (*Sketch Less for More*) and data-efficient methods using mixed-modal jigsaw pre-training or pseudo-sketches;
 - compare foundation-model adaptation paradigms (visual prompt learning on CLIP, multi-scale diffusion U-Net features, and pair-free / DINOv2–v3 retrieval);
 - distinguish scene-level SBIR (object graphs and region-wise optimal transport) and sketch-plus-text composed queries, and read SBIR benchmark tables carefully across datasets, protocols, and evaluation metrics.
+
+**Roadmap.**
+
+1. Why query by sketch; the problem as cross-modal ranking; the four gaps (§1).
+2. Foundations: hand-crafted features, triplet ranking, attention, hashing (§2).
+3. Zero-shot SBIR (§3).
+4. Robust and data-efficient fine-grained SBIR (§4).
+5. Foundation models in SBIR (§5).
+6. Scene-level and sketch + text queries (§6).
+7. Evaluation, four eras, open problems (§7).
+8. Python simulation of triplet alignment and metrics (§8, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (embeddings, triplet loss, CLIP) and [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]] (bag of visual words, inverted file).
 
 ## 1. Problem and motivation
 
@@ -99,6 +115,10 @@ Matching a free-hand drawing to a natural photograph is difficult because of **f
 
 > [!note] Supplementary — Why "precomputable gallery features" rules out naive cross-encoders at scale
 > Notice the architectural constraint highlighted on S5: $f_p(p)$ must run *offline, once per gallery photo*, independently of any future query sketch $s$. If a model relies heavily on early cross-attention between raw sketch patches and raw photo pixels for every candidate in a million-image gallery, query latency explodes linearly with $N$. Modern high-accuracy cross-attention or region-matching models therefore either act as a **second-stage re-ranker** on a fast ANN/hash shortlist, or compress interaction into late fusion over precomputed gallery tokens/vectors.
+
+> [!question]- Check yourself — the problem
+> - How is SBIR set up as a retrieval system? *Two encoders map sketches and photos into one space; photo vectors are computed and indexed offline; at query time only the sketch is encoded and its nearest photos are returned (S4–S5).*
+> - Name the four gaps between sketches and photos. *Domain gap (lines vs pixels), abstraction (how simplified the drawing is), style variance between users, and scarcity of paired data (S6).*
 
 ## 2. Foundations: from hand-crafted features to deep metric learning and hashing
 
@@ -171,6 +191,9 @@ To scale retrieval to millions of sketches while exploiting temporal drawing cue
 - **Million-scale evaluation**: trained and evaluated on **QuickDraw-3.8M** using sketch-specific hashing losses (S11).
 - **Caveat**: requires vector stroke data, whereas many photo-side or legacy datasets provide only raster images (S11).
 
+> [!question]- Check yourself — foundations
+> How did SBIR move from hand-crafted to deep methods? *Classical methods turned photos into edge maps and used bag of visual words with TF-IDF and an inverted file (S8); deep methods train a triplet network so a sketch is closer to its own photo than to others, using hard negatives (S9); attention focuses on fine details (S10); hashing gives compact binary codes for fast search (S11).*
+
 ## 3. Zero-shot SBIR (ZS-SBIR)
 
 Real users inevitably draw objects from categories the model never saw during training. Section 03 examines how to transfer cross-modal matching to unseen classes (S12–S16).
@@ -234,6 +257,9 @@ Two key properties distinguish ZSE (S16):
 - **One model, every setting**: supports inter-category, intra-category (fine-grained), and cross-dataset zero-shot retrieval without relying on external word vectors (S16).
 - **Explainable**: patch-to-patch correspondences explicitly visualize which sketch stroke patch matched which photo region (S16).
 
+> [!question]- Check yourself — zero-shot SBIR
+> What is the difference between ZS-SBIR and generalized ZS-SBIR? *In ZS-SBIR the test gallery holds only unseen classes; in the generalized version it mixes seen and unseen classes, and models tend to favour the seen ones (S13).* What problem does SAKE address? *Catastrophic forgetting: fine-tuning on sketches makes the network forget what it learned on ImageNet, which hurts unseen classes (S15).*
+
 ## 4. Robust and data-efficient FG-SBIR
 
 In practice, users draw incomplete sketches, vary widely in drawing style and abstraction, and rarely supply large instance-paired training sets. Section 04 covers on-the-fly retrieval and training with scarce pairs (S17–S19).
@@ -257,6 +283,9 @@ Two complementary strategies reduce reliance on costly paired human sketches (S1
 
 - **Mixed-modal jigsaw pre-training (Pang et al., CVPR 2020, Fig. 2)**: tiles from a photo and its edge map are shuffled into a single mixed-modal jigsaw puzzle; solving the permutation via differentiable **Sinkhorn iterations** teaches cross-modal structural correspondence and replaces ImageNet pre-training for FG-SBIR prior to triplet fine-tuning (S19).
 - **More Photos Are All You Need (Bhunia et al., CVPR 2021, Fig. 2)**: a Photo-to-Sketch Generation Model (CNN Encoder + 2D Attention + LSTM Decoder predicting stroke offsets $(\Delta x_t, \Delta y_t)$ + Rasterization) synthesizes pseudo-sketches for **unlabelled photos** to create synthetic sketch–photo pairs. **Discriminator weighting** (certainty score) and **distillation** from a pre-trained FG-SBIR teacher tame noisy pseudo-pairs, and generator and retriever are trained jointly via policy-gradient rewards (S19).
+
+> [!question]- Check yourself — on-the-fly retrieval
+> What does "Sketch Less for More" try to achieve? *Retrieve the right photo while the user is still drawing, with as few strokes as possible, training with reinforcement learning on partial sketches (S18).*
 
 ## 5. Foundation models in SBIR (2023–2026)
 
@@ -331,6 +360,9 @@ As explored in detail in [[Courses/CS419/Lecture-8-1-Composed-Image-Retrieval|Le
 
 - **TASK-former (Sangkloy et al., *A Sketch Is Worth a Thousand Words*, ECCV 2022, Fig. 1)**: a late-fusion dual encoder where the gallery is indexed once. Even a rough/poor sketch paired with text (e.g., *"This flower is red and wavy"* or *"A pink flower"* / *"A sunflower"*) still boosts recall over text alone across 5,000 sketches on COCO (S26).
 - **Sketch + text duet (Koley et al., *You'll Never Walk Alone*, CVPR 2024, Fig. 1)**: CLIP-based query composition supporting fine-grained retrieval (e.g., shoe sketch + *"in shiny red"*, armchair sketch + *"in blue velvet"*), scene retrieval (cat sketch + *"is holding a shoe"*, horse sketch + *"with a woman riding"*), and attribute transfer across varying text modifiers or varying sketch shapes (S26).
+
+> [!question]- Check yourself — foundation models and scenes
+> Why do frozen CLIP or DINO features help SBIR, and what can they miss? *They bring strong category knowledge, useful for unseen classes, but can miss fine stroke geometry that separates two instances of the same category (S20–S23).* What does scene-level SBIR add? *Several objects and their layout, matched with object graphs or region-wise optimal transport (S25).*
 
 ## 7. Evaluation, synthesis, and open problems
 
@@ -494,6 +526,17 @@ print(f"After alignment  -> Acc@1: {acc1:.3f}, P@2: {pk:.3f}, mAP: {map_score:.3
 # After alignment  -> Acc@1: 1.000, P@2: 0.875, mAP: 0.958
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Why sketches** as queries; **SBIR as cross-modal ranking** with offline indexing and online encoding (S2–S5).
+> - **The four gaps** (S6).
+> - **Classical vs deep SBIR**: edge maps + BoVW; triplet ranking with hard negatives; attention; hashing (S8–S11).
+> - **ZS-SBIR vs generalized ZS-SBIR**; the ideas of Doodle to Search, SAKE and ZSE (S12–S16).
+> - **Category-level vs fine-grained SBIR** and their metrics (mAP, P@K vs Acc@K) (S4, S31).
+> - **Foundation-model paradigms**: prompt learning on CLIP, diffusion features, pair-free / DINO (S20–S23).
+> - Easy to confuse: **edge map ≠ human sketch**; results are comparable only on the **same split and protocol** (S8, S28, S31).
+
 ## Common misconceptions and important distinctions
 
 - **Edge maps are not human sketches.** Classical SBIR converts photos to edge maps to match sparse lines (S8), but human free-hand strokes omit textures, exaggerate distinctive parts, and vary in abstraction and personal style—which is why hand-crafted edge-map BoVW fails on abstract doodles (S6, S8).
@@ -509,6 +552,21 @@ print(f"After alignment  -> Acc@1: {acc1:.3f}, P@2: {pk:.3f}, mAP: {map_score:.3
 - **Classical to deep foundations**: edge-map BoVW + TF-IDF inverted files gave way to triplet ranking with hard negatives (*Sketch Me That Shoe*), spatial-semantic attention + HOLEF loss (*DSSA*), and CNN+RNN binary stroke hashing (*SketchMate*) (S8–S11).
 - **Zero-shot & data-efficient transfer**: *Doodle to Search* combines triplet, GRL domain, and semantic reconstruction losses; *SAKE* prevents catastrophic forgetting of ImageNet distinctions; *ZSE* matches local Transformer tokens explainably; *Sketch Less for More* uses RL over stroke steps; jigsaw pre-training and pseudo-sketches reduce dependence on human pairs (S13–S19).
 - **Foundation models, scenes, and composition**: visual prompt learning on frozen CLIP, multi-scale diffusion U-Net features, pair-free / DINOv2–v3 models, object-graph / OT scene matching, and sketch+text composition (*TASK-former*, *Sketch + text duet*) define the 2022–2026 frontier, while geometry vs. semantics, user robustness, compositional layout, and deployment cost remain open challenges (S21–S31).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **SBIR** | sketch-based image retrieval: find photos that match a drawing |
+| **cross-modal retrieval** | the query and the results are different kinds of data (sketch vs photo) |
+| **shared embedding space** | one vector space where sketches and photos can be compared |
+| **domain gap** | the difference in appearance between sketches and photos |
+| **category-level vs fine-grained SBIR** | find any photo of the class / find the exact instance drawn |
+| **hard negative** | a wrong photo that looks very similar to the right one |
+| **hashing** | turning vectors into short binary codes for fast search |
+| **zero-shot SBIR** | retrieving classes that never appeared in training |
+| **catastrophic forgetting** | losing earlier knowledge when a network is fine-tuned on new data |
+| **Acc@K** | fraction of queries whose exact target photo is in the top K |
 
 ## Review questions
 

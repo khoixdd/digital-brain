@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus; Walter Savitch, Absolute C++ (listed in syllabus §7 and slide 6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, introduction, hardware, software, memory, data-representation, lecture]
@@ -20,407 +20,336 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week1.pdf` (slides 1–32). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks and sections titled **Supplementary** add explanations, diagrams, and verified code for study; they are not part of the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> - **Source.** The lecture slides `CS160_Week1.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. Boxes titled **Going further** are optional; skip them on a first reading.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-This opening lecture (`Week 1: Introduction`, **S1**) corresponds to the start of **Topic 1** in the course syllabus (§5: *"Introduction to computer science: problem solving, algorithms, programming with C++"*; mapping inferred from the deck title). Before writing C++ programs, the deck frames what CS160 expects beyond syntax and surveys the computer system stack—hardware, data representation, memory, storage media, networking, security, software layers, and emerging technologies—so you understand the machine that executes your algorithms.
+Before you write programs, you need a picture of the machine that runs them. This first lecture introduces the course, then tours the computer: what its parts are, how it stores information as 0s and 1s, where data is kept, how computers talk to each other, and what kinds of software run on them. No programming yet. The words you meet here (byte, RAM, operating system, file) come back in every later lecture.
 
-**Learning objectives.** After this lecture you should be able to:
+The lecture has five parts:
 
-- explain CS160's problem-solving and software-engineering goals, course structure, and 10-topic roadmap;
-- distinguish hardware, software, architecture/configuration, specifications, and major input/output/processing components;
-- convert between bits, bytes, and larger storage units, and explain how characters are encoded in ASCII;
-- differentiate RAM, cache, virtual memory, ROM, CMOS, and secondary storage technologies (magnetic, optical, flash);
-- describe core data-communication concepts, data buses, network types, Internet services, and common computer security threats;
-- contrast system software with application software and summarize major emerging technology and AI areas introduced in the deck.
+1. what this course is about (S2–S7);
+2. what a computer is, and its hardware (S8–S15);
+3. how data is represented, remembered and stored (S16–S22);
+4. how computers communicate, and how to stay safe (S23–S28);
+5. software, and technologies that are emerging now (S29–S32).
 
-## 1. Course Scope, Objectives, and Syllabus Roadmap
+**Before you start:** nothing. This is the first lecture of the course.
 
-### 1.1 Course description and engineering objectives
+## 1. About the course
 
-CS160 introduces fundamental concepts of computer science: **problem solving**, **algorithm and program design**, **data types**, **control structures**, **subprograms**, **dynamic memory management**, **simple data structures**, and **files** **(S2)**.
+### 1.1 What CS160 teaches
 
-Rather than treating programming as isolated syntax memorization, the course emphasizes **(S3–S4)**:
+The course introduces the **fundamental concepts of computer science**: problem solving, designing algorithms and programs, data types, control structures, subprograms (functions), dynamic memory management, simple data structures, and files (S2).
 
-- introducing the fundamental concepts of computing **(S3)**;
-- **problem solving**, designing **algorithms** for solutions, and translating tested algorithms into the grammar of a high-level computer language **(S3)**;
-- developing a consistent programming style and a systematic method of internal program documentation **(S3)**;
-- introducing the **software life cycle** and the goals of systems design—specifically **reliable**, **modifiable**, **understandable**, and **efficient** program development **(S4)**.
+Its objectives (S3–S4):
 
-As slide 3 highlights directly: *"This course is not just a programming or C++ class!"* **(S3)**.
+- introduce the fundamental concepts of computing;
+- emphasize **problem solving**: designing an **algorithm** (a step-by-step method) for a solution, testing it, then translating it into a **high-level programming language** (C++ here);
+- build a **consistent programming style** and a habit of **documenting your code** from the inside (comments);
+- introduce the **software life cycle** and the goals of system design: programs that are **reliable, modifiable, understandable and efficient**.
 
-### 1.2 Assessment, references, and course topics
+The slide puts it plainly: **"This course is not just a programming or C++ class!"** (S3). C++ is the tool; the real skill is thinking a problem through.
 
-The deck states the course assessment weights **(S5)**:
+> [!note] Supplementary — What the four qualities mean
+> - **Reliable**: gives the right answer every time, even for unusual input.
+> - **Modifiable**: easy to change when the requirements change.
+> - **Understandable**: another person (or you, in three months) can read it.
+> - **Efficient**: does not waste time or memory.
 
-- Project & Assignments: **35%**
-- Mid-term exam: **25%**
-- Final exam: **40%**
-- Any plagiarism found results in **0 for the course** **(S5)**.
+### 1.2 Assessment, books and topics
 
-> [!note] Supplementary — syllabus §6 vs. slide 5
-> The official syllabus (§6) gives the same 35% / 25% / 40% total split by grouping Project (15%) + Weekly Assignments (20%) = 35%, Midterm (20%) + Lab Midterm (part of midterm/lab tracking) vs. Final (Lab Final 15% + Final exam 30% = 45%). Always follow the current term's syllabus notice for exact exam breakdowns.
+Assessment (S5): project and assignments 35%, mid-term exam 25%, final exam 40%. **Any plagiarism means 0 for the course.** (Always check the current semester's announcements for details.)
 
-Primary textbooks and references listed on the slides **(S6)**:
+Books (S6): *C++ Primer Plus* (Stephen Prata) and *Absolute C++* (Walter Savitch); also *The C++ Programming Language* (Bjarne Stroustrup).
 
-- *C++ Primer Plus*, Stephen Prata, SAMS
-- *Absolute C++*, Walter Savitch, Addison-Wesley
-- Other reference: *The C++ Programming Language*, Bjarne Stroustrup
+The ten topics of the semester (S7):
 
-The lecture outlines 10 topics across the semester **(S7)**:
+| # | Topic | # | Topic |
+| --- | --- | --- | --- |
+| 1 | Introduction | 6 | Review & mid-term exam |
+| 2 | Data types, input/output | 7 | Pointers & dynamic memory allocation |
+| 3 | Control flow statements | 8 | Linked lists |
+| 4 | Function and struct | 9 | Stack & queue |
+| 5 | Array & string | 10 | Files & review for the final exam |
 
-1. Introduction
-2. Data types, Input/Output
-3. Control flow statements
-4. Function and struct
-5. Array & string
-6. Review & Midterm exam
-7. Pointers & Dynamic memory allocation
-8. Linked lists
-9. Stack & Queue
-10. Files & Review for the final exam
+## 2. What is a computer?
 
-## 2. Computer Systems, Hardware, and Peripherals
+### 2.1 Definition and types
 
-### 2.1 What is a computer and types of computers
+A **computer** is an electronic device that (S8):
 
-A **computer** is an electronic device that **(S8)**:
+1. **accepts** information and instructions from a user,
+2. **manipulates** the information according to the instructions,
+3. **displays** the information in some way, and
+4. **stores** the information so it can be retrieved later.
 
-1. accepts information and instructions from a user,
-2. manipulates the information according to the instructions,
-3. displays the information in some way, and
-4. stores the information for retrieval later.
-
-Slide 8 includes an example desktop advertisement (*Figure 1: Computer ad*) listing concrete hardware and software specifications—such as a 2.6 GHz dual-core processor, 1 GB DDR2 SDRAM (expandable to 4 GB), 250 GB hard drive, 16x DVD+/-RW drive, operating system, 17-inch flat-panel monitor, 256 MB video card, ergonomic keyboard, optical wheel mouse, network card, and expansion slots **(S8)**.
-
-Common **types of computers** range from personal devices to large-scale systems **(S9, Figures 2–4)**:
-
-- Personal computers (PCs): desktop computers, notebook (laptop) computers, tablets
-- Smartphones
-- Mainframe computers
-- Supercomputers
-
-### 2.2 Hardware, software, architecture, and processing hardware
-
-A **computer system** comprises both hardware and software **(S10)**:
-
-- **Hardware** refers to the physical components of a computer **(S10)**.
-- **Software** refers to the intangible components of a computer system—particularly the **programs**, or lists of instructions, that the computer needs to perform a specific task **(S10)**.
-- The design and construction of a particular computer's hardware is called its **architecture** or **configuration** **(S10)**.
-- The technical details about each component are called **specifications** **(S10)**.
-
-Inside the system unit, **processing hardware** centers on **(S11, Figures 5–6)**:
-
-- **Motherboard**: the main electronic circuit board of the computer **(S11)**.
-- **Microprocessor**: one of the most important processing components on the motherboard, today commonly a **multi-core CPU** **(S11)**.
-- **Cards**: removable circuit boards, such as a **graphics card** housing a **GPU** **(S11)**.
-
-### 2.3 Input and output devices
-
-**Input** is the data or instructions a user enters into the computer; **output** is the result of processing that input **(S12)**. **Peripheral devices** accomplish input and output functions **(S12)**.
-
-- **Input devices** let users enter data and issue commands **(S13, Figures 7–9)**:
-  - **Keyboard** (including traditional layouts with main, function, editing, and numeric keypads, as well as **ergonomic** designs in *Figure 7*).
-  - **Pointing devices**: **mouse** (with scroll wheel), **trackball**, **touch pad**, and **pointing stick** (*Figures 8–9*).
-  - **Scanner**.
-- **Output devices** show the results of processing data **(S14–S15, Figures 10–11)**:
-  - **Monitor**: **LCD / flat panel** and **CRT** (*Figure 10*).
-  - **Printer**: **laser**, **inkjet**, and **dot matrix** (*Figure 11*).
-
-> [!note] Supplementary — the input–process–output–storage cycle
-> Combining slides 8, 11–12, 17, and 19 gives the classic von Neumann operational flow that every C++ console program follows (`cin` for input, CPU + RAM for processing, `cout` for output, and disk files for persistent storage):
+> [!note] Supplementary — Input, process, output, storage
+> These four verbs form a cycle you will see in every program you write: read **input**, **process** it, show the **output**, and **store** what must be kept.
 >
 > ```mermaid
 > flowchart LR
->     In["Input Devices (Keyboard, Mouse, Scanner)"] -->|"Data & instructions"| CPU["Microprocessor (CPU) + RAM"]
->     CPU -->|"Store / retrieve"| Store["Storage Media (SSD, HDD, Optical, Flash)"]
->     Store -->|"Load program & data"| CPU
->     CPU -->|"Processed results"| Out["Output Devices (Monitor, Printer)"]
+>   I["Input<br/>(keyboard, file)"] --> P["Process<br/>(CPU follows instructions)"]
+>   P --> O["Output<br/>(screen, printer)"]
+>   P <--> S["Storage<br/>(memory, disk)"]
 > ```
 
-## 3. Data Representation: Bits, Bytes, and ASCII
+Types of computers (S9–S10): personal computers (PCs), desktop computers, notebook (laptop) computers, tablets, smartphones, mainframe computers and supercomputers.
 
-Computers represent data digitally using **binary digits (bits)** **(S16)**. A series of **eight bits** is called a **byte**, and larger capacities are measured in **(S16)**:
+### 2.2 Hardware and software
 
-- Kilobyte (**KB** or **K**)
-- Megabyte (**MB**)
-- Gigabyte (**GB**)
-- Terabyte (**TB**)
+A **computer system** has two sides (S11):
 
-Text characters are represented numerically via **ASCII** (**American Standard Code for Information Interchange**) **(S16)**. *Figure 13* on slide 16 gives sample character codes and their 8-bit binary representations **(S16)**:
+- **Hardware**: the **physical** parts, the ones you can touch.
+- **Software**: the **intangible** parts, especially the **programs**, which are lists of instructions that tell the computer how to do a task.
 
-| Character | Code (decimal) | Binary Number (8 bits) |
+Two more words from the slide (S11): the design and construction of a computer's hardware is its **architecture** (or **configuration**), and the technical details of each part are its **specifications**.
+
+> [!note] Supplementary — An analogy
+> In a kitchen, the stove, pans and knives are the **hardware**; the recipe is the **software**. The same kitchen can cook many dishes by following different recipes, just as one computer runs many programs.
+
+### 2.3 Processing hardware
+
+Inside the case (S12):
+
+- the **motherboard** is the main circuit board; everything connects to it;
+- the **microprocessor** (the **CPU**) sits on the motherboard and is one of the most important parts: it carries out the instructions. Modern CPUs are **multi-core**, meaning several processors in one chip;
+- **cards** are removable circuit boards; a **graphics card** holds a **GPU**, a processor specialised for images.
+
+### 2.4 Input and output devices
+
+The data and instructions you give the computer are **input**; the result of processing is **output**. Devices that do input and output are called **peripheral devices** (S13).
+
+- **Input devices** (S14): keyboard (including ergonomic keyboards); pointing devices such as the mouse (with a scroll wheel), trackball, touch pad and pointing stick; scanner.
+- **Output devices** (S15): monitors (LCD or flat panel, and the older CRT); printers (laser, inkjet and dot matrix).
+
+> [!question]- Check yourself
+> Is a touch screen an input device or an output device?
+>
+> **Answer.** Both: it shows output and accepts touches as input.
+
+## 3. Data, memory and storage
+
+### 3.1 Bits, bytes and ASCII
+
+Inside a computer, everything is stored as **binary digits**, or **bits**: each bit is either 0 or 1 (S16). A group of **8 bits is a byte** (S16). Bigger amounts use the units kilobyte (KB or K), megabyte (MB), gigabyte (GB) and terabyte (TB) (S16).
+
+How can 0s and 1s store **text**? Each character gets a number, and the number is stored in binary. The standard table of numbers is **ASCII**, the American Standard Code for Information Interchange (S16). The slide's Figure 13 shows examples:
+
+| Character | ASCII code | Binary (8 bits) |
 | --- | --- | --- |
-| `(space)` | 32 | `00100000` |
+| space | 32 | `00100000` |
 | `$` | 36 | `00100100` |
 | `A` | 65 | `01000001` |
 | `B` | 66 | `01000010` |
 | `a` | 97 | `01100001` |
 | `b` | 98 | `01100010` |
-| `?` | 129 | `10000001` |
-| `£` | 163 | `10100011` |
-| `®` | 217 | `11011001` |
-| `é` | 233 | `11101001` |
 
-> [!note] Supplementary — binary vs. decimal prefixes and 7-bit ASCII vs. extended codes
-> Two details from textbook practice help clarify slide 16:
-> 1. **KB/MB/GB/TB conventions.** In memory sizing (RAM), prefixes traditionally use powers of two:
+(Figure 13 also lists codes above 127, such as 163 and 233; those belong to older "extended" tables and differ between systems.)
+
+> [!note] Supplementary — Reading binary
+> Each position in a binary number is worth twice the one to its right: from right to left, 1, 2, 4, 8, 16, 32, 64, 128. For `01000001`, the 1s are at the positions worth 64 and 1, so the value is 64 + 1 = 65, the code of `A`.
 >
-> $$
-> 1\text{ byte} = 8\text{ bits}, \qquad 1\text{ KiB} = 2^{10}\text{ bytes} = 1024\text{ bytes}
-> $$
+> Notice two handy patterns: `B` is `A` + 1, and a lowercase letter is its uppercase letter + 32 (`a` = 65 + 32 = 97).
+
+> [!example]- Going further — See it in C++ (you will learn this syntax in Lecture 1.3)
+> A `char` in C++ is stored as its code, so you can print the number and its bits:
 >
-> Storage manufacturers and SI standards instead use powers of ten ($1\text{ KB} = 10^3 = 1000\text{ bytes}$, $1\text{ MB} = 10^6$, $1\text{ GB} = 10^9$, $1\text{ TB} = 10^{12}$), which is why a "1 TB" drive reports fewer GiB in an operating system.
+> ```cpp
+> #include <bitset>
+> #include <iostream>
+> using namespace std;
 >
-> 2. **Standard ASCII vs. 8-bit extended characters.** Standard ASCII is a **7-bit** code covering `0–127` (including space `32`, `$` `36`, `A` `65`, `B` `66`, `a` `97`, `b` `98`). Codes `128–255` in *Figure 13* (such as `129`, `163`, `217`, `233`) come from legacy 8-bit extended character sets (where the exact glyph depends on the code page—for instance, `129` is unassigned in ISO-8859-1 and often displays as `?`). Modern systems use **Unicode / UTF-8**, which preserves 7-bit ASCII (`0–127`) as single bytes while encoding international scripts like Vietnamese consistently across platforms.
-
-## 4. Memory and Storage Media
-
-### 4.1 Primary memory, cache, virtual memory, ROM, and CMOS
-
-Slide 17 introduces three fast-access memory concepts **(S17)**:
-
-- **Random access memory (RAM)**: **volatile memory** (contents are lost when power is turned off), including technologies such as SDRAM, DDR RAM, DDR2, DDR3, and DDR4 **(S17)**.
-- **Cache memory**: high-speed **RAM cache** or **CPU cache** **(S17)**.
-- **Virtual memory**: disk space managed by the operating system to extend available RAM **(S17, Figure 14)**.
-
-*Figure 14* (*How virtual memory works*) illustrates the four-step swapping cycle **(S17)**:
-
-1. Your computer is running a word-processing program that occupies most of the program area in RAM, and you want to run a spreadsheet program at the same time.
-2. The operating system moves the least-used segment of the word-processing program into virtual memory on disk.
-3. The spreadsheet program is loaded into the RAM vacated by that least-used segment.
-4. If the moved segment of the word-processing program is needed later, it is copied back from virtual memory into RAM, while another infrequently used segment is transferred out to virtual memory.
-
-> [!note] Supplementary — virtual memory swapping workflow (Figure 14)
-> ```mermaid
-> flowchart TD
->     A["1. RAM mostly full (Word Processor); user launches Spreadsheet"] --> B["2. OS moves least-used Word Processor segment to virtual memory on disk"]
->     B --> C["3. OS loads Spreadsheet into freed RAM"]
->     C --> D{"4. Is moved segment needed again?"}
->     D -- "No" --> C
->     D -- "Yes" --> E["Copy segment from virtual memory back into RAM; evict another infrequent segment"]
->     E --> C
+> int main() {
+>     char letters[] = {' ', '$', 'A', 'B', 'a', 'b'};
+>     for (char c : letters) {
+>         int code = c;                      // the number stored for this character
+>         bitset<8> bits(code);              // the same number as 8 bits
+>         cout << "'" << c << "'  " << code << "  " << bits << '\n';
+>     }
+>     return 0;
+> }
 > ```
 >
-> Notice the practical implication for programming: RAM is much faster than disk, so keeping active working sets inside RAM (and CPU cache) avoids expensive disk swapping.
+> Output:
+>
+> ```text
+> ' '  32  00100000
+> '$'  36  00100100
+> 'A'  65  01000001
+> 'B'  66  01000010
+> 'a'  97  01100001
+> 'b'  98  01100010
+> ```
 
-Slide 18 covers firmware and configuration memory **(S18)**:
+> [!example]- Going further — Is 1 KB 1000 or 1024 bytes?
+> Both are used. Memory sizes are traditionally counted in powers of two: 1 KB = $2^{10}$ = 1024 bytes, 1 MB = $2^{20}$ bytes, 1 GB = $2^{30}$ bytes. Disk makers use powers of ten: 1 TB = $10^{12}$ bytes. That is why a "1 TB" disk shows up as about 931 GB in an operating system that counts in powers of two ($10^{12} / 2^{30} \approx 931.3$).
 
-- **Read-only memory (ROM)**: **nonvolatile memory** that retains contents without power and stores firmware such as the **BIOS** **(S18)**.
-- **CMOS** (**Complementary metal oxide semiconductor memory**): **semipermanent memory** used to retain hardware configuration data (e.g., via a small motherboard battery) **(S18)**.
+### 3.2 Memory
 
-### 4.2 Files and secondary storage media
+**Memory** is where the computer keeps what it is working on right now. The slides list (S17–S18):
 
-A **computer file** is a named collection of stored data **(S19)**:
+- **RAM** (random access memory): the main working memory. It is **volatile**: everything in it is lost when the power goes off. Types include SDRAM, DDR RAM, DDR2, DDR3, DDR4 (S17).
+- **Cache memory** (RAM cache or CPU cache): a small, very fast memory that keeps recently used data close to the CPU (S17).
+- **Virtual memory**: when RAM is full, the operating system uses part of the disk as if it were extra RAM (S17).
+- **ROM** (read-only memory): holds the **BIOS**, the start-up instructions. It is **nonvolatile**: it keeps its contents without power (S18).
+- **CMOS** (complementary metal oxide semiconductor) memory: **semipermanent** memory for settings such as the date and the hardware configuration (S18).
 
-- An **executable file** contains the instructions that tell a computer how to perform a specific task **(S19)**.
-- A **data file** is created by a user **(S19)**.
+The slide's Figure 14 shows **how virtual memory works** (S17):
 
-As shown in *Figure 15* (*Storage devices and RAM*), a storage device receives information from RAM and writes (**stores**) it onto the storage medium, and reads (**retrieves**) stored data back into RAM **(S19)**.
+1. You are running a word processor that fills most of RAM, and you want to run a spreadsheet as well.
+2. The operating system moves the **least-used part** of the word processor to virtual memory on the disk.
+3. The spreadsheet is loaded into the RAM that was freed.
+4. If that part of the word processor is needed later, it is copied back into RAM, and another little-used part is moved out to virtual memory.
 
-The lecture categorizes storage media into three physical types **(S20–S22)**:
+> [!note] Supplementary — Why this matters to programmers
+> The disk is much slower than RAM. When a computer constantly moves parts of programs between RAM and disk, it becomes slow. Programs that use memory sensibly run faster.
 
-| Storage category | Examples from slides | Physical mechanism (*Figures 16–19*) | Slide |
-| --- | --- | --- | --- |
-| **Magnetic media** | Hard disk, tape, floppy disk | Read-write head magnetizes particles on a magnetic surface; reversing polarity encodes bit patterns | **(S20)** |
-| **Optical storage** | CD, CD-ROM, CD-R, CD-RW, DVD, HD-DVD, Blu-ray (*Blueray* on slide) | Laser reads dark pits (non-reflective) vs. reflective lands on the disc surface | **(S21)** |
-| **Flash memory** | Memory cards, USB flash storage device, Solid state drive (SSD) | Solid-state non-volatile electronic storage (no spinning platters or laser head) | **(S22)** |
+### 3.3 Files and storage media
 
-## 5. Data Communications, Buses, Networks, and the Internet
+Memory forgets when the power goes off; **storage** does not. Data in storage is kept in **files**. A **file** is a named collection of stored data (S19). An **executable file** contains the instructions for a task: it is a program you can run. A **data file** is created by a user, for example a document or a photo (S19).
 
-### 5.1 Data communications and the data bus
+Storage media come in three families (S20–S22):
 
-**Data communications** is the transmission of text, numeric, voice, or video data from one computer to another or to a peripheral device **(S23)**. Key elements are **(S23)**:
+| Family | Examples | Slide |
+| --- | --- | --- |
+| **Magnetic** | hard disk, tape, floppy disk | S20 |
+| **Optical** | CD (CD-ROM, CD-R, CD-RW), DVD, HD-DVD, Blu-ray | S21 |
+| **Flash memory** | memory cards, USB flash drives, solid state drives (SSD) | S22 |
 
-- **Sender and receiver**
-- **Channel**
-- **Protocol**
-- **Device driver (driver)**
+> [!question]- Check yourself
+> Your laptop loses power while you are typing an essay you never saved. Is the text lost? Which kind of memory explains why?
+>
+> **Answer.** Yes. Unsaved text lives only in RAM, which is **volatile**. A saved file lives in storage (the SSD or hard disk), which keeps data without power.
 
-Inside the computer, the **data bus** is the communication path between the **microprocessor**, **RAM**, and **peripherals** **(S24)**. *Figure 21* and the accompanying port diagram show external connectors and expansion ports such as **USB**, power, mouse/keyboard, audio, monitor, speaker/microphone, IEEE 1394, network, and phone-line ports **(S24)**.
+## 4. Communication and security
 
-### 5.2 Networks, telecommunications, and the Internet
+### 4.1 Data communications and the data bus
 
-A **network** connects a computer to other computers and peripheral devices, enabling users to share data and resources **(S25, Figure 22)**:
+**Data communications** is the transmission of text, numbers, voice or video from one computer to another, or to a peripheral device (S23). It involves (S23):
 
-- Requires a **Network interface card (NIC)** **(S25)**.
-- Categories listed: **LAN** (Local Area Network), **WAN** (Wide Area Network), **WLAN** (Wireless LAN), and **WiMax** **(S25)**.
-- *Figure 22* depicts a typical network configuration linking workstations (including a local workstation), a **server**, and a shared **printer** **(S25)**.
+- a **sender** and a **receiver**;
+- a **channel**, the path the data travels along;
+- a **protocol**, the rules both sides follow so they understand each other;
+- a **device driver** (or just **driver**), software that lets the computer talk to a particular device.
 
-**Telecommunications** means communicating over a comparatively long distance using a phone line or another data conduit **(S26)**, involving:
+Inside the computer, the path between the microprocessor, RAM and peripherals is called the **data bus** (S24).
 
-- **Modem** (converting between **digital** and **analog signals**) **(S26)**
-- **DSL** and **ADSL** **(S26)**
+### 4.2 Networks, telecommunications and the Internet
 
-**The Internet** is the largest network in the world, connecting millions of people **(S27)**, supporting services such as:
+A **network** connects computers and peripheral devices so that people can share data and resources (S25). Each computer needs a **network interface card** (NIC). Networks range from a **LAN** (local area network, e.g. one building) and **WLAN** (wireless LAN) to a **WAN** (wide area network, spanning cities or countries); **WiMax** is a long-range wireless technology (S25).
 
-- **Electronic mail** (email) **(S27)**
-- **World Wide Web** (WWW): **web pages** organized into **web sites** (*Figure 23*) **(S27)**
+**Telecommunications** means communicating over a long distance through a phone line or another data channel (S26). A **modem** converts between the computer's **digital** signals and the **analog** signals of a phone line; **DSL** and **ADSL** are faster technologies that use phone lines (S26).
 
-## 6. Computer Security Threats and Defenses
+The **Internet** is the largest network in the world, connecting millions of people (S27). Two of its best-known services are **electronic mail** and the **World Wide Web**, made of **web pages** grouped into **web sites** (S27).
 
-**Security** refers to the steps a computer owner takes to prevent unauthorized use of or damage to the computer **(S28, Figure 24)**:
+### 4.3 Security threats
 
-- **Malware**: malicious software including **(S28)**:
-  - **Viruses** (mitigated with **antivirus software**, illustrated by a completed scan in *Figure 24*)
-  - **Spyware**
-  - **Adware**
-- **Firewall**: network barrier filtering unauthorized traffic **(S28)**.
-- **Phishing** and **pharming**: social-engineering and traffic-redirection attacks aimed at stealing sensitive information **(S28)**.
+**Security** means the steps a computer owner takes to prevent unauthorized use of, or damage to, the computer (S28):
 
-## 7. System Software, Application Software, and Emerging Technologies
+- **Malware** is harmful software: **viruses** (fought with **antivirus software**), **spyware** (secretly collects information) and **adware** (forces advertisements on you).
+- A **firewall** blocks unwanted network traffic.
+- **Phishing** tricks you, for example with a fake e-mail, into revealing passwords or card numbers; **pharming** silently redirects you to a fake web site.
 
-### 7.1 System software vs. application software
+## 5. Software and emerging technologies
 
-Software divides into two broad layers **(S29–S30)**:
+### 5.1 System software and application software
 
-- **System software** manages the fundamental operations of the computer **(S29, Figure 26)**:
-  - **Operating system (OS)**: manages **system resources** and supports **multitasking** **(S29)**.
-  - **Utilities** **(S29)**.
-  - **Programming languages** **(S29)**.
-- **Application software** enables users to perform specific tasks such as **document production**, **spreadsheet calculations**, and **database management** **(S30, Figure 27)**.
+- **System software** manages the fundamental operations of the computer (S29). It includes the **operating system** (which manages **system resources** such as memory and the CPU, and allows **multitasking**, running several programs at once), **utilities** (helper tools), and **programming languages**.
+- **Application software** lets you do specific tasks: writing documents, spreadsheet calculations, managing databases (S30).
 
-### 7.2 Emerging technologies and artificial intelligence
+> [!question]- Check yourself
+> Is the C++ compiler you will install next week system software or application software, according to slide 29?
+>
+> **Answer.** System software: slide 29 lists **programming languages** under system software.
 
-The final two slides survey modern computing trends beyond introductory systems **(S31–S32)**:
+### 5.2 Emerging technologies
 
-- **Emerging technologies** **(S31)**: Artificial intelligence & machine learning, Quantum computing, Blockchain, Internet of Things (IoT), Augmented Reality & Virtual Reality (AR/VR), Edge computing, and Web 3.0.
-- **Artificial intelligence** **(S32)**: Machine learning and Deep learning, Transformer and Large Language Models (LLM), Intelligent agents evolving toward **Agentic AI**, Physical AI & robotics, and Artificial General Intelligence (AGI).
+The lecture ends with technologies changing computing now (S31): artificial intelligence and machine learning, quantum computing, blockchain, the Internet of Things, augmented and virtual reality, edge computing and Web 3.0. Within AI (S32): machine learning and deep learning, Transformers and large language models (LLMs), intelligent agents growing into **agentic AI**, physical AI and robotics, and AGI (artificial general intelligence).
 
-## 8. Supplementary — C++ and Python Verification of Data Representation and Virtual Memory
+## Exam focus
 
-Because CS160 builds toward C++ programming, the following verified C++17 program prints the byte and bit sizes of `char` and `int` on a 64-bit Linux host and verifies the 8-bit binary ASCII patterns from *Figure 13* **(S16)**:
-
-```cpp
-#include <bitset>
-#include <iostream>
-
-int main() {
-    char samples[] = {' ', '$', 'A', 'B', 'a', 'b'};
-    std::cout << "sizeof(char) = " << sizeof(char) << " byte (" << sizeof(char) * 8 << " bits)\n";
-    std::cout << "sizeof(int)  = " << sizeof(int) << " bytes (" << sizeof(int) * 8 << " bits)\n";
-    for (char c : samples) {
-        unsigned int code = static_cast<unsigned char>(c);
-        std::cout << "'" << c << "' -> ASCII " << code
-                  << " -> binary " << std::bitset<8>(code) << "\n";
-    }
-    return 0;
-}
-```
-
-Compiled and executed with `g++ -std=c++17`, its output is:
-
-```text
-sizeof(char) = 1 byte (8 bits)
-sizeof(int)  = 4 bytes (32 bits)
-' ' -> ASCII 32 -> binary 00100000
-'$' -> ASCII 36 -> binary 00100100
-'A' -> ASCII 65 -> binary 01000001
-'B' -> ASCII 66 -> binary 01000010
-'a' -> ASCII 97 -> binary 01100001
-'b' -> ASCII 98 -> binary 01100010
-```
-
-Notice how `'a'` (`01100001` = 97) differs from `'A'` (`01000001` = 65) by exactly one bit (value $32 = 2^5$).
-
-This runnable standard-library Python script checks the standard ASCII rows of *Figure 13* **(S16)**, prints binary byte-unit conversions, and simulates the 4-step least-used-segment virtual memory swap from *Figure 14* **(S17)**:
-
-```python
-from collections import OrderedDict
-
-# 1. Verify Figure 13 standard ASCII entries (decimal code and 8-bit binary)
-fig13_samples = [" ", "$", "A", "B", "a", "b"]
-for ch in fig13_samples:
-    code = ord(ch)
-    label = "(space)" if ch == " " else ch
-    print(f"{label:7s} -> {code:3d} -> {code:08b}")
-
-# 2. Byte unit conversions (binary 1024-based)
-print(f"1 KiB = {1024} bytes | 1 MiB = {1024 ** 2} bytes | 1 GiB = {1024 ** 3} bytes")
-
-# 3. Simulate Figure 14 virtual memory segment swapping (LRU replacement, RAM capacity = 2)
-def access_segment(ram, disk, segment, capacity=2):
-    if segment in ram:
-        ram.move_to_end(segment)
-        return f"hit {segment}"
-    action = f"load {segment}"
-    if segment in disk:
-        disk.remove(segment)
-        action = f"swap-in {segment}"
-    if len(ram) >= capacity:
-        evicted, _ = ram.popitem(last=False)  # least-used segment moves to virtual memory
-        disk.append(evicted)
-        action += f" (evict {evicted} -> disk)"
-    ram[segment] = True
-    return action
-
-ram, disk = OrderedDict(), []
-for seg in ["WordProc_Core", "WordProc_Spell", "Spreadsheet", "WordProc_Core"]:
-    event = access_segment(ram, disk, seg)
-    print(f"{event} | RAM={list(ram.keys())} | Disk={disk}")
-# (space) ->  32 -> 00100000
-# $       ->  36 -> 00100100
-# A       ->  65 -> 01000001
-# B       ->  66 -> 01000010
-# a       ->  97 -> 01100001
-# b       ->  98 -> 01100010
-# 1 KiB = 1024 bytes | 1 MiB = 1048576 bytes | 1 GiB = 1073741824 bytes
-# load WordProc_Core | RAM=['WordProc_Core'] | Disk=[]
-# load WordProc_Spell | RAM=['WordProc_Core', 'WordProc_Spell'] | Disk=[]
-# load Spreadsheet (evict WordProc_Core -> disk) | RAM=['WordProc_Spell', 'Spreadsheet'] | Disk=['WordProc_Core']
-# swap-in WordProc_Core (evict WordProc_Spell -> disk) | RAM=['Spreadsheet', 'WordProc_Core'] | Disk=['WordProc_Spell']
-```
+> [!tip] What a paper exam is likely to ask
+> - **Definitions in one sentence**: computer, hardware, software, architecture, specifications (S8, S11).
+> - **Memory types**: which are volatile (RAM, cache) and which are not (ROM, CMOS); what virtual memory is and the four steps of Figure 14 (S17–S18).
+> - **Units and codes**: bit, byte, KB/MB/GB/TB; the ASCII codes of space, `A`, `a` and how to read 8-bit binary (S16).
+> - **Storage families**: magnetic, optical, flash, with examples (S20–S22).
+> - **System vs application software**, with examples (S29–S30).
+> - **Communication terms**: sender, receiver, channel, protocol, driver, data bus; LAN vs WAN (S23–S25).
 
 ## Common misconceptions and important distinctions
 
-- **CS160 is not only C++ syntax.** The course emphasizes problem solving, algorithm design, software engineering qualities (reliability, modifiability, understandability, efficiency), and documentation alongside C++ grammar **(S3–S4)**.
-- **Memory vs. storage (volatile vs. nonvolatile).** RAM is fast primary **volatile** memory whose contents disappear on power loss; secondary storage (HDD, SSD, optical, flash) and ROM are **nonvolatile** **(S17–S22)**.
-- **Virtual memory is not extra physical RAM.** Virtual memory uses disk space managed by the OS to swap out least-used program segments when physical RAM fills up **(S17)**.
-- **Executable file vs. data file.** An executable file holds machine instructions for a task, whereas a data file holds user-created data; both reside on storage until loaded into RAM for execution or editing **(S19)**.
-- **7-bit ASCII vs. extended 8-bit encodings.** Standard ASCII defines codes `0–127`; codes `128–255` in *Figure 13* belong to legacy 8-bit extensions, whereas modern systems standardize on Unicode / UTF-8 **(S16)**.
-- **The Internet vs. the World Wide Web.** The Internet is the global physical/logical network infrastructure; the World Wide Web (web pages and web sites) and email are services running on top of it **(S27)**.
-- **System software vs. application software.** System software (OS, utilities, programming languages) manages the computer itself; application software helps users complete end-user tasks like word processing or spreadsheets **(S29–S30)**.
+- **"Computer science = learning C++."** The course is about problem solving and algorithm design; C++ is the language used to express them (S3).
+- **Memory vs. storage.** RAM is fast but forgets everything without power; storage (disk, SSD, flash) keeps files permanently (S17, S19).
+- **Virtual memory is not extra RAM.** It is disk space used as a slow stand-in when RAM is full (S17).
+- **ROM vs. RAM.** ROM keeps its contents without power (nonvolatile) and holds start-up code; RAM is volatile working memory (S17–S18).
+- **Bit vs. byte.** A bit is one 0 or 1; a byte is 8 bits (S16).
 
 ## Summary
 
-- CS160 introduces problem solving, algorithms, program design, fundamental/dynamic C++ structures, and files, guided by the software life cycle and engineering design goals **(S2–S7)**.
-- A computer accepts input, processes data via instructions on hardware (motherboard, multi-core CPU, GPU), outputs results, and stores data **(S8–S15)**.
-- Data is represented in bits and bytes (`1 byte = 8 bits`), with characters encoded via standards such as ASCII **(S16)**.
-- Primary memory includes volatile RAM, CPU/RAM cache, OS-managed virtual memory on disk, nonvolatile ROM (BIOS), and semipermanent CMOS; secondary storage spans magnetic, optical, and flash media **(S17–S22)**.
-- Data communications rely on sender, receiver, channel, protocol, and device drivers; internal components communicate via the data bus, while computers interconnect over LAN/WAN/WLAN/WiMax, telecommunications links, and the Internet **(S23–S27)**.
-- Security defends against malware (viruses, spyware, adware), phishing, and pharming using tools such as antivirus software and firewalls **(S28)**.
-- Software spans system software and application software, while modern computing extends into emerging areas such as AI, LLMs, agentic AI, quantum computing, and IoT **(S29–S32)**.
+| Idea | In one sentence | Slides |
+| --- | --- | --- |
+| Course goal | problem solving and algorithm design, expressed in C++ | S2–S4 |
+| Computer | accepts, manipulates, displays and stores information | S8 |
+| Hardware / software | physical parts / programs (lists of instructions) | S11 |
+| CPU | the microprocessor on the motherboard that runs instructions | S12 |
+| Peripherals | input and output devices | S13–S15 |
+| Bit, byte, ASCII | 0/1; 8 bits; a number for each character | S16 |
+| Memory | RAM (volatile), cache, virtual memory, ROM, CMOS | S17–S18 |
+| Storage | files on magnetic, optical or flash media | S19–S22 |
+| Communication | sender, receiver, channel, protocol, driver; data bus; networks; Internet | S23–S27 |
+| Security | malware, firewall, phishing, pharming | S28 |
+| Software | system software vs. application software | S29–S30 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **algorithm** | a step-by-step method for solving a problem |
+| **hardware** | the physical parts of a computer |
+| **software** | programs: lists of instructions for the computer |
+| **CPU / microprocessor** | the chip that carries out instructions |
+| **peripheral device** | a device for input or output (keyboard, monitor, printer, …) |
+| **bit** | a binary digit, 0 or 1 |
+| **byte** | 8 bits |
+| **ASCII** | a standard table giving each character a number |
+| **RAM** | main working memory; volatile |
+| **volatile** | loses its contents when the power is off |
+| **ROM** | read-only, nonvolatile memory holding start-up code (BIOS) |
+| **virtual memory** | disk space used as extra memory when RAM is full |
+| **file** | a named collection of stored data |
+| **protocol** | the rules two communicating devices follow |
+| **operating system** | the system software that manages the computer's resources |
 
 ## Review questions
 
-1. Why does slide 3 state that CS160 is *"not just a programming or C++ class"*? List the four systems-design qualities emphasized on slide 4.
-2. Distinguish **hardware**, **software**, **architecture/configuration**, and **specifications**.
-3. Using *Figure 13* **(S16)**, what are the decimal ASCII codes and 8-bit binary numbers for `' '` (space), `'A'`, and `'a'`? How many bits are in 4 bytes?
-4. Explain the difference between **RAM**, **cache memory**, **virtual memory**, **ROM**, and **CMOS**. Which ones are volatile?
-5. Walk through the four steps of virtual memory swapping shown in *Figure 14* **(S17)**.
-6. Compare **magnetic**, **optical**, and **flash** storage media in terms of physical mechanism and examples from slides 20–22.
-7. List the four components/concepts of **data communications** on slide 23, and define the **data bus** **(S24)**.
-8. Distinguish **malware** (viruses, spyware, adware), **phishing**, and **pharming**, and name two defenses listed on slide 28.
-9. How do **system software** and **application software** differ? Give two examples of each from slides 29–30.
+1. Why does slide 3 insist that CS160 is "not just a programming or C++ class"? Name the four qualities of good programs from slide 4.
+2. Define hardware, software, architecture and specifications (slide 11).
+3. Give the ASCII code and the 8-bit binary form of space, `A` and `a`. How many bits are in 4 bytes?
+4. Which of RAM, cache, virtual memory, ROM and CMOS are volatile? What is each used for?
+5. Explain the four steps of Figure 14 (virtual memory).
+6. Name the three families of storage media, with two examples each.
+7. What four things does data communication involve (slide 23)? What is the data bus?
+8. What is the difference between malware and phishing? Which two defences do the slides name?
+9. How do system software and application software differ? Give examples of each.
 
 > [!question]- Short answers
-> 1. Because CS160 focuses on problem solving, algorithm design, documentation, and the software life cycle—not merely C++ syntax. The four qualities are **reliable**, **modifiable**, **understandable**, and **efficient** program development.
-> 2. **Hardware** = physical components; **software** = intangible programs/instructions; **architecture/configuration** = hardware design and construction; **specifications** = technical details of each component.
-> 3. `' '` = 32 (`00100000`), `'A'` = 65 (`01000001`), `'a'` = 97 (`01100001`). 4 bytes = $4 \times 8 = 32$ bits.
-> 4. **RAM** is main volatile working memory; **cache** is ultra-fast CPU/RAM buffer memory; **virtual memory** extends RAM using disk space; **ROM** is nonvolatile firmware memory (e.g., BIOS); **CMOS** is semipermanent configuration memory. Only RAM (and cache) are volatile.
-> 5. (1) RAM is mostly filled by a running program (word processor) when another (spreadsheet) is launched; (2) the OS moves the least-used segment to disk virtual memory; (3) the new program loads into the freed RAM; (4) when the evicted segment is needed again, it is copied back to RAM while another infrequent segment moves to disk.
-> 6. **Magnetic** (HDD, tape, floppy): aligns polarity of magnetic particles; **Optical** (CD, DVD, HD-DVD, Blu-ray): laser reads dark pits vs. reflective surface; **Flash** (memory cards, USB flash drive, SSD): solid-state electronic non-volatile memory.
-> 7. **Sender and receiver**, **channel**, **protocol**, and **device driver**. The **data bus** is the internal path connecting microprocessor, RAM, and peripherals.
-> 8. **Malware** is harmful software installed/running on a system (viruses, spyware, adware); **phishing** and **pharming** deceive or redirect users to steal information. Defenses listed: **antivirus software** and **firewall**.
-> 9. **System software** manages core computer operations (e.g., operating systems, utilities, programming languages); **application software** performs specific user tasks (e.g., word processing/document production, spreadsheets, database management).
+> 1. The course is about problem solving, algorithm design, programming style, documentation and the software life cycle; C++ is only the tool (S3). Programs should be **reliable, modifiable, understandable and efficient** (S4).
+> 2. Hardware: the physical components. Software: the intangible components, especially programs. Architecture (configuration): the design and construction of the hardware. Specifications: the technical details of each component (S11).
+> 3. Space 32 `00100000`; `A` 65 `01000001`; `a` 97 `01100001` (S16). 4 bytes = 4 × 8 = 32 bits.
+> 4. RAM is volatile (and so is the cache); ROM and CMOS keep their contents. RAM is the working memory, cache speeds up the CPU's access to data, virtual memory extends RAM with disk space, ROM holds the BIOS, CMOS holds settings (S17–S18).
+> 5. A word processor fills RAM and you open a spreadsheet; the OS moves the least-used part of the word processor to disk; the spreadsheet is loaded into the freed RAM; if that part is needed again, it is copied back and another little-used part is moved out (S17).
+> 6. Magnetic: hard disk, tape, floppy disk. Optical: CD, DVD, HD-DVD, Blu-ray. Flash: memory cards, USB flash drives, SSDs (S20–S22).
+> 7. Sender and receiver, channel, protocol, device driver (S23). The data bus is the path between the microprocessor, RAM and peripherals (S24).
+> 8. Malware is harmful software running on your computer (viruses, spyware, adware); phishing tricks a person into giving away information. Defences: antivirus software and a firewall (S28).
+> 9. System software runs the computer itself (operating system, utilities, programming languages); application software does a user's task (documents, spreadsheets, databases) (S29–S30).
 
 ## References
 
-- Lecture slides: `CS160_Week1.pdf` (slides 1–32), CS160 Introduction to Computer Science (private course material, not published).
-- Course syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan & §7 Resources (private).
-- Textbooks listed in syllabus §7 and slide 6: Stephen Prata, *C++ Primer Plus* (SAMS); Walter Savitch, *Absolute C++* (Addison-Wesley); Bjarne Stroustrup, *The C++ Programming Language*. (Note: figures 1–27 on the slides originate from an introductory computer-concepts textbook; observation, not cited on the slides.)
+- Lecture slides: `CS160_Week1.pdf` (*Week 1: Introduction*, slides 1–32), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan and §7 textbooks.
+- Textbooks listed on slide 6: Stephen Prata, *C++ Primer Plus* (SAMS); Walter Savitch, *Absolute C++* (Addison-Wesley); Bjarne Stroustrup, *The C++ Programming Language*.
 
-Course: [[Courses/CS160/index|CS160]]
+Next: [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] · Course: [[Courses/CS160/index|CS160]]

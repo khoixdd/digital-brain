@@ -12,122 +12,124 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, Chapters 2–3; Walter Savitch, Absolute C++, 6th ed., Chapters 1–2"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "799e429a64c6"
+source_revision: "8c498ac112c4"
 tags: [cs160, cpp, basics, lecture]
 publish: true
 ---
 
 > [!info] Cách đọc ghi chú này
-> **Nguồn.** Slide bài giảng `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*). Ký hiệu **(S12)** chỉ slide 12.
-> **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code chạy được không có trên slide.
-> **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
-> **Kiến thức cần có.** [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]]: giải quyết vấn đề, thuật toán, biểu diễn nhị phân và mã hóa số nguyên/ký tự trong bộ nhớ.
+> - **Nguồn.** Slide bài giảng `CS160_Week2.pdf`. **(S12)** nghĩa là "slide 12".
+> - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối **Bổ sung (Supplementary)** là phần hỗ trợ không có trên slide. Các khối **Tìm hiểu thêm (Going further)** là tùy chọn.
+> - **Mọi chương trình ở đây đều đã được biên dịch và chạy** bằng `g++ -std=c++17` trên Linux 64-bit; kết quả in ra là kết quả thật.
+> - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-## Tổng quan
+## Vì sao bài này quan trọng
 
-Bài giảng này tương ứng với phần lập trình bằng C++ của Chủ đề 1 trong đề cương môn học (§5, suy luận từ tên slide *Week 2a: C++ Overview & Basic*). Chuyển từ các khái niệm lập trình tổng quát và biểu diễn dữ liệu nhị phân ở Bài 1.2 sang mã nguồn C++ cụ thể, bài giảng gồm ba phần nêu trong mục lục **(S1–S2)**:
+Ở [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]], bạn đã đọc một chương trình hoàn chỉnh đổi inch sang milimét. Bài này giải thích **từng phần của nó**: một chương trình C++ được tổ chức thế nào, biến và kiểu dữ liệu là gì, nhập xuất hoạt động ra sao, và C++ tính toán biểu thức theo thứ tự nào. Học xong bài này, bạn tự viết được các chương trình nhỏ.
 
-1. **Tổng quan C/C++** — nguồn gốc lịch sử, cấu trúc chương trình, câu lệnh (statement), chú thích (comment), thư viện chuẩn và chỉ thị tiền xử lý (preprocessor directive).
-2. **Cơ bản về C++** — khai báo/định nghĩa biến (variable), các kiểu dữ liệu nguyên thủy cùng kích thước byte và miền giá trị, quy tắc đặt tên định danh (identifier), phép gán, biểu thức (expression), toán tử (operator) và thứ tự ưu tiên.
-3. **Nhập và xuất** — xuất ra luồng chuẩn với `std::cout` và nhập từ luồng chuẩn với `std::cin`, kết thúc bằng hai bài tập lập trình ứng dụng.
+Bài giảng gồm ba phần:
 
-**Mục tiêu học tập.** Sau bài này, bạn có thể:
+1. C và C++ ra đời thế nào, và một chương trình được tổ chức ra sao (S3–S11);
+2. biến, kiểu dữ liệu và cách đặt tên (S12–S15);
+3. nhập, xuất, biểu thức và toán tử (S16–S24).
 
-- giải thích mối liên hệ giữa C và C++ và mô tả các thành phần của một chương trình C++ cơ bản;
-- phân biệt câu lệnh, khối lệnh (block), câu lệnh ghép (compound statement), chỉ thị tiền xử lý và chú thích;
-- lựa chọn kiểu dữ liệu nguyên thủy phù hợp trong C++ (`short`, `int`, `long long`, `unsigned`, `float`, `double`, `char`, `bool`) dựa trên kích thước bộ nhớ và miền giá trị, đồng thời đặt tên biến hợp lệ và có ý nghĩa;
-- thực hiện nhập/xuất chuẩn cơ bản bằng `std::cin >>` và `std::cout <<`;
-- xây dựng biểu thức C++ dùng các toán tử số học, so sánh, logic, thao tác bit (bitwise), tăng/giảm, điều kiện ba ngôi (ternary) và phép gán theo đúng thứ tự ưu tiên;
-- thiết kế và lần vết các chương trình C++ tuần tự đơn giản để đổi đơn vị, tính khoảng thời gian và tính tiền trả góp khoản vay.
+**Trước khi bắt đầu:** [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]], đặc biệt là chương trình đổi inch sang milimét.
 
-## 1. Tổng quan về C và C++
+## 1. C, C++ và hình dạng của một chương trình
 
-### 1.1 Lịch sử và chuẩn hóa
+### 1.1 Một chút lịch sử
 
-Slide giới thiệu song song hai ngôn ngữ C và C++ **(S3)**:
+- **C** (1972) do Dennis Ritchie và Brian Kernighan tạo ra. Nó đơn giản và gọn nhẹ, chạy nhanh, và cho truy cập bộ nhớ ở mức thấp; nó được dùng để viết hệ điều hành UNIX. Các chuẩn của nó đi từ C89 tới C23 (S3).
+- **C++** (1983) do Bjarne Stroustrup tạo ra. Nó bổ sung **lập trình hướng đối tượng** vào C và gần như tương thích với C. Các chuẩn của nó đi từ C++98 tới C++23 (S3).
 
-- **C (1972)** — do **Dennis Ritchie** và **Brian Kernighan** phát triển; thiết kế đơn giản và tối giản, truy cập bộ nhớ mức thấp nhanh; ban đầu dùng để viết hệ điều hành **UNIX**; chuẩn hóa từ **C89** đến **C23**.
-- **C++ (1983)** — do **Bjarne Stroustrup** tạo ra; bổ sung **lập trình hướng đối tượng (object-oriented programming)** trên nền C trong khi vẫn **tương thích phần lớn với C**; chuẩn hóa từ **C++98** đến **C++23**.
+### 1.2 Một chương trình được tổ chức thế nào
 
-> [!note] Bổ sung (Supplementary) — tính tương thích với C và các chuẩn hiện đại
-> Vì C++ kế thừa cú pháp, các kiểu nguyên thủy và cấu trúc điều khiển của C, nhiều cách viết hợp lệ của C (như chú thích `/* ... */` và các hàm toán học của C) xuất hiện xuyên suốt các chương trình C++ nhập môn. Tuy nhiên, C++ là một ngôn ngữ riêng với kiểm tra kiểu chặt hơn, có kiểu `bool` tích hợp sẵn, không gian tên (`std::`) và nhập/xuất theo luồng (`<iostream>`).
-
-### 1.2 Cấu trúc chương trình, câu lệnh và chú thích
-
-**Cấu trúc chương trình (S4).** Một tệp mã nguồn C++ nhiều thành phần thường được tổ chức gồm khai báo thư viện đầu tệp, khai báo biến toàn cục/nguyên mẫu hàm, hàm `main()` và phần cài đặt các hàm phụ trợ:
-
-| Mã nguồn | Mô tả |
-| --- | --- |
-| `#include <iostream>`<br>`#include <math>` | Thêm các thư viện vào chương trình |
-| `int inches, mm;`<br>`void calculateSum();` | Biến toàn cục (global variable)<br>Khai báo / nguyên mẫu hàm (function prototype) |
-| `int main() { ... }` | Chương trình chính |
-| `void calculateSum() { ... }` | Cài đặt hàm (function implementation) |
-
-> [!note] Bổ sung (Supplementary) — tên tệp tiêu đề và `return 0;` trong `main()`
-> Slide 4 viết `#include <math>` để minh họa việc nạp thư viện toán học; trong C++ chuẩn, tên header toán học là `<cmath>` (hoặc header tương thích C `<math.h>`). Ngoài ra, tuy `int main() { }` hợp lệ trong C++ vì khi chạy tới dấu ngoặc nhọn đóng của `main` chương trình ngầm trả về `0`, việc viết tường minh `return 0;` là thói quen tốt để báo kết thúc thành công cho hệ điều hành.
-
-**Câu lệnh và khối lệnh (S5).**
-
-- Một **câu lệnh (statement)** là một lệnh đơn để thực hiện một tác vụ và kết thúc bằng dấu chấm phẩy `;`.
-- Trình biên dịch bỏ qua khoảng trắng thừa và các dòng trống.
-- Một **khối lệnh (block of statements)** là dãy các câu lệnh liên quan được đặt trong cặp dấu ngoặc nhọn `{` và `}`.
-- Một **câu lệnh ghép (compound statement)** chứa các câu lệnh hoặc khối lệnh lồng bên trong; bản thân `main()` là một câu lệnh ghép.
-
-**Chú thích (Comment) (S6).** Chú thích là phần giải thích hoặc ghi chú đặt ở bất kỳ đâu trong chương trình; trình biên dịch bỏ qua hoàn toàn chú thích:
-
-- **Chú thích kiểu C:** đặt trong cặp `/* ... */`.
-- **Chú thích kiểu C++:** hỗ trợ `/* ... */` và chú thích một dòng bắt đầu bằng `//`.
+Một tệp mã nguồn C++ thường được sắp xếp như sau (S4):
 
 ```cpp
-// =========================================
-//   CS160 Programming Assignment #0
-//   Purpose of this program is to convert
-//   inches entered in by the user into
-//   millimeters and display the results
-// =========================================
+#include <iostream>        // adding libraries to the program
+#include <cmath>
+int inches, mm;            // global variables
+void calculateSum();       // function declaration (prototype)
+int main()                 // the main program
+{
+}
+void calculateSum()        // function implementation
+{
+}
 ```
 
-### 1.3 Thư viện chuẩn và các hàm toán học của C
+(Slide viết `#include <math>`; tên thật của thư viện toán trong C++ là `<cmath>`.) Các hàm như `calculateSum` sẽ học ở Bài 4; tạm thời, mọi thứ đều nằm trong `main`.
 
-Bài giảng nhấn mạnh nguyên tắc **KISS** (*Keep It Simple and Stupid*) và việc tái sử dụng thư viện chuẩn qua `#include <library name>` **(S7)**. Slide 7 đối chiếu các thư viện C kinh điển với các thư viện C++ hiện đại:
+**Câu lệnh (statement)** (S5):
 
-| Thư viện C | Tiện ích | Thư viện C++ |
+- một **câu lệnh** là một lệnh đơn làm một việc, và nó **kết thúc bằng dấu chấm phẩy `;`**;
+- trình biên dịch **bỏ qua khoảng trắng và dòng trống**, nên bạn có thể trình bày code cho dễ đọc;
+- một **khối (block)** là một dãy câu lệnh liên quan, đặt trong cặp ngoặc nhọn `{ }`;
+- một **câu lệnh ghép (compound statement)** chứa các câu lệnh hay khối lồng bên trong; `main()` là một ví dụ.
+
+**Chú thích (comment)** là lời giải thích đặt ở bất kỳ đâu trong chương trình, và trình biên dịch bỏ qua chúng. Kiểu của C là `/* … */`; C++ còn cho phép `//`, biến phần còn lại của dòng thành chú thích (S6, S11).
+
+### 1.3 Thư viện
+
+Hãy theo **nguyên tắc KISS**, "Keep It Simple and Stupid" (cứ giữ mọi thứ đơn giản): đừng viết lại những gì đã có; hãy dùng **thư viện (library)** bằng `#include <tên thư viện>` (S7).
+
+| Mục đích | Thư viện C | Thư viện C++ |
 | --- | --- | --- |
-| `<stdio.h>` | Luồng nhập và xuất (input/output streams). | `<iostream>`, `<fstream>` |
-| `<math.h>` | Tính toán và hàm toán học. | — |
-| `<string.h>` | Thao tác chuỗi ký tự. | `<string>`, `<algorithm>` |
-| `<stdlib.h>` | Quản lý bộ nhớ, số ngẫu nhiên. | `<vector>`, `<memory>` |
-| `<time.h>` | Thao tác thời gian. | `<chrono>` |
-| `<ctype.h>` | Kiểm tra và chuyển đổi ký tự. | — |
-| `<float.h>` | Số thực dấu phẩy động. | `<limits>` |
-| `<stdbool.h>` | Kiểu logic Boolean. | — |
+| nhập và xuất | `<stdio.h>` | `<iostream>`, `<fstream>` |
+| toán học | `<math.h>` | (`<cmath>`) |
+| chuỗi | `<string.h>` | `<string>`, `<algorithm>` |
+| bộ nhớ, số ngẫu nhiên | `<stdlib.h>` | `<vector>`, `<memory>` |
+| thời gian | `<time.h>` | `<chrono>` |
+| kiểm tra ký tự | `<ctype.h>` | |
+| giới hạn số thực | `<float.h>` | `<limits>` |
 
-> [!note] Bổ sung (Supplementary) — tương ứng bên C++ cho các ô trống ở Slide 7
-> Ở các ô để trống cột C++ trên Slide 7, C++ cung cấp `<cmath>` cho `<math.h>` và `<cctype>` cho `<ctype.h>` (đặt các hàm C trong namespace `std`), còn `bool` là từ khóa có sẵn trong C++ nên không cần thư viện tương đương `<stdbool.h>`.
+(S7; `<cmath>` được thêm vào cho đầy đủ: đó là tên C++ của `<math.h>`.)
 
-**Thư viện toán học từ ngôn ngữ C (S8).** Slide 8 liệt kê các hàm toán học thông dụng cùng ví dụ sử dụng:
+**Thư viện toán** của C cung cấp, chẳng hạn (S8):
 
-| Hàm | Mô tả | Ví dụ |
+| Hàm | Làm gì | Ví dụ |
 | --- | --- | --- |
-| `sin`, `cos`, `tan`, `atan` | Lượng giác | `float x = sin(30 * 3.14 / 180);` |
-| `log`, `log10`, `exp` | Logarit / hàm mũ | `float y = log(exp(5.0));` |
-| `sqrt`, `cbrt` | Căn bậc hai / bậc ba | `float z = sqrt(2.0);` |
-| `pow` | Lũy thừa | `float a = pow(2.0, 5);` |
-| `floor`, `ceil`, `round` | Làm tròn | `float b = ceil(2.4);` |
-| `abs`, `fabs` | Giá trị tuyệt đối | `float c = fabs(a);` |
+| `sin`, `cos`, `tan`, `atan` | lượng giác (góc tính bằng radian) | `float x = sin(30 * 3.14 / 180);` |
+| `log`, `log10`, `exp` | logarit và hàm mũ | `float y = log(exp(5.0));` |
+| `sqrt`, `cbrt` | căn bậc hai, căn bậc ba | `float z = sqrt(2.0);` |
+| `pow` | lũy thừa | `float a = pow(2.0, 5);` |
+| `floor`, `ceil`, `round` | làm tròn xuống, lên, gần nhất | `float b = ceil(2.4);` |
+| `abs`, `fabs` | giá trị tuyệt đối | `float c = fabs(a);` |
 
-> [!note] Bổ sung (Supplementary) — chi tiết về thư viện toán học
-> - Các hàm lượng giác nhận góc theo đơn vị **radian**, vì thế Slide 8 đổi $30^\circ$ qua `30 * 3.14 / 180`.
-> - `log` tính **logarit tự nhiên** ($\ln$), còn `log10` tính $\log_{10}$; do đó `log(exp(5.0))` cho kết quả `5.0`.
-> - Trong `<cmath>`, `std::abs` được nạp chồng (overload) cho cả số nguyên và số thực dấu phẩy động, trong khi ở `<math.h>` của C thì `abs` dành cho `int` còn `fabs` dành cho số thực dấu phẩy động.
+> [!example] Bổ sung — Chạy thử các ví dụ trên slide
+> ```cpp
+> #include <cmath>
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     float x = sin(30 * 3.14 / 180);   // sine of 30 degrees (3.14 approximates pi)
+>     float y = log(exp(5.0));          // log undoes exp
+>     float z = sqrt(2.0);
+>     float a = pow(2.0, 5);            // 2 to the power 5
+>     float b = ceil(2.4);              // round up
+>     float c = fabs(-a);               // absolute value
+>     cout << x << ' ' << y << ' ' << z << ' ' << a << ' ' << b << ' ' << c << '\n';
+>     return 0;
+> }
+> ```
+>
+> Kết quả:
+>
+> ```text
+> 0.49977 5 1.41421 32 3 32
+> ```
+>
+> `sin` nhận góc tính bằng radian, nên 30° được đổi bằng `30 * 3.14 / 180`. Vì 3.14 chỉ gần bằng π, kết quả là 0.49977 chứ không đúng 0.5.
 
-### 1.4 Chương trình C++ tối giản, chỉ thị tiền xử lý và chú thích
+### 1.4 Chương trình nhỏ nhất, từng dòng một
 
-Slide 9 trình bày bộ khung tối giản của một chương trình C++ **(S9)**:
+Dạng cơ bản của một chương trình C++ (S9):
 
 ```cpp
 #include <iostream>
@@ -138,35 +140,14 @@ int main()
 }
 ```
 
-**Chỉ thị tiền xử lý (Preprocessor directive) (S10).** Dòng `#include <iostream>` là một **chỉ thị tiền xử lý**. Trước khi quá trình biên dịch thực sự bắt đầu, `#include` sao chép nội dung của tệp tiêu đề được chỉ định (`iostream`) sao cho chương trình hoạt động như thể tệp đó được gõ ngay ở đầu tệp nguồn. Việc nạp `<iostream>` cho phép chương trình nhận dữ liệu từ bàn phím (**standard in**) và xuất dữ liệu ra màn hình (**standard out**).
+- `#include <iostream>` là một **chỉ thị tiền xử lý (preprocessor directive)**. `#include` chép nội dung của một tệp khác (ở đây là `iostream`) vào chương trình của bạn, như thể bạn đã gõ nó ở đầu tệp. `iostream` cho phép chương trình đọc từ bàn phím (**standard in**, nhập chuẩn) và ghi ra màn hình (**standard out**, xuất chuẩn) (S10).
+- Các dòng `//` là **chú thích**: từ `//` tới hết dòng là phần ghi chú (S11).
 
-> [!note] Bổ sung (Supplementary) — vị trí của tiền xử lý trong quy trình dịch chương trình
-> Chỉ thị tiền xử lý bắt đầu bằng `#` và không kết thúc bằng dấu `;`. Quy trình tạo tệp thực thi diễn ra qua các bước logic sau trước khi chạy:
->
-> ```mermaid
-> flowchart LR
->     A["Source (.cpp) + Headers"] --> B["Preprocessor (#include)"]
->     B --> C["Compiler (syntax & type checks)"]
->     C --> D["Object code (.o)"]
->     D --> E["Linker (standard libraries)"]
->     E --> F["Executable program"]
-> ```
+## 2. Biến và kiểu dữ liệu
 
-**Chú thích một dòng và chú thích khối (S11).** Quay lại bộ khung ở Slide 9:
+### 2.1 Biến là gì
 
-- Các dòng bắt đầu bằng `//` là **chú thích trên dòng (in-line comment)**: ngay khi gặp `//`, phần còn lại của dòng đó được xem là tài liệu mô tả.
-- Dạng chú thích nhiều dòng (khối) đặt trong `/* ... */`:
-
-```cpp
-/* CS160 programming week 2
-   Showing how to program in C++ */
-```
-
-## 2. Biến, kiểu dữ liệu và quy tắc đặt tên
-
-### 2.1 Khai báo và định nghĩa biến
-
-Slide 12 đưa ra ví dụ định nghĩa biến và bốn câu hỏi định hướng, rồi Slide 13 bắt đầu trả lời **(S12–S13)**:
+Chương trình đổi đơn vị ở Bài 1.2 bắt đầu bằng (S12):
 
 ```cpp
 //Define variables
@@ -174,403 +155,384 @@ float inches, //to save # inches
       mm;     //to save the result
 ```
 
-- **Biến (variable) là gì?** Biến **cấp phát bộ nhớ để lưu trữ dữ liệu** **(S13)**.
-- **Biến được định nghĩa như thế nào?** Theo cú pháp `data_type variable_name;` **(S13)** (nhiều biến cùng kiểu có thể ngăn cách bởi dấu phẩy như `float inches, mm;`).
-- **Kiểu dữ liệu (data type) là gì và vì sao nó quan trọng?** **(S12–S13)**
-- **Ta có thể dùng những tên biến như thế nào?** **(S12–S13)**
+**Biến (variable)** là một vùng nhớ có tên dùng để **lưu dữ liệu** (S13). Bạn khai báo biến bằng (S12–S13):
 
-> [!note] Bổ sung (Supplementary) — trả lời "Kiểu dữ liệu là gì và vì sao nó quan trọng?"
-> Nhớ lại từ Bài 1.2 rằng bộ nhớ chỉ chứa các dãy bit thô. Một **kiểu dữ liệu** cho trình biên dịch biết ba điều:
-> 1. **Số byte** bộ nhớ cần cấp phát cho biến (ví dụ 4 byte cho `int` so với 8 byte cho `double`).
-> 2. **Cách diễn giải các bit đó** (số nguyên bù 2, số thực dấu phẩy động IEEE 754, ký tự ASCII, hay giá trị logic Boolean).
-> 3. **Những phép toán nào được phép** thực hiện trên biến (chẳng hạn `%` chỉ dùng cho số nguyên, không dùng cho `float` hay `double`).
+```text
+data_type variable_name;
+```
+
+**Kiểu dữ liệu (data type)** cho biết biến chứa loại giá trị gì, từ đó quyết định nó cần **bao nhiêu bộ nhớ** và **những phép toán nào** có nghĩa.
+
+> [!note] Bổ sung — Một hình ảnh so sánh
+> Biến là một chiếc hộp có dán nhãn. Nhãn là **tên** của nó; hình dạng và kích cỡ hộp là **kiểu** của nó (hộp nhỏ cho một ký tự, hộp lớn hơn cho một số thực); thứ bên trong là **giá trị** của nó. Phép gán thay thứ đang có trong hộp.
 
 ### 2.2 Các kiểu dữ liệu cơ bản
 
-Slide 14 tổng kết các kiểu dữ liệu cơ bản trong C++, kích thước điển hình và miền giá trị của chúng **(S14)**:
-
-| Kiểu dữ liệu | Mô tả | Kích thước | Miền giá trị |
+| Kiểu dữ liệu | Chứa | Kích thước | Phạm vi |
 | --- | --- | --- | --- |
-| `int`, `long`<br>`unsigned int` | Số nguyên<br>(kích thước thường) | 4 bytes | `-2147483648.. 2147483647`<br>`0.. 4,294,967,295` |
-| `long long`<br>`unsigned long long` | Số nguyên<br>(kích thước lớn) | 8 bytes | `–9,223,372,036,854,775,808.. 9,223,372,036,854,775,807`<br>`0..18,446,744,073,709,551,615` |
-| `short`<br>`unsigned short` | Số nguyên<br>(kích thước nhỏ) | 2 bytes | `-32768..32767` |
-| `float` | Số thực<br>(độ chính xác đơn) | 4 bytes | $\pm 3.4 \times 10^{38}$ (7 chữ số) |
-| `double` | Số thực<br>(độ chính xác kép) | 8 bytes | $\pm 1.7 \times 10^{308}$ (15 chữ số) |
-| `char` | Ký tự | 1 byte | `-128..127` |
-| `bool` (C++) | Logic | 1 byte | `true`, `false` |
+| `int`, `long` | số nguyên (cỡ thường) | 4 byte | −2,147,483,648 … 2,147,483,647 |
+| `unsigned int` | | | 0 … 4,294,967,295 |
+| `long long` | số nguyên (cỡ lớn) | 8 byte | −9,223,372,036,854,775,808 … 9,223,372,036,854,775,807 |
+| `unsigned long long` | | | 0 … 18,446,744,073,709,551,615 |
+| `short`, `unsigned short` | số nguyên (cỡ nhỏ) | 2 byte | −32,768 … 32,767 |
+| `float` | số thực, độ chính xác đơn | 4 byte | khoảng $3.4 \times 10^{\pm 38}$, 7 chữ số |
+| `double` | số thực, độ chính xác kép | 8 byte | khoảng $1.7 \times 10^{\pm 308}$, 15 chữ số |
+| `char` | một ký tự | 1 byte | −128 … 127 |
+| `bool` (C++) | logic | 1 byte | `true`, `false` |
 
-> [!note] Bổ sung (Supplementary) — công thức miền giá trị chính xác, `unsigned short` và lưu ý nền tảng
-> - **Công thức miền số nguyên.** Với số nguyên có dấu biểu diễn bằng bù 2 dài $n$ bit ($n = 8 \times \text{bytes}$), miền giá trị là $[-2^{n-1},\; 2^{n-1} - 1]$; với số nguyên không dấu $n$ bit, miền là $[0,\; 2^n - 1]$. Do đó `unsigned short` (2 byte = 16 bit) có miền `0..65535` (ô `short` / `unsigned short` trên Slide 14 chưa ghi dòng này).
-> - **Ký hiệu số thực trên Slide 14.** Slide 14 in `3.4E +- 10^38` và `1.7E +- 10^308`; về mặt toán học đây là $\pm 3.4 \times 10^{38}$ và $\pm 1.7 \times 10^{308}$ (độ chính xác tương ứng khoảng 7 và 15 chữ số thập phân có nghĩa).
-> - **Kích thước phụ thuộc nền tảng.** Chuẩn C++ chỉ đảm bảo độ rộng tối thiểu (`short` $\ge 16$ bit, `int` $\ge 16$ bit, `long` $\ge 32$ bit, `long long` $\ge 64$ bit) chứ không cố định tuyệt đối. Trên Windows 64-bit (LLP64) `long` dài 4 byte, còn trên Linux/macOS 64-bit (LP64) `long` dài 8 byte; toán tử `sizeof(T)` trả về kích thước byte chính xác trên trình biên dịch bạn đang dùng.
-> - **Tràn số có dấu và không dấu.** Vượt quá `unsigned int` sẽ quay vòng modulo $2^{32}$ trong C++, còn tràn số nguyên có dấu (`int` vượt quá `2147483647`) là **hành vi không xác định (undefined behavior)** trong C++.
+(S14)
 
-### 2.3 Quy tắc đặt tên biến
+> [!note] Bổ sung — Các cột này nghĩa là gì
+> - Các kiểu **unsigned** (không dấu) không thể âm, nên cùng số byte đó đếm được cao gấp đôi.
+> - **Độ chính xác** ("7 chữ số", "15 chữ số") là số chữ số có nghĩa mà một số thực giữ được. Hãy dùng `double` trừ khi có lý do khác.
+> - Một `char` lưu ký tự bằng con số của nó, tức mã ASCII ở Bài 1.1.
 
-Slide 15 liệt kê các quy tắc và khuyến nghị khi đặt tên định danh **(S15)**:
+> [!example]- Tìm hiểu thêm — Kích thước phụ thuộc vào máy
+> Chuẩn C++ chỉ quy định kích thước **tối thiểu**. Trên máy kiểm tra Linux 64-bit của trang này, `long` là 8 byte chứ không phải 4 như trên slide (trên Windows 64-bit thì là 4). Kiểm tra bằng `sizeof`:
+>
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     cout << "short:     " << sizeof(short) << " bytes\n";
+>     cout << "int:       " << sizeof(int) << " bytes\n";
+>     cout << "long:      " << sizeof(long) << " bytes\n";
+>     cout << "long long: " << sizeof(long long) << " bytes\n";
+>     cout << "float:     " << sizeof(float) << " bytes\n";
+>     cout << "double:    " << sizeof(double) << " bytes\n";
+>     cout << "char:      " << sizeof(char) << " byte\n";
+>     cout << "bool:      " << sizeof(bool) << " byte\n";
+>     return 0;
+> }
+> ```
+>
+> Kết quả trên Linux 64-bit:
+>
+> ```text
+> short:     2 bytes
+> int:       4 bytes
+> long:      8 bytes
+> long long: 8 bytes
+> float:     4 bytes
+> double:    8 bytes
+> char:      1 byte
+> bool:      1 byte
+> ```
 
-- **Ký tự được phép:** chữ hoa `A–Z`, chữ thường `a–z`, chữ số `0–9` và dấu gạch dưới `_`.
-- **Ký tự đầu tiên:** phải bắt đầu bằng chữ cái (hoặc dấu gạch dưới, như `_letter_123` trên slide); **ký tự đầu tiên không được là chữ số**.
-- **Tránh từ khóa của ngôn ngữ:**
-  - Từ C: `int`, `float`, `char`, `void`, `if`, `else`, `while`, `do`, `return`, ...
-  - Từ C++: `bool`, `true`, `false`, `new`, `delete`, `class`, ...
-- **Nên đặt tên có ý nghĩa:** chọn tên mô tả rõ vai trò thay vì một chữ cái đơn lẻ.
+### 2.3 Đặt tên biến
 
-Các ví dụ từ Slide 15 **(S15)**:
+Quy tắc đặt tên (S15):
+
+- chỉ dùng chữ cái `A–Z`, `a–z`, chữ số `0–9` và dấu gạch dưới `_`;
+- **ký tự đầu tiên không được là chữ số**;
+- không dùng **từ khóa (keyword)**, những từ đã có nghĩa trong ngôn ngữ: từ C là `int`, `float`, `char`, `void`, `if`, `else`, `while`, `do`, `return`, …; từ C++ là `bool`, `true`, `false`, `new`, `delete`, `class`, …;
+- tên **nên có ý nghĩa**.
 
 ```cpp
-int a, b;                    // Valid, not meaningful
-float inches, milimeters;    // Valid, meaningful
-char _letter_123;            // Valid, meaningful
-int 123num, new;             // Invalid
+int a, b;                 // Valid, not meaningful
+float inches, milimeters; // Valid, meaningful
+char _letter_123;         // Valid, meaningful
+int 123num, new;          // Invalid
 ```
 
-> [!note] Bổ sung (Supplementary) — phân biệt hoa/thường và dấu gạch dưới ở đầu
-> - Định danh trong C++ **phân biệt chữ hoa và chữ thường (case-sensitive)**: `inches`, `Inches` và `INCHES` là ba tên khác nhau.
-> - Dù tên bắt đầu bằng `_` (như `_letter_123`) hợp lệ về mặt cú pháp, chuẩn C++ dành riêng các định danh bắt đầu bằng `__` hoặc `_` theo sau là chữ hoa (ví dụ `_Value`) cho trình biên dịch và thư viện chuẩn. Bắt đầu tên biến thông thường bằng chữ cái thường giúp tránh đụng độ ngoài ý muốn.
+(S15) `123num` bắt đầu bằng chữ số còn `new` là từ khóa. Tên cũng **phân biệt chữ hoa chữ thường**: `Total` và `total` là hai biến khác nhau.
 
-## 3. Nhập và xuất cơ bản
+> [!question]- Tự kiểm tra
+> Tên nào hợp lệ: `total_price`, `2ndPlace`, `while`, `_count`, `my-score`?
+>
+> **Đáp án.** `total_price` và `_count` hợp lệ. `2ndPlace` bắt đầu bằng chữ số, `while` là từ khóa, và `my-score` chứa dấu `-`, không được phép.
 
-### 3.1 Hiển thị đầu ra với `std::cout`
+## 3. Nhập, xuất và tính toán
 
-Slide 16 giới thiệu xuất chuẩn **(S16)**:
+### 3.1 Xuất bằng `cout`
 
 ```cpp
 std::cout << "Message" << endl;
 ```
 
-- `cout` đọc là **"see out"**.
-- `<<` là **toán tử chèn (insertion operator)**.
-- Hãy hình dung `<<` như một mũi tên chỉ về phía đích: thông điệp bên phải được gửi tới **thiết bị xuất** ở bên trái:
+`cout` đọc là "see-out". `<<` là **toán tử chèn (insertion operator)**. Hãy coi `<<` như một **mũi tên**: thông điệp được gửi **về phía thiết bị xuất**, tức màn hình (S16). Chữ trong dấu nháy kép được in ra y nguyên.
 
-```text
-output_device  <---  message in double quotes
-```
-
-> [!note] Bổ sung (Supplementary) — biên dịch `endl` và so sánh `std::endl` với `'\n'`
-> Trong đoạn code trên Slide 16, `endl` cần tiền tố `std::` (`std::endl`) trừ khi đã khai báo `using namespace std;` hoặc `using std::endl;`. Cả `std::endl` lẫn `'\n'` đều xuống dòng mới, nhưng `std::endl` còn **đẩy (flush)** bộ đệm xuất ngay lập tức; trong vòng lặp in hàng nghìn dòng, dùng `'\n'` nhanh hơn rõ rệt.
-
-### 3.2 Nhận đầu vào với `std::cin`
-
-Slide 17 giới thiệu nhập chuẩn **(S17)**:
+### 3.2 Nhập bằng `cin`
 
 ```cpp
-std::cin >> inches;    //read the # inches
+std::cin >> inches;   //read the # inches
 ```
 
-- `cin` đọc là **"see in"**.
-- `>>` là **toán tử trích xuất (extraction operator)**.
-- Hãy hình dung `>>` như một mũi tên cho thấy dữ liệu đi từ **thiết bị nhập** ở bên trái vào **biến trong bộ nhớ** ở bên phải:
+`cin` đọc là "see-in". `>>` là **toán tử trích (extraction operator)**. Lại coi nó như một mũi tên: dữ liệu **đến từ thiết bị nhập** (bàn phím) và **được lưu vào vùng nhớ của biến** (S17).
 
-```text
-input_device  --->  variable_name
-```
+> [!tip] Bổ sung — Cách nhớ hai mũi tên
+> Mũi tên chỉ hướng dữ liệu chảy: `cout << x` đưa `x` **ra** màn hình; `cin >> x` lấy một giá trị **vào** và đặt nó vào `x`.
 
-> [!example] Bổ sung (Supplementary) — chương trình hoàn chỉnh đổi inch sang milimet
-> Kết hợp phần chú thích (S6), bộ khung chương trình (S9), khai báo biến (S12), xuất (S16), nhập (S17) và phép gán (S18) ta có một chương trình C++ hoàn chỉnh biên dịch được. Khi thay lệnh nhập tương tác `std::cin >> inches;` bằng giá trị thử cố định `10.0` (hoặc nhập `10` từ đầu vào chuẩn), chương trình in `10 in = 254 mm`:
->
-> ```cpp
-> #include <iostream>
->
-> int main() {
->     double inches = 10.0; // For interactive input: std::cin >> inches;
->     double mm = 25.4 * inches;
->     std::cout << inches << " in = " << mm << " mm" << std::endl;
->     return 0;
-> }
-> ```
-
-## 4. Phép gán, biểu thức và toán tử
-
-### 4.1 Phép gán
-
-Slide 18 minh họa câu lệnh gán **(S18)**:
+### 3.3 Phép gán
 
 ```cpp
 //Step #3 Convert inches to millimeters
 mm = 25.4 * inches;
 ```
 
-- **Phép nhân bắt buộc phải có dấu sao `*`** — khác với toán học, không thể bỏ qua dấu nhân (`3x` phải viết là `3 * x` trong C++).
-- **`=` là toán tử gán (assignment operator)** (không phải dấu bằng so sánh trong toán học): nó tính giá trị của biểu thức bên phải rồi lưu kết quả vào vùng nhớ của biến bên trái.
+(S18)
 
-### 4.2 Biểu thức
+- Phép nhân **cần dấu sao** `*`. Trong toán bạn viết $3x$; trong C++ bạn phải viết `3 * x`.
+- `=` là **phép gán (assignment)**: nó lấy giá trị ở **bên phải** và lưu vào biến ở **bên trái**. Nó không phải "bằng" như trong toán: `x = x + 1` hoàn toàn hợp lý trong C++ (cộng thêm một vào `x`).
 
-Một **biểu thức (expression)** là một dãy hữu hạn các **toán tử (operator)** và **toán hạng (operand)**, ví dụ `a * (b - d) / (c + e)` **(S19)**:
+### 3.4 Biểu thức
 
-- **Toán hạng:** biến hoặc hằng số.
-- **Số ngôi của toán tử:**
-  - **Một ngôi (Unary):** `<operator> a` $\to$ `!a`, `~b`, `++c`.
-  - **Hai ngôi (Binary):** `a <operator> b` $\to$ `a + b`, `x >= y`.
-  - **Điều kiện ba ngôi (Ternary):** `<condition> ? <true value> : <false value>`.
-- Mọi biểu thức đều tính ra một giá trị kết quả ("residue value") **(S19)**.
+**Biểu thức (expression)** là một dãy hữu hạn các **toán tử (operator)** và **toán hạng (operand)**, ví dụ `a * (b - d) / (c + e)` (S19).
 
-### 4.3 Các phép toán cơ bản
+- **Toán hạng** là một biến hoặc một hằng.
+- **Toán tử** có thể là **một ngôi (unary)** (một toán hạng: `!a`, `~b`, `++c`), **hai ngôi (binary)** (hai toán hạng: `a + b`, `x >= y`) hoặc **ba ngôi (ternary)** (ba phần: `điều_kiện ? giá_trị_nếu_đúng : giá_trị_nếu_sai`).
+- Mọi biểu thức đều cho ra một **giá trị kết quả** (S19).
 
-Các slide 20–21 phân nhóm những toán tử cốt lõi của C++ **(S20–S21)**:
+### 3.5 Các toán tử cơ bản
 
-- **Số học (Arithmetic) (S20):** `+`, `-`, `*`, `/`, `%`.
-  - Phép chia `/` phụ thuộc vào kiểu của toán hạng: chia nguyên cắt bỏ phần thập phân khi cả hai toán hạng đều là số nguyên, còn chia số thực giữ lại phần thập phân nếu ít nhất một toán hạng là số thực dấu phẩy động.
-  - Phép chia lấy dư `%` (modulo) chỉ áp dụng **cho số nguyên**.
-- **So sánh (Comparisons) (S20):** `>`, `<`, `>=`, `<=`, `==`, `!=`.
-- **Logic (S20):** `!` (phủ định — not), `&&` (và — and), `||` (hoặc — or).
-- **Thao tác bit (Bitwise) (S21):** `&` (and), `|` (or), `^` (xor), `~` (đảo bit — complement), `<<` (dịch trái — left shift), `>>` (dịch phải — right shift).
-- **Tăng / giảm (Increment / decrement) (S21):** `++`, `--`, gồm **dạng tiền tố (prefix)** (`++x`) và **dạng hậu tố (postfix)** (`x++`).
-- **Gán (Assignment) (S21):** `=`, và các toán tử **gán kết hợp (compound assignment)** `+=`, `-=`, `*=`, `/=` (tương tự với `%=`).
-
-> [!note] Bổ sung (Supplementary) — hành vi quan trọng của các toán tử trong C++
-> - **Chia nguyên và chia thực với `/`:** `7 / 2` cho `3` và `7 % 2` cho `1`, trong khi `7.0 / 2` cho `3.5`. Với số nguyên âm từ chuẩn C++11 trở đi, `/` cắt cụt về phía 0 (nên `-7 / 2 == -3` và `-7 % 2 == -1`, giữ đúng đồng nhất thức `(a / b) * b + (a % b) == a`).
-> - **Tiền tố `++x` và hậu tố `x++`:** Tiền tố `++x` tăng `x` trước rồi trả về giá trị **mới**; hậu tố `x++` trả về giá trị **cũ** của `x` rồi mới tăng `x`.
-> - **Logic `&&`, `||` và thao tác bit `&`, `|`:** Toán tử logic coi `0` là `false` và mọi giá trị khác 0 là `true`, trả về `bool` và có **đánh giá đoản mạch (short-circuit)** (dừng tính vế phải nếu vế trái đã đủ quyết định kết quả). Toán tử bitwise thao tác từng bit trên biểu diễn số nguyên và không đoản mạch.
-
-### 4.4 Thứ tự ưu tiên toán tử
-
-Slide 22 đưa ra bảng thứ tự ưu tiên 10 mức từ cao nhất (1) đến thấp nhất (10) khi lượng giá biểu thức **(S22)**:
-
-| Thứ tự | Mô tả | Toán tử |
+| Nhóm | Toán tử | Ghi chú |
 | --- | --- | --- |
-| 1 | Số học một ngôi | `++`, `--`, `+`, `-` |
-| 2 | Logic một ngôi | `!`, `~` |
-| 3 | Số học hai ngôi | `*`, `/`, `%` |
-| 4 | Số học hai ngôi | `+`, `-` |
-| 5 | Dịch bit hai ngôi | `<<`, `>>` |
-| 6 | So sánh hai ngôi | `>`, `<`, `==`, `!=` |
-| 7 | Logic bit hai ngôi | `&`, `^`, `|` |
-| 8 | Logic hai ngôi | `&&`, `||` |
-| 9 | Điều kiện ba ngôi | `? :` |
-| 10 | Phép gán | `=`, `+=`, `-=`, ... |
+| số học | `+ - * / %` | `/` phụ thuộc vào toán hạng; `%` (chia lấy dư) chỉ dùng cho số nguyên |
+| so sánh | `> < >= <= == !=` | kết quả là `true` hoặc `false` |
+| logic | `!` (not), `&&` (and), `\|\|` (or) | |
+| thao tác bit | `&` (and), `\|` (or), `^` (xor), `~` (bù), `<<` (dịch trái), `>>` (dịch phải) | làm việc trên từng bit |
+| tăng / giảm | `++`, `--` | tiền tố `++x`, hậu tố `x++` |
+| gán | `=`, gán kết hợp `+= -= *= /=` | `x += 3` nghĩa là `x = x + 3` |
 
-> [!note] Bổ sung (Supplementary) — chi tiết chuẩn C++ so với bảng rút gọn
-> Slide 22 gộp bảng ưu tiên của C++ thành 10 bậc dễ nhớ. Khi viết các biểu thức phức tạp, cần lưu ý thêm các chi tiết theo chuẩn C++:
-> - **Hậu tố vs. tiền tố `++`/`--`:** `x++`/`x--` hậu tố thực chất có độ ưu tiên cao hơn `++x`/`--x` tiền tố và các toán tử một ngôi `+`/`-`/`!`/`~` (chúng cùng một bậc trong chuẩn C++).
-> - **Các bậc so sánh, bitwise và logic:** Chuẩn C++ đặt `<, <=, >, >=` ngay trên `==, !=`; tách riêng `&`, rồi `^`, rồi `|`; và đặt `&&` cao hơn `||`.
-> - **Tính kết hợp (Associativity):** Đa số toán tử hai ngôi (số học, dịch bit, so sánh, bitwise, logic) kết hợp **từ trái sang phải** (`a - b - c` là `(a - b) - c`), còn toán tử một ngôi, `? :` và phép gán kết hợp **từ phải sang trái** (`a = b = 5` gán `b = 5` trước rồi `a = b`).
-> - **Thực hành tốt:** Hãy dùng ngoặc tròn `(...)` bất cứ khi nào trộn lẫn toán tử bit, so sánh và logic để ý định luôn rõ ràng.
+(S20–S21)
 
-## 5. Bài tập trên lớp
-
-### 5.1 Bài tập 1 — Khoảng cách giữa hai mốc thời gian
-
-**Đề bài (S23).** Viết chương trình C++ tính khoảng cách tính bằng giây giữa hai mốc thời gian trong cùng một ngày, trong đó mỗi mốc thời gian có dạng `hour:minute:second`.
-
-> [!example]- Bổ sung (Supplementary) — thuật toán và lời giải C++ mẫu (Bài tập 1)
-> **Ý tưởng.** Đổi mỗi mốc thời gian $(h, m, s)$ về tổng số giây tính từ `00:00:00`:
->
-> $$
-> t = 3600h + 60m + s
-> $$
->
-> Khi đó khoảng cách tính bằng giây là $|t_2 - t_1|$ dùng `std::abs` trong `<cmath>`, nên kết quả luôn không âm bất kể mốc nào đứng trước.
->
-> **Cài đặt C++ (đã kiểm chứng với `g++ -std=c++17`, ví dụ `08:30:15` và `10:15:05`):**
->
+> [!example] Bổ sung — Những toán tử hay làm người mới bất ngờ
 > ```cpp
-> #include <cmath>
 > #include <iostream>
+> using namespace std;
 >
 > int main() {
->     int h1 = 8, m1 = 30, s1 = 15;
->     int h2 = 10, m2 = 15, s2 = 5;
->     // For interactive input: std::cin >> h1 >> m1 >> s1 >> h2 >> m2 >> s2;
->     int total1 = h1 * 3600 + m1 * 60 + s1;
->     int total2 = h2 * 3600 + m2 * 60 + s2;
->     int diff = std::abs(total2 - total1);
->     std::cout << "Distance in seconds: " << diff << std::endl;
+>     cout << 7 / 2 << '\n';      // both operands int: integer division
+>     cout << 7.0 / 2 << '\n';    // one operand is a real number
+>     cout << 7 % 2 << '\n';      // remainder (integers only)
+>
+>     int x = 5;
+>     int y = x++;                // postfix: y gets the OLD value, then x becomes 6
+>     int z = ++x;                // prefix: x becomes 7 first, then z gets 7
+>     cout << x << ' ' << y << ' ' << z << '\n';
+>
+>     x += 10;                    // same as x = x + 10
+>     cout << x << '\n';
+>
+>     int age = 20;
+>     cout << (age >= 18 ? "adult" : "minor") << '\n';   // the ternary operator
+>
+>     cout << 2 + 3 * 4 << '\n';  // * before +
 >     return 0;
 > }
 > ```
 >
-> Kết quả: `Distance in seconds: 6290` (vì $(10 \cdot 3600 + 15 \cdot 60 + 5) - (8 \cdot 3600 + 30 \cdot 60 + 15) = 36905 - 30615 = 6290$ giây).
-
-### 5.2 Bài tập 2 — Tính lãi suất vay ngân hàng
-
-**Đề bài (S24).** Viết thuật toán và cài đặt bằng C++ một chương trình **Loan Interest Calculator**: cho biết số tiền vay, lãi suất mỗi năm và số tháng vay ngân hàng, hãy tính và in ra số tiền phải trả mỗi tháng cho ngân hàng nếu mỗi tháng trả đều nhau.
-
-> [!example]- Bổ sung (Supplementary) — thuật toán và lời giải C++ mẫu (Bài tập 2)
-> **Hai cách hiểu phổ biến.** Các bài toán ngân hàng thường dùng công thức **trả góp đều có ghép lãi hàng tháng (amortized equal monthly payment)**, dù bài tập nhập môn đôi khi tính theo **lãi đơn cố định (flat/simple interest)**:
+> Kết quả:
 >
-> 1. **Trả góp đều chuẩn ngân hàng (amortized):** gọi số tiền gốc là $P$, lãi suất tháng $r = \frac{\text{annual\_rate\_pct}}{100 \times 12}$ và số tháng $n$. Nếu $r = 0$, số tiền mỗi tháng là $P / n$; ngược lại:
+> ```text
+> 3
+> 3.5
+> 1
+> 7 5 7
+> 17
+> adult
+> 14
+> ```
+>
+> - `7 / 2` bằng **3**: khi cả hai vế đều là số nguyên, `/` bỏ đi phần thập phân. Đây là ý của slide 20 khi nói "phép chia phụ thuộc vào toán hạng".
+> - `x++` dùng giá trị cũ rồi mới cộng một; `++x` cộng một trước.
+
+### 3.6 Thứ tự ưu tiên
+
+Khi một biểu thức có nhiều toán tử, C++ áp dụng chúng theo thứ tự sau, từ trước nhất (1) tới sau cùng (10) (S22):
+
+| Thứ tự | Loại | Toán tử |
+| --- | --- | --- |
+| 1 | số học một ngôi | `++ -- + -` |
+| 2 | logic một ngôi | `! ~` |
+| 3 | số học hai ngôi | `* / %` |
+| 4 | số học hai ngôi | `+ -` |
+| 5 | dịch bit | `<< >>` |
+| 6 | so sánh | `> < == !=` |
+| 7 | logic bit | `& ^ \|` |
+| 8 | logic | `&& \|\|` |
+| 9 | điều kiện ba ngôi | `?:` |
+| 10 | gán | `= += -= …` |
+
+Vì vậy `2 + 3 * 4` bằng 14 chứ không phải 20. **Khi không chắc, hãy thêm dấu ngoặc**: `(2 + 3) * 4` bằng 20.
+
+> [!example]- Tìm hiểu thêm — Quy tắc đầy đủ chi tiết hơn một chút
+> Bảng trên slide gộp vài mức với nhau. Trong C++ thật: `< > <= >=` được thực hiện trước `== !=`; `&` trước `^`, và `^` trước `|`; `&&` trước `||`. Vì vậy `a || b && c` nghĩa là `a || (b && c)`. Dù sao, dùng dấu ngoặc cũng làm code dễ đọc hơn.
+
+> [!question]- Tự kiểm tra
+> Giá trị của `10 - 4 / 2 * 3` là bao nhiêu? Còn `17 % 5 + 1`?
+>
+> **Đáp án.** `4 / 2` là 2, nhân 3 là 6, và 10 − 6 = **4**. `17 % 5` là 2 (17 = 3 × 5 + 2), cộng 1 = **3**.
+
+## 4. Bài tập
+
+**Bài tập 1** (S23). Viết chương trình C++ tính **khoảng cách theo giây** giữa 2 thời điểm trong ngày, trong đó một thời điểm có dạng `giờ:phút:giây`.
+
+> [!example]- Bổ sung — Một lời giải (hãy tự làm trước!)
+> **Ý tưởng.** Đổi mỗi thời điểm thành "số giây tính từ nửa đêm": h × 3600 + m × 60 + s. Rồi trừ hai số, và lấy kết quả dương.
+>
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     int h1, m1, s1, h2, m2, s2;
+>     cout << "First timepoint (h m s): ";
+>     cin >> h1 >> m1 >> s1;
+>     cout << "Second timepoint (h m s): ";
+>     cin >> h2 >> m2 >> s2;
+>
+>     int t1 = h1 * 3600 + m1 * 60 + s1;   // seconds since 00:00:00
+>     int t2 = h2 * 3600 + m2 * 60 + s2;
+>
+>     int distance = t2 - t1;
+>     if (distance < 0) distance = -distance;   // make it positive
+>
+>     cout << "Distance: " << distance << " seconds\n";
+>     return 0;
+> }
+> ```
+>
+> Chạy với dữ liệu nhập `8 30 15` và `10 5 45`:
+>
+> ```text
+> First timepoint (h m s): Second timepoint (h m s): Distance: 5730 seconds
+> ```
+>
+> Kiểm tra: 8:30:15 là 30 615 giây và 10:05:45 là 36 345 giây; hiệu là 5 730 giây = 1 giờ 35 phút 30 giây. (Lệnh `if` sẽ được giới thiệu kỹ ở Bài 3.1.)
+
+**Bài tập 2** (S24). Viết thuật toán, rồi chương trình C++, cho một **máy tính lãi vay**: cho số tiền vay, lãi suất mỗi năm và số tháng vay, in ra **mỗi tháng** phải trả bao nhiêu nếu số tiền trả mỗi tháng là như nhau.
+
+> [!example]- Bổ sung — Một lời giải (hãy tự làm trước!)
+> **Thuật toán.**
+> 1. Đọc số tiền vay A, lãi suất năm (tính bằng %) và số tháng n.
+> 2. Lãi suất tháng r = lãi suất năm / 100 / 12.
+> 3. Nếu r = 0, số tiền trả mỗi tháng = A / n. Ngược lại, dùng công thức trả đều chuẩn:
 >
 > $$
-> M = P \cdot \frac{r(1 + r)^n}{(1 + r)^n - 1}
+> \text{payment} = \frac{A \cdot r}{1 - (1 + r)^{-n}}
 > $$
 >
-> 2. **Lãi đơn cố định:** tổng số tiền phải trả là $P \left(1 + \frac{\text{annual\_rate\_pct}}{100} \cdot \frac{n}{12}\right)$, chia đều cho $n$ tháng.
->
-> **Thuật toán:**
-> 1. Đọc `principal`, `annual_rate_pct` và `months`.
-> 2. Tính `r = (annual_rate_pct / 100.0) / 12.0`.
-> 3. Dùng `std::pow(1.0 + r, months)` từ `<cmath>` để tính $M$ (xử lý riêng trường hợp `r == 0.0`).
-> 4. In ra số tiền trả hàng tháng làm tròn hai chữ số thập phân.
->
-> **Cài đặt C++ (đã kiểm chứng với `g++ -std=c++17`, $P = 10000$, lãi suất $12\%$/năm, $12$ tháng):**
+> 4. In ra số tiền trả mỗi tháng (và tổng số tiền đã trả, payment × n).
 >
 > ```cpp
 > #include <cmath>
 > #include <iomanip>
 > #include <iostream>
+> using namespace std;
 >
 > int main() {
->     double principal = 10000.0;
->     double annual_rate_pct = 12.0; // 12% per year
->     int months = 12;
+>     double amount, ratePerYear;   // ratePerYear in percent, e.g. 12 means 12%
+>     int months;
+>     cout << "Amount, interest rate per year (%), months: ";
+>     cin >> amount >> ratePerYear >> months;
 >
->     double r = (annual_rate_pct / 100.0) / 12.0; // monthly rate
->     double monthly_amortized = 0.0;
->     if (r == 0.0) {
->         monthly_amortized = principal / months;
->     } else {
->         double factor = std::pow(1.0 + r, months);
->         monthly_amortized = principal * (r * factor) / (factor - 1.0);
->     }
+>     double r = ratePerYear / 100 / 12;   // interest rate per month
+>     double payment;
+>     if (r == 0)
+>         payment = amount / months;
+>     else
+>         payment = amount * r / (1 - pow(1 + r, -months));
 >
->     // Flat (simple) interest model
->     double total_simple = principal * (1.0 + (annual_rate_pct / 100.0) * (months / 12.0));
->     double monthly_simple = total_simple / months;
->
->     std::cout << std::fixed << std::setprecision(2);
->     std::cout << "Monthly (amortized): " << monthly_amortized << "\n";
->     std::cout << "Monthly (simple):    " << monthly_simple << "\n";
+>     cout << fixed << setprecision(2);
+>     cout << "Pay per month: " << payment << '\n';
+>     cout << "Total paid:    " << payment * months << '\n';
 >     return 0;
 > }
 > ```
 >
-> Kết quả: `Monthly (amortized): 888.49` và `Monthly (simple):    933.33`.
-
-## 6. Bổ sung — Kiểm chứng C++ và mô phỏng bằng Python
-
-> [!note] Bổ sung (Supplementary) — kiểm chứng kích thước kiểu dữ liệu, toán tử và tràn số
-> Chương trình C++ dưới đây kiểm chứng `sizeof`, `std::numeric_limits`, chia nguyên so với chia thực, `++` tiền tố so với hậu tố, và độ ưu tiên toán tử (`g++ -std=c++17`):
+> Chạy với dữ liệu nhập `10000 12 12` (vay 10 000, lãi 12% một năm, trong 12 tháng):
 >
-> ```cpp
-> #include <iostream>
-> #include <limits>
->
-> int main() {
->     std::cout << "sizeof(short)=" << sizeof(short)
->               << ", sizeof(int)=" << sizeof(int)
->               << ", sizeof(long long)=" << sizeof(long long) << "\n";
->     std::cout << "sizeof(float)=" << sizeof(float)
->               << ", sizeof(double)=" << sizeof(double)
->               << ", sizeof(char)=" << sizeof(char)
->               << ", sizeof(bool)=" << sizeof(bool) << "\n";
->     std::cout << "int range: " << std::numeric_limits<int>::min()
->               << " .. " << std::numeric_limits<int>::max() << "\n";
->
->     // Integer vs. floating-point division
->     std::cout << "7 / 2 = " << (7 / 2) << ", 7 % 2 = " << (7 % 2)
->               << ", 7.0 / 2 = " << (7.0 / 2) << "\n";
->
->     // Prefix vs. postfix increment
->     int a = 5, b = 5;
->     int p = ++a; // a becomes 6, then p = 6
->     int q = b++; // q = 5, then b becomes 6
->     std::cout << "prefix: p=" << p << ", a=" << a
->               << " | postfix: q=" << q << ", b=" << b << "\n";
->
->     // Precedence: * before +
->     std::cout << "2 + 3 * 4 = " << (2 + 3 * 4)
->               << ", (2 + 3) * 4 = " << ((2 + 3) * 4) << "\n";
->     return 0;
-> }
+> ```text
+> Amount, interest rate per year (%), months: Pay per month: 888.49
+> Total paid:    10661.85
 > ```
 >
-> Vì số nguyên trong Python có độ chính xác tùy ý và phép `//` của Python làm tròn xuống (floor division) thay vì cắt cụt về 0, đoạn mã Python chỉ dùng thư viện chuẩn dưới đây mô phỏng rõ ràng miền giá trị/quay vòng theo độ rộng bit cố định, phép chia nguyên của C++, và thứ tự ưu tiên ở Slide 22:
+> Với lãi suất 0% (`10000 0 10`), mỗi tháng trả đúng 1000.00. Slide không nói lãi được tính thế nào; một số giảng viên dùng lãi đơn (A × (1 + lãi năm × n / 12) / n, ở đây cho 933.33), nên hãy theo quy ước của lớp bạn. `fixed` và `setprecision(2)` (hai chữ số thập phân) được giải thích ở Bài 2.1.
 
-```python
-def int_range(bits, signed=True):
-    if signed:
-        return -(1 << (bits - 1)), (1 << (bits - 1)) - 1
-    return 0, (1 << bits) - 1
+## Trọng tâm thi
 
+> [!tip] Những gì đề thi giấy dễ hỏi
+> - **Tính biểu thức bằng tay**: chia nguyên (`7 / 2`), chia lấy dư (`%`), `x++` và `++x`, phép gán kết hợp, thứ tự ưu tiên (S19–S22).
+> - **Tên biến hợp lệ và không hợp lệ**, và vì sao (S15).
+> - **Kích thước và phạm vi** của `int`, `short`, `long long`, `float`, `double`, `char`, `bool` (S14).
+> - **`=` và `==`**, và `3x` so với `3 * x` (S18, S20).
+> - **Bố cục chương trình**: chỉ thị tiền xử lý, nguyên mẫu, `main`, câu lệnh, khối (S4–S5, S10).
+> - **Viết một chương trình ngắn** có nhập, một công thức và xuất (S23–S24).
 
-def wrap_unsigned(val, bits):
-    return val & ((1 << bits) - 1)
+## Những hiểu lầm thường gặp và các điểm cần phân biệt
 
-
-def wrap_signed(val, bits):
-    u = wrap_unsigned(val, bits)
-    sign_bit = 1 << (bits - 1)
-    return u - (1 << bits) if (u & sign_bit) else u
-
-
-def cpp_int_div(a, b):
-    q = int(a / b)  # truncates toward zero in C++11+
-    r = a - q * b   # satisfies (a / b) * b + a % b == a
-    return q, r
-
-
-for bits in (16, 32, 64):
-    s_lo, s_hi = int_range(bits, signed=True)
-    u_lo, u_hi = int_range(bits, signed=False)
-    print(f"{bits}-bit signed: [{s_lo}, {s_hi}] | unsigned: [{u_lo}, {u_hi}]")
-
-print("32-bit unsigned wrap 4294967295 + 1 ->", wrap_unsigned(4294967295 + 1, 32))
-print("32-bit two's-complement wrap 2147483647 + 1 ->", wrap_signed(2147483647 + 1, 32))
-
-for a, b in ((7, 2), (-7, 2), (7, -2)):
-    q, r = cpp_int_div(a, b)
-    print(f"C++ {a}/{b}={q}, {a}%{b}={r} | Python {a}//{b}={a//b}, {a}%{b}={a%b} | float={a/b}")
-
-# Precedence check matching Slide 22: * before +, + before <<, << before <, < before &&
-expr_val = (2 + 3 * 4) << 1
-cmp_val = (1 + 2 < 4) and (5 > 3)
-print("2 + 3 * 4 << 1 =", expr_val, "| 1 + 2 < 4 && 5 > 3 =", cmp_val)
-# 16-bit signed: [-32768, 32767] | unsigned: [0, 65535]
-# 32-bit signed: [-2147483648, 2147483647] | unsigned: [0, 4294967295]
-# 64-bit signed: [-9223372036854775808, 9223372036854775807] | unsigned: [0, 18446744073709551615]
-# 32-bit unsigned wrap 4294967295 + 1 -> 0
-# 32-bit two's-complement wrap 2147483647 + 1 -> -2147483648
-# C++ 7/2=3, 7%2=1 | Python 7//2=3, 7%2=1 | float=3.5
-# C++ -7/2=-3, -7%2=-1 | Python -7//2=-4, -7%2=1 | float=-3.5
-# C++ 7/-2=-3, 7%-2=1 | Python 7//-2=-4, 7%-2=-1 | float=-3.5
-# 2 + 3 * 4 << 1 = 28 | 1 + 2 < 4 && 5 > 3 = True
-```
-
-## Những hiểu lầm thường gặp và các phân biệt quan trọng
-
-- **`=` khác với `==`.** `=` là phép gán (chép giá trị bên phải vào biến bên trái), còn `==` là phép so sánh bằng. Viết `if (x = 5)` sẽ gán `5` cho `x` chứ không phải so sánh!
-- **Chia nguyên `/` khác với chia số thực.** `5 / 2` trong C++ bằng `2`, không phải `2.5`, vì cả hai toán hạng đều là `int`. Ít nhất một toán hạng phải là số thực dấu phẩy động (ví dụ `5.0 / 2` hoặc `static_cast<double>(a) / b`). Ngoài ra, `%` chỉ hợp lệ với kiểu nguyên.
-- **Logic `&&`, `||`, `!` khác với thao tác bit `&`, `|`, `~`.** `5 && 2` cho kết quả `true` (`1`), trong khi `5 & 2` tính theo từng bit `0101 & 0010 = 0000` (`0`).
-- **Chiều của `<<` và `>>`.** Trong nhập/xuất, `std::cout << x` chèn `x` vào luồng xuất (dòng dữ liệu từ phải sang trái) còn `std::cin >> x` trích dữ liệu từ luồng nhập vào `x` (dòng dữ liệu từ trái sang phải). Khi dùng với số nguyên, `<<` và `>>` mang nghĩa dịch bit trái và dịch bit phải.
-- **Tiền tố `++x` khác với hậu tố `x++`.** Cả hai đều tăng `x` thêm `1`, nhưng `++x` trả về giá trị sau khi tăng còn `x++` trả về giá trị trước khi tăng.
-- **Quên `std::` hoặc `#include`.** Dùng `cout`, `cin`, `endl` hay `sqrt` mà không có `std::` (hoặc `using namespace std;`) hoặc quên nạp `<iostream>` / `<cmath>` sẽ gây lỗi biên dịch.
-- **Nhân ngầm (implicit multiplication).** Viết `3x` hay `2(a + b)` là lỗi cú pháp trong C++; luôn phải viết `3 * x` và `2 * (a + b)`.
+- **`=` là phép gán, không phải phép bằng.** `x = 5` lưu 5; so sánh thì dùng `==` (S18, S20).
+- **Chia số nguyên bỏ phần thập phân.** `7 / 2` là 3; viết `7.0 / 2` để được 3.5 (S20).
+- **`%` chỉ dùng cho số nguyên** (S20).
+- **`3x` không phải C++.** Hãy viết `3 * x` (S18).
+- **`x++` khác `++x`.** Cả hai đều cộng một; chúng khác nhau ở giá trị mà biểu thức trả về (S21).
+- **Kích thước có thể khác nhau giữa các máy**, ví dụ `long` là 4 byte trên slide và 8 byte trên Linux 64-bit (S14).
+- **Thư viện toán là `<cmath>`**, không phải `<math>` (S4, S8).
 
 ## Tóm tắt
 
-- **C (1972)** và **C++ (1983)** chia sẻ cú pháp, hiệu năng mức thấp và hệ thống thư viện chuẩn; C++ bổ sung OOP, nhập/xuất theo luồng (`<iostream>`), kiểu `bool` và các header hiện đại.
-- Một chương trình C++ gồm chỉ thị tiền xử lý `#include`, các khai báo, hàm `main()`, các câu lệnh kết thúc bằng `;`, các khối `{ ... }` và chú thích `//` hoặc `/* ... */`.
-- Biến cấp phát bộ nhớ có kiểu (`short`, `int`, `long long`, `unsigned`, `float`, `double`, `char`, `bool`); tên định danh dùng chữ cái, chữ số và `_`, không được bắt đầu bằng chữ số và không được trùng từ khóa.
-- Xuất chuẩn dùng `std::cout << ...;` (insertion) và nhập chuẩn dùng `std::cin >> ...;` (extraction).
-- Biểu thức kết hợp toán hạng và toán tử (một ngôi, hai ngôi, ba ngôi) thuộc các nhóm số học, so sánh, logic, bitwise, tăng/giảm và gán, tuân theo thứ tự ưu tiên toán tử.
+| Ý chính | Code | Slide |
+| --- | --- | --- |
+| Bố cục chương trình | `#include`, biến toàn cục, nguyên mẫu hàm, `main`, các hàm | S4 |
+| Câu lệnh, khối | kết thúc bằng `;`; `{ … }` gom các câu lệnh | S5 |
+| Chú thích | `// …` và `/* … */` | S6, S11 |
+| Thư viện | `#include <iostream>`, `<cmath>`, … | S7–S8, S10 |
+| Biến | `data_type variable_name;` | S12–S13 |
+| Kiểu dữ liệu | `int`, `long long`, `short`, `float`, `double`, `char`, `bool` | S14 |
+| Tên | chữ, số, `_`; không bắt đầu bằng số; không dùng từ khóa | S15 |
+| Xuất / nhập | `cout << …;` / `cin >> variable;` | S16–S17 |
+| Phép gán | `mm = 25.4 * inches;` | S18 |
+| Toán tử | số học, so sánh, logic, bit, `++`, `+=` | S19–S21 |
+| Thứ tự ưu tiên | `*` trước `+`; khi không chắc, dùng dấu ngoặc | S22 |
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **statement** (câu lệnh) | một lệnh, kết thúc bằng `;` |
+| **block** (khối) | các câu lệnh gom lại bằng `{ }` |
+| **preprocessor directive** (chỉ thị tiền xử lý) | dòng bắt đầu bằng `#`, được xử lý trước khi biên dịch (ví dụ `#include`) |
+| **library** (thư viện) | code có sẵn mà bạn dùng được qua `#include` |
+| **variable** (biến) | một vùng nhớ có tên lưu một giá trị |
+| **data type** (kiểu dữ liệu) | loại giá trị mà biến chứa; quyết định kích thước và phép toán |
+| **keyword** (từ khóa) | từ C++ đã dành riêng, như `int` hay `while` |
+| **insertion operator `<<`** (toán tử chèn) | đưa dữ liệu vào luồng xuất (`cout`) |
+| **extraction operator `>>`** (toán tử trích) | lấy dữ liệu từ luồng nhập (`cin`) vào một biến |
+| **assignment `=`** (phép gán) | lưu giá trị bên phải vào biến bên trái |
+| **expression** (biểu thức) | các toán tử và toán hạng cho ra một giá trị |
+| **operand / operator** (toán hạng / toán tử) | các giá trị / các ký hiệu kết hợp chúng |
+| **precedence** (độ ưu tiên) | thứ tự áp dụng các toán tử |
 
 ## Câu hỏi ôn tập
 
-1. Ai là tác giả của C và C++, vào những năm nào, và C++ đã bổ sung mô hình lập trình quan trọng nào vào C?
-2. Vì sao `#include <iostream>` không kết thúc bằng dấu chấm phẩy `;`, và bộ tiền xử lý làm gì với dòng này?
-3. Trên Slide 14, các kiểu `short`, `int`, `long long`, `float`, `double`, `char` và `bool` thường chiếm bao nhiêu byte, và miền giá trị có dấu của `short` và `int` là gì?
-4. Trong các tên biến sau, tên nào hợp lệ, không hợp lệ, hay hợp lệ nhưng chưa có ý nghĩa, và vì sao: `total_mm`, `2ndValue`, `class`, `_count`, `x`?
-5. Sự khác nhau giữa `<<` trong `std::cout << x` và `>>` trong `std::cin >> x` là gì?
-6. Hãy tính `7 / 2`, `7.0 / 2` và `7 % 2` trong C++. Vì sao `7.5 % 2` bị trình biên dịch từ chối?
-7. Lần vết đoạn code `int x = 5; int y = x++; int z = ++x;` — giá trị cuối cùng của `x`, `y` và `z` là bao nhiêu?
-8. Dựa theo bảng ưu tiên ở Slide 22, biểu thức `1 + 2 * 3 << 1` được nhóm ngoặc và tính giá trị như thế nào?
+1. C++ bổ sung gì cho C? Ai tạo ra mỗi ngôn ngữ?
+2. Câu lệnh, khối và câu lệnh ghép là gì?
+3. `#include <iostream>` làm gì?
+4. Cho kích thước và phạm vi của `int`, `short` và `double` theo slide 14. Vì sao `sizeof(long)` có thể khác nhau giữa các máy?
+5. Tên nào không hợp lệ, và vì sao: `int 123num, new;`?
+6. Giải thích mũi tên trong `cout << x` và `cin >> x`.
+7. Giá trị của `7 / 2`, `7.0 / 2` và `7 % 2` là bao nhiêu?
+8. Sau `int x = 5; int y = x++;` thì `x` và `y` bằng bao nhiêu?
+9. Tính `2 + 3 * 4` và `(2 + 3) * 4`. Quy tắc nào quyết định?
 
 > [!question]- Đáp án ngắn
-> 1. C được phát triển năm 1972 bởi Dennis Ritchie và Brian Kernighan; C++ được tạo năm 1983 bởi Bjarne Stroustrup, bổ sung lập trình hướng đối tượng trong khi vẫn tương thích phần lớn với C.
-> 2. Đó là chỉ thị tiền xử lý chứ không phải câu lệnh C++; trước khi biên dịch, `#include` chép nội dung của tệp tiêu đề `iostream` vào đơn vị dịch.
-> 3. `short`: 2 byte (`-32768..32767`); `int`: 4 byte (`-2147483648..2147483647`); `long long`: 8 byte; `float`: 4 byte; `double`: 8 byte; `char`: 1 byte; `bool`: 1 byte.
-> 4. `total_mm` hợp lệ và có ý nghĩa; `2ndValue` không hợp lệ (bắt đầu bằng chữ số); `class` không hợp lệ (từ khóa C++); `_count` hợp lệ (dù dấu gạch dưới ở đầu không được khuyến khích trong code người dùng); `x` hợp lệ nhưng thiếu ý nghĩa.
-> 5. `<<` là toán tử chèn gửi dữ liệu vào luồng xuất (`cout`); `>>` là toán tử trích xuất đọc dữ liệu từ luồng nhập (`cin`) vào biến.
-> 6. `7 / 2 == 3`, `7.0 / 2 == 3.5` và `7 % 2 == 1`. Toán tử `%` chỉ định nghĩa cho toán hạng nguyên nên `7.5 % 2` là lỗi biên dịch.
-> 7. `y` nhận `5` (`x` thành `6`), sau đó `x` thành `7` và `z` nhận `7`. Kết quả cuối: `x = 7, y = 5, z = 7`.
-> 8. `*` (mức 3) ưu tiên hơn `+` (mức 4), và `+` ưu tiên hơn `<<` (mức 5): `((1 + (2 * 3)) << 1) = (7 << 1) = 14`.
+> 1. Lập trình hướng đối tượng. C: Dennis Ritchie và Brian Kernighan (1972); C++: Bjarne Stroustrup (1983) (S3).
+> 2. Câu lệnh là một lệnh kết thúc bằng `;`; khối là các câu lệnh liên quan trong `{ }`; câu lệnh ghép chứa các câu lệnh hay khối lồng nhau, như `main()` (S5).
+> 3. Nó chép nội dung tệp `iostream` vào chương trình, cung cấp việc nhập từ bàn phím và xuất ra màn hình (S10).
+> 4. `int`: 4 byte, −2,147,483,648 … 2,147,483,647; `short`: 2 byte, −32,768 … 32,767; `double`: 8 byte, khoảng $1.7 \times 10^{\pm 308}$ với 15 chữ số (S14). Chuẩn chỉ quy định kích thước tối thiểu, nên các trình biên dịch có thể chọn khác nhau.
+> 5. `123num` bắt đầu bằng chữ số; `new` là từ khóa C++ (S15).
+> 6. Mũi tên chỉ hướng dữ liệu: `<<` đưa `x` ra màn hình, `>>` lấy một giá trị từ bàn phím vào `x` (S16–S17).
+> 7. 3 (chia số nguyên), 3.5, và 1 (S20).
+> 8. `x` bằng 6 và `y` bằng 5: `++` hậu tố trả về giá trị cũ rồi mới tăng (S21).
+> 9. 14 và 20: phép nhân có độ ưu tiên cao hơn phép cộng; dấu ngoặc thay đổi thứ tự đó (S22).
 
 ## Tài liệu tham khảo
 
-- Slide bài giảng: `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*, 10/2025, `dbtien – Introduction to CS`; tài liệu môn học riêng tư, không xuất bản).
-- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan và §7 References (riêng tư).
-- Stephen Prata, *C++ Primer Plus*, SAMS (nêu trong đề cương §7) — Chương 2–3 trình bày cấu trúc chương trình C++, `cout`/`cin`, các kiểu số nguyên/số thực và toán tử số học.
-- Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley (nêu trong đề cương §7) — Chương 1–2 trình bày kiến thức cơ bản về C++, biến, biểu thức và nhập/xuất console.
+- Slide bài giảng: `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*, slide 1–24), môn CS160 Nhập môn Khoa học máy tính (tài liệu môn học, không đăng lên trang).
+- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 kế hoạch giảng dạy và §7 giáo trình.
+- Stephen Prata, *C++ Primer Plus*, chương 2–3.
+- Walter Savitch, *Absolute C++*, 6th ed., chương 1–2.
 
-Bài trước: [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]] · Môn học: [[vi/Courses/CS160/index|CS160]]
+Bài trước: [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]] · Bài sau: [[vi/Courses/CS160/Topic-1-Values-Types-and-Representation|Chủ đề 1]] · Môn học: [[vi/Courses/CS160/index|CS160]]

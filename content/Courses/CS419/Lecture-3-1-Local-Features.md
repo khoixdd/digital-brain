@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022, Chapter 7"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, local-features, harris-corner, dog, sift, image-retrieval, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, mathematical derivations, worked examples and code for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Previous.** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]]: Boolean and vector space retrieval for text documents.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+So far the documents were text. Now the course turns to **images**: given a photo, find other photos of the same object or place. Comparing images pixel by pixel fails as soon as the camera moves, zooms or the light changes. The idea of this lecture is to find a few hundred small, distinctive spots in each image (**keypoints**, such as corners and blobs) and describe each spot with a short list of numbers (a **descriptor**) that stays the same when the image is rotated, scaled or brightened. The **Harris** detector finds corners; **LoG/DoG** find blobs at the right size; **SIFT** combines detection and a 128-number descriptor. These local features are the "words" of the image retrieval lectures that follow.
 
 In the CS419 teaching plan (syllabus §5), this lecture corresponds to Session S05 ("Local features", inferred from the slide deck title `CS419-w3-Local Features.pdf`). After covering text-based retrieval in Lecture 2, the course turns to **image retrieval** (course goal G2). Rather than summarizing an entire image with a single global descriptor, local features detect distinctive regions and describe each one as a vector invariant to common geometric and photometric changes — providing the building blocks for image matching, panorama stitching, and later Bag of Visual Features retrieval.
 
@@ -36,6 +39,18 @@ In the CS419 teaching plan (syllabus §5), this lecture corresponds to Session S
 - explain the Harris corner detector from windowed intensity change, the second-moment matrix $M$, and the corner response function $R$, and describe its invariance properties;
 - explain automatic scale selection and how Difference-of-Gaussian (DoG) approximates Laplacian-of-Gaussian (LoG) for scale-space blob detection;
 - trace the full SIFT pipeline: DoG scale-space extrema detection, keypoint refinement and elimination, orientation assignment, 128-D descriptor construction with trilinear interpolation, and illumination normalization.
+
+**Roadmap.**
+
+1. A reminder on image gradients: how fast brightness changes, and in which direction (§1).
+2. Global vs local features, and what makes a good local feature (§2).
+3. The Harris corner detector (§3).
+4. Choosing the right scale: LoG and DoG blob detection (§4).
+5. SIFT: keypoints that survive scaling and rotation, and the 128-D descriptor (§5).
+6. Other local features (§6).
+7. Python code for gradients, Harris and SIFT normalization (§7, supplementary).
+
+**Before you start:** a grayscale image is a grid of numbers (pixel brightness). You need the idea of a derivative (rate of change) and of a 2×2 matrix with its determinant and trace. [[Courses/CS419/Lecture-1-Introduction|Lecture 1]] gives the retrieval context.
 
 ## 1. Image gradients (reminder)
 
@@ -109,6 +124,10 @@ Good local features exhibit four characteristics (S11):
 
 > [!note] Supplementary — why global features struggle with occlusion and viewpoint change
 > A single global color or edge histogram mixes foreground and background pixels together. If half of a landmark is occluded by a passing crowd or cropped out in a closer shot, the global vector shifts substantially. Because local features describe small, independent patches, matching only requires a sufficient subset of unoccluded keypoints to survive between the two views.
+
+> [!question]- Check yourself — local features
+> - Name the four characteristics of a good local feature. *Repeatability, saliency, compactness and efficiency, locality (S10–S11).*
+> - Why do local features cope with occlusion better than one global feature? *Each patch is described independently, so hiding part of the object removes only some features; the rest can still match (S5–S9).*
 
 ## 3. Corner detection and the Harris corner detector
 
@@ -188,6 +207,9 @@ Slides 17 and 18 illustrate the pipeline on a drone image (showing Sobel X/Y, Ga
 - **Partially invariant to affine intensity change:** Adding a constant intensity offset $I \to I + b$ cancels in the derivatives; scaling contrast $I \to aI$ multiplies $M$ by $a^2$ and $R$ by $a^4$, so relative rankings hold while a fixed threshold depends on contrast.
 - **Not invariant to scaling:** As illustrated on slide 19, a sharp corner inside a fixed window becomes a gentle curve when zoomed in — every small window along the enlarged boundary sees only an **edge**, not a corner!
 
+> [!question]- Check yourself — Harris
+> With $R = \det(M) - \alpha\,(\operatorname{trace} M)^2$ and $\alpha = 0.05$: if $M$ has eigenvalues 10 and 10, $R = 100 - 0.05 \cdot 400 = 80 > 0$ (a **corner**); with eigenvalues 10 and 0, $R = 0 - 0.05 \cdot 100 = -5 < 0$ (an **edge**); with both near 0, $|R|$ is small (a **flat** region) (S15–S16). Is Harris scale-invariant? *No: when you zoom in, a corner seen through a fixed window looks like an edge (S18–S19).*
+
 ## 4. Scale selection and blob detection (LoG and DoG)
 
 ### 4.1 From interest points to regions and automatic scale selection
@@ -232,6 +254,10 @@ In practice, DoG extrema are found in **position-scale space** by computing a st
 > $$
 >
 > Notice the $\sigma^2$ factor! Multiplying $\nabla^2 G$ by $\sigma^2$ is precisely Lindeberg's scale normalization, which keeps responses comparable across scales without dividing by $\sigma^4$ explicitly. Hence DoG differences between adjacent Gaussian pyramid layers automatically approximate the scale-normalized LoG while reusing the blurred images already needed for the Gaussian scale space.
+
+> [!question]- Check yourself — scale selection
+> - What is the characteristic scale of a keypoint? *The scale at which the response (e.g. scale-normalized LoG) reaches a local extremum; it is chosen in each image independently (S20–S24).*
+> - Why use DoG instead of LoG? *DoG, the difference of two neighbouring Gaussian-blurred images, approximates LoG and is much cheaper to compute (S26–S28).*
 
 ## 5. Invariant local features and SIFT
 
@@ -346,6 +372,11 @@ def extract_sift_features(X):
 > [!note] Supplementary — OpenCV version note for SIFT
 > The slide uses the OpenCV 3 `cv2.xfeatures2d.SIFT_create()` API (from when SIFT was in `opencv-contrib` due to patent restrictions). Since SIFT's patent expired in 2020, modern OpenCV (4.4+) includes SIFT directly in the main module as `cv2.SIFT_create()`. Also note `drawKeypoints(gray, kp, img)` in the slide snippet assumes `gray` is already defined as the grayscale image.
 
+> [!question]- Check yourself — SIFT
+> - How is the 128-D SIFT descriptor built? *A 4 × 4 grid of cells around the keypoint, an 8-bin gradient-orientation histogram per cell: 4 × 4 × 8 = 128 (S42–S44).*
+> - Why rotate the patch to its dominant orientation first? *So that the same patch in a rotated image gives the same descriptor (rotation invariance) (S39–S41).*
+> - Why normalize, clamp at 0.2, and normalize again? *Normalizing removes contrast changes; clamping limits the effect of non-linear lighting such as glare (S45–S46).*
+
 ## 6. Other local features
 
 Slide 50 groups alternative local feature descriptors into two families (S50):
@@ -443,6 +474,16 @@ print("SIFT norm (scaled):", sift_illumination_norm(scaled))
 # SIFT norm (scaled): [0.5079, 0.4778, 0.4778, 0.2389, 0.2389, 0.2389, 0.2389, 0.2389]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Global vs local features**; the **four properties** of good local features (S5–S11).
+> - **Harris**: the idea of shifting a window, the matrix $M$, the response $R$, and how to classify corner / edge / flat from $R$ or the eigenvalues (S12–S16).
+> - **Harris invariance**: rotation yes, additive brightness yes, contrast partly, **scale no** (S17–S19).
+> - **Automatic scale selection**; **LoG vs DoG** and why DoG is used (S20–S28).
+> - **The SIFT pipeline in order**: DoG extrema → refinement and removal of weak/edge points → orientation (36 bins) → 4 × 4 × 8 descriptor → normalize, clamp 0.2, renormalize (S30–S46).
+> - **Detector vs descriptor**: where the keypoint is vs what it looks like.
+
 ## Common misconceptions and important distinctions
 
 - **Detection vs. description:** A detector (e.g., Harris, DoG) finds *where* (and at what scale/orientation) keypoints are located; a descriptor (e.g., SIFT's 128-D histogram vector) encodes *what* the normalized local patch looks like for matching.
@@ -458,6 +499,23 @@ print("SIFT norm (scaled):", sift_illumination_norm(scaled))
 - The **Harris corner detector** detects points with large intensity change in all directions via $R = \det(M) - \alpha(\operatorname{trace}(M))^2$ ($R > 0$ for corners, $R < 0$ for edges, $|R|$ small for flat regions), which is rotation-invariant but **not scale-invariant**.
 - **Automatic scale selection** finds each keypoint's characteristic scale independently per image as a local extremum in scale space; **DoG** approximates **LoG** efficiently by subtracting adjacent Gaussian scale layers and checking $3 \times 3 \times 3$ neighborhoods.
 - **SIFT** combines DoG scale-space extrema detection, 3D quadratic refinement with low-contrast/edge filtering, 36-bin dominant orientation assignment (with secondary peaks $\ge 0.8 \times \text{peak}$), and a $4 \times 4 \times 8 = 128$-D gradient orientation descriptor smoothed via Gaussian weighting and trilinear interpolation, then $\ell_2$-normalized, clamped at $0.2$, and renormalized.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **image gradient** | how fast brightness changes at a pixel, and in which direction |
+| **global feature** | one description of the whole image (e.g. a colour histogram) |
+| **local feature** | a description of one small patch around a keypoint |
+| **keypoint / interest point** | a distinctive spot (corner, blob) found again in other images |
+| **detector** | the method that finds keypoints (Harris, DoG) |
+| **descriptor** | the vector of numbers that describes a keypoint's patch (SIFT: 128 numbers) |
+| **corner** | a spot where brightness changes strongly in every direction |
+| **second-moment matrix M** | a 2×2 summary of gradients in a window; its eigenvalues tell flat / edge / corner |
+| **scale space** | the image blurred at many levels, to look for features at every size |
+| **LoG / DoG** | Laplacian of Gaussian, a blob detector, and Difference of Gaussians, its fast approximation |
+| **invariance** | the description does not change under a transformation (rotation, scale, lighting) |
+| **SIFT** | Scale-Invariant Feature Transform: DoG keypoints plus 128-D gradient histograms |
 
 ## Review questions
 

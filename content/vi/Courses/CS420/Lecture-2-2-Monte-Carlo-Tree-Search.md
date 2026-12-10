@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 5 (§5.4); Browne et al. (2012), listed on slide 40"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "09cfaadf6647"
+source_revision: "4ded2519b15a"
 tags: [cs420, adversarial-search, games, mcts, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, kiểm tra, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại. **Lưu ý:** ví dụ minh họa trên slide (vòng lặp 4–5) có phép tính không theo đúng định nghĩa UCB1 của chính nó; xem Mục 3.3.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-2-1-Adversarial-Search|Bài 2.1]]: game tree, minimax, expectimax, evaluation function.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Minimax với alpha-beta ([[vi/Courses/CS420/Lecture-2-1-Adversarial-Search|Bài 2.1]]) cần một hàm đánh giá tốt và hệ số phân nhánh vừa phải. Cờ vây có khoảng 250 nước mỗi thế cờ và không có cách đơn giản để chấm điểm một thế cờ, nên minimax thất bại. **Tìm kiếm cây Monte Carlo (MCTS)** đi theo hướng khác: thay vì xét mọi nước tới một độ sâu cố định, nó chơi nhiều **ván ngẫu nhiên** nhanh (playout) từ các thế cờ hứa hẹn và ghi lại thống kê mỗi nước dẫn tới thắng bao nhiêu lần. Một công thức gọi là **UCB1 / UCT** quyết định nước nào khám phá tiếp, cân bằng giữa các nước trông tốt (khai thác) và các nước được thử quá ít (khám phá). MCTS là lõi của AlphaGo. Đề thi yêu cầu chạy tay vài vòng MCTS và tính giá trị UCB1.
 
 Monte-Carlo tree search (MCTS) hoàn thành phần tìm kiếm đối kháng trong đề cương (§5, tuần 3). Minimax cần toàn bộ game tree hoặc một evaluation function tốt; MCTS thay vào đó **ước lượng** giá trị các nước đi từ **các mô phỏng ngẫu nhiên** và chỉ phát triển cây ở nơi có vẻ hứa hẹn. Nội dung (S2): giới thiệu MCTS, một ví dụ minh họa đầy đủ, và tìm hiểu sâu hơn các thành phần của nó.
 
@@ -38,6 +41,16 @@ Monte-Carlo tree search (MCTS) hoàn thành phần tìm kiếm đối kháng tro
 - tính giá trị UCB1/UCT và giải thích sự đánh đổi giữa khám phá và khai thác (exploration–exploitation);
 - chạy tay vài vòng lặp MCTS, cập nhật $t$ (tổng phần thưởng) và $n$ (số lần thăm);
 - nêu các tiêu chí chọn nước đi cuối cùng (max, robust, max-robust, secure child).
+
+**Lộ trình.**
+
+1. Vì sao cần MCTS: hạn chế của minimax (§1).
+2. Thuật toán MCTS: chọn, mở rộng, mô phỏng, lan truyền ngược; chọn nước cuối; UCT (§2).
+3. Một ví dụ đầy đủ với UCB1, các vòng lặp 1–5, và bài tập (§3).
+4. Điểm mạnh và điểm yếu (§4).
+5. Code Python (§5, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-2-1-Adversarial-Search|Bài 2.1]] (cây trò chơi, minimax). Bạn cần logarit và căn bậc hai.
 
 ## 1. Vì sao cần Monte Carlo tree search
 
@@ -229,6 +242,11 @@ def best_child(node):
     pick child with highest number of visits
 ```
 
+> [!question]- Tự kiểm tra — thuật toán
+> - Nêu bốn bước của một vòng MCTS. *Chọn (đi xuống cây theo tree policy), mở rộng (thêm một nút con), mô phỏng (playout ngẫu nhiên theo default policy), lan truyền ngược (cập nhật Q và N lên tới gốc) (S9–S14).*
+> - Tree policy và default policy khác nhau thế nào? *Tree policy (UCT) chọn nước bên trong cây đã lưu; default policy chơi phần playout bên ngoài cây, và các nước đó không được lưu (S9–S19).*
+> - Nút con nào thường được chọn làm nước đi cuối cùng? *Nút được thăm nhiều nhất (robust child), với phần khám phá được tắt (S15–S16).*
+
 ## 3. Ví dụ minh họa đầy đủ
 
 ### 3.1 UCB1 và rollout
@@ -300,6 +318,11 @@ Mỗi node lưu $t$ (tổng phần thưởng) và $n$ (số lần thăm). Giá t
 >
 > (Trong trò chơi hai người, phần thưởng sẽ được đảo ở các mức xen kẽ; ví dụ trên slide, giống như ví dụ minh họa, cộng cùng một giá trị ở mọi mức.)
 
+> [!question]- Tự kiểm tra — tính UCB1 bằng tay
+> - Với $\text{UCB1} = Q/N + C\sqrt{\ln N_{parent}/N}$, $C = 2$ và nút cha được thăm 4 lần: con A có tổng thưởng 20 sau 2 lần thăm, con B tổng 6 sau 1 lần thăm. Con nào được chọn? *A: 10 + 2√(ln 4 / 2) ≈ 11,67; B: 6 + 2√(ln 4 / 1) ≈ 8,35; chọn A (S23–S31).*
+> - Giá trị UCB1 của một con chưa được thăm là bao nhiêu, vì sao? *Vô cùng: mọi con được thử một lần trước khi con nào được thử lần hai.*
+> - Vì sao phải dùng Q/N (trung bình) chứ không phải Q? *Nếu không, các con được thăm nhiều trông tốt hơn chỉ vì được thăm nhiều (S28).*
+
 ## 4. Điểm mạnh và điểm yếu
 
 > [!note] Bổ sung — khi nào MCTS là lựa chọn tốt
@@ -370,6 +393,16 @@ print("Nim with 10 stones: MCTS takes", best.move, "| visits:", sorted((ch.move,
 # Nim with 10 stones: MCTS takes 2 | visits: [(1, 139), (2, 2812), (3, 49)]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vì sao cần MCTS**: hạn chế của minimax (hệ số phân nhánh, hàm đánh giá) (S5).
+> - **Bốn bước** của một vòng và **tree policy và default policy** (S9–S22).
+> - **UCB1 / UCT**: công thức, vai trò của C, khám phá và khai thác; tính giá trị (S23–S31).
+> - **Chạy tay các vòng MCTS**, cập nhật tổng thưởng và số lần thăm dọc đường đi (S30–S39).
+> - **Tiêu chí chọn nước cuối**: max, robust, max-robust, secure child (S15–S16).
+> - **Điểm mạnh và điểm yếu** của MCTS so với minimax.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **MCTS không tìm kiếm toàn bộ cây**; nó lấy mẫu. Ước lượng của nó tốt dần lên khi có thêm vòng lặp và chỉ chính xác ở giới hạn.
@@ -386,6 +419,19 @@ print("Nim with 10 stones: MCTS takes", best.move, "| visits:", sorted((ch.move,
 - Default policy chơi các rollout ngẫu nhiên (hoặc đã học, nhanh) đến trạng thái kết thúc; AlphaGo kết hợp rollout với value network, AlphaZero chỉ dùng mạng.
 - Nước đi cuối cùng được chọn theo max, robust, max-robust hoặc secure child.
 - MCTS không cần evaluation function, là thuật toán anytime, và mở rộng được tới các trò chơi khổng lồ như cờ vây.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **Monte Carlo tree search (MCTS)** (tìm kiếm cây Monte Carlo) | xây một phần cây trò chơi được dẫn dắt bởi các playout ngẫu nhiên |
+| **selection / expansion / simulation / backpropagation** | bốn bước của một vòng MCTS: chọn, mở rộng, mô phỏng, lan truyền ngược |
+| **playout (rollout)** | một ván nhanh chơi tới cuối bằng một chính sách đơn giản (thường ngẫu nhiên) |
+| **tree policy** | cách chọn nước bên trong cây đã lưu (ví dụ UCT) |
+| **default policy** | cách chọn nước trong lúc playout |
+| **UCB1 / UCT** | thưởng trung bình cộng một phần thưởng khám phá giảm dần theo số lần thăm |
+| **exploration vs exploitation** (khám phá và khai thác) | thử các nước ít được thử và dùng các nước trông tốt nhất |
+| **robust child** | nút con được thăm nhiều nhất, thường là lựa chọn cuối cùng |
 
 ## Câu hỏi ôn tập
 

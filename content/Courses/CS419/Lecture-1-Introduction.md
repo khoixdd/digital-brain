@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §2–§5, §7)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 1"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, information-retrieval, introduction, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Source.** Lecture slides `CS419-w1-Introduction.pdf` (slides 1–37; slide 5 credits slides 5–37 to Hongning W. @UVa). A reference such as **(S12)** points to slide 12.
 > **Original vs. supplementary.** Normal paragraphs and lists restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, textbook context, worked examples, and runnable code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Every day you type a few words into a search box and get, within a second, a short list of pages out of billions. **Information retrieval (IR)** is the field that makes this possible: given a large collection of documents and a short query, find the documents that best satisfy what the person wants, and put the best ones first. This first lecture explains why the problem exists (there is too much information, and most of it is free text rather than tables), where the field came from, what an IR system takes in and gives out, and how IR differs from databases and from natural language processing. Every later lecture of the course fills in one part of the picture drawn here.
 
 In the CS419 syllabus teaching plan (§5), this lecture corresponds to Session **S01: Course Introduction** (inferred from the deck title `CS419-w1-Introduction.pdf`) and supports course outcomes G1.1, G1.3, G4.1, and G4.2 (syllabus §3–§4). It introduces what **information retrieval (IR)** is, why it is essential for coping with information overload and unstructured data, how the field evolved from library science and Vannevar Bush's 1945 *memex* to modern web search engines, what core concepts define an IR system, and where IR sits relative to databases (DBs), natural language processing (NLP), machine learning (ML), and related disciplines.
 
@@ -35,6 +38,18 @@ In the CS419 syllabus teaching plan (§5), this lecture corresponds to Session *
 - formulate the typical IR task (document corpus, query string, ranked documents), distinguish lexical gaps from semantic gaps, and explain why relevance is subjective;
 - identify the five demands placed on modern search engines and recognize IR applications beyond web search;
 - compare IR with database systems (DBs) and natural language processing (NLP), and explain how these fields are converging.
+
+**Roadmap.**
+
+1. Course scope and textbooks (§1).
+2. What IR is and why we need it: information overload and unstructured data (§2).
+3. A short history, from library catalogs and Bush's memex to web search engines (§3).
+4. The core concepts: query, document, relevance, and the typical IR task (§4).
+5. What modern search engines must do, and IR beyond web search (§5).
+6. How IR relates to databases, NLP and other fields (§6).
+7. A tiny search engine in Python (§7, supplementary).
+
+**Before you start:** no earlier lecture is needed. It helps to know what a list, a dictionary (map) and a loop are, for the optional Python example in §7.
 
 ## 1. Course scope and textbooks
 
@@ -101,6 +116,10 @@ Second, IR is needed to handle **unstructured data** (S9–S11):
   - Speech & video
   - Maps & satellite imagery
   - Local business information, yellow pages, …
+
+> [!question]- Check yourself — why IR?
+> - In one sentence, what is information retrieval? *Finding, in a large collection of mostly unstructured material (usually text), the items that satisfy an information need (S5).*
+> - Give the two reasons from the lecture why IR is needed. *Information overload, and the fact that most data is unstructured and grows faster than structured data (S6–S12).*
 
 ## 3. History of information retrieval and web search
 
@@ -183,6 +202,11 @@ Unlike exact record matching, **relevance** is a **subjective judgment** and may
 
 > [!note] Supplementary — information need vs. query
 > As Manning et al. (Ch. 1) highlight, an **information need** is the underlying topic or problem the user wants to solve, whereas a **query** is merely the imperfect string of keywords the user types to communicate that need to the system. Because relevance is judged against the *information need* rather than the literal *query string*, a system can match every query keyword and still return an irrelevant document (e.g., wrong sense, outdated page, or untrustworthy source).
+
+> [!question]- Check yourself — the IR task
+> - What are the input and the output of the typical IR task? *Input: a collection of documents and a query string. Output: a ranked list of relevant documents (S21).*
+> - *say* vs *said*, and *ranking model* vs *retrieval method*: which is a lexical gap, which a semantic gap? *The first is lexical (different word forms); the second is semantic (different words, related meaning) (S20).*
+> - Why is relevance called subjective? *It depends on the topic, timeliness, authority and the user's own goal (the information need), which differ between users (S23).*
 
 ## 5. Modern search engines and IR beyond web search
 
@@ -289,6 +313,10 @@ Slide 37 summarizes the lecture in three points (S37):
 - IR has many important **application areas**, e.g., web search, recommendation, and question answering.
 - IR is a highly **interdisciplinary area** connected with DBs, NLP, ML, and HCI.
 
+> [!question]- Check yourself — IR and its neighbours
+> - A bank looks up account 12345 with SQL; a student searches "cheap laptop for programming". Which is a database task and which an IR task? *The first is a database task (structured data, exact answer); the second is IR (free text, ranked, relevance-based) (S32–S33).*
+> - Name the five demands on a modern search engine. *Understanding, efficiency, accuracy, diversity, convenience (S25).*
+
 ## 7. Supplementary — minimal IR pipeline in Python
 
 > [!example] Supplementary — inverted index and ranked retrieval demo
@@ -352,6 +380,17 @@ for rank, (doc_id, score) in enumerate(search_ranked(query, len(DOCS)), start=1)
 # 3. Doc3 (score=1.693)
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Define IR** and give the two motivations: information overload and unstructured data (S6–S12).
+> - **The typical IR task**: inputs (corpus, query), output (ranked documents), and the three core concepts (query representation, document representation, retrieval model) (S20–S21).
+> - **Lexical gap vs semantic gap**, with an example of each (S20).
+> - **The four factors of relevance** and why relevance is subjective (S23).
+> - **The five demands** of a modern search engine (S25) and **IR applications beyond web search** (S26–S30).
+> - **IR vs databases** along data, semantics, query language, retrieval mode and main concern; **IR vs NLP** (S32–S35).
+> - **Milestones**: Bush's memex (1945), Luhn, Cranfield, SMART, TREC, web search engines (S13–S18).
+
 ## Common misconceptions and important distinctions
 
 - **Information retrieval ≠ database querying.** DBs operate on structured data with well-defined schemas and return exact matches to formal queries (e.g., SQL); IR operates mainly on unstructured data with subjective relevance and returns ranked results to keyword or natural-language queries (S9, S32).
@@ -367,6 +406,22 @@ for rank, (doc_id, score) in enumerate(search_ranked(query, len(DOCS)), start=1)
 - A typical IR system takes a **document corpus** and a **query string** and outputs **ranked documents** by combining query representation, document representation (data structures for efficient access), and a retrieval model — bridging both **lexical** and **semantic gaps** to satisfy subjective **relevance** (S20–S23).
 - Modern search engines face five simultaneous demands (**understanding, efficiency, accuracy, diversity, convenience**), and IR extends across recommendation, QA, text mining, online ads, and enterprise search (S25–S30).
 - IR is strongly interdisciplinary, bridging **mathematics/algorithms** (ML, NLP, statistics, data mining) and **applications/systems** (databases, library science, web applications), with IR increasingly converging with both DBs and NLP (S31–S37).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **information retrieval (IR)** | finding the items in a large collection that satisfy an information need |
+| **unstructured data** | data without a fixed table layout, such as free text, images, audio |
+| **corpus / collection** | the set of documents the system searches |
+| **query** | the words the user types to express what they want |
+| **information need** | what the user actually wants to know; the query only approximates it |
+| **relevance** | how well a document satisfies the information need |
+| **ranking** | ordering the results from most to least relevant |
+| **lexical gap** | the same meaning written with different word forms (*say* / *said*) |
+| **semantic gap** | related meanings expressed with different words |
+| **retrieval model** | the rule that scores how well a document matches a query |
+| **inverted index** | a table from each word to the documents that contain it (§7) |
 
 ## Review questions
 

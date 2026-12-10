@@ -1,13 +1,17 @@
-# Digital Brain — instructions for agents
+# Instructions for agents
 
-Bilingual (English primary, Vietnamese secondary) **lecture-notes website** for university
-courses, built with **Quartz 5.5.0** on Node 24.22.2 (`.node-version`). Read README.md and
+The owner's personal site (name: `pageTitle` in `quartz.config.yaml`): bilingual (English
+primary, Vietnamese secondary) **lecture notes** for university courses plus the owner's
+**Blog** (personal posts), built with **Quartz 5.5.0** on Node 24.22.2 (`.node-version`). Read README.md and
 docs/ before structural changes. Configuration is `quartz.config.yaml` (YAML, extends the
 default); never use Quartz 4 TypeScript configuration examples. Keep the upstream MIT license.
 
+**Start with [docs/runbook.md](docs/runbook.md)**: the order of work for a new semester, new
+materials, a new post, checks and publishing. The rules below always apply.
+
 ## Current scope
 
-In scope: Markdown lecture notes, course navigation, EN/VI modes, full-text search, math and
+In scope: Markdown lecture notes, personal posts in `Blog/`, course navigation, EN/VI modes, full-text search, math and
 code highlighting, GitHub Pages deployment, a clean responsive interface.
 
 Deferred — do not build or extend: knowledge graph (the graph plugin is disabled), concept
@@ -23,6 +27,8 @@ content/
   Courses/<CODE>/index.md               course page (overview, objectives, TOC, …)
   Courses/<CODE>/Lecture-<n>-<m>-<Slug>.md
   Courses/<CODE>/Exam-Preparation.md
+  Blog/index.md
+  Blog/<YYYY-MM-DD>-<Slug>.md            personal post (type: post)
   vi/…                                  Vietnamese mirror, same relative paths
 ```
 
@@ -31,7 +37,7 @@ content/
   blocks and link targets.
 - Links are root-relative wikilinks: `[[Courses/CS420/index|CS420]]` in English notes,
   `[[vi/Courses/CS420/index|CS420]]` in Vietnamese notes. Link resolution is `absolute`.
-- Templates: `templates/en/*.md`, `templates/vi/*.md` (lecture, course, exam-prep).
+- Templates: `templates/en/*.md`, `templates/vi/*.md` (lecture, course, exam-prep, post).
 
 ## Organizing a course
 
@@ -70,6 +76,28 @@ When the user provides a syllabus, slides or other materials:
    original. In-lecture exercises may get worked answers inside a collapsed Supplementary
    callout.
 
+## Writing for beginners
+
+The owner's standard (2026-12-09): a first-year student who has never seen the topic should
+understand the note as well as if they had attended the class. Model:
+`content/Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory.md`.
+
+- Open with **Why this lecture matters** (the problem it solves, linked to what the reader
+  already knows), a numbered roadmap, and **Before you start** (prerequisite notes).
+- For each idea, in this order: plain words → the slide's term and definition (cited) → the
+  smallest example → a step-by-step trace or diagram → a collapsed `> [!question]- Check
+  yourself`.
+- Define every term at first use; short sentences; no unexplained jargon (say "does
+  nothing", not "no-op"). Analogies go in Supplementary callouts.
+- Optional depth goes in collapsed `> [!example]- Going further — …` callouts; leave out
+  material far beyond the course (proofs, research topics, tools in another language).
+- Code: small, complete programs in the course's language; compile and run them
+  (`g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` for C++) and show the real
+  output. Never print raw addresses as if they were stable.
+- End with Common misconceptions, a **Summary** table, a **Key terms** glossary (the
+  Vietnamese note adds Vietnamese glosses), Review questions with collapsed answers, and
+  References.
+
 ## Translating
 
 1. Write or update the English note first.
@@ -86,9 +114,12 @@ When the user provides a syllabus, slides or other materials:
 ## Frontmatter
 
 Required: `title`, `note_id` (stable, language-independent), `lang` (`en`/`vi`, must match
-the folder), `type` (`home|index|page|course|lecture|exam-prep`), `content_status`
+the folder), `type` (`home|index|page|course|lecture|exam-prep|post`), `content_status`
 (`complete|draft|stub`), `review_status` (`unreviewed|reviewed`), `publish` (boolean).
 Course notes add `course`, `semester`; lectures add `lecture`, `order`, `sources`.
+Posts live in `Blog/` and add `description`; `created` is the publication date. Posts are
+the owner's own words: translate, proofread or format them, never invent experiences or
+opinions.
 Vietnamese notes add `translation_status` (`current|outdated`) and `source_revision`.
 Dates: `created`, `modified` (Quartz reads `modified` as "last updated").
 A `stub` must begin with a visible `> [!warning]` notice.
@@ -102,9 +133,10 @@ A `stub` must begin with a visible `> [!warning]` notice.
   `.gitignore` blocks PDF/PPTX/DOCX/XLSX.
 - Never publish student IDs, grades, schedules, exam details, meeting links, team
   information, credentials, or assignment/project solutions.
-- `publish: true` makes a note part of the built site. Deployment itself stays disabled
-  until the user enables GitHub Pages (docs/deployment.md). Ask the user about publication
-  rights when unclear.
+- `publish: true` makes a note part of the built site. The site is live on GitHub Pages:
+  every push to `main` deploys it (docs/deployment.md), and every page carries a `noindex`
+  robots tag (`scripts/noindex.mjs`), which must stay. Ask the user about publication rights
+  when unclear.
 
 ## Validation (before finishing any change)
 
@@ -120,6 +152,6 @@ Report failures truthfully. Do not overwrite unrelated changes; review the diff 
 
 ## Git and deployment
 
-Keep commits focused and descriptive. Do not commit, push, create a public repository,
-change visibility or deploy without the user's approval. Do not run `quartz sync` (it commits
+Keep commits focused and descriptive. Do not commit, push (a push to `main` publishes),
+create a repository, change visibility or deploy without the user's approval. Do not run `quartz sync` (it commits
 and pushes). Do not commit `quartz.lock.json` (it stores absolute local paths).

@@ -8,11 +8,11 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "f2bbee74b40e"
+source_revision: "eb74ef26a3dc"
 tags: [cs419, exam-prep]
 publish: true
 ---
@@ -22,7 +22,7 @@ publish: true
 
 ## Cách dùng trang này
 
-Với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Theo các liên kết về từng bài giảng để xem dẫn giải đầy đủ và mã Python chạy được.
+Mỗi ghi chú bài giảng giờ kết thúc bằng một khung **Trọng tâm thi**; hãy đọc nó trước. Sau đó, với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Theo các liên kết về từng bài giảng để xem dẫn giải đầy đủ và mã Python chạy được.
 
 ## Bài 1 — Giới thiệu về Truy xuất thông tin
 
@@ -315,6 +315,32 @@ Ghi chú: [[vi/Courses/CS419/Lecture-9-Lexical-vs-Vector-Search|Bài 9]]
 > [!example]- Đáp án
 > 1. Thô: $10^6 \times 768 \times 4\text{ B} = 3{,}072{,}000{,}000\text{ B} \approx 3.07\text{ GB}$ ($\approx 2.86\text{ GiB}$). PQ chỉ lưu $64\text{ byte}$ mỗi vector thay vì $3{,}072\text{ byte}$ (nén $48\times$, khoảng $64\text{ MB}$ cho $10^6$ mã cộng bảng tâm nhỏ).
 > 2. Điểm BM25 không bị chặn trên ($[0, \infty)$) trong khi cosine nằm trong $[-1, 1]$; RRF chỉ phụ thuộc thứ hạng nên bất biến với thang đo khác nhau.
+
+## Các cặp dễ nhầm lẫn
+
+| Cặp | Khác nhau ở đâu | Ghi chú |
+| --- | --- | --- |
+| IR và cơ sở dữ liệu | văn bản tự do, xếp hạng theo độ liên quan và dữ liệu có cấu trúc, trả lời chính xác | [[vi/Courses/CS419/Lecture-1-Introduction\|B1]] |
+| khoảng cách từ vựng và ngữ nghĩa | dạng từ khác nhau và từ khác nhau, nghĩa liên quan | [[vi/Courses/CS419/Lecture-1-Introduction\|B1]] |
+| nhu cầu thông tin và truy vấn | điều người dùng muốn và những từ được gõ | [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|B2]] |
+| precision và recall | tỉ lệ kết quả liên quan và tỉ lệ tài liệu liên quan được tìm thấy | [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|B2]] |
+| df và TF | số tài liệu chứa term và số lần xuất hiện trong một tài liệu | [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|B2]] |
+| cosine và khoảng cách Euclid | so hướng và phạt tài liệu dài | [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|B2]] |
+| bộ dò và bộ mô tả | điểm khóa ở đâu và mảnh ảnh trông thế nào | [[vi/Courses/CS419/Lecture-3-1-Local-Features\|B3.1]] |
+| LoG và DoG | bộ dò đốm và xấp xỉ nhanh của nó | [[vi/Courses/CS419/Lecture-3-1-Local-Features\|B3.1]] |
+| đặc trưng toàn cục và cục bộ | một vectơ cho cả ảnh và một vectơ cho mỗi điểm khóa | [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features\|B3.2]] |
+| AP nội suy 11 điểm và MAP | precision ở các mức recall cố định và precision tại mỗi tài liệu liên quan, lấy trung bình trên các truy vấn | [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems\|B4]] |
+| DCG và NDCG | mức lợi có chiết khấu và như trên chia cho DCG lý tưởng | [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems\|B4]] |
+| NNDR nhỏ và lớn | cặp khớp đáng tin và cặp khớp mơ hồ | [[vi/Courses/CS419/Lecture-5-1-Feature-Matching\|B5.1]] |
+| DLT và RANSAC | khớp homography với mọi cặp và tìm các cặp đồng thuận | [[vi/Courses/CS419/Lecture-5-1-Feature-Matching\|B5.1]] |
+| contrastive và triplet loss | cặp có lề và bộ ba neo–dương–âm có lề | [[vi/Courses/CS419/Lecture-6-Image-Encoding\|B6]] |
+| Rocchio, Ide Regular và Dec-Hi | trung bình, tổng, và chỉ tài liệu không liên quan đứng đầu | [[vi/Courses/CS419/Lecture-7-1-Interactive-Search\|B7.1]] |
+| phản hồi tường minh và giả | người dùng đánh dấu và giả định kết quả đầu là liên quan | [[vi/Courses/CS419/Lecture-7-1-Interactive-Search\|B7.1]] |
+| bộ mã hóa kép và hợp nhất | riêng rẽ, nhanh, lập chỉ mục được và cùng nhau, chính xác, chậm | [[vi/Courses/CS419/Lecture-8-1-Composed-Image-Retrieval\|B8.1]] |
+| ZS-SBIR và ZS-SBIR tổng quát | chỉ lớp chưa thấy và trộn lớp đã thấy với chưa thấy | [[vi/Courses/CS419/Lecture-8-2-Sketch-Based-Image-Retrieval\|B8.2]] |
+| tính trung thành và tính đúng | bám theo đoạn văn và thực sự đúng | [[vi/Courses/CS419/Lecture-8-3-Knowledge-Graphs-and-RAG\|B8.3]] |
+| gộp điểm và RRF | cần điểm đã chuẩn hóa và chỉ dùng thứ hạng | [[vi/Courses/CS419/Lecture-9-Lexical-vs-Vector-Search\|B9]] |
+| chỉ mục và bộ mã hóa | giải quyết bộ nhớ và tốc độ và quyết định thế nào là "giống" | [[vi/Courses/CS419/Lecture-9-Lexical-vs-Vector-Search\|B9]] |
 
 ## Bảng công thức
 

@@ -16,13 +16,13 @@ sources:
   - "LN08 - Software Verification and Validation.pdf"
   - "LN09 - Software Testing.pdf"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs300, exam-prep]
 publish: true
 translation_status: current
-source_revision: "f362be1f4b46"
+source_revision: "ff8b904d4b22"
 ---
 
 > [!info] Tài liệu học tập, không phải đề thi
@@ -30,7 +30,7 @@ source_revision: "f362be1f4b46"
 
 ## Cách sử dụng
 
-Với mỗi mục, tự giải thích không nhìn tài liệu, cho ví dụ rồi đối chiếu bài được dẫn. Câu trả lời luyện tập là hỗ trợ học tập bổ sung, không mô tả bài đánh giá thật.
+Mỗi ghi chú bài giảng kết thúc bằng một khung **Trọng tâm thi**; hãy đọc chúng trước. Sau đó, với mỗi mục, tự giải thích không nhìn tài liệu, cho ví dụ rồi đối chiếu bài được dẫn. Câu trả lời luyện tập là hỗ trợ học tập bổ sung, không mô tả bài đánh giá thật.
 
 [[vi/Courses/CS300/index|CS300]]
 
@@ -160,6 +160,77 @@ Với mỗi mục, tự giải thích không nhìn tài liệu, cho ví dụ r�
 
 > [!question]- Supplementary — gợi ý trả lời
 > Outcome đã chạy có thể assertion yếu và thiếu boundary hoặc atomic condition outcome. Mutant và input suy từ specification có thể lộ khoảng trống (LN09 S55–S58, S71–S75).
+
+## Bài tập luyện tập
+
+Đây là các bài tập bổ sung theo kiểu ví dụ trong bài giảng, để làm bằng tay. Đáp án được thu gọn.
+
+1. **Mức phơi nhiễm rủi ro** (LN03 S39–S42). Dùng giá trị của S39, xếp hạng: A (Occasional, Serious), B (Likely, Serious), C (Frequently, Insignificant). Sau đó: một rủi ro có xác suất 30% và tổn thất 4 người–tháng thì tổn thất kỳ vọng là bao nhiêu?
+2. **Phân loại yêu cầu** (LN04 S10–S21). (a) "Người dùng có thể xuất báo cáo ra PDF." (b) "Báo cáo phải được tạo trong 3 giây." (c) "Hệ thống phải được phát triển bằng Scrum." (d) "Dữ liệu bệnh nhân phải được xử lý theo luật dữ liệu y tế." (e) "Liều thuốc phải theo giới hạn của dược điển quốc gia."
+3. **Yêu cầu kiểm chứng được** (LN04 S17–S18). Viết lại "ứng dụng phải dễ học" thành một yêu cầu kiểm chứng được.
+4. **Phân hoạch và giá trị biên** (LN09 S38–S40). Một mã giảm giá phải dài 6–12 ký tự. Nêu các phân hoạch và giá trị biên 2 giá trị và 3 giá trị.
+5. **Bảng quyết định** (LN09 S43). "Sinh viên được đăng ký một môn nếu đã đạt môn tiên quyết và lớp chưa đầy. Sinh viên còn nợ học phí thì không được đăng ký trong mọi trường hợp." Lập bảng với các ô không quan tâm.
+6. **CFG, V(G) và độ bao phủ** (LN09 S52–S58). Với hàm dưới đây, tính V(G); độ bao phủ câu lệnh và nhánh của các test `fee(30, False)` và `fee(70, True)`; và một test duy nhất cần thêm để đạt 100% cả hai.
+
+   ```python
+   def fee(age, student):
+       if age < 6:
+           return 0
+       price = 100
+       if student:
+           price = 50
+       if age >= 65:
+           price = 40
+       return price
+   ```
+
+7. **MC/DC** (LN09 S56). Nêu một bộ test MC/DC cho `if (x > 0 || y > 0)`.
+8. **UML** (LN07 S33–S34). (a) Viết bội số cho "một Order có một hoặc nhiều OrderLine; mỗi OrderLine thuộc đúng một Order" và cho biết đó là aggregation hay composition. (b) "In biên lai" chỉ được thực hiện khi khách hàng yêu cầu trong lúc "Thanh toán". Include hay extend, mũi tên chỉ hướng nào?
+9. **Mô hình quy trình** (LN02). Mô hình nào phù hợp: (a) một hệ thống an toàn trọng yếu với yêu cầu ổn định, đã biết đầy đủ; (b) một dự án có rủi ro chính là một công nghệ chưa được kiểm chứng; (c) một sản phẩm mà các chức năng giá trị nhất cần tới tay người dùng trước?
+10. **Mức nghiêm trọng và độ ưu tiên** (LN09 S103). Phân loại: (a) trang đăng nhập sập với mọi người dùng; (b) sập ở chức năng xuất lưu trữ hằng năm chỉ một quản trị viên dùng; (c) logo công ty bị mất trên trang chủ.
+
+> [!question]- Đáp án
+> 1. A = 50 × 75 = 3.750; B = 75 × 75 = 5.625; C = 90 × 25 = 2.250 → B, A, C. Tổn thất kỳ vọng 0,30 × 4 = 1,2 người–tháng.
+> 2. (a) chức năng; (b) phi chức năng, sản phẩm (hiệu năng); (c) phi chức năng, tổ chức (quy trình/cài đặt); (d) phi chức năng, bên ngoài (pháp lý, quyền riêng tư); (e) miền.
+> 3. Ví dụ: "Sau một hướng dẫn 15 phút, 90% người dùng lần đầu phải hoàn thành ba tác vụ chính mà không cần trợ giúp, mỗi người tối đa một lỗi."
+> 4. Phân hoạch: < 6, 6–12, > 12. 2 giá trị: 5, 6, 12, 13. 3 giá trị thêm 7 và 11.
+> 5. Điều kiện C1 đạt môn tiên quyết, C2 lớp chưa đầy, C3 nợ học phí. R1: C3 = Y, C1 –, C2 – → từ chối. R2: C3 = N, C1 = N, C2 – → từ chối. R3: C3 = N, C1 = Y, C2 = N → từ chối. R4: C3 = N, C1 = Y, C2 = Y → đăng ký. Bốn quy tắc, bốn test.
+> 6. Ba quyết định → V(G) = 4. Hàm có 8 câu lệnh; hai test chạy qua tất cả trừ `return 0`: 7/8 = 87,5%. Kết quả nhánh: quyết định đầu chỉ sai, hai quyết định sau đi cả hai hướng: 5/6 ≈ 83,3%. Thêm `fee(3, False)` cho 100% bao phủ câu lệnh và nhánh.
+> 7. X = (x > 0), Y = (y > 0): (F, F) → F; (T, F) → T (X làm đổi kết quả); (F, T) → T (Y làm đổi kết quả). Ba test = n + 1.
+> 8. (a) Order `1` ◆— `1..*` OrderLine: composition (một dòng không tồn tại nếu thiếu đơn hàng). (b) Extend; mũi tên từ "In biên lai" tới "Thanh toán".
+> 9. (a) Thác nước (hướng kế hoạch, độ đảm bảo cao); (b) xoắn ốc (theo rủi ro, làm bản mẫu trước); (c) tăng dần (yêu cầu ưu tiên cao trước).
+> 10. (a) nghiêm trọng cao, ưu tiên cao; (b) nghiêm trọng cao, ưu tiên thấp; (c) nghiêm trọng thấp, ưu tiên cao.
+
+## Các cặp dễ nhầm lẫn
+
+| Cặp | Khác nhau ở đâu | Bài |
+| --- | --- | --- |
+| kiểm chứng và thẩm định | làm sản phẩm đúng cách (theo đặc tả) và làm đúng sản phẩm (đáp ứng nhu cầu thật) | [[vi/Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| hướng kế hoạch và agile | thứ tự định sẵn trong kế hoạch và tài liệu và quy trình nhẹ, thích ứng | [[vi/Courses/CS300/Lecture-2-Software-Processes\|LN02]] |
+| lặp và tăng dần | làm lại và tinh chỉnh và giao chức năng theo từng phần | [[vi/Courses/CS300/Lecture-2-Software-Processes\|LN02]] |
+| quy trình và mô hình quy trình | các hoạt động thật và một mô tả đơn giản hóa | [[vi/Courses/CS300/Lecture-1-Introduction\|LN01]] |
+| mốc và sản phẩm bàn giao | điểm kết thúc một giai đoạn và một kết quả được giao | [[vi/Courses/CS300/Lecture-3-Project-Management\|LN03]] |
+| né tránh, giảm thiểu và dự phòng | giảm khả năng xảy ra, giảm thiệt hại, và lên kế hoạch cho khi nó xảy ra | [[vi/Courses/CS300/Lecture-3-Project-Management\|LN03]] |
+| yêu cầu người dùng và hệ thống | mức cao cho người dùng và chi tiết cho nhóm phát triển | [[vi/Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| chức năng và phi chức năng | hệ thống làm gì và làm tốt tới đâu / trong giới hạn nào | [[vi/Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| mục tiêu và yêu cầu kiểm chứng được | ý định chung và phát biểu đo được, kiểm thử được | [[vi/Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| use case và kịch bản | một tập chuỗi và một chuỗi cụ thể | [[vi/Courses/CS300/Lecture-5-Requirements-Engineering\|LN05]] |
+| include và extend | luôn được dùng, mũi tên từ gốc và tùy chọn, mũi tên tới gốc | [[vi/Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| phụ thuộc và liên kết | dùng tạm thời và mối nối lâu dài | [[vi/Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| aggregation và composition | bộ phận dùng chung sống lâu hơn toàn thể và bộ phận sở hữu cùng vòng đời | [[vi/Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| container C4 và container Docker | mọi ứng dụng hay kho dữ liệu chạy riêng và một công nghệ đóng gói | [[vi/Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| thiết kế kiến trúc và kiến trúc | quá trình và kết quả của nó | [[vi/Courses/CS300/Lecture-6-Software-Architecture\|LN06]] |
+| kiểu kiến trúc và mẫu thiết kế | cấu trúc cả hệ thống và lời giải thiết kế cục bộ | [[vi/Courses/CS300/Lecture-6-Software-Architecture\|LN06]] |
+| thanh tra và kiểm thử | đọc mọi sản phẩm và chạy thứ gì đó chạy được | [[vi/Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| phân tích tĩnh và động | mọi đường đi, có cảnh báo nhầm và hành vi thật, chỉ các đường đã chạy | [[vi/Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| kiểm thử và gỡ lỗi | cho thấy lỗi tồn tại và định vị, sửa lỗi | [[vi/Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| error, fault và failure | sai lầm của người, khiếm khuyết trong sản phẩm, hành vi sai khi chạy | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| stub và driver | thay thành phần được gọi và gọi thành phần đang kiểm thử | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| smoke, sanity và hồi quy | build kiểm thử được? bản sửa chạy đúng? không có gì khác hỏng? | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| hộp đen và hộp trắng | từ đặc tả và từ cấu trúc code | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| độ bao phủ và điểm đột biến | những gì đã chạy và những gì test sẽ phát hiện | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| TDD và BDD | lập trình viên viết test trước ở mức đơn vị và kịch bản hành vi Given–When–Then | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| mức nghiêm trọng và độ ưu tiên | tác động và độ cấp bách | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 
 ## Bảng công thức
 

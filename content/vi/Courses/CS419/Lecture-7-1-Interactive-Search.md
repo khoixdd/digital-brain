@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022; Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 9"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "5f763c94a242"
+source_revision: "02fe4479b156"
 tags: [cs419, interactive-search, relevance-feedback, rocchio, composed-image-retrieval, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu, đối chiếu giáo trình và code chạy được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh đề cương.** Các buổi học S13–S14 ("Query Operations; Interactive Search", suy luận từ tiêu đề bộ slide; đề cương §5), tiếp nối [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Người dùng hiếm khi gõ được truy vấn hoàn hảo ngay lần đầu. **Phản hồi liên quan (relevance feedback)** biến việc tìm kiếm thành một cuộc trò chuyện: hệ thống hiện kết quả, người dùng đánh dấu cái nào liên quan hay không, và hệ thống viết lại truy vấn rồi tìm lại. Trong mô hình không gian vectơ của [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]], việc viết lại chỉ là phép tính đơn giản: dời vectơ truy vấn về phía các tài liệu liên quan và ra xa các tài liệu không liên quan (công thức **Rocchio** và **Ide**). Bài tiếp đó giải thích vì sao công cụ tìm kiếm web ít khi hỏi người dùng việc này, **phản hồi giả (pseudo-relevance feedback)** làm điều đó tự động ra sao (và có thể trôi khỏi chủ đề thế nào), và tìm kiếm ảnh cho người dùng phản hồi bằng **ngôn ngữ tự nhiên** ("giống cái này, nhưng màu đỏ") ra sao, trong một hay nhiều lượt.
 
 Trong mô hình truy xuất một lượt (single-shot retrieval), người dùng gửi một truy vấn duy nhất — chuỗi từ khóa hoặc một ảnh truy vấn — và nhận lại một danh sách xếp hạng tĩnh. Khi truy vấn ban đầu chỉ phản ánh mơ hồ ý định của người dùng, hoặc khi các đặc trưng thị giác mức thấp không nắm bắt được ngữ nghĩa mức cao, kết quả một lượt thường trộn lẫn ảnh/tài liệu liên quan với các kết quả sai dương tính. **Tìm kiếm tương tác (Interactive search)** đưa người dùng vào vòng lặp truy xuất nhiều lượt để hệ thống tinh chỉnh truy vấn từ phản hồi và xếp hạng lại tập dữ liệu (S3–S5).
 
@@ -44,6 +47,17 @@ Bài giảng này trình bày tìm kiếm tương tác qua ba hướng tiếp c�
 - giải thích vì sao phản hồi liên quan tường minh không phổ biến ở các công cụ tìm kiếm quy mô lớn và cách **pseudo/blind relevance feedback** vận hành (kèm hiện tượng **query drift**);
 - trình bày vì sao đặc trưng CLIP tiền huấn luyện đơn thuần không đủ cho bài toán **truy xuất ảnh với phản hồi văn bản**, và tóm tắt cách các kiến trúc tổ hợp (**CLIP4Cir**, **Additive Attention**, **CoSMo**, **FashionVLP**) kết hợp ảnh tham chiếu với văn bản chỉnh sửa;
 - giải thích cách các hệ thống **truy xuất ảnh tương tác dựa trên hội thoại nhiều lượt** duy trì trạng thái lịch sử qua các lượt tương tác.
+
+**Lộ trình.**
+
+1. Vòng lặp phản hồi liên quan, cho văn bản và ảnh (§1).
+2. Viết lại truy vấn trong không gian vectơ: truy vấn tối ưu, Rocchio, Ide (§2).
+3. Giới hạn thực tế và phản hồi liên quan giả (mù) (§3).
+4. Truy xuất ảnh với phản hồi bằng ngôn ngữ tự nhiên: CLIP4Cir, additive attention, CoSMo, FashionVLP (§4).
+5. Truy xuất ảnh nhiều lượt, dạng hội thoại (§5).
+6. Code Python cho phản hồi liên quan (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (vectơ truy vấn và tài liệu) và [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (CLIP). Bạn cần phép cộng vectơ, nhân vectơ với số và trung bình (trọng tâm) của nhiều vectơ.
 
 ## 1. Phản hồi liên quan và vòng lặp truy xuất tương tác
 
@@ -94,6 +108,9 @@ Các slide 6–9 minh họa trực quan trên công cụ **Image Analysis Tool**
 - **Lượt phản hồi thứ 1 (S7):** Khi bật `Relevance Feedback`, hộp kiểm `Relevance` xuất hiện dưới mỗi ảnh. Người dùng tích chọn các cảnh núi/thung lũng xanh làm mẫu dương và bỏ trống ngựa, hoa, hoàng hôn, máy bay. Sau khi xếp hạng lại, các ảnh phong cảnh xanh được đẩy lên hai hàng đầu trong khi máy bay và ngựa bị đẩy xuống các hàng dưới (S7).
 - **Lượt phản hồi thứ 2 (S8):** Người dùng tiếp tục đánh dấu thêm các ảnh phong cảnh liên quan ở các hàng trên (11 ảnh được chọn ở hai hàng đầu cộng 1 ảnh ở hàng 3). Gần như toàn bộ hai hàng đầu lúc này đều là ảnh núi và đồng cỏ xanh (S8).
 - **Lượt phản hồi thứ 3 (S9):** Việc đánh dấu 13 ảnh phong cảnh liên quan ở ba hàng đầu giúp tập trung tối đa các ảnh núi và thung lũng xanh lên đầu bảng xếp hạng, đẩy hoàng hôn, máy bay và vật thể không liên quan xuống cuối (S9).
+
+> [!question]- Tự kiểm tra — vòng lặp phản hồi
+> Vì sao phản hồi liên quan đặc biệt hữu ích cho truy xuất ảnh? *Đặc trưng ảnh ở mức thấp (màu, gradient) còn người dùng nghĩ bằng khái niệm mức cao; mỗi vòng phản hồi cho hệ thống biết đặc trưng nào quan trọng với người dùng này (khoảng cách ngữ nghĩa) (S3–S9).*
 
 ## 2. Tái cấu trúc truy vấn trong không gian vector
 
@@ -191,6 +208,9 @@ trong đó $\alpha, \beta, \gamma$ là các trọng số cho truy vấn ban đ�
 >
 > Cả ba phương pháp thực tế đều kéo $D_3$ vào top-3 và đẩy $D_2$ xuống dưới toàn bộ các tài liệu liên quan. Mục 6 kiểm chứng toàn bộ các con số này bằng Python.
 
+> [!question]- Tự kiểm tra — Rocchio
+> Truy vấn $\vec q = (1, 0, 0)$; tài liệu liên quan $(0, 1, 0)$ và $(0, 1, 1)$; một tài liệu không liên quan $(1, 0, 1)$. Với $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.25$, Rocchio cho $\vec q' = \vec q + 0.75 \cdot (0, 1, 0.5) - 0.25 \cdot (1, 0, 1) = (0.75, 0.75, 0.125)$ (S13). **Ide Regular** khác gì? *Không chia cho số tài liệu liên quan / không liên quan: dùng trực tiếp các tổng (S14).* Còn **Ide "Dec Hi"**? *Chỉ trừ đúng một tài liệu không liên quan có thứ hạng cao nhất (S15).* Vì sao không dùng trực tiếp truy vấn tối ưu? *Nó cần toàn bộ tập tài liệu liên quan, điều không biết được lúc tìm kiếm (S12).*
+
 ## 3. Hạn chế thực tế và phản hồi liên quan giả/mù (Pseudo/Blind Relevance Feedback)
 
 ### 3.1 Vì sao phản hồi tường minh ít được sử dụng rộng rãi
@@ -226,6 +246,9 @@ Kết quả thực nghiệm và lưu ý (S19):
 - PRF được ghi nhận giúp **cải thiện hiệu năng trên bài toán truy xuất ad-hoc tại cuộc thi TREC** (S19).
 - Phương pháp hoạt động tốt hơn nữa nếu các tài liệu đầu bảng bắt buộc phải thỏa mãn thêm **các ràng buộc Boolean bổ sung** trước khi được dùng làm phản hồi (S19).
 - **Nguy cơ trôi truy vấn (Query drift):** nếu top-$m$ tài liệu ban đầu bị lệch về một nhánh phụ hẹp hoặc chứa kết quả sai dương tính, PRF sẽ khuếch đại độ lệch đó. Chẳng hạn, nếu truy vấn nói về **`copper mines`** (mỏ đồng) và vài tài liệu đầu bảng đều nói về các mỏ ở **Chile**, thì truy vấn mở rộng có thể bị **trôi (drift)** theo hướng các tài liệu về **Chile** thay vì khai thác đồng nói chung (S19).
+
+> [!question]- Tự kiểm tra — phản hồi liên quan giả
+> Phản hồi liên quan giả (mù) hoạt động thế nào, và trôi truy vấn (query drift) là gì? *Hệ thống giả định $m$ kết quả đầu là liên quan và mở rộng truy vấn từ chúng, không hỏi người dùng; nếu các kết quả đó lạc đề (ví dụ "mines in Chile" cho "copper mines"), truy vấn mở rộng trôi khỏi nhu cầu thật (S17–S19).* Nêu hai lý do phản hồi tường minh hiếm gặp trong tìm kiếm web. *Người dùng không muốn làm; truy vấn mở rộng dài hơn và chậm hơn; kết quả sau khi viết lại khó giải thích (S16).*
 
 ## 4. Truy xuất ảnh với phản hồi ngôn ngữ tự nhiên
 
@@ -291,6 +314,9 @@ Vì sao không thể chỉ cộng trực tiếp embedding ảnh và văn bản t
   - Ảnh đích đi qua cùng ResNet dùng chung để tạo $f^{\text{spat}}_{\text{whole}}, f^{\text{spat}}_{\text{crop}}, f^{\text{spat}}_{\text{lmk}}$ (S26).
   - Các tầng huấn luyện từ đầu (khởi tạo ngẫu nhiên) gồm **Positional Attention** tạo $f^{\text{glob}}_{\text{whole}}, f^{\text{glob}}_{\text{crop}}$, **Landmark Attention** tạo $f^{\text{glob}}_{\text{lmk}}$, và **Contextual Attention** + **Projection** hợp nhất thành $f_{\text{fused}} \to f_{\text{tar}}$ (S26).
 - Các ảnh ứng viên được xếp hạng theo **Cosine Similarity** giữa $f_{\text{ref}}$ và $f_{\text{tar}}$ (S26).
+
+> [!question]- Tự kiểm tra — phản hồi bằng văn bản cho ảnh
+> Vì sao chỉ CLIP huấn luyện sẵn là chưa đủ cho "chiếc váy này, nhưng tay dài"? *CLIP khớp một ảnh với một mô tả, còn phản hồi mô tả một **thay đổi** so với ảnh tham chiếu; hệ thống phải học cách kết hợp ảnh tham chiếu với văn bản sửa đổi (S22–S26).*
 
 ## 5. Truy xuất ảnh tương tác dựa trên hội thoại nhiều lượt
 
@@ -430,6 +456,16 @@ for label, qv in [
 # PRF_m2     : D1:0.832 D2:0.735 D4:0.393 D3:0.368 D6:0.359 D5:0.235
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vẽ vòng lặp phản hồi liên quan** và giải thích vì sao nó giúp ích (S3–S9).
+> - **Đánh lại trọng số term và mở rộng truy vấn** (S10–S11).
+> - **Viết và áp dụng các công thức**: truy vấn tối ưu, Rocchio chuẩn (với $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.25$), Ide Regular, Ide "Dec Hi"; tính một vectơ truy vấn mới (S12–S15).
+> - **Vì sao phản hồi tường minh hiếm gặp**; **phản hồi liên quan giả** và **trôi truy vấn** kèm ví dụ (S16–S19).
+> - **Truy xuất ảnh với phản hồi văn bản**: vì sao chỉ CLIP là chưa đủ; ý tưởng bộ kết hợp được học (S20–S26).
+> - **Một lượt và nhiều lượt** trong truy xuất tương tác; vì sao hệ thống hội thoại phải giữ trạng thái (S27–S29).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Optimal Query không giống Standard Rocchio.** Optimal Query $\vec{q}_{\text{opt}}$ giả định biết trước *toàn bộ* tập liên quan $C_r$ trong kho dữ liệu, điều bất khả thi tại thời điểm tìm kiếm (S12). Standard Rocchio chỉ xấp xỉ nó bằng các tập phản hồi $D_r$ và $D_n$ do người dùng đánh dấu, neo vào truy vấn ban đầu $\vec{q}$ (S13).
@@ -445,6 +481,21 @@ for label, qv in [
 - Tái cấu trúc truy vấn trong không gian vector thực hiện đồng thời **term reweighting** và **query expansion** qua tổ hợp tuyến tính của $\vec{q}$, $D_r$ và $D_n$: **Standard Rocchio** dùng tâm cụm với tham số khuyến nghị $(\alpha,\beta,\gamma)=(1,0.75,0.25)$, **Ide Regular** bỏ chuẩn hóa theo $|D_r|, |D_n|$, còn **Ide "Dec Hi"** chỉ trừ tài liệu không liên quan có thứ hạng cao nhất (S10–S15).
 - Phản hồi tường minh hiếm gặp trên công cụ tìm kiếm Web do người dùng ngại thao tác, chi phí tính toán truy vấn dài và khó giải thích; **pseudo/blind feedback** tự động hóa bằng top-$m$ kết quả đầu nhưng đối mặt nguy cơ **query drift** (S16–S19).
 - **Truy xuất ảnh với phản hồi văn bản** vượt khỏi nhấp chuột nhị phân nhờ học các bộ tổ hợp đa phương thức (**CLIP4Cir Combiner**, **Additive Attention**, điều biến nội dung–phong cách **CoSMo**, **FashionVLP**), trong khi **tìm kiếm tương tác nhiều lượt** bổ sung theo dõi trạng thái hồi quy và so sánh xuyên lượt (**Dialog Manager**, **Conversational Fashion Retrieval**) (S20–S29).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **relevance feedback** (phản hồi liên quan) | người dùng đánh dấu kết quả liên quan hay không, hệ thống cải thiện truy vấn |
+| **term reweighting** (đánh lại trọng số term) | thay đổi trọng số các term sẵn có trong truy vấn |
+| **query expansion** (mở rộng truy vấn) | thêm term mới vào truy vấn |
+| **centroid** (trọng tâm) | trung bình của một tập vectơ |
+| **Rocchio** | truy vấn mới = truy vấn cũ + β × trọng tâm liên quan − γ × trọng tâm không liên quan |
+| **Ide Regular / Dec Hi** | Rocchio không lấy trung bình / chỉ trừ tài liệu không liên quan đứng đầu |
+| **pseudo (blind) relevance feedback** (phản hồi liên quan giả) | giả định các kết quả đầu là liên quan, không hỏi người dùng |
+| **query drift** (trôi truy vấn) | truy vấn mở rộng đi xa khỏi điều người dùng muốn |
+| **composed image retrieval** (truy xuất ảnh kết hợp) | tìm bằng một ảnh tham chiếu cộng văn bản mô tả một thay đổi |
+| **multi-turn retrieval** (truy xuất nhiều lượt) | tinh chỉnh tìm kiếm qua nhiều vòng phản hồi, có lưu lịch sử |
 
 ## Câu hỏi ôn tập
 

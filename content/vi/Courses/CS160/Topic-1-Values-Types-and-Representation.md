@@ -12,62 +12,44 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, Chapters 2–3; Walter Savitch, Absolute C++, 6th ed., Chapters 1–2"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "180ff44a8b51"
+source_revision: "93e209f836a0"
 tags: [cs160, cpp, types, representation, lecture]
 publish: true
 ---
 
 > [!info] Cách đọc ghi chú này
-> **Nguồn.** Slide bài giảng `CS160_Topic1_Updated.pdf` (*Topic 1 · Values, types, input, and representation*). Ký hiệu **(S12)** chỉ slide số 12.
-> **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code chạy được không có trên slide.
-> **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> - **Nguồn.** Slide chủ đề `CS160_Topic1_Updated.pdf`. **(S12)** nghĩa là "slide 12".
+> - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối **Bổ sung (Supplementary)** là phần hỗ trợ không có trên slide (đáp án cho các câu hỏi trên lớp, lần vết, chương trình). Các khối **Tìm hiểu thêm (Going further)** là tùy chọn.
+> - **Mọi chương trình ở đây đều đã được biên dịch và chạy** bằng `g++ -std=c++20` (chuẩn được dùng ở slide 8); kết quả in ra là kết quả thật.
+> - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-## Tổng quan
+## Vì sao chủ đề này quan trọng
 
-Chủ đề này tương ứng với **Chủ đề 1** (*Nhập môn Khoa học máy tính: giải quyết vấn đề, thuật toán và lập trình với C++*) trong đề cương môn học (§5, suy luận từ tiêu đề bộ slide) và thuộc chuỗi bài giảng C++ hiện đại cập nhật **(S1)**. Đi thẳng vào cách một chương trình C++ nhỏ vận hành và gặp lỗi, bài học kết hợp hai mức độ: **Core** (*viết và lần vết một chương trình nhỏ*) và **Explore** (*lập luận về các bảo đảm của ngôn ngữ và tình huống thất bại*) **(S1, S5)**.
+Các bài giảng theo tuần ([[vi/Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Bài 1.3]]) đã dạy bạn viết một chương trình C++ nhỏ. Chủ đề này đặt ra một câu hỏi khó hơn: **khi nào có thể tin con số chương trình in ra?** Máy tính không làm toán; nó làm phép tính trên những giá trị có kích thước cố định. Đôi khi kết quả khớp hoàn toàn với toán học, đôi khi lệch một chút, và đôi khi ngôn ngữ chẳng hứa hẹn gì cả. Biết mình đang ở trường hợp nào là điều phân biệt một chương trình chạy đúng với một chương trình chỉ có vẻ đúng.
 
-Bài giảng được tổ chức theo năm chủ điểm trong mục lục **(S4)**:
+Slide mở đầu bằng một câu đố (S3): với `double x = 9'007'199'254'740'992.0;` (tức $2^{53}$), `x + 1.0 == x` có đúng không? Trong toán học, không bao giờ. Trong C++, **có**. Đọc hết ghi chú này, bạn sẽ biết vì sao.
 
-1. **Mô hình chương trình và các kiểu cơ bản** — cấu trúc hàm `main`, biên dịch, khởi tạo so với phép gán, và chọn kiểu dữ liệu như một quyết định thiết kế.
-2. **Nhập liệu, số học và bài thực hành đầu tiên (Lab 1)** — nhập/xuất định dạng theo luồng (stream), lỗi nhập liệu, bộ đổi đơn vị mét (Lab 1), phép chia nguyên và thứ tự phép toán.
-3. **Ép kiểu và biểu diễn dữ liệu** — chuyển đổi thu hẹp (narrowing), `<limits>`, tràn số có dấu không xác định (undefined signed overflow) so với quay vòng modulo $2^N$ ở số không dấu (unsigned), bẫy so sánh hỗn hợp có dấu/không dấu, điều kiện tiền kiểm tràn số khi cộng, biểu diễn nhị phân/thao tác bit, độ chính xác dấu phẩy động và số byte trong UTF-8.
-4. **Gỡ lỗi và máy tính an toàn (Lab 2)** — `const` và khởi tạo ngoặc nhọn, phân loại lỗi, thiết kế test ở biên, máy tính an toàn (Lab 2), công cụ kiểm tra UBSan, và chứng minh điều kiện cộng an toàn.
-5. **Ôn tập và câu hỏi cuối buổi** — phiếu kiểm tra nhanh (exit ticket), bài toán ép kiểu và đặc tả, bài toán tổng hợp và chuẩn bị cho Chủ đề 2.
+Mỗi phần của chủ đề có hai mức (S1, S5): **Core** (cốt lõi), làm chương trình đúng với các trường hợp thông thường, và **Explore** (khám phá), thăm dò các biên, tính khả chuyển và cách dùng sai. Mục tiêu học tập (S2): viết một chương trình hoàn chỉnh có nhập và xuất; chọn kiểu phù hợp và giải thích phạm vi của nó; phân biệt đáp án toán học với hành vi của C++; thiết kế các trường hợp dữ liệu vào để lộ ra một giả định sai.
 
-**Mục tiêu học tập.** Sau bài này, bạn có thể **(S2)**:
+Chủ đề đi theo chương trình (S4):
 
-- viết một chương trình C++ hoàn chỉnh có nhập và xuất dữ liệu;
-- lựa chọn kiểu dữ liệu C++ phù hợp và giải thích miền biểu diễn (range) của kiểu đó;
-- phân biệt đáp án toán học với hành vi thực tế trong C++ (cắt phần thập phân, tràn số, quay vòng, chuyển đổi hỗn hợp dấu và làm tròn dấu phẩy động);
-- thiết kế các ca kiểm thử ở biên và đầu vào không hợp lệ để phát hiện các giả định sai.
+1. mô hình chương trình và các kiểu cơ bản (S6–S11);
+2. nhập liệu, số học và bài thực hành đầu tiên (S12–S16);
+3. chuyển đổi kiểu và biểu diễn (S17–S31);
+4. gỡ lỗi và một máy tính an toàn (S32–S39);
+5. ôn tập và phiếu kết thúc buổi học (S40–S44).
 
-## 1. Câu hỏi mở đầu, quy trình học và mô hình chương trình
+**Trước khi bắt đầu:** [[vi/Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Bài 1.3]] (biến, kiểu, `cin`, `cout`, toán tử).
 
-### 1.1 Mục tiêu buổi học, nghịch lý $2^{53}$ và hai mức độ thực hành
+## 1. Mô hình chương trình và các kiểu cơ bản
 
-Sau khi nêu bốn mục tiêu học tập **(S2)**, bài giảng mở đầu bằng một bài toán dự đoán nhằm gợi mở giới hạn biểu diễn trên máy **(S3)**:
+### 1.1 Chương trình chạy các câu lệnh theo thứ tự
 
-- **Câu hỏi gợi mở: bộ đếm dừng lại ở $2^{53}$ (S3).** Trong toán học, số nguyên luôn có số kế tiếp. Sinh viên được yêu cầu dự đoán kết quả hai phép so sánh dùng `double` và suy nghĩ xem điều này có ý nghĩa gì đối với một mã định danh (identifier) kích thước lớn:
-
-```cpp
-double x=9'007'199'254'740'992.0;
-std::cout << std::boolalpha
-          << (x+1.0==x) << " "
-          << (x+2.0==x);
-```
-
-- **Hai mức độ trong cùng một nhiệm vụ (S5).** Mỗi bài tập đều có hai kỳ vọng: **Core** tập trung làm cho chương trình đúng với các trường hợp thông thường đã nêu, còn **Explore** đào sâu các giá trị biên, tính khả chuyển (portability) và cách dùng sai. Mọi sinh viên đều được yêu cầu giải thích ít nhất một ca kiểm thử đã làm thay đổi suy nghĩ của mình **(S5)**.
-
-> [!note] Bổ sung (Supplementary) — giải thích nhanh cho câu hỏi $2^{53}$
-> Khi chạy đoạn code ở slide 3, kết quả in ra là `true false`: `x` chính là $2^{53}$, nơi các giá trị `double` liên tiếp trong IEEE 754 cách nhau $2.0$ đơn vị. Cộng thêm `1.0` rơi đúng vào điểm giữa $2^{53}$ và $2^{53} + 2$ rồi bị làm tròn ngược về `x`, trong khi `x + 2.0` tiến tới giá trị `double` biểu diễn được tiếp theo. Mục 4.3 sẽ giải thích chi tiết cơ chế này cùng với các slide 26–27.
-
-### 1.2 Lần vết chương trình đầu tiên, cấu trúc chương trình và biên dịch
-
-Trước khi đưa ra thuật ngữ hình thức, slide yêu cầu lần vết từng dòng một chương trình tuần tự **(S6)**:
+Chương trình này in ra gì? (S6)
 
 ```cpp
 #include <iostream>
@@ -80,14 +62,15 @@ int main() {
 }
 ```
 
-Bốn quy tắc cấu trúc chi phối chương trình này **(S7)**:
+> [!question]- Tự kiểm tra (dự đoán trên lớp, S6)
+> Nó in `7`, rồi `9`. `x` bắt đầu bằng 7 và được in ra. Sau đó `x = x + 2` đọc giá trị hiện tại (7), cộng 2 và lưu 9 trở lại vào `x`, rồi giá trị này được in ra.
 
-- `main` là **điểm bắt đầu (entry point)** nơi quá trình thực thi khởi phát.
-- Các **câu lệnh (statement)** thực hiện công việc theo trình tự tuần tự.
-- Một **khai báo (declaration)** giới thiệu một đối tượng có tên (như `int x = 7;`).
-- **Trình biên dịch (compiler)** chẩn đoán một số lỗi trước khi chương trình chạy.
+Hình dạng của một chương trình C++ (S7):
 
-Một chương trình chào tối giản bằng C++ **(S7)**:
+- `main` là **điểm vào (entry point)**: chạy chương trình nghĩa là chạy `main`;
+- các **câu lệnh** làm việc **theo thứ tự**, từ trên xuống;
+- một **khai báo (declaration)** tạo ra một đối tượng có tên, như `int x`;
+- **trình biên dịch** tìm ra một số lỗi **trước khi** chương trình chạy.
 
 ```cpp
 #include <iostream>
@@ -97,67 +80,79 @@ int main() {
 }
 ```
 
-**Biên dịch, chạy và quan sát (S8).** Mã nguồn trở thành tệp thực thi thông qua quá trình biên dịch, nhưng **biên dịch thành công không đồng nghĩa với hành vi đúng**. Lỗi có thể là **lỗi cú pháp (syntax error)**, **lỗi logic (logic error)** hoặc **hành vi không xác định (undefined behavior)**. Slide nêu mẫu câu lệnh biên dịch `g++ [flags] [input_files] -o [output_executable]` và khuyến nghị biên dịch theo chuẩn C++20 với các cảnh báo chặt chẽ **(S8)**:
+### 1.2 Biên dịch, chạy, quan sát
+
+Trình biên dịch biến mã nguồn thành một **tệp thực thi (executable)** (S8). Lệnh trên slide:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic main.cpp -o main
 ./main
 ```
 
-> [!example] Bổ sung (Supplementary) — lần vết S6 và phân loại lỗi ở S8
-> - **Lần vết S6:** `int x = 7;` tạo biến `x` với giá trị đầu `7`; lệnh `std::cout` thứ nhất in `7`; `x = x + 2;` đọc `7`, tính `9` và gán lại vào `x`; lệnh `std::cout` thứ hai in `9`; `return 0;` báo kết thúc bình thường.
-> - **Phân loại các lỗi ở S8:** *viết sai tên* (ví dụ `std::cuot`) là **lỗi cú pháp/biên dịch** bị bắt trước khi chạy; *sai công thức* (ví dụ quên dấu ngoặc khi tính trung bình) biên dịch bình thường nhưng gây **lỗi logic** (kết quả sai); *truy cập ngoài phạm vi (out-of-range access)* (ví dụ đọc vượt biên mảng) biên dịch bình thường nhưng gây **hành vi không xác định**.
+Hãy đọc nó là `g++ [cờ] [các tệp vào] -o [tệp thực thi ra]` (S8). Các cờ chọn chuẩn C++20 (`-std=c++20`) và yêu cầu thêm cảnh báo (`-Wall -Wextra -pedantic`).
 
-### 1.3 Giá trị, kiểu dữ liệu, khởi tạo và phép gán
+**Biên dịch thành công không có nghĩa chương trình đúng** (S8). Lỗi có ba loại:
 
-Một **kiểu dữ liệu (type)** xác định cả **các phép toán được phép** lẫn **các ràng buộc biểu diễn** của một đối tượng **(S9)**:
+- **lỗi cú pháp (syntax error)**: code sai ngữ pháp C++, nên không biên dịch được;
+- **lỗi logic**: biên dịch và chạy được, nhưng tính sai;
+- **hành vi không xác định (undefined behaviour)**: chương trình làm một việc mà C++ **không hứa hẹn kết quả cụ thể nào**.
 
-- `int` dùng cho giá trị số nguyên;
-- `double` xấp xỉ giá trị số thực;
-- `bool` nhận `true`/`false`;
-- `char` lưu một đơn vị mã ký tự (character code unit).
+> [!question]- Tự kiểm tra (trên lớp, S8)
+> Phân loại: gõ sai tên, sai công thức, truy cập ra ngoài mảng.
+>
+> **Đáp án.** Gõ sai tên: lỗi cú pháp (biên dịch), trình biên dịch không biết tên đó. Sai công thức: lỗi logic, chạy được nhưng cho kết quả sai. Truy cập ngoài phạm vi: hành vi không xác định, có thể crash, in rác, hoặc có vẻ vẫn chạy.
+
+### 1.3 Giá trị và kiểu
+
+**Kiểu** quyết định những phép toán nào được phép trên một giá trị và giá trị đó được lưu thế nào (S9):
 
 ```cpp
-int count = 3;
-double ratio = 1.5;
-bool ready = true;
-char grade = 'A';
+int count = 3;        // whole numbers
+double ratio = 1.5;   // approximates real numbers
+bool ready = true;    // true or false
+char grade = 'A';     // one character code
 ```
 
-**Khởi tạo (initialization) và phép gán (assignment) (S10):**
+Để ý cách dùng từ: `int` chứa các giá trị **nguyên** một cách chính xác; `double` chỉ **xấp xỉ** số thực (S9). Phần 3 cho thấy vì sao điều đó quan trọng.
 
-- **Khởi tạo** cấp cho đối tượng **giá trị đầu tiên** ngay khi nó được tạo (`int score = 10;`).
-- **Phép gán** thay đổi giá trị của một **đối tượng đã tồn tại** (`score = score + 5;`).
-- **Quy tắc:** chỉ đọc giá trị **sau khi** biến đã được khởi tạo. Khai báo `int missing;` không có giá trị khởi tạo để lại giá trị bất định trong bộ nhớ tự động, nên việc đọc `missing` là không hợp lệ **(S10)**.
+### 1.4 Khởi tạo và gán
 
-> [!note] Bổ sung (Supplementary) — tại sao đọc `missing` lại không hợp lệ
-> Trong C++, đọc một biến cục bộ `int` chưa được khởi tạo (`int missing; std::cout << missing;`) gây ra **hành vi không xác định (undefined behavior)**. Trình biên dịch không có nghĩa vụ gán `0` cho biến cục bộ; luôn khởi tạo đối tượng khi khai báo, ví dụ `int missing{};`.
+- **Khởi tạo (initialization)** cho một đối tượng giá trị **đầu tiên**: `int score = 10;`
+- **Gán (assignment)** thay đổi giá trị của một đối tượng **đã tồn tại**: `score = score + 5;`
+- **Chỉ đọc một giá trị sau khi nó đã được khởi tạo** (S10).
 
-### 1.4 Chọn kiểu dữ liệu là một quyết định thiết kế
+```cpp
+int score = 10;
+score = score + 5;
+int missing;       // do not read missing
+```
 
-Việc chọn kiểu dữ liệu phải phản ánh đúng miền bài toán chứ không chọn tùy tiện **(S11)**:
+> [!question]- Tự kiểm tra (trên lớp, S10)
+> **Core:** cuối cùng `score` bằng bao nhiêu? **Explore:** vì sao đọc `missing` là không hợp lệ?
+>
+> **Đáp án.** `score` bằng 15. `missing` chưa hề được gán giá trị; đọc nó là hành vi không xác định. Nó không "chứa 0": nó chứa bất cứ thứ gì còn sót trong vùng nhớ đó, và trình biên dịch thậm chí có thể giả định là bạn không bao giờ đọc nó.
 
-- Một **số đếm (count)** cần thể hiện miền số nguyên.
-- Một **đại lượng đo đạc** (như độ dài hoặc khối lượng) có thể cần kiểu dấu phẩy động (`double`).
-- **Tiền tệ tính theo đơn vị nhỏ nhất** (ví dụ xu `cents` bằng số nguyên thay vì đô-la bằng `double`) thường tránh được các bất ngờ do làm tròn nhị phân **(S11)**:
+### 1.5 Chọn kiểu là một quyết định thiết kế
+
+- Một **số đếm** nên dùng kiểu số nguyên (S11).
+- Một **đại lượng đo được**, như chiều dài hay nhiệt độ, có thể cần kiểu số thực dấu phẩy động (S11).
+- **Tiền** thường được lưu theo **đơn vị nhỏ nhất**, tức số xu (cent) nguyên, để tránh những bất ngờ do làm tròn nhị phân (S11).
 
 ```cpp
 int cents = 199;
 double price = 1.99;
 ```
 
-> [!note] Bổ sung (Supplementary) — cộng chính xác 100 mức giá (câu hỏi trên lớp S11)
-> Để tính **chính xác** tổng của 100 mức giá như `$1.99`, hãy chọn **số nguyên theo đơn vị nhỏ nhất** (`int cents = 199;` hoặc `long long` nếu tổng lớn). Trong `double` nhị phân chuẩn IEEE 754, `1.99` không biểu diễn được chính xác, nên cộng `1.99` một trăm lần có thể tích lũy sai số làm tròn nhị phân, còn `100 * 199 = 19900` xu thì hoàn toàn chính xác.
+> [!question]- Tự kiểm tra (trên lớp, S11)
+> Bạn chọn cách biểu diễn nào để có tổng **chính xác** của 100 mức giá?
+>
+> **Đáp án.** Số xu nguyên. Cộng 100 giá trị `int` số xu là chính xác (miễn tổng vẫn nằm trong phạm vi). Cộng 100 giá `double` sẽ tích lũy các sai số làm tròn nhỏ, vì 1.99 không lưu chính xác được ở hệ nhị phân (mục 3.6).
 
-## 2. Nhập liệu, Số học và Lab 1
+## 2. Nhập liệu, số học và bài thực hành đầu tiên
 
-### 2.1 Nhập xuất và lỗi trạng thái luồng
+### 2.1 Việc nhập có thể thất bại
 
-Trong nhập/xuất theo luồng (stream I/O) của C++ **(S12)**:
-
-- **Toán tử trích (`>>`)** đọc dữ liệu có định dạng vào biến.
-- **Toán tử chèn (`<<`)** in một giá trị ra luồng xuất.
-- **Lỗi nhập liệu làm các giả định phía sau mất tin cậy:** nếu việc đọc thất bại (ví dụ người dùng nhập chữ cái khi chương trình chờ `int`), mã nguồn phía sau không được giả định biến đã nhận được giá trị mới hợp lệ **(S12)**:
+Toán tử trích `>>` đọc dữ liệu có định dạng vào một biến; toán tử chèn `<<` in một giá trị. Nếu việc nhập **thất bại** (ví dụ người dùng gõ chữ khi cần một số), mọi giả định phía sau đều không còn chắc chắn (S12). Vì vậy hãy kiểm tra việc đọc có thành công không:
 
 ```cpp
 int age{};
@@ -166,62 +161,73 @@ if (std::cin >> age) {
 }
 ```
 
-> [!note] Bổ sung (Supplementary) — điều gì xảy ra khi `std::cin >> age` thất bại
-> Khi người dùng nhập `"abc"` cho `int age{};`, `std::cin` bật cờ `failbit`, giữ nguyên các ký tự không phải số trong bộ đệm nhập và gán `0` vào `age` (từ chuẩn C++11, phép trích số thất bại sẽ đặt biến về `0`). Kiểm tra `if (std::cin >> age)` đánh giá `std::cin` trong ngữ cảnh boolean (`true` chỉ khi luồng không ở trạng thái lỗi), ngăn chương trình xử lý tiếp dữ liệu hỏng.
+`int age{};` khởi tạo `age` bằng 0. Bản thân `std::cin >> age` là một điều kiện: nó đúng nếu đã đọc được một số.
 
-### 2.2 Lab 1: bộ đổi đơn vị và các ca kiểm tra
+> [!example] Bổ sung — Thử nhập số nguyên, rồi nhập chữ (trên lớp, S12)
+> ```cpp
+> #include <iostream>
+>
+> int main() {
+>     int age{};
+>     if (std::cin >> age) {
+>         std::cout << "Age: " << age << "\n";
+>     } else {
+>         std::cout << "That was not a whole number.\n";
+>     }
+>     return 0;
+> }
+> ```
+>
+> Với dữ liệu nhập `19`, rồi với `abc`:
+>
+> ```text
+> Age: 19
+> That was not a whole number.
+> ```
+>
+> Khi thất bại, `cin` dừng đọc và ở trong trạng thái "lỗi"; mọi lần `>>` tiếp theo cũng thất bại cho tới khi lỗi được xóa. (`if` và `else` được học kỹ ở Bài 3.1.)
 
-**Đặc tả Lab 1 (S13):**
+### 2.2 Bài thực hành 1: đổi đơn vị
 
-- **Đầu vào:** một khoảng cách tính bằng mét (`double metres{};`).
-- **Đầu ra:** các giá trị tương đương theo kilômét và xentimét (ví dụ: `2.5 m is 0.0025 km or 250 cm`).
-- **Core:** tính bằng `double` và ghi rõ nhãn đơn vị.
-- **Explore:** quyết định cách xử lý đầu vào không hợp lệ.
+Yêu cầu (S13): đọc một khoảng cách tính bằng **mét**; in ra theo **kilômét** và **xentimét**. Core: tính bằng `double` và ghi rõ đơn vị. Explore: quyết định xử lý dữ liệu nhập không hợp lệ thế nào. Ví dụ: 2.5 m là 0.0025 km hay 250 cm. Sau đó rà soát bằng các trường hợp kiểm thử (S14): thử 0, một giá trị có phần thập phân và một giá trị lớn; kiểm tra nhãn đơn vị và phép đổi có khớp nhau; và hỏi **chương trình giả định gì về số âm**.
 
-```cpp
-#include <iostream>
-int main() {
-  double metres{};
-  // read, calculate, display
-}
-```
-
-**Các ca rà soát cho Lab 1 (S14):**
-
-- Thử với `0`, một giá trị thập phân (ví dụ `2.5`) và một giá trị lớn.
-- Kiểm tra sự nhất quán giữa nhãn đơn vị và hệ số quy đổi (`metres / 1000.0` cho km, `metres * 100.0` cho cm).
-- Xem xét chương trình giả định gì về **đầu vào âm** (với khoảng cách vật lý, giá trị âm thường phải bị từ chối trừ khi bài toán cho phép độ dời có dấu) **(S14)**.
-
-> [!example] Bổ sung (Supplementary) — lời giải Lab 1 có kiểm tra đầu vào
+> [!example]- Bổ sung — Một lời giải, kèm các trường hợp rà soát (hãy tự làm trước!)
 > ```cpp
 > #include <iostream>
 >
 > int main() {
 >     double metres{};
->     if (!(std::cin >> metres)) {
->         std::cerr << "Error: invalid numeric input.\n";
+>     std::cout << "Distance in metres: ";
+>     if (!(std::cin >> metres)) {                 // input failure path
+>         std::cout << "Error: please enter a number.\n";
 >         return 1;
 >     }
->     if (metres < 0.0) {
->         std::cerr << "Error: distance cannot be negative.\n";
+>     if (metres < 0) {                            // our stated assumption
+>         std::cout << "Error: a distance cannot be negative.\n";
 >         return 1;
 >     }
->     double kilometres = metres / 1000.0;
->     double centimetres = metres * 100.0;
->     std::cout << metres << " m is " << kilometres
->               << " km or " << centimetres << " cm\n";
+>     double km = metres / 1000.0;
+>     double cm = metres * 100.0;
+>     std::cout << metres << " m is " << km << " km or " << cm << " cm\n";
 >     return 0;
 > }
 > ```
-> Ca kiểm thử viết trước khi chạy: `0` $\to$ `0 m is 0 km or 0 cm`; `2.5` $\to$ `2.5 m is 0.0025 km or 250 cm`; `-3` $\to$ báo lỗi và thoát với mã `1`.
+>
+> Chạy với các dữ liệu nhập `2.5`, `0`, `1234567.8`, `-3` và `abc`:
+>
+> ```text
+> Distance in metres: 2.5 m is 0.0025 km or 250 cm
+> Distance in metres: 0 m is 0 km or 0 cm
+> Distance in metres: 1.23457e+06 m is 1234.57 km or 1.23457e+08 cm
+> Distance in metres: Error: a distance cannot be negative.
+> Distance in metres: Error: please enter a number.
+> ```
+>
+> **Giá trị lớn** cho thấy điều mà trường hợp thông thường che giấu: `cout` chuyển sang ký hiệu khoa học (`1.23457e+06` nghĩa là 1.23457 × 10⁶) và chỉ hiện 6 chữ số có nghĩa. Bài 2.1 giải thích cách điều chỉnh việc này. Chúng ta đã **quyết định** khoảng cách âm là không hợp lệ; ý của slide là bạn phải nói rõ những quyết định như vậy.
 
-### 2.3 Phép chia nguyên và thứ tự phép toán số học
+### 2.3 Chia số nguyên
 
-**Phép chia nguyên (S15):**
-
-- Với hai toán hạng nguyên, `/` thực hiện **phép chia nguyên** và bỏ phần thập phân (cắt về phía `0`).
-- Ép kiểu một toán hạng sang `double` **trước** phép chia sẽ đổi phép tính sang chia số thực.
-- **Toán tử chia lấy dư (`%`)** áp dụng cho các số nguyên **(S15)**:
+Với **toán hạng nguyên**, `/` **bỏ đi phần thập phân**. Chuyển (ép kiểu, cast) một toán hạng sang `double` **trước khi** chia sẽ thay đổi phép tính. `%`, phép chia lấy dư, dùng cho số nguyên (S15).
 
 ```cpp
 int a = 7, b = 2;
@@ -230,11 +236,12 @@ std::cout << static_cast<double>(a) / b << "\n";
 std::cout << a % b << "\n";
 ```
 
-**Thứ tự phép toán (S16):**
+> [!question]- Tự kiểm tra (trên lớp, S15)
+> **Đáp án.** `3`, `3.5`, `1`. `7 / 2` là chia nguyên: 3, phần dư bị bỏ. `static_cast<double>(a)` biến 7 thành 7.0, nên phép chia được làm với số thực: 3.5. `7 % 2` là số dư: 1.
 
-- **Dấu ngoặc tròn** làm rõ ý đồ tính toán.
-- Phép nhân (`*`), chia (`/`) và lấy dư (`%`) ưu tiên cao hơn cộng/trừ và **kết hợp từ trái sang phải**.
-- **Các kết quả trung gian có kiểu và miền giá trị riêng:** kiểu của biến đích ở vế trái dấu `=` không làm thay đổi cách tính các biểu thức con ở vế phải **(S16)**:
+### 2.4 Thứ tự tính toán
+
+Dấu ngoặc làm rõ ý định của bạn. `*` và `/` được nhóm **từ trái sang phải**. Và **mỗi kết quả trung gian có kiểu riêng của nó** (S16):
 
 ```cpp
 int x = 4, y = 7, n = 2;
@@ -243,76 +250,56 @@ double b = (x + y) / n;
 double c = static_cast<double>(x + y) / n;
 ```
 
-> [!example] Bổ sung (Supplementary) — kết quả đã kiểm chứng cho S15 và S16
-> - **Đầu ra S15:** `a / b` in `3` (`int / int`); `static_cast<double>(a) / b` nâng `b` lên `double` và in `3.5`; `a % b` in `1` (vì $7 = 3 \times 2 + 1$).
-> - **Đầu ra S16:**
->   - `a`: `y / n` là `7 / 2 = 3` (`int`), rồi `4 + 3 = 7` (`int`), chuyển sang `double` $\to$ `7`.
->   - `b`: `(x + y)` là `11` (`int`), rồi `11 / 2 = 5` (`int`), chuyển sang `double` $\to$ `5`.
->   - `c`: `static_cast<double>(11) / 2` nâng `2` thành `2.0` và chia theo `double` $\to$ `5.5`.
+> [!question]- Tự kiểm tra (trên lớp, S16)
+> **Đáp án.** `a = 7`, `b = 5`, `c = 5.5`.
+> - `a`: `y / n` là `7 / 2` = 3 (chia nguyên, làm trước), rồi `4 + 3` = 7.
+> - `b`: `(4 + 7) / 2` = `11 / 2` = 5, vẫn là chia nguyên. Lưu vào `double` không lấy lại được phần .5.
+> - `c`: `11` được đổi thành 11.0 trước, nên 11.0 / 2 = 5.5.
 
-## 3. Chuyển đổi kiểu, Giới hạn số nguyên và Tràn số
+## 3. Chuyển đổi kiểu và biểu diễn
 
-### 3.1 Chuyển đổi thu hẹp và cắt phần thập phân
+### 3.1 Chuyển đổi có thể làm mất thông tin
 
-Chuyển một giá trị dấu phẩy động sang `int` sẽ **cắt phần thập phân về phía 0** khi phần nguyên biểu diễn được trong `int` **(S17)**:
-
-- **Chuyển đổi thu hẹp (narrowing conversion)** (như từ `double` sang `int`) có thể âm thầm làm thay đổi giá trị khi dùng `=` hoặc `static_cast`, hoặc bị **trình biên dịch báo lỗi/cảnh báo** khi dùng **khởi tạo ngoặc nhọn `{}`**.
-- Phép toán hỗn hợp giữa kiểu có dấu (signed) và không dấu (unsigned) cũng cần đặc biệt cẩn trọng **(S17)**:
+- Đổi một `double` sang `int` sẽ **cắt bỏ phần thập phân, làm tròn về phía 0**: 3.9 thành 3, và −3.9 thành −3 (S17).
+- Một chuyển đổi **thu hẹp (narrowing)**, từ một kiểu sang kiểu "nhỏ hơn", có thể làm đổi giá trị. Khởi tạo bằng ngoặc nhọn `{}` **từ chối** thu hẹp ngay lúc biên dịch (S17).
+- Trộn số học **có dấu (signed)** và **không dấu (unsigned)** cần cẩn thận (S17; xem 3.3).
 
 ```cpp
 double x = 3.9;
-int a = static_cast<int>(x);
-// int b{3.9}; // narrowing diagnostic
+int a = static_cast<int>(x);   // a is 3
+// int b{3.9};                  // narrowing: the compiler reports an error
 ```
 
-> [!note] Bổ sung (Supplementary) — lợi ích của khởi tạo ngoặc nhọn `{}`
-> Trong `int a = static_cast<int>(3.9);`, `a` nhận `3` (phần `.9` bị cắt bỏ chứ không làm tròn thành `4`; tương tự, `static_cast<int>(-3.9)` là `-3`). Còn `int b{3.9};` gây lỗi biên dịch về chuyển đổi thu hẹp theo chuẩn C++ vì `3.9` không biểu diễn chính xác được bằng `int`.
+### 3.2 Vì sao `int` có giới hạn
 
-### 3.2 Độ rộng bit hữu hạn và `<limits>`
-
-Kiểu `int` có **giới hạn hữu hạn** vì bộ nhớ chỉ dùng một số bit hữu hạn, và **độ rộng chính xác của `int` phụ thuộc vào trình biên dịch/nền tảng** (ví dụ hệ 16-bit so với 32-bit) **(S18)**. Hãy dùng `<limits>` thay vì tự gán các hằng số giới hạn cứng **(S18)**:
+Một `int` được lưu bằng **một số hữu hạn bit**, nên nó có giá trị lớn nhất và nhỏ nhất (S18). Độ rộng chính xác **phụ thuộc vào cài đặt (implementation-dependent)**, tức tùy trình biên dịch và máy, nên hãy kiểm tra bằng `<limits>` (S18):
 
 ```cpp
 #include <limits>
 std::cout << std::numeric_limits<int>::max();
 ```
 
-> [!note] Bổ sung (Supplementary) — giới hạn điển hình của `int` 32-bit
-> Trên các nền tảng máy tính 64-bit phổ biến (LP64 trên Linux/macOS, LLP64 trên Windows), `int` rộng 32 bit: `std::numeric_limits<int>::min()` là `-2147483648` ($-2^{31}$) và `std::numeric_limits<int>::max()` là `2147483647` ($2^{31} - 1$). Do chuẩn C++ chỉ bảo đảm `int` có ít nhất 16 bit, mã nguồn khả chuyển luôn truy vấn `std::numeric_limits<int>`.
+Trên một máy tính thông thường (`int` 32 bit), lệnh này in `2147483647`, và giá trị nhỏ nhất là `-2147483648`. Bạn không thể giả định ở đâu cũng vậy (S18).
 
-### 3.3 Tràn số có dấu là hành vi không xác định
+### 3.3 Tràn số: có dấu thì không xác định, không dấu thì quay vòng
 
-Khi kết quả toán học của một phép toán số nguyên có dấu vượt ra ngoài đoạn biểu diễn `[min(), max()]`, **tràn số có dấu (signed overflow)** xảy ra **(S19)**:
+**Tràn số có dấu (signed overflow) là hành vi không xác định** (S19). Nếu kết quả toán học không vừa một `int`, C++ **không hứa hẹn gì cả**: không quay vòng, không báo lỗi, không gì hết. Kể cả khi bạn thấy một con số được in ra, đó **không phải bằng chứng của một sự đảm bảo** (S19). Vì vậy đừng bao giờ tính `INT_MAX + 1` "để xem chuyện gì xảy ra".
 
-- **C++ không hứa hẹn cơ chế quay vòng bù hai (two's-complement wraparound) cho tràn số có dấu** — tràn số nguyên có dấu là **hành vi không xác định (UB)**.
-- Việc quan sát thấy một con số quay vòng cụ thể trên một máy **không phải là bằng chứng cho một bảo đảm của ngôn ngữ**; trình biên dịch tối ưu hóa được phép giả định tràn số có dấu không bao giờ xảy ra và tối ưu các nhánh điều kiện dựa trên giả định đó **(S19)**:
-
-```cpp
-int x = std::numeric_limits<int>::max();
-// Avoid evaluating x + 1 as a demonstration of output.
-```
-
-> [!note] Bổ sung (Supplementary) — vì sao trình biên dịch không coi `x + 1` là quay vòng hợp lệ
-> Trả lời câu hỏi trên lớp S19: trình biên dịch **không thể** bảo đảm `x + 1` quay vòng một cách khả chuyển; trái lại, vì tràn số có dấu là UB, bộ tối ưu có thể suy luận `x + 1 > x` luôn đúng với mọi `int x` hợp lệ và xóa bỏ các phép kiểm tra tràn số viết *sau* phép cộng (như `if (x + 1 < x)`). Do đó, mọi kiểm tra tràn số phải thực hiện **trước** khi tính `x + 1`.
-
-### 3.4 Số học không dấu quay vòng modulo $2^N$
-
-Ngược lại, **số học trên số nguyên không dấu (unsigned) được định nghĩa theo modulo $2^N$** đối với kiểu không dấu rộng $N$ bit **(S20)**:
-
-- Trừ `1u` khỏi `unsigned int x = 0;` cho ra $2^N - 1$ (ví dụ `4294967295` với `unsigned int` 32-bit).
-- Tuy nhiên, **bảo đảm quay vòng này không làm `unsigned` trở thành lựa chọn mặc định tốt cho mọi biến đếm**, vì trừ lùi qua `0` sẽ âm thầm nhảy vọt lên một số rất lớn và phép so sánh hỗn hợp có dấu/không dấu dễ gây lỗi **(S20)**:
+**Số học không dấu quay vòng (wrap around)** (S20): nó được định nghĩa theo modulo $2^N$, với N là số bit. Vì vậy `0u - 1u` là giá trị không dấu lớn nhất:
 
 ```cpp
 unsigned int x = 0;
-std::cout << x - 1u << "\n";
+std::cout << x - 1u << "\n";   // prints 4294967295 with a 32-bit unsigned int
 ```
 
-> [!note] Bổ sung (Supplementary) — vòng lặp đếm ngược bằng `unsigned` sai như thế nào (S20)
-> Một lỗi kinh điển là `for (unsigned int i = n; i >= 0; --i) { ... }`. Vì `unsigned int` **luôn luôn** $\ge 0$, khi `i` bằng `0` và thực hiện `--i`, `i` quay vòng modulo $2^N$ thành $2^N - 1$ (`4294967295`), khiến điều kiện `i >= 0` mãi mãi đúng và tạo ra vòng lặp vô hạn.
+Sự đảm bảo này **không** làm `unsigned` thành lựa chọn mặc định tốt cho các số đếm (S20).
 
-### 3.5 Hỗn hợp có dấu và không dấu: một cái bẫy quyết định
+> [!question]- Tự kiểm tra (trên lớp, S20)
+> Một vòng lặp đếm ngược dùng `unsigned` có thể sai thế nào?
+>
+> **Đáp án.** `for (unsigned i = n; i >= 0; i--)` không bao giờ dừng: một `i` không dấu **luôn** ≥ 0, và sau 0 nó quay vòng thành 4294967295. (Vòng lặp được học ở Bài 3.2.)
 
-Về mặt toán học, $-1 < 1$ là đúng. Nhưng so sánh một `int` có dấu với một số `unsigned` trong C++ có thể cho kết quả ngược lại **(S21)**:
+**So sánh trộn có dấu và không dấu** là một cái bẫy (S21). Trong toán, −1 < 1. Nhưng:
 
 ```cpp
 int debt=-1; unsigned limit=1u;
@@ -321,14 +308,11 @@ std::cout << std::boolalpha
        << std::cmp_less(debt,limit);
 ```
 
-- Khi so sánh `int` và `unsigned` bằng `<`, quy tắc **chuyển đổi số học thông thường (usual arithmetic conversions)** của C++ ép toán hạng có dấu `debt` sang kiểu chung **`unsigned int`**. Do đó `-1` biến thành $2^{32} - 1 = 4{,}294{,}967{,}295$ (trên `unsigned` 32-bit), nên `debt < limit` trả về **`false`**, và cờ `-Wsign-compare` phát cảnh báo **(S21)**.
-- Trong **C++20**, hàm `std::cmp_less(debt, limit)` (trong `<utility>`) so sánh đúng giá trị toán học của hai số nguyên khác tính chất dấu và trả về **`true`** **(S21)**.
+in ra `false true`. Trong `debt < limit`, C++ chuyển `debt` sang **kiểu chung (common type)** là `unsigned int`, và −1 thành 4294967295, không nhỏ hơn 1. Trình biên dịch cảnh báo điều này bằng `-Wsign-compare`. `std::cmp_less` của C++20 (trong `<utility>`) so sánh các giá trị **toán học** một cách an toàn (S21).
 
-### 3.6 Điều kiện tiền kiểm phép cộng an toàn cho một dấu và cả hai dấu
+### 3.4 Chặn phép cộng trước khi nó xảy ra
 
-Để ngăn tràn số có dấu, **hãy kiểm tra điều kiện tiên quyết trước khi tính `x + y`** **(S22–S23)**:
-
-1. **Chỉ xét số không âm (S22):** với `x >= 0` và `y >= 0`, `x + y` nằm trong `int` khi và chỉ khi $x \le \max - y$:
+Vì tràn số không thể phát hiện **sau khi** nó xảy ra, hãy kiểm tra **trước** (S22). Với các số nguyên **không âm**, `x + y` vừa khít khi và chỉ khi `x ≤ max − y`:
 
 ```cpp
 if (x >= 0 && y >= 0 &&
@@ -337,79 +321,57 @@ if (x >= 0 && y >= 0 &&
 }
 ```
 
-2. **Cho cả hai dấu (S23):** với mọi cặp giá trị `int` `x` và `y` (viết tắt `MAX` là `std::numeric_limits<int>::max()` và `MIN` là `std::numeric_limits<int>::min()`):
+**Vì sao nó đúng (S39).** Nếu 0 ≤ x, 0 ≤ y và x ≤ max − y, thì x + y ≤ max, và x + y ≥ 0. Vậy kết quả biểu diễn được bằng `int`. Và bản thân `max − y` không thể tràn, vì y ≥ 0.
+
+**Explore: cả hai dấu** (S23). Với mọi cặp giá trị `int`, đừng bao giờ tính `x + y` trước khi kiểm tra:
 
 ```cpp
-if (y>0 && x>MAX-y) return false;
-if (y<0 && x<MIN-y) return false;
+if (y>0 && x>MAX-y) return false;   // too big
+if (y<0 && x<MIN-y) return false;   // too small
 return true; // x+y now fits
 ```
 
-> [!note] Bổ sung (Supplementary) — vì sao bản thân `MAX - y` và `MIN - y` không bị tràn (S23)
-> - Khi $y > 0$, ta có $1 \le y \le \text{MAX}$, nên $0 \le \text{MAX} - y \le \text{MAX} - 1$. Cả hai đầu mút đều nằm trong $[\text{MIN}, \text{MAX}]$, nên `MAX - y` luôn xác định.
-> - Khi $y < 0$, ta có $\text{MIN} \le y \le -1$, nên $\text{MIN} + 1 \le \text{MIN} - y \le 0$ (ngay cả ở biên cực đoan $y = \text{MIN}$, $\text{MIN} - \text{MIN} = 0$). Kết quả toán học luôn nằm trong $[\text{MIN}, \text{MAX}]$, nên `MIN - y` không bao giờ tràn. Hãy để ý lý do ta viết `MIN - y` thay vì `MIN + (-y)`: trong hệ bù hai, riêng `-MIN` sẽ bị tràn số, trong khi `MIN - y` hoàn toàn an toàn!
-> - Khi $y = 0$, cả hai câu lệnh `if` đều không kích hoạt, và $x + 0 = x$ luôn vừa trong `int`.
+> [!question]- Tự kiểm tra (trên lớp, S23)
+> Vì sao bản thân `MAX − y` và `MIN − y` không bị tràn?
+>
+> **Đáp án.** `MAX − y` chỉ được tính khi y > 0, nên nó nằm giữa MAX − MAX = 0 và MAX − 1. `MIN − y` chỉ được tính khi y < 0, nên trừ một số âm sẽ đi **lên** từ MIN, nằm giữa MIN + 1 (khi y = −1) và MIN − MIN = 0 (khi y = MIN).
 
-## 4. Biểu diễn nhị phân, Thao tác bit, Dấu phẩy động và Văn bản
+### 3.5 Nhị phân, bit và các toán tử bit
 
-### 4.1 Biểu diễn nhị phân
+Trong hệ nhị phân, **giá trị các vị trí gấp đôi từ phải sang trái**: 1, 2, 4, 8, 16, … Vì vậy 13 = 8 + 4 + 1 = `1101₂` (S24). Với **N bit** có $2^N$ mẫu bit khác nhau (S24).
 
-Trong hệ đếm cơ số 2 (**nhị phân**), **giá trị hàng tăng gấp đôi từ phải sang trái** ($1, 2, 4, 8, 16, \dots$) **(S24)**:
+> [!question]- Tự kiểm tra (trên lớp, S24)
+> **Core:** đổi 19 sang nhị phân. **Explore:** vì sao phạm vi phụ thuộc vào việc có dấu hay không?
+>
+> **Đáp án.** 19 = 16 + 2 + 1 = `10011₂`. Với 32 bit, dù thế nào cũng có $2^{32}$ mẫu: `unsigned` dùng tất cả cho 0 … 4 294 967 295, còn `int` có dấu dành một nửa cho số âm, nên phạm vi của nó là −2 147 483 648 … 2 147 483 647.
 
-- $13 = 8 + 4 + 1$, nên $13 = 1101_2$.
-- **$N$ bit mã hóa được $2^N$ mẫu bit (pattern) phân biệt** **(S24)**.
-
-> [!note] Bổ sung (Supplementary) — bài tập trên lớp S24
-> - **Đổi $19$ sang nhị phân:** $19 = 16 + 2 + 1 = 1\cdot 2^4 + 0\cdot 2^3 + 0\cdot 2^2 + 1\cdot 2^1 + 1\cdot 2^0 = 10011_2$.
-> - **Vì sao miền giá trị phụ thuộc vào tính chất có dấu/không dấu:** $N$ bit luôn chỉ có $2^N$ tổ hợp bit. Nếu diễn giải là **không dấu (unsigned)**, toàn bộ $2^N$ tổ hợp biểu diễn các số nguyên không âm $[0, 2^N - 1]$. Nếu diễn giải là **có dấu (signed)** (như bù hai), khoảng một nửa số tổ hợp phải dành cho số âm, đưa miền giá trị về $[-2^{N-1}, 2^{N-1} - 1]$.
-
-### 4.2 Bit và các phép toán thao tác bit
-
-Các toán tử thao tác bit (bitwise) tác động trực tiếp lên dãy bit của đối tượng nguyên **(S25)**:
-
-- `&` (**bitwise AND**) kiểm tra các bit `1` chung (bit kết quả là `1` khi và chỉ khi cả hai toán hạng đều có bit `1` ở vị trí đó).
-- `|` (**bitwise OR**) gộp các bit `1` (bit kết quả là `1` nếu ít nhất một toán hạng có bit `1`).
-- `<<` (**dịch trái — left shift**) dịch mẫu bit sang trái theo các quy tắc phụ thuộc kiểu dữ liệu.
-- **Khuyến nghị:** hãy dùng **kiểu không dấu (`unsigned`)** cho các ví dụ minh họa mặt nạ bit (tránh bẫy dịch bit dấu) **(S25)**:
+**Toán tử bit** làm việc trên từng bit (S25): `&` giữ những bit 1 mà cả hai cùng có; `|` gộp mọi bit 1; `<<` dịch mẫu bit sang trái (theo các quy tắc riêng của từng kiểu). Hãy dùng `unsigned` cho các ví dụ mặt nạ bit (bit mask) đơn giản.
 
 ```cpp
 unsigned a = 0b1010u, b = 0b1100u;
 std::cout << (a & b) << " " << (a | b);
 ```
 
-> [!example] Bổ sung (Supplementary) — đầu ra thập phân của S25
-> - `a` $= 1010_2 = 10$, `b` $= 1100_2 = 12$.
-> - `a & b` $= 1000_2 = 8$.
-> - `a | b` $= 1110_2 = 14$.
-> - Kết quả in ra: `8 14`.
+> [!question]- Tự kiểm tra (trên lớp, S25)
+> **Đáp án.** `8 14`. `1010 & 1100 = 1000` = 8; `1010 | 1100 = 1110` = 14. (`0b` nghĩa là "các chữ số sau đây là nhị phân".)
 
-### 4.3 Dấu phẩy động chỉ là xấp xỉ (và lời giải cho nghịch lý $2^{53}$)
+### 3.6 Số thực dấu phẩy động chỉ là xấp xỉ
 
-Số dấu phẩy động **không** biểu diễn được mọi số thực và cũng không biểu diễn được mọi số thập phân ngắn **(S26)**:
-
-- Nhiều phân số thập phân (như `0.1`, `0.2`, `0.3`) **không có khai triển nhị phân hữu hạn** (tương tự $1/3 = 0.333\dots$ lặp vô hạn ở hệ 10, $1/10 = 0.0001100110011\dots_2$ lặp vô hạn ở hệ 2).
-- Một biến `double` chỉ lưu **một giá trị gần đúng biểu diễn được**.
-- Các sai số làm tròn nhỏ có thể **tích lũy** qua nhiều phép tính hoặc **triệt tiêu** chữ số có nghĩa **(S26)**:
+Nhiều phân số thập phân, như 0.1, **không có dạng nhị phân hữu hạn**, giống như 1/3 không có dạng thập phân hữu hạn. Một `double` lưu một **giá trị biểu diễn được ở gần đó**, và các sai số làm tròn nhỏ có thể cộng dồn hoặc triệt tiêu nhau (S26):
 
 ```cpp
 double x = 0.1 + 0.2;
-std::cout << std::boolalpha << (x == 0.3);
+std::cout << std::boolalpha << (x == 0.3);   // prints false
 ```
 
-Đoạn mã in ra **`false`**: với 17 chữ số có nghĩa, `0.1 + 0.2` cho `0.30000000000000004`, trong khi giá trị `double` gần `0.3` nhất là `0.29999999999999999` **(S26)**.
+> [!question]- Tự kiểm tra (trên lớp, S26)
+> Có nên mong đợi phép bằng chính xác không?
+>
+> **Đáp án.** Không. `0.1 + 0.2` được lưu thành `0.30000000000000004`, không cùng một `double` với `0.3`. Hãy so sánh số thực bằng một dung sai (mục 3.8).
 
-> [!note] Bổ sung (Supplementary) — kết nối lại với Slide 3 ($2^{53}$)
-> Kiểu `double` chuẩn IEEE 754 dùng 64 bit: 1 bit dấu, 11 bit số mũ và **53 bit độ chính xác phần định trị (significand)** (52 bit phần lẻ lưu trực tiếp cộng thêm 1 bit `1` ngầm định cho số chuẩn hóa).
-> - Mọi số nguyên trong $[0, 2^{53}]$ đều biểu diễn **chính xác** được trong `double`.
-> - Trên đoạn $[2^{53}, 2^{54})$, số mũ cố định trọng số của bit thấp nhất bằng $2^{53 - 52} = 2.0$. Do đó các giá trị `double` liên tiếp là $2^{53}, 2^{53} + 2, 2^{53} + 4, \dots$.
-> - Ở Slide 3, `x = 9'007'199'254'740'992.0` bằng $2^{53}$. Tính `x + 1.0` rơi chính giữa $2^{53}$ và $2^{53} + 2$; quy tắc làm tròn gần nhất đến bit chẵn (round-to-nearest-even) của IEEE 754 chọn giá trị có bit cuối bằng `0`, tức là $2^{53} = x$. Vì vậy `x + 1.0 == x` là `true`, khiến bộ đếm `x += 1.0` đứng yên mãi mãi! Ngược lại, `x + 2.0` biểu diễn được chính xác nên `x + 2.0 == x` là `false`. Với các mã định danh lớn (như ID 64-bit), lưu vào `double` sẽ âm thầm làm nhiều ID khác nhau trên $2^{53}$ bị gộp thành một!
+### 3.7 Độ chính xác phụ thuộc độ lớn (Explore)
 
-### 4.4 Khoảng cách phụ thuộc độ lớn, mất tính kết hợp và ngưỡng sai số
-
-**Độ chính xác phụ thuộc vào độ lớn (S27):**
-
-- `std::numeric_limits<double>::epsilon()` mô tả khoảng cách ngay phía trên `1.0` ($2^{-52} \approx 2.2204460492503131 \times 10^{-16}$).
-- Ở độ lớn lớn hơn nhiều, các số `double` kề nhau cách xa nhau hơn hẳn **(S27)**:
+Các giá trị `double` **không cách đều nhau**. Gần 1.0, khoảng cách giữa hai double kề nhau rất nhỏ; với số lớn, nó lớn hơn nhiều (S27). `std::numeric_limits<double>::epsilon()` là khoảng cách ngay phía trên 1.0.
 
 ```cpp
 double a=std::nextafter(1.0,2.0)-1.0;
@@ -417,11 +379,11 @@ double b=std::nextafter(1e16,2e16)-1e16;
 std::cout << std::setprecision(17) << a << " " << b;
 ```
 
-- Tại `1.0`, `a` bằng `2.2204460492503131e-16`. Tại $10^{16}$ (nằm trong $[2^{53}, 2^{54})$), `b` bằng **`2`**! Vì khoảng cách giữa các số tăng tỷ lệ thuận với độ lớn, **một ngưỡng sai số tuyệt đối cố định không thể dùng chung** cho các thang đo khác nhau **(S27)**.
+in ra `2.2204460492503131e-16 2`: khoảng cách là khoảng $2.2 \times 10^{-16}$ gần 1, nhưng là **2** gần $10^{16}$. (`std::nextafter(a, b)` cho double biểu diễn được kế tiếp sau `a` theo hướng `b`.)
 
-**Đại số có thể đổi thứ tự phép cộng dấu phẩy động không? (S28):**
+**Đây là lời giải cho câu đố mở đầu** (S3). Một `double` giữ 53 bit có nghĩa, nên từ $2^{53}$ = 9 007 199 254 740 992 trở lên, hai double kề nhau cách nhau 2. `x + 1.0` rơi đúng giữa `x` và `x + 2`, và được làm tròn về `x`: vì thế `x + 1.0 == x` là `true`. `x + 2.0` biểu diễn được, nên `x + 2.0 == x` là `false`. Chương trình in `true false`. Với một **mã định danh (identifier)** lớn lưu trong `double`, điều này nghĩa là hai mã khác nhau có thể thành cùng một số.
 
-Trên tập số thực, $(10^{16} + (-10^{16})) + 1 = 10^{16} + ((-10^{16}) + 1) = 1$. Trong `double`, phép cộng dấu phẩy động **không có tính kết hợp** **(S28)**:
+**Đại số không phải lúc nào cũng đúng** (S28). Trên tập số thực, cả hai biểu thức sau đều bằng 1:
 
 ```cpp
 double big=1e16;
@@ -430,13 +392,11 @@ double b=big+((-big)+1.0);
 std::cout << a << " " << b;
 ```
 
-- Với `a`, `big + (-big)` triệt tiêu sạch thành `0.0`, rồi `0.0 + 1.0` cho **`1`**.
-- Với `b`, biểu thức con bên trong `(-big) + 1.0` là **giá trị trung gian đầu tiên bị mất thông tin**: vì khoảng cách quanh $10^{16}$ là $2.0$, cộng `1.0` vào `-1e16` làm tròn ngược về `-1e16`. Sau đó `big + (-big)` cho **`0`**! Chương trình in ra `1 0` **(S28)**.
+Nhưng chương trình in `1 0`. Trong `a`, `big + (-big)` đúng bằng 0, rồi 0 + 1 = 1. Trong `b`, `(-big) + 1.0` phải được làm tròn về một double gần $-10^{16}$, nơi khoảng cách là 2, nên nó tròn trở lại thành `-big`: số 1 **bị mất ngay ở giá trị trung gian đầu tiên**, và tổng thành 0.
 
-**Độ chính xác và thang đo (S29):**
+### 3.8 So sánh với dung sai (Explore)
 
-- Một ngưỡng sai số thô có thể phù hợp với đại lượng đo đạc, nhưng **chỉ dùng sai số tuyệt đối sẽ thất bại ở các thang đo chênh lệch lớn**, và **các quy tắc tài chính thập phân chính xác đòi hỏi kiểu biểu diễn phù hợp** (như số nguyên đơn vị nhỏ nhất hoặc số học thập phân) **(S29)**.
-- Hàm kiểm tra gần bằng nhau kết hợp sai số tuyệt đối và tương đối **(S29)**:
+Một **dung sai (tolerance)** ước lượng phù hợp với các đại lượng đo, nhưng chỉ dùng dung sai **tuyệt đối** sẽ thất bại khi các giá trị có độ lớn rất khác nhau; còn các quy tắc tiền tệ thập phân chính xác thì cần một cách biểu diễn phù hợp (S29). Hàm trợ giúp trên slide kết hợp dung sai tuyệt đối và dung sai tương đối:
 
 ```cpp
 bool close(double a, double b, double absTol, double relTol) {
@@ -445,51 +405,81 @@ bool close(double a, double b, double absTol, double relTol) {
 }
 ```
 
-> [!note] Bổ sung (Supplementary) — điều gì xảy ra với `NaN` và vô cực trong `close()` (S29 Explore)
-> Kiểm thử `close(a, b, 1e-9, 1e-9)` trong C++ cho thấy các bẫy tinh vi của IEEE 754:
-> - **Nếu một trong hai toán hạng là `NaN`:** `a - b` là `NaN` và mọi phép so sánh `<=` với `NaN` đều trả về **`false`** (vì thế `close(NaN, NaN, ...)` là `false`).
-> - **Nếu cả hai đều là `+inf`:** `(+inf) - (+inf)` là **`NaN`**, khiến `close(+inf, +inf, ...)` bất ngờ trả về **`false`**!
-> - **Nếu `a = +inf` và `b = -inf` (hoặc `b = 1.0`):** `std::abs(a - b)` là `+inf` và `relTol * std::max(std::abs(a), std::abs(b))` cũng là `+inf` (với `relTol > 0`), nên `+inf <= +inf` cho kết quả **`true`**!
-> Hàm so sánh số thực tin cậy cần kiểm tra `std::isnan` và `std::isinf` (`a == b` nếu cùng vô cực, `false` nếu ngược lại) **trước** khi thực hiện phép trừ.
+> [!example]- Bổ sung — Kiểm thử `close`, kể cả NaN và vô cực (trên lớp, S29)
+> ```cpp
+> #include <algorithm>
+> #include <cmath>
+> #include <iostream>
+> #include <limits>
+>
+> bool close(double a, double b, double absTol, double relTol) {
+>     return std::abs(a - b) <= std::max(absTol,
+>         relTol * std::max(std::abs(a), std::abs(b)));
+> }
+>
+> int main() {
+>     double inf = std::numeric_limits<double>::infinity();
+>     double nan = std::numeric_limits<double>::quiet_NaN();
+>     std::cout << std::boolalpha;
+>     std::cout << close(0.1 + 0.2, 0.3, 1e-9, 1e-9) << "\n";     // tiny rounding error
+>     std::cout << close(1e16, 1e16 + 2, 1e-9, 1e-9) << "\n";     // large values, relative check
+>     std::cout << close(1e16, 1e16 + 2, 1e-9, 0.0) << "\n";      // absolute check alone fails
+>     std::cout << close(nan, nan, 1e-9, 1e-9) << "\n";           // NaN is never close
+>     std::cout << close(inf, inf, 1e-9, 1e-9) << "\n";           // inf - inf is NaN
+>     return 0;
+> }
+> ```
+>
+> Kết quả:
+>
+> ```text
+> true
+> true
+> false
+> false
+> false
+> ```
+>
+> **NaN** ("not a number", ví dụ kết quả của 0.0 / 0.0) không bằng bất cứ thứ gì, kể cả chính nó, nên mọi phép so sánh với nó đều sai. Với hai giá trị vô cực, `inf - inf` là NaN, nên `close(inf, inf)` là false: hãy kiểm tra riêng các giá trị đặc biệt này nếu chương trình của bạn có thể sinh ra chúng.
 
-### 4.5 Ký tự và số byte của văn bản
+### 3.9 Ký tự và byte của văn bản
 
-Kiểu `char` lưu **một đơn vị mã (byte)**, không nhất thiết tương ứng với một ký tự hiển thị mà mắt người nhìn thấy **(S30)**:
-
-- **UTF-8** dùng **nhiều byte** cho nhiều ký tự tiếng Việt (và các ký tự Unicode ngoài ASCII).
-- **Không giả định `string.length()` (hay `.size()`) đếm số ký tự hiển thị** **(S30)**:
+Một `char` lưu **một đơn vị mã (code unit)**, không nhất thiết là một ký tự nhìn thấy được (S30). Trong **UTF-8**, cách mã hóa văn bản thông dụng, nhiều chữ cái tiếng Việt chiếm **nhiều byte**. Vì vậy đừng giả định `string.length()` đếm số ký tự mà con người nhìn thấy (S30):
 
 ```cpp
 std::string s = "á";
-std::cout << s.size();
+std::cout << s.size();   // prints 2: "á" is two bytes in UTF-8
 ```
 
-Trong mã hóa UTF-8, `"á"` (U+00E1) chiếm **2 byte** (`0xC3 0xA1`), nên `s.size()` in ra `2` (và các ký tự tiếng Việt dựng sẵn có hai dấu như `"ệ"` chiếm tới **3 byte**) **(S30)**.
+### 3.10 Khai báo tự giải thích
 
-## 5. Khai báo rõ ràng, Gỡ lỗi, Kiểm thử và Máy tính an toàn
-
-### 5.1 Ý nghĩa của một khai báo
-
-Khai báo rõ ràng giúp thể hiện bất biến trực tiếp trong mã nguồn **(S31)**:
-
-- `const` truyền đạt rằng giá trị **không thể bị gán lại** sau khi khởi tạo.
-- **Tên biến và đơn vị** rõ ràng giúp phơi bày các giả định ẩn.
-- **Khởi tạo ngoặc nhọn `{}`** giúp phát hiện chuyển đổi thu hẹp ngay lúc biên dịch **(S31)**:
+- `const` cho biết một giá trị **không thể gán lại**.
+- **Tên và đơn vị** tốt làm lộ rõ các giả định.
+- **Ngoặc nhọn** giúp bắt lỗi thu hẹp (S31).
 
 ```cpp
 const double taxRate{0.08};
 int students{35};
-// int bad{3.5};
+// int bad{3.5};   // rejected: narrowing
 ```
 
-### 5.2 Phân loại lỗi (Bug Court) và thiết kế kiểm thử theo biên
+> [!question]- Tự kiểm tra (trên lớp, S31)
+> Đặt lại tên biến trong `double z = x * y;` (giá trước thuế nhân thuế suất) để lộ rõ ý định.
+>
+> **Một đáp án.** `double taxAmount = priceBeforeTax * taxRate;`
 
-**Bug Court: bốn loại rắc rối (S32):**
+## 4. Gỡ lỗi và một máy tính an toàn
 
-1. **Lỗi biên dịch (compile error):** chương trình vi phạm cú pháp hoặc quy tắc kiểu và không thể dịch được.
-2. **Kết quả sai (wrong answer):** chương trình biên dịch và chạy được, nhưng vi phạm yêu cầu bài toán.
-3. **Hành vi không xác định (undefined behavior):** ngôn ngữ không hứa hẹn kết quả nào.
-4. **Lỗi nhập liệu (input failure):** dữ liệu đầu vào không thỏa giả định phân tích cú pháp (parsing).
+### 4.1 "Tòa án lỗi": bốn loại rắc rối
+
+| Loại | Ý nghĩa |
+| --- | --- |
+| **lỗi biên dịch** | chương trình không dịch được |
+| **sai kết quả** | chạy được nhưng vi phạm yêu cầu |
+| **hành vi không xác định** | ngôn ngữ không hứa hẹn kết quả cụ thể nào |
+| **nhập liệu thất bại** | dữ liệu không thỏa các giả định khi đọc |
+
+(S32)
 
 ```cpp
 int n{}; std::cin >> n;
@@ -497,28 +487,25 @@ int avg = 7 / 2;
 // int uninit; std::cout << uninit;
 ```
 
-> [!example] Bổ sung (Supplementary) — phân loại các trường hợp ở Slide 32
-> - `int n{}; std::cin >> n;` (không kiểm tra `if (std::cin >> n)`): nếu người dùng nhập `"hello"`, đây là **lỗi nhập liệu**; `n` giữ `0` và chương trình âm thầm chạy tiếp với dữ liệu sai.
-> - `int avg = 7 / 2;`: biên dịch và chạy trơn tru, lưu `3` thay vì `3.5` — nếu yêu cầu lấy trung bình thập phân, đây là **kết quả sai** (lỗi logic).
-> - `int uninit; std::cout << uninit;`: **hành vi không xác định** (đọc biến cục bộ chưa khởi tạo).
-> - Viết `int bad{3.5};` ở Slide 31 là **lỗi biên dịch**.
+> [!question]- Tự kiểm tra (trên lớp, S32)
+> Phân loại từng dòng.
+>
+> **Đáp án.** `std::cin >> n` có thể gặp **nhập liệu thất bại** nếu người dùng không gõ một số. `int avg = 7 / 2;` biên dịch và chạy được, cho 3: nó chỉ là **sai kết quả** nếu yêu cầu muốn 3.5. Đọc `uninit` là **hành vi không xác định**.
 
-**Thiết kế kiểm thử bắt đầu từ các biên (S33):**
+### 4.2 Thiết kế kiểm thử bắt đầu từ các biên
 
-- Kiểm tra **giá trị thông thường**, **giá trị 0** và **các điểm đầu mút** (như `max()` và `min()`).
-- Dùng **giá trị âm** khi miền đầu vào cho phép (hoặc để kiểm tra việc từ chối khi miền cấm số âm).
-- Dùng giá trị **vừa vượt quá một giới hạn quy định** (ví dụ `max` so với `max + 1` trên đầu vào toán học) **(S33)**.
+Hãy kiểm thử các giá trị thông thường, **số 0** và **các điểm đầu mút**; một giá trị **âm** khi miền dữ liệu cho phép; và một giá trị **vừa vượt qua giới hạn của quy định** (S33).
 
-### 5.3 Lab 2: đặc tả máy tính an toàn, mã khởi đầu và rà soát chéo
+> [!question]- Tự kiểm tra (trên lớp, S33)
+> Viết năm trường hợp kiểm thử cho một máy tính bỏ túi trước khi code.
+>
+> **Một đáp án.** `7 + 5` → 12 (thông thường); `0 * 9` → 0 (số 0); `7 / 2` → 3 (nói rõ là chia nguyên); `7 / 0` → báo lỗi (chia cho 0); `2147483647 + 1` → báo lỗi (vừa vượt giới hạn).
 
-**Đặc tả Lab 2 (S34):**
+### 4.3 Bài thực hành 2: máy tính có "hợp đồng"
 
-- Đọc hai số **`int` không âm** và một toán tử `+`, `-`, `*`, hoặc `/` (trên slide ký hiệu là `+`, `−`, `×`, hoặc `÷`).
-- **Core:** xử lý **toán tử không hợp lệ** và **chia cho 0**.
-- **Explore:** ngăn tràn số **trước khi** thực hiện `+` và `*`.
-- Xuất ra kết quả hoặc một thông báo lỗi rõ ràng; quy định tường minh phép chia nguyên **(S34)**.
+Yêu cầu (S34): đọc hai giá trị `int` **không âm** và một toán tử `+`, `−`, `×` hoặc `÷`. Core: xử lý **toán tử không hợp lệ** và **chia cho 0**. Explore: **ngăn tràn số** trước `+` và `×`. Xuất ra hoặc một kết quả, hoặc một thông báo lỗi rõ ràng, và nói rõ phép chia là chia nguyên.
 
-**Mã khởi đầu Lab 2 (S35)** xây dựng một luồng đọc hợp lệ trước khi thêm các nhánh báo lỗi:
+Code khởi đầu (S35): làm cho một đường chạy hợp lệ chạy được trước, rồi mới thêm các nhánh lỗi.
 
 ```cpp
 #include <iostream>
@@ -530,27 +517,63 @@ int main() {
 }
 ```
 
-**Danh mục rà soát chéo (peer review) (S36):**
+Đánh giá chéo (S36): kiểm tra nhập liệu thất bại và số chia bằng 0; nói xem `7 ÷ 2` in ra 3 hay 3.5; tìm một dữ liệu nhập làm hỏng một lời giải không có kiểm tra.
 
-- Kiểm tra cách xử lý **lỗi nhập liệu** và **số chia bằng 0**.
-- Giải thích rõ `7 ÷ 2` in ra `3` (chia nguyên) hay `3.5`.
-- Tìm **một đầu vào làm hỏng một lời giải không kiểm tra kỹ** (ví dụ `2000000000 + 2000000000` hoặc `-5 + 3` khi yêu cầu đầu vào không âm) **(S36)**.
+> [!example]- Bổ sung — Một lời giải (hãy tự làm trước!)
+> Phần chặn tràn cho `+` chính là phần ở mục 3.4. Với `×` và các giá trị không âm, `a * b` vừa khít khi `b == 0` hoặc `a ≤ MAX / b` (chia nguyên).
+>
+> ```cpp
+> #include <iostream>
+> #include <limits>
+>
+> int main() {
+>     const int MAX = std::numeric_limits<int>::max();
+>     int a{}, b{};
+>     char op{};
+>     if (!(std::cin >> a >> op >> b)) {
+>         std::cout << "Error: expected input like 7 / 2\n";
+>         return 1;
+>     }
+>     if (a < 0 || b < 0) {
+>         std::cout << "Error: both numbers must be nonnegative\n";
+>         return 1;
+>     }
+>     if (op == '+') {
+>         if (a > MAX - b) { std::cout << "Error: result too large\n"; return 1; }
+>         std::cout << a + b << "\n";
+>     } else if (op == '-') {
+>         std::cout << a - b << "\n";              // both >= 0, so this cannot overflow
+>     } else if (op == '*') {
+>         if (b != 0 && a > MAX / b) { std::cout << "Error: result too large\n"; return 1; }
+>         std::cout << a * b << "\n";
+>     } else if (op == '/') {
+>         if (b == 0) { std::cout << "Error: division by zero\n"; return 1; }
+>         std::cout << a / b << " (integer division)\n";
+>     } else {
+>         std::cout << "Error: unknown operator " << op << "\n";
+>         return 1;
+>     }
+>     return 0;
+> }
+> ```
+>
+> Chạy với các dữ liệu nhập `7 / 2`, `7 + 5`, `7 / 0`, `2147483647 + 1`, `50000 * 50000`, `7 % 2` và `x`:
+>
+> ```text
+> 3 (integer division)
+> 12
+> Error: division by zero
+> Error: result too large
+> Error: result too large
+> Error: unknown operator %
+> Error: expected input like 7 / 2
+> ```
+>
+> Dữ liệu `50000 * 50000` (= 2.5 tỉ) chính là loại trường hợp **làm hỏng một lời giải không kiểm tra**: không có phần chặn, phép nhân bị tràn.
 
-> [!note] Bổ sung (Supplementary) — chứng minh các điều kiện chặn tràn số cho Lab 2 (S35 Explore)
-> Với hai số nguyên không âm $a \ge 0, b \ge 0$ và cận trên $M = \text{std::numeric\_limits<int>::max()}$:
-> - **Phép cộng ($a + b$):** tràn số xảy ra khi và chỉ khi $a > M - b$. Vì $b \ge 0$, $0 \le M - b \le M$, nên phép kiểm tra `a > M - b` không bao giờ bị tràn.
-> - **Phép nhân ($a \times b$):** nếu $b = 0$, tích bằng $0$ (luôn vừa; tuyệt đối không chia cho $b = 0$). Nếu $b > 0$, $a \times b \le M \iff a \le \lfloor M / b \rfloor$, nên tràn số xảy ra khi và chỉ khi `b != 0 && a > M / b`.
-> - **Phép trừ ($a - b$):** với $a, b \in [0, M]$, $a - b \in [-M, M]$; trên hệ bù hai có $\text{MIN} = -M - 1$, nên $a - b$ luôn vừa trong `int`.
-> - **Phép chia ($a / b$):** với $a, b \ge 0$, trường hợp lỗi duy nhất là `b == 0` (vì trường hợp $\text{MIN} / (-1)$ không thể xảy ra khi $a, b \ge 0$).
-> Phần 7 cung cấp một chương trình C++17/C++20 hoàn chỉnh đã được biên dịch và kiểm chứng.
+### 4.4 Sanitizer làm bằng chứng
 
-### 5.4 Công cụ Sanitizer như một bằng chứng thực nghiệm
-
-Công cụ giúp phát hiện lỗi lúc chạy, nhưng không thay thế được chứng minh và bộ kiểm thử **(S37)**:
-
-- **UndefinedBehaviorSanitizer (UBSan)** có thể phơi bày một số hành vi không xác định (như tràn số có dấu) khi chạy chương trình.
-- **Một lần chạy sạch lỗi không chứng minh mọi đầu vào đều an toàn** — kiểm tra động chỉ quan sát được các nhánh thực thi đã chạy qua.
-- **Kết hợp cảnh báo/chẩn đoán với lập luận toán học và kiểm thử** **(S37)**:
+**Sanitizer** là một tùy chọn của trình biên dịch, thêm các phép kiểm tra lúc chạy. Nó **có thể** làm lộ ra một số hành vi không xác định khi chương trình chạy, nhưng một lần chạy sạch lỗi **không chứng minh** được mọi dữ liệu nhập đều an toàn; hãy kết hợp nó với lập luận và kiểm thử (S37):
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -Wconversion \
@@ -558,46 +581,32 @@ g++ -std=c++20 -Wall -Wextra -Wconversion \
   main.cpp -o main
 ```
 
-### 5.5 Đại số so với số học máy tính và chứng minh tổng được bảo vệ
+Với các cờ này, một phép tràn số có dấu như `INT_MAX + 1` làm chương trình dừng lại kèm báo cáo "signed integer overflow" thay vì lặng lẽ chạy tiếp (S37).
 
-**Câu đố nâng cao: đại số và số học trên máy (S38):**
+### 4.5 Đại số và số học của máy (Explore)
 
-Trên số nguyên toán học, $(a + b) - b = a$ là hằng đẳng thức. Trong C++, việc tính `a + b` có thể gây **hành vi không xác định** nếu `a + b` bị tràn, dù phép trừ `b` ngay sau đó sẽ kéo giá trị toán học trở lại miền hợp lệ **(S38)**:
+Trên tập số nguyên toán học, $(a + b) - b = a$. Trong C++, nếu `a + b` tràn thì việc tính nó đã là hành vi không xác định (S38). Một phép biến đổi chỉ hợp lệ dưới một **điều kiện tiên quyết (precondition)** được nêu rõ, ví dụ: với `b = 2`, `(a + b) - b` an toàn khi `a ≤ INT_MAX − 2`.
 
-```cpp
-int a = /* near INT_MAX */;
-int b = 2;
-// Can we evaluate (a + b) - b?
-```
+## 5. Ôn tập
 
-Vì vậy, một phép biến đổi đại số **chỉ hợp lệ dưới các điều kiện tiên quyết được phát biểu rõ** **(S38)**. Cụ thể, để tính `(a + b) - b` an toàn trong `int`, bản thân `a + b` phải nằm trong `[INT_MIN, INT_MAX]` (với `b = 2 > 0`, cần `a <= INT_MAX - 2`; tổng quát là `b > 0 && a <= INT_MAX - b`, hoặc `b < 0 && a >= INT_MIN - b`, hoặc `b == 0`) **(S38)**.
+### 5.1 Phiếu kết thúc buổi học
 
-**Chứng minh ngắn cho tổng được bảo vệ (S39):**
+Bốn câu hỏi cuối buổi (S40):
 
-- **Điều kiện tiên quyết (precondition):** $0 \le x$, $0 \le y$, và $x \le \max - y$.
-- Cộng $y$ vào hai vế của $x \le \max - y$ thu được $x + y \le \max$; vì $x \ge 0$ và $y \ge 0$, ta cũng có $x + y \ge 0$.
-- Suy ra $0 \le x + y \le \max$, do đó **kết quả biểu diễn được bằng `int`** **(S39)**.
+1. Vì sao `int a = 7 / 2;` có thể làm người mới bất ngờ?
+2. Vì sao không bao giờ nên dùng tràn số có dấu như một "mẹo quay vòng"?
+3. Cho một trường hợp kiểm thử cho phần chặn tràn số.
+4. Nêu một giả định mà máy tính của bạn nói rõ.
 
-## 6. Ôn tập, Câu đố và Tổng hợp
+> [!question]- Tự kiểm tra
+> 1. Cả hai toán hạng đều là số nguyên nên kết quả là 3, không phải 3.5, dù toán học nói là 3.5.
+> 2. Đó là hành vi không xác định: C++ không hứa quay vòng với kiểu có dấu, và trình biên dịch có thể giả định nó không bao giờ xảy ra.
+> 3. `2147483647 + 1` phải bị từ chối; `2147483646 + 1` phải in ra 2147483647.
+> 4. Ví dụ: "cả hai số đều không âm" hoặc "÷ nghĩa là chia nguyên".
 
-### 6.1 Phiếu kiểm tra cuối buổi và câu đố thứ tự ép kiểu
+### 5.2 Kiểu nào được tính trước?
 
-**Câu hỏi cuối buổi (Exit ticket) (S40):**
-
-1. Vì sao `int a = 7 / 2;` có thể gây bất ngờ cho người mới học?
-2. Vì sao không bao giờ được dùng tràn số có dấu làm mẹo quay vòng?
-3. Hãy nêu một ca kiểm thử cho điều kiện chống tràn số.
-4. Hãy nêu một giả định mà chương trình máy tính bỏ túi của bạn đặt ra.
-
-> [!question]- Bổ sung (Supplementary) — đáp án ngắn cho câu hỏi cuối buổi (S40)
-> 1. Cả `7` và `2` đều là `int`, nên `7 / 2` thực hiện phép chia nguyên cho kết quả `3`, bỏ phần `.5` thay vì ra `3.5`.
-> 2. Tràn số có dấu là hành vi không xác định trong C++; trình biên dịch không bảo đảm quay vòng bù hai và có thể tối ưu hóa dựa trên giả định tràn số có dấu không xảy ra.
-> 3. Thử `a = std::numeric_limits<int>::max()`, `op = '+'`, `b = 1` (vượt quá `max` một đơn vị, kỳ vọng báo lỗi tràn thay vì UB) cùng với biên `a = std::numeric_limits<int>::max()`, `op = '+'`, `b = 0` (kỳ vọng trả về `max`).
-> 4. Ví dụ: đầu vào phải là số nguyên không âm (`a >= 0 && b >= 0`), `/` thực hiện chia nguyên, và `b == 0` bị từ chối.
-
-**Câu đố chuyển đổi kiểu: kiểu nào tính trước? (S41):**
-
-Kiểu của biến đích (`double`) **không** thay đổi phép tính số học nguyên diễn ra trước đó; hãy ép kiểu một toán hạng **trước** phép toán khi cần giữ phần thập phân **(S41)**:
+**Kiểu của biến đích không thay đổi phép tính đã xảy ra trước đó** (S41). Hãy ép kiểu một toán hạng **trước** phép toán khi phần thập phân là quan trọng:
 
 ```cpp
 int a=1, b=2;
@@ -605,26 +614,27 @@ double x=(a+b)/2;
 double y=(static_cast<double>(a)+b)/2;
 ```
 
-- Với `x`: `a + b` có kiểu `int` (`3`), `3 / 2` có kiểu `int` (`1`), sau đó `1` mới đổi sang `double` $\to$ `x` bằng **`1.0`** (`1`).
-- Với `y`: `static_cast<double>(a)` có kiểu `double` (`1.0`), `1.0 + b` nâng `b` lên `double` (`3.0`), và `3.0 / 2` nâng `2` lên `double` $\to$ `y` bằng **`1.5`** **(S41)**.
+> [!question]- Tự kiểm tra (trên lớp, S41)
+> **Đáp án.** `x` bằng 1: `a + b` là `int` 3, và `3 / 2` là chia nguyên, bằng 1; chỉ sau đó 1 mới được đổi thành 1.0. `y` bằng 1.5: `a` thành 1.0, nên `1.0 + 2` là `double` 3.0, và 3.0 / 2 = 1.5.
 
-### 6.2 Rà soát đặc tả và bài toán tổng hợp Chủ đề 1
+### 5.3 Rà soát một đặc tả nhỏ
 
-**Một bài rà soát đặc tả thu nhỏ (S42):**
+Một chương trình đọc nhiệt độ theo độ C và in ra độ F (S42):
 
 ```cpp
 double fahrenheit = celsius * 9.0 / 5.0 + 32.0;
 ```
 
-Trước khi chấp nhận đoạn mã đổi nhiệt độ này, bản đặc tả cần làm rõ **(S42)**:
+Trước khi code, hãy hỏi: "nhiệt độ" có cho phép giá trị dưới 0 không? Cần bao nhiêu chữ số thập phân? Dữ liệu nhập sai định dạng thì phải cho ra gì? (S42)
 
-- Khái niệm "nhiệt độ" có cho phép giá trị âm không (và có chặn dưới vật lý như độ không tuyệt đối $-273.15\,^\circ\text{C}$ không)?
-- Đầu ra cần hiển thị bao nhiêu chữ số thập phân?
-- Đầu vào sai định dạng phải tạo ra thông báo hay hành vi gì?
+> [!question]- Tự kiểm tra (trên lớp, S42)
+> Viết một "hợp đồng" cho dữ liệu nhập và hai trường hợp kiểm thử ở biên.
+>
+> **Một đáp án.** Hợp đồng: "dữ liệu nhập là một số thực, không nhỏ hơn −273.15 (độ không tuyệt đối); nếu không thì in thông báo lỗi." Kiểm thử: `-273.15` → `-459.67`; `-300` → báo lỗi. (Thêm: `0` → `32`, `100` → `212`.)
 
-**Bài toán tổng hợp Chủ đề 1 (S43):**
+### 5.4 Thử thách tổng hợp
 
-Cho một chương trình số học nhỏ, hãy xác định chính xác các giả định của nó, lần vết các giá trị thông thường, sửa phần xử lý nhập liệu và suy ra điều kiện tiên quyết loại trừ tràn số cùng mất mát thông tin **(S43)**:
+Xác định chính xác các giả định của chương trình này (S43):
 
 ```cpp
 int n{}; std::cin >> n;
@@ -632,191 +642,113 @@ int result = n * 100 / 3;
 std::cout << result;
 ```
 
-> [!example] Bổ sung (Supplementary) — phân tích bài toán tổng hợp Slide 43
-> 1. **Thiếu kiểm tra nhập liệu:** nếu `std::cin >> n` thất bại, `n` giữ `0` và chương trình âm thầm in `0`. Cần chặn bằng `if (!(std::cin >> n)) return 1;`.
-> 2. **Tràn số trung gian:** ngay cả khi kết quả toán học cuối cùng $100n / 3$ vừa trong `int`, biểu thức `n * 100` được tính **trước** (do `*` và `/` kết hợp trái sang phải) và sẽ tràn `int` có dấu khi $|n|$ quá lớn. Trên `int` 32-bit ($\text{MIN} = -2^{31}$, $\text{MAX} = 2^{31}-1$), `n * 100` chỉ vừa khi $\lceil \text{MIN}/100 \rceil \le n \le \lfloor \text{MAX}/100 \rfloor$, tức $-21{,}474{,}836 \le n \le 21{,}474{,}836$.
-> 3. **Phép chia nguyên cắt phần thập phân:** với giá trị thường `n = 1`, `1 * 100 / 3 = 33` (chứ không phải `33.333...`).
-> - **Ví dụ đầu vào hợp lệ:** `n = 3` $\to$ `result = 100` (nằm gọn trong miền an toàn và chia hết).
-> - **Ví dụ đầu vào không hợp lệ / gây lỗi:** `"abc"` (lỗi nhập liệu) hoặc `n = 30'000'000` (gây tràn số có dấu tại `n * 100` dù $30{,}000{,}000 \times 100 / 3 = 1{,}000{,}000{,}000 < \text{INT\_MAX}$!).
+Core: lần vết các giá trị thông thường và sửa phần xử lý nhập liệu. Explore: suy ra các điều kiện tiên quyết loại trừ tràn số và mất mát.
 
-### 6.3 Chuẩn bị cho Chủ đề 2
+> [!question]- Tự kiểm tra (trên lớp, S43)
+> **Lần vết.** `n = 7`: 700 / 3 = 233 (phần .33 bị mất do chia nguyên). `n = 30`: 3000 / 3 = 1000.
+>
+> **Các giả định.** (1) Dữ liệu nhập là một số nguyên hợp lệ: kiểm tra `if (std::cin >> n)`. (2) `n * 100` vừa một `int`: với `int` 32 bit, cần −21 474 836 ≤ n ≤ 21 474 836 (tức `INT_MIN / 100 ≤ n ≤ INT_MAX / 100`). Với `n = 21474837`, `n * 100` bị tràn, đó là hành vi không xác định. (3) Mất phần thập phân là chấp nhận được; nếu không, hãy tính `n * 100.0 / 3`.
+>
+> **Một dữ liệu hợp lệ:** `7`. **Một dữ liệu không hợp lệ:** `21474837`, hoặc `abc`.
 
-Để chuẩn bị cho Chủ đề 2 **(S44)**:
+### 5.5 Chuẩn bị cho Chủ đề 2
 
-- Ôn lại các toán tử so sánh và toán tử logic (Boolean).
-- Mang theo một câu quy định/chính sách mơ hồ mà một chương trình có thể phải cài đặt.
-- **Bài kế tiếp:** rẽ nhánh quyết định (decisions), bảng quyết định (decision tables) và kiểm thử **(S44)**.
+Ôn lại các toán tử so sánh và toán tử Boolean, và mang theo một câu quy định mơ hồ mà một chương trình có thể phải cài đặt. Tiếp theo: ra quyết định, bảng quyết định và kiểm thử (S44).
 
-## 7. Bổ sung (Supplementary) — Máy tính an toàn bằng C++ & Kiểm chứng bằng Python
+## Trọng tâm thi
 
-> [!note] Bổ sung (Supplementary) — máy tính an toàn Lab 2 đã kiểm chứng bằng C++
-> Chương trình C++17/C++20 độc lập dưới đây cài đặt đầy đủ đặc tả Lab 2 (Slide 34–35) với các bước chặn đầu vào âm, toán tử không hợp lệ, chia cho 0 và tràn số của phép `+`/`*`. Mã nguồn đã được biên dịch và chạy thử không có cảnh báo hay lỗi runtime với `g++ -std=c++17 -Wall -Wextra -Wconversion -pedantic -fsanitize=undefined -fno-sanitize-recover=all` cũng như `-std=c++20`.
+> [!tip] Những gì đề thi giấy dễ hỏi
+> - **Dự đoán kết quả** của các chương trình ngắn: chia nguyên và ép kiểu (`7 / 2`, `(x + y) / n`, `static_cast<double>`), chuyển đổi kiểu (`static_cast<int>(3.9)`) (S15–S17, S41).
+> - **Tràn số có dấu và không dấu**: không xác định và quay vòng; `-1 < 1u` (S19–S21).
+> - **Viết điều kiện chặn tràn** cho `x + y` và giải thích vì sao nó đúng (S22–S23, S39).
+> - **Đổi sang nhị phân** và tính `&`, `|` trên các giá trị nhỏ (S24–S25).
+> - **Vì sao `0.1 + 0.2 != 0.3`** và vì sao phép so sánh cần dung sai (S26–S29).
+> - **Phân loại lỗi**: lỗi biên dịch, sai kết quả, hành vi không xác định, nhập liệu thất bại (S8, S32).
+> - **Thiết kế kiểm thử biên** cho một chương trình nhỏ (S14, S33).
 
-```cpp
-#include <iostream>
-#include <limits>
-#include <string>
+## Những hiểu lầm thường gặp và các điểm cần phân biệt
 
-bool safe_add_nonneg(int a, int b, int& out) {
-    if (a < 0 || b < 0) return false;
-    if (a > std::numeric_limits<int>::max() - b) return false;
-    out = a + b;
-    return true;
-}
-
-bool safe_mul_nonneg(int a, int b, int& out) {
-    if (a < 0 || b < 0) return false;
-    if (b != 0 && a > std::numeric_limits<int>::max() / b) return false;
-    out = a * b;
-    return true;
-}
-
-std::string eval_calc(int a, char op, int b) {
-    if (a < 0 || b < 0) return "error: negative operand";
-    int res = 0;
-    if (op == '+') {
-        if (!safe_add_nonneg(a, b, res)) return "error: addition overflow";
-        return std::to_string(res);
-    }
-    if (op == '-') {
-        res = a - b; // fits in int for all nonnegative 32-bit a, b
-        return std::to_string(res);
-    }
-    if (op == '*') {
-        if (!safe_mul_nonneg(a, b, res)) return "error: multiplication overflow";
-        return std::to_string(res);
-    }
-    if (op == '/') {
-        if (b == 0) return "error: division by zero";
-        return std::to_string(a / b); // integer quotient
-    }
-    return "error: invalid operator";
-}
-
-int main() {
-    const int MAX = std::numeric_limits<int>::max();
-    std::cout << "7 / 2 = " << eval_calc(7, '/', 2) << "\n";
-    std::cout << "7 / 0 = " << eval_calc(7, '/', 0) << "\n";
-    std::cout << "MAX + 1 = " << eval_calc(MAX, '+', 1) << "\n";
-    std::cout << "MAX * 2 = " << eval_calc(MAX, '*', 2) << "\n";
-    std::cout << "MAX * 0 = " << eval_calc(MAX, '*', 0) << "\n";
-    std::cout << "0 - MAX = " << eval_calc(0, '-', MAX) << "\n";
-    std::cout << "3 ^ 2 = " << eval_calc(3, '^', 2) << "\n";
-    return 0;
-}
-```
-
-> [!note] Bổ sung (Supplementary) — kiểm chứng bằng Python cho giới hạn biểu diễn và điều kiện chặn tràn
-> Đoạn mã Python chỉ dùng thư viện chuẩn này kiểm chứng hiện tượng mất độ chính xác `double` ở $2^{53}$ (S3), khoảng cách biểu diễn qua `math.ulp` (S27), tính không kết hợp (S28), quay vòng `unsigned` 32-bit và so sánh hỗn hợp dấu (S20–S21), các trường hợp biên của phép cộng có dấu an toàn (S23), miền an toàn chống tràn trung gian của `n * 100 / 3` (S43), giá trị nhị phân/bitwise (S24–S25) và số byte UTF-8 (S30).
-
-```python
-import math
-
-# 1. Slide 3 & 26-28: IEEE 754 double precision, spacing, and non-associativity
-x = float(2 ** 53)
-print(f"2^53={int(x)} x+1==x:{x + 1.0 == x} x+2==x:{x + 2.0 == x}")
-print(f"ulp(1.0)={math.ulp(1.0)} ulp(1e16)={math.ulp(1e16)}")
-print(f"0.1+0.2==0.3:{0.1 + 0.2 == 0.3}")
-
-big = 1e16
-print(f"reassoc: {(big + (-big)) + 1.0} vs {big + ((-big) + 1.0)}")
-
-# 2. Slides 18-23 & 43: 32-bit int/unsigned ranges, wraparound, and safe preconditions
-INT32_MIN = -(2 ** 31)
-INT32_MAX = 2 ** 31 - 1
-MOD32 = 2 ** 32
-
-
-def can_add_int32(a, b):
-    if b > 0 and a > INT32_MAX - b:
-        return False
-    if b < 0 and a < INT32_MIN - b:
-        return False
-    return True
-
-
-# Verify MAX - y and MIN - y stay inside [INT32_MIN, INT32_MAX] (S23)
-assert INT32_MIN <= INT32_MAX - 1 <= INT32_MAX
-assert INT32_MIN <= INT32_MAX - INT32_MAX <= INT32_MAX
-assert INT32_MIN <= INT32_MIN - (-1) <= INT32_MAX
-assert INT32_MIN <= INT32_MIN - INT32_MIN <= INT32_MAX
-
-print(f"u32(0-1)={(0 - 1) % MOD32} mixed(-1<1u)={((-1) % MOD32) < 1}")
-cases = [
-    (INT32_MAX, 0), (INT32_MAX, 1),
-    (INT32_MIN, 0), (INT32_MIN, -1),
-    (0, INT32_MIN), (-1, INT32_MIN),
-]
-print("can_add:", [can_add_int32(a, b) for a, b in cases])
-
-# Slide 43: safe n range for (n * 100) before dividing by 3
-safe_lo = -((-INT32_MIN) // 100)
-safe_hi = INT32_MAX // 100
-print(f"n*100 safe range: [{safe_lo:_}, {safe_hi:_}]")
-
-# 3. Slides 24-25 & 30: binary, bitwise, and UTF-8 bytes
-print(f"bin(13)={bin(13)} bin(19)={bin(19)} and={0b1010 & 0b1100} or={0b1010 | 0b1100}")
-print(f"utf8('á') bytes={len('á'.encode('utf-8'))} codepoints={len('á')}")
-# 2^53=9007199254740992 x+1==x:True x+2==x:False
-# ulp(1.0)=2.220446049250313e-16 ulp(1e16)=2.0
-# 0.1+0.2==0.3:False
-# reassoc: 1.0 vs 0.0
-# u32(0-1)=4294967295 mixed(-1<1u)=False
-# can_add: [True, False, True, False, True, False]
-# n*100 safe range: [-21_474_836, 21_474_836]
-# bin(13)=0b1101 bin(19)=0b10011 and=8 or=14
-# utf8('á') bytes=2 codepoints=1
-```
-
-## Những hiểu lầm thường gặp và các phân biệt quan trọng
-
-- **Biên dịch sạch $\ne$ chương trình đúng.** Một tệp không có lỗi cú pháp vẫn có thể mắc lỗi logic (sai công thức hoặc chia nguyên cắt phần thập phân) hay hành vi không xác định (đọc biến chưa khởi tạo, tràn số có dấu, truy cập vượt biên) **(S8, S32)**.
-- **Khởi tạo $\ne$ phép gán.** Khởi tạo tạo mới một đối tượng với giá trị đầu tiên; phép gán ghi đè một đối tượng đã tồn tại. Không bao giờ đọc biến cục bộ chưa khởi tạo **(S10)**.
-- **Kiểu của biến đích không đổi các phép tính nguyên trước đó.** Trong `double x = (a + b) / 2;` với `int a, b`, phép chia vẫn thực hiện theo `int` và bị cắt phần thập phân trước khi chuyển sang `double` **(S16, S41)**.
-- **Tràn số có dấu $\ne$ quay vòng không dấu.** Số học không dấu quay vòng modulo $2^N$; tràn số có dấu là **hành vi không xác định**, ngay cả khi một trình biên dịch tình cờ cho kết quả quay vòng trong một lần chạy thử **(S19–S20)**.
-- **Kiểm tra tràn số *sau* khi tính `x + y` là sai.** Điều kiện tiên quyết (`x <= MAX - y`) phải được kiểm tra *trước* khi đánh giá `x + y` **(S22–S23, S38)**.
-- **`unsigned` không phải lựa chọn mặc định an toàn hơn cho số đếm.** Trừ qua `0` quay vòng lên $2^N - 1$, và so sánh hỗn hợp như `-1 < 1u` âm thầm ép `-1` thành một số không dấu khổng lồ trừ khi dùng `std::cmp_less` (C++20) **(S20–S21)**.
-- **Khoảng cách giữa các số `double` không cố định.** `epsilon()` chỉ đo khoảng cách tại `1.0`; ở $2^{53}$ và $10^{16}$, hai số `double` liên tiếp cách nhau `2.0`, làm phép `+ 1.0` mất tác dụng, phá vỡ tính kết hợp và khiến sai số tuyệt đối cố định mất hiệu lực **(S3, S27–S29)**.
-- **`std::string::size()` đếm số byte (đơn vị mã), không đếm số ký tự hiển thị.** Các ký tự tiếng Việt UTF-8 như `"á"` chiếm 2 byte (hoặc nhiều hơn) **(S30)**.
-- **Chạy Sanitizer sạch lỗi không phải là chứng minh.** UBSan chỉ phát hiện hành vi không xác định trên những đường thực thi đã chạy qua **(S37)**.
+- **"Biên dịch được nghĩa là đúng."** Biên dịch chỉ kiểm tra ngữ pháp; lỗi logic và hành vi không xác định vẫn còn đó (S8).
+- **"`int` chưa khởi tạo bằng 0."** Đọc nó là hành vi không xác định (S10).
+- **"Lưu vào `double` thì giữ được phần thập phân."** `double b = (x + y) / n;` với các toán hạng `int` đã bị cắt trước khi được lưu (S16, S41).
+- **"Tràn số thì quay vòng."** Chỉ đúng với `unsigned`. Với kiểu có dấu, đó là hành vi không xác định (S19–S20).
+- **"−1 < 1u là đúng."** Trong C++ nó sai, vì −1 bị đổi thành một giá trị không dấu khổng lồ (S21).
+- **"`0.1 + 0.2 == 0.3`."** Sai; hãy dùng dung sai (S26, S29).
+- **"`s.size()` đếm số chữ cái."** Nó đếm byte; "á" chiếm 2 byte trong UTF-8 (S30).
 
 ## Tóm tắt
 
-- Một chương trình C++ bắt đầu tại `main`, thực thi tuần tự các câu lệnh và dựa vào kiểu dữ liệu để xác định các phép toán hợp lệ cùng biểu diễn hữu hạn **(S7, S9, S18)**.
-- Luôn khởi tạo biến, kiểm tra trạng thái đọc luồng (`if (std::cin >> x)`), và chọn cách biểu diễn phù hợp miền bài toán (ví dụ số nguyên theo đơn vị tiền nhỏ nhất cho tổng tiền chính xác) **(S10–S12, S29)**.
-- Phép chia nguyên `/` cắt phần thập phân về phía 0; hãy ép kiểu một toán hạng sang `double` *trước* khi chia nếu cần kết quả thập phân **(S15–S16, S41)**.
-- Chặn tràn số có dấu *trước* khi tính biểu thức có nguy cơ tràn (`y > 0 && x > MAX - y`, `y < 0 && x < MIN - y`), và dùng `std::cmp_less` của C++20 khi so sánh khác tính chất dấu **(S21–S23, S39)**.
-- Kiểu `double` chuẩn IEEE 754 chỉ xấp xỉ, có khoảng cách phụ thuộc độ lớn và không có tính kết hợp; hãy kết hợp sai số tuyệt đối và tương đối (cẩn trọng với `NaN` và vô cực) khi so sánh đại lượng đo đạc **(S3, S26–S29)**.
-- Kết hợp cảnh báo trình biên dịch (`-Wall -Wextra -Wconversion`), UBSan, kiểm thử biên và các điều kiện tiên quyết tường minh để xây dựng chương trình tin cậy **(S8, S33–S39)**.
+| Ý chính | Code hoặc quy tắc | Slide |
+| --- | --- | --- |
+| Mô hình chương trình | `main` là điểm vào; câu lệnh chạy theo thứ tự | S6–S7 |
+| Ba loại lỗi | cú pháp, logic, hành vi không xác định | S8 |
+| Kiểu | `int` số nguyên chính xác; `double` số thực xấp xỉ; `bool`; `char` | S9 |
+| Khởi tạo trước khi đọc | `int score = 10;` | S10 |
+| Chọn kiểu theo ý nghĩa | số đếm → `int`; đại lượng đo → `double`; tiền → số xu nguyên | S11 |
+| Kiểm tra việc nhập | `if (std::cin >> age)` | S12 |
+| Chia nguyên | `7 / 2` = 3; ép kiểu trước để được 3.5 | S15–S16, S41 |
+| Chuyển đổi kiểu | `double` → `int` cắt phần thập phân; ngoặc nhọn từ chối thu hẹp | S17, S31 |
+| Giới hạn | `std::numeric_limits<int>::max()` | S18 |
+| Tràn số | có dấu: không xác định; không dấu: quay vòng modulo $2^N$ | S19–S20 |
+| Trộn có dấu/không dấu | `-1 < 1u` là sai; dùng `std::cmp_less` | S21 |
+| Chặn trước khi tính | `x <= max - y` | S22–S23, S39 |
+| Nhị phân và bit | 13 = `1101₂`; `&`, `\|` | S24–S25 |
+| Số thực dấu phẩy động | xấp xỉ; khoảng cách tăng theo độ lớn; dùng dung sai | S26–S29, S3 |
+| Văn bản | chữ UTF-8 có thể chiếm nhiều byte | S30 |
+| Kiểm thử | thông thường, số 0, đầu mút, số âm, vừa vượt giới hạn | S33 |
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **entry point** (điểm vào) | nơi chương trình bắt đầu chạy: `main` |
+| **undefined behaviour** (hành vi không xác định) | tình huống mà C++ không hứa hẹn kết quả cụ thể nào |
+| **initialization** (khởi tạo) | cho một đối tượng giá trị đầu tiên |
+| **assignment** (gán) | thay đổi giá trị của một đối tượng đã có |
+| **integer division** (chia nguyên) | chia hai số nguyên và bỏ phần thập phân |
+| **cast** (`static_cast`, ép kiểu) | chuyển đổi tường minh từ kiểu này sang kiểu khác |
+| **narrowing** (thu hẹp) | chuyển sang một kiểu không chứa được mọi giá trị của kiểu ban đầu |
+| **overflow** (tràn số) | kết quả quá lớn (hoặc quá nhỏ) so với kiểu của nó |
+| **wrap around** (quay vòng) | vượt quá giá trị lớn nhất rồi bắt đầu lại từ 0 (kiểu không dấu) |
+| **precondition** (điều kiện tiên quyết) | điều phải đúng trước khi một phép toán là an toàn |
+| **floating-point** (dấu phẩy động) | cách biểu diễn xấp xỉ số thực (`float`, `double`) |
+| **tolerance** (dung sai) | hai số được cách nhau bao xa mà vẫn coi là bằng nhau |
+| **UTF-8** | cách mã hóa văn bản thông dụng, dùng 1 đến 4 byte cho mỗi ký tự |
+| **sanitizer** | tùy chọn trình biên dịch kiểm tra một số lỗi khi chương trình chạy |
+| **boundary test** (kiểm thử biên) | kiểm thử tại hoặc vừa vượt quá rìa của miền dữ liệu cho phép |
 
 ## Câu hỏi ôn tập
 
-1. Vì sao `double x = 9'007'199'254'740'992.0; (x + 1.0 == x)` cho `true` còn `(x + 2.0 == x)` cho `false`?
-2. Sự khác biệt giữa khởi tạo và phép gán là gì, và vì sao đọc `int missing;` là không hợp lệ?
-3. Vì sao `double a = 4 + 7 / 2;` ra `7` thay vì `5.5`, và cần sửa như thế nào?
-4. C++ quy định khác nhau ra sao giữa tràn số nguyên có dấu và quay vòng số nguyên không dấu?
-5. Vì sao `int debt = -1; unsigned limit = 1u; debt < limit` cho `false`, còn `std::cmp_less` của C++20 hành xử thế nào?
-6. Trong điều kiện chặn tràn phép cộng cho cả hai dấu (`if (y > 0 && x > MAX - y)` / `if (y < 0 && x < MIN - y)`), vì sao bản thân `MAX - y` và `MIN - y` không bao giờ bị tràn?
-7. Trong `double big = 1e16; double b = big + ((-big) + 1.0);`, biểu thức con nào mất thông tin đầu tiên và `b` có giá trị bao nhiêu?
-8. Vì sao `std::string("á").size()` trả về `2` thay vì `1`?
-9. Vì sao `int result = n * 100 / 3;` không an toàn với `n = 30'000'000` trên `int` 32-bit dù đáp án toán học là $10^9 < \text{INT\_MAX}$?
+1. Khởi tạo và gán khác nhau thế nào? Vì sao phải khởi tạo một giá trị trước khi đọc nó?
+2. Vì sao số xu nguyên có thể tốt hơn giá `double` khi cần tổng chính xác?
+3. Cho giá trị của `7 / 2`, `static_cast<double>(7) / 2` và `7 % 2`.
+4. Với `int x = 4, y = 7, n = 2;`, `x + y / n` và `(x + y) / n` bằng bao nhiêu?
+5. Chuyện gì xảy ra khi tràn số có dấu? Khi tràn số không dấu?
+6. Vì sao `(-1 < 1u)` cho kết quả false?
+7. Viết điều kiện chặn giúp `x + y` an toàn với các giá trị `int` không âm, và giải thích vì sao nó đúng.
+8. Đổi 19 sang nhị phân. `0b1010u | 0b1100u` bằng bao nhiêu ở hệ thập phân?
+9. Vì sao `0.1 + 0.2 == 0.3` là sai? Vì sao một dung sai tuyệt đối cố định là không đủ?
+10. Giải thích vì sao `x + 1.0 == x` đúng khi `x` là $2^{53}$.
+11. `std::string("á").size()` trả về bao nhiêu, và vì sao?
 
 > [!question]- Đáp án ngắn
-> 1. `9'007'199'254'740'992.0` chính là $2^{53}$, nơi khoảng cách (ULP) giữa hai `double` liên tiếp là `2.0`. `x + 1.0` bị làm tròn về `x` theo quy tắc round-to-nearest-even, trong khi `x + 2.0` biểu diễn được chính xác.
-> 2. Khởi tạo cấp giá trị đầu tiên khi tạo đối tượng mới; phép gán thay đổi giá trị của đối tượng đã tồn tại. Đọc biến cục bộ `int missing;` chưa khởi tạo là hành vi không xác định.
-> 3. `7 / 2` tính theo `int` trước (`3`), rồi `4 + 3 = 7`, sau đó mới chuyển sang `7.0`. Cần ép kiểu một toán hạng trước khi chia, ví dụ `static_cast<double>(4 + 7) / 2` $\to$ `5.5`.
-> 4. Số học không dấu được định nghĩa theo modulo $2^N$ (quay vòng). Tràn số có dấu là hành vi không xác định — không có bảo đảm quay vòng nào.
-> 5. Quy tắc chuyển đổi số học thông thường ép `debt` (`-1`) thành `unsigned` ($2^{32} - 1$ trên hệ 32-bit), lớn hơn `1u`, nên trả về `false`. `std::cmp_less(-1, 1u)` so sánh đúng giá trị toán học và trả về `true`.
-> 6. Khi $y > 0$, $0 \le \text{MAX} - y \le \text{MAX} - 1$; khi $y < 0$, $\text{MIN} + 1 \le \text{MIN} - y \le 0$ (ngay cả với $y = \text{MIN}$ thì $\text{MIN} - \text{MIN} = 0$). Cả hai kết quả đều nằm trong $[\text{MIN}, \text{MAX}]$.
-> 7. `(-big) + 1.0` mất `1.0` trước tiên vì khoảng cách tại $10^{16}$ là `2.0`, nên `(-big) + 1.0` làm tròn ngược về `-1e16`, và `big + (-big)` cho `0`.
-> 8. `std::string::size()` trả về số đơn vị mã `char` (byte), và ký tự `"á"` trong UTF-8 cần 2 byte.
-> 9. Phép nhân và chia kết hợp từ trái sang phải, nên `n * 100` được tính trước và bằng $3 \times 10^9 > \text{INT\_MAX}$ (`2'147'483'647`), gây tràn số có dấu (hành vi không xác định) trước khi chia `/ 3`.
+> 1. Khởi tạo cho giá trị đầu tiên; gán thay đổi một giá trị đã có. Đọc giá trị chưa khởi tạo là hành vi không xác định (S10).
+> 2. Cộng số nguyên là chính xác; `double` không lưu chính xác được các giá trị như 1.99, nên sai số tích lũy (S11, S26).
+> 3. 3, 3.5, 1 (S15).
+> 4. 7 và 5 (S16).
+> 5. Có dấu: hành vi không xác định, không có kết quả nào được hứa hẹn. Không dấu: quay vòng theo modulo $2^N$ (S19–S20).
+> 6. −1 bị đổi sang `unsigned`, thành 4 294 967 295 (với 32 bit), không nhỏ hơn 1 (S21).
+> 7. `if (x >= 0 && y >= 0 && x <= std::numeric_limits<int>::max() - y)`. Khi đó x + y ≤ max và x + y ≥ 0, nên tổng vừa khít; `max - y` không thể tràn vì y ≥ 0 (S22, S39).
+> 8. `10011₂`; 14 (S24–S25).
+> 9. 0.1 và 0.2 không có dạng nhị phân chính xác, nên tổng là 0.30000000000000004 (S26). Khoảng cách giữa các double tăng theo độ lớn của chúng, nên một dung sai hợp với các giá trị gần 1 lại quá nhỏ ở gần $10^{16}$ (S27, S29).
+> 10. Từ $2^{53}$ trở lên, hai double kề nhau cách nhau 2; $2^{53} + 1$ không biểu diễn được và được làm tròn về $2^{53}$ (S3, S27).
+> 11. 2, vì `size()` đếm byte và "á" chiếm hai byte trong UTF-8 (S30).
 
 ## Tài liệu tham khảo
 
-- Slide bài giảng: `CS160_Topic1_Updated.pdf` (slides 1–44), CS160 Introduction to Computer Science (tài liệu môn học riêng tư, không xuất bản).
-- Đề cương môn học: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan (ánh xạ Chủ đề 1 suy luận từ tên bộ slide; tài liệu riêng tư).
-- Stephen Prata, *C++ Primer Plus*, 6th ed., SAMS — Chương 2–3 (cấu trúc chương trình C++, kiểu số nguyên và dấu phẩy động cơ bản, hằng số, chuyển đổi kiểu).
-- Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley — Chương 1–2 (cơ bản về C++, biến, biểu thức, nhập xuất console).
+- Slide chủ đề: `CS160_Topic1_Updated.pdf` (*Topic 1 · Values, types, input, and representation*, slide 1–44), môn CS160 Nhập môn Khoa học máy tính (tài liệu môn học, không đăng lên trang).
+- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 kế hoạch giảng dạy.
+- Stephen Prata, *C++ Primer Plus*, chương 2–3.
+- Walter Savitch, *Absolute C++*, 6th ed., chương 1–2.
 
-Môn học: [[vi/Courses/CS160/index|CS160]]
+Bài trước: [[vi/Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Bài 1.3]] · Bài sau: [[vi/Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files|Bài 2.1]] · Môn học: [[vi/Courses/CS160/index|CS160]]

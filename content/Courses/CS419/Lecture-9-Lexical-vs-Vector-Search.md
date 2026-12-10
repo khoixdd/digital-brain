@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapters 6 and 11; Robertson & Zaragoza (2009); Thakur et al. (2021)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, lexical-search, bm25, vector-search, ann, hybrid-search, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, worked derivations, and Python code for study; they are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]]: inverted index, Boolean retrieval, TF-IDF, and cosine similarity.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+This seminar ties the course together with a practical question: should a search system match **words** (lexical search, BM25) or **meanings** (vector search with embeddings)? Neither wins everywhere. Word matching is unbeatable for exact codes, names, version numbers and negation; vector search wins on synonyms, paraphrases and searches across languages or between text and images. The lecture explains **BM25**, the standard improvement on TF-IDF; why searching every vector one by one runs out of memory, and the approximate indexes (**IVF**, **PQ**, **HNSW**) that fix it; and how to combine both kinds of results (**hybrid search**) with score fusion or **Reciprocal Rank Fusion**, optionally followed by a cross-encoder re-ranker. It ends with a design checklist you can apply to any search project.
 
 In the CS419 syllabus teaching plan (§5), this seminar bridges the course's text retrieval and indexing foundations (S04/S07/S09) with modern neural **vector search** and **hybrid retrieval** (S1–S3). Starting from the title question — *going beyond TF-IDF and brute-force FAISS* (S1) — the lecture follows a six-part plan: (1) motivation, (2) choosing a retrieval method by data, (3) lexical search (TF-IDF, BM25, Elasticsearch), (4) vector search (Flat, IVF, PQ, HNSW, FAISS), (5) hybrid search and fusion, and (6) system design wrap-up (S2).
 
@@ -37,6 +40,17 @@ In the CS419 syllabus teaching plan (§5), this seminar bridges the course's tex
 - distinguish lexical extensions beyond BM25 (BM25F, RM3, doc2query, SPLADE) and explain why Vietnamese requires word segmentation before lexical indexing;
 - compare exact `Flat` search against `IVF-Flat`, `IVF-PQ` (and scalar/binary quantization), and `HNSW` in terms of memory, recall, build cost, and tuning knobs;
 - combine lexical and dense ranked lists via score-based fusion (min-max normalization, convex combination, CombSUM, CombMNZ) or rank-based fusion (Reciprocal Rank Fusion, RRF), and place two-stage cross-encoder re-ranking in the pipeline.
+
+**Roadmap.**
+
+1. Why no single method wins; the BEIR evidence; when brute-force vector search breaks (§1).
+2. Lexical search: TF-IDF, BM25, extensions, Vietnamese word segmentation (§2).
+3. Vector search: Flat, IVF, quantization, HNSW (§3).
+4. Hybrid search: score fusion, RRF, cross-encoder re-ranking (§4).
+5. A system design checklist (§5).
+6. Python code for BM25, vector search and fusion (§6, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (TF-IDF, inverted index, cosine) and [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (embeddings, FAISS). [[Courses/CS419/Lecture-8-3-Knowledge-Graphs-and-RAG|Lecture 8.3]] already used RRF.
 
 ## 1. Motivation and choosing by data
 
@@ -108,6 +122,10 @@ Text retrieval is undergoing the same architectural shift already seen in image 
 
 - **Week 3 (Bag of Visual Words):** $\text{image} \to \text{keypoint features} \to \text{clustering into visual words} \to \text{BoW histogram} \to \text{inverted index}$.
 - **Week 7 (CLIP + FAISS):** $\text{image or text} \to \text{encoder (CLIP Text/Image Encoder)} \to \text{one vector } (f_Q, f_R^1, \dots, f_R^N) \to \text{nearest neighbors in FAISS}$.
+
+> [!question]- Check yourself — choosing a method
+> - Give one query where lexical search wins and one where vector search wins. *An exact product code or "not X" (lexical); "cheap flight" vs a page saying "low-cost airfare", or a query in another language (vector) (S4, S7).*
+> - How much memory does a Flat index of 1 million 768-dimensional float32 vectors need? *1,000,000 × 768 × 4 bytes ≈ 3.07 GB; at 100 million it is about 307 GB (S6).*
 
 ## 2. Lexical search: from TF-IDF to BM25 and beyond
 
@@ -205,6 +223,9 @@ Slide 19 summarizes the trade-offs of lexical search (S19):
 | Stable on new domains | |
 
 **Demo 1 (BM25 vs. dense retrieval)** (S20) tests this contrast on Week 1 crawled news articles: **Query A** (an exact name or code) favors BM25, whereas **Query B** (a paraphrase) favors the dense model (S20).
+
+> [!question]- Check yourself — BM25
+> With $k_1 = 1.2$ and a document of average length ($b$ has no effect), the BM25 term-frequency factor $\frac{tf (k_1 + 1)}{tf + k_1}$ is 1 for $tf = 1$ and $22 / 11.2 \approx 1.96$ for $tf = 10$; it never reaches $k_1 + 1 = 2.2$. What does $b$ do? *It normalizes by document length: long documents are penalized in proportion to $|d| / \text{avgdl}$ (S12–S13).* Why must Vietnamese text be word-segmented first? *Words such as "học sinh" span two syllables; splitting on spaces mixes them with unrelated words like "sinh học" (S16–S18).*
 
 ## 3. Vector search: Flat, IVF, PQ, and HNSW
 
@@ -319,6 +340,9 @@ Slide 32 summarizes vector search's trade-offs (S32):
 > [!note] Supplementary — why filtered vector search is tricky
 > If a metadata filter selects only $1\%$ of documents, **post-filtering** (retrieve top-$k$ vectors first, then drop non-matching items) can return almost zero results, while **pre-filtering** (mask out invalid vectors before graph traversal) can disconnect an HNSW graph and break greedy routing. Production vector databases use hybrid strategies such as filter-aware graph traversal or per-partition IVF scanning.
 
+> [!question]- Check yourself — ANN indexes
+> Match each index to its idea: IVF, PQ, HNSW. *IVF partitions vectors into clusters and searches only the closest few lists; PQ compresses each vector into short codes to save memory; HNSW builds a layered neighbour graph and walks it greedily, fast and accurate but memory-hungry (S24–S28).* Do these indexes fix a weak encoder? *No; they solve memory and speed, not negation or domain shift (S23).*
+
 ## 4. Hybrid search and fusion
 
 ### 4.1 When hybrid search is worth it and the hybrid pipeline
@@ -408,6 +432,11 @@ flowchart TD
 ```
 
 **Demo 3 (RRF vs. convex combination)** (S41) reuses the two ranked lists from Demo 1 (about ten lines of code per method) and varies $k$ in RRF and $\alpha$ in convex combination (S41).
+
+> [!question]- Check yourself — fusion
+> - BM25 scores are 23.1, 10 and 5 for three documents. Min-max normalized? *1, (10 − 5)/18.1 ≈ 0.28, 0 (S37).*
+> - Why can raw BM25 scores and cosine similarities not simply be added? *They are on different scales (unbounded vs [−1, 1]); normalize first, or use RRF, which uses only ranks (S37–S39).*
+> - Where does a cross-encoder fit? *After fusion, re-ranking the top 100–1,000 candidates (S40).*
 
 ## 5. System design checklist and wrap-up
 
@@ -534,6 +563,17 @@ for d in sorted(rrf_scores, key=lambda x: -rrf_scores[x]):
 # D5 | BM25=0.000 (#-) | Dense=0.936 (#3) | RRF=0.0159 | Convex=0.390
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Lexical vs vector search**: which query types each handles; the BEIR result (S4–S7).
+> - **Flat index memory**: compute $N \times d \times 4$ bytes (S6, S22).
+> - **BM25**: write the formula, explain $k_1$ (saturation) and $b$ (length normalization), compare with raw TF-IDF (S11–S13).
+> - **Beyond BM25**: BM25F, RM3, doc2query, SPLADE; **Vietnamese word segmentation** (S14–S18).
+> - **ANN indexes**: Flat, IVF-Flat, IVF-PQ, HNSW: memory, recall, build cost, knobs (S24–S31).
+> - **Hybrid search**: min-max normalization, convex combination, CombSUM, CombMNZ, **RRF**; two-stage re-ranking (S34–S41).
+> - Easy to confuse: **an index is not an encoder**; **HNSW is not always better than IVF-PQ** (memory) (S23, S29–S31).
+
 ## Common misconceptions and important distinctions
 
 - **"Vector search has replaced BM25 everywhere."** False. On zero-shot out-of-domain benchmarks like BEIR (S5), BM25 still matches or beats several dense retrievers (`DPR`, `ANCE`, `TAS-B`, `GenQ`), and excels on exact IDs, version numbers, and negation (S4).
@@ -549,6 +589,22 @@ for d in sorted(rrf_scores, key=lambda x: -rrf_scores[x]):
 - **BM25** improves on plain TF-IDF via saturating term frequency (bounded by $k_1 + 1$) and length normalization ($b$); modern sparse retrieval adds fields (`BM25F`), query/document expansion (`RM3`, `doc2query`), and learned weights (`SPLADE`), while Vietnamese requires word segmentation (S11–S16).
 - Exact **Flat** vector search breaks on memory first at large $N$ ($3\text{ GB}$ at 1M, $307\text{ GB}$ at 100M, $18\text{ TB}$ at 5.85B 768-d vectors) (S6, S22). **ANN** indexes trade a small amount of recall via space partitioning (`IVF`), vector compression (`PQ`, scalar/binary quantization), or proximity graphs (`HNSW`) (S24–S29).
 - **Hybrid search** combines BM25 and ANN lists using normalized score fusion (**convex combination**, **CombSUM/CombMNZ**) or rank fusion (**RRF**, $k=60$), optionally followed by a **cross-encoder** re-ranker over the top 100–1,000 candidates (S35–S40).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **lexical search** | matching the query's words in documents (e.g. BM25) |
+| **vector (dense) search** | comparing embedding vectors of query and documents |
+| **BM25** | TF-IDF-like scoring with saturating term frequency and length normalization |
+| **saturation ($k_1$)** | repeated words add less and less score |
+| **BEIR** | a benchmark of many retrieval datasets used to test zero-shot retrieval |
+| **word segmentation** | splitting text into words, needed for Vietnamese before indexing |
+| **Flat index** | exact search: compare the query with every stored vector |
+| **IVF / PQ / HNSW** | cluster-based lists / compressed codes / layered neighbour graph |
+| **hybrid search** | combining lexical and vector results |
+| **min-max normalization** | rescaling scores to [0, 1] using the smallest and largest score |
+| **CombSUM / CombMNZ** | sum of normalized scores / the same multiplied by how many lists found the item |
 
 ## Review questions
 

@@ -1,5 +1,11 @@
 # Deployment to GitHub Pages
 
+**Status (2026-12-09): live.** Repository `khoixdd/digital-brain` (public), Pages source
+GitHub Actions, `PAGES_ENABLED=true`, `PAGES_BASE_URL=khoixdd.github.io/digital-brain`.
+Publishing an update = commit and push to `main`. Every page gets
+`<meta name="robots" content="noindex, nofollow">` from `scripts/noindex.mjs` (`postbuild`).
+The steps below are kept for reference (for example to set up a new repository).
+
 The workflow `.github/workflows/deploy.yml` always builds and validates on push and pull
 request. It **deploys only** when the repository variable `PAGES_ENABLED` is `true`. Nothing
 is deployed until you complete the steps below.

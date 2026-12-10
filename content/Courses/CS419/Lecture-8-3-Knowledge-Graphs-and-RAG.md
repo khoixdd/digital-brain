@@ -11,7 +11,7 @@ sources:
   - "CS419 - 2026 - Knowledge Graphs  Retrieval-Augmented Generation.pdf (slides 1–60)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, knowledge-graphs, rag, graphrag, multimodal-rag, evaluation, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs and lists restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, worked examples, and runnable Python code for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Previous.** [[Courses/CS419/Lecture-8-2-Sketch-Based-Image-Retrieval|Lecture 8.2]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+A large language model answers fluently, but it can invent facts (**hallucination**), it knows nothing after its training date, and it cannot respect who is allowed to see which document. **Retrieval-augmented generation (RAG)** fixes this with the tools of this whole course: first **retrieve** relevant passages from an up-to-date collection, then let the model **generate** an answer grounded in them, with citations. This lecture also covers **knowledge graphs**, which store facts as (entity, relation, entity) triples and can answer questions that need several hops, and **GraphRAG**, which uses a graph as the retrieval index. It ends with multimodal RAG (pages, images, video) and with how to evaluate the retrieval part and the generation part separately.
 
 In the CS419 syllabus teaching plan (§5), Session **S09** covers text retrieval systems; this 2026 special-topics deck extends text, structured, and multimodal information retrieval to **Knowledge Graphs (KGs)** and **Retrieval-Augmented Generation (RAG)** (S1). It asks how modern search systems connect structured, verifiable facts and external document stores with large language models (LLMs) and multimodal generators (S1–S2). The lecture moves from motivation (Part 1) and knowledge graph fundamentals (Part 2) to standard RAG pipelines (Part 3), query-adaptive and agentic RAG (Part 4), GraphRAG (Part 5), multimodal RAG over documents, KGs, images, and video (Part 6), and end-to-end RAG evaluation (Part 7).
 
@@ -38,6 +41,19 @@ In the CS419 syllabus teaching plan (§5), Session **S09** covers text retrieval
 - summarize how RAG extends to multimodal inputs (page images via ColPali/M3DocRAG, multimodal KGs via M³KG-RAG, KB-VQA, retrieval-augmented generation, and video RAG);
 - evaluate RAG systems separately at the retrieval stage (Recall@k, MRR, nDCG@k, context precision) and generation stage (faithfulness, answer relevance, correctness).
 
+**Roadmap.**
+
+1. Why language models need external retrieval (§1).
+2. Knowledge graphs: definition, multi-hop reasoning, construction, embeddings (§2).
+3. RAG fundamentals: the pipeline, chunking, retrievers, hybrid search with RRF, ANN, re-ranking, prompt assembly (§3).
+4. Advanced RAG: query rewriting, adaptive retrieval, agents, hierarchical indexes (§4).
+5. GraphRAG and when to use vector, graph or hybrid search (§5).
+6. Multimodal RAG and knowledge graphs (§6).
+7. Evaluating RAG: retrieval metrics and generation metrics (§7).
+8. Python code for hybrid retrieval, multi-hop traversal and evaluation (§8, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (sparse retrieval, TF-IDF), [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Lecture 4]] (recall, nDCG) and [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (dense embeddings, FAISS). A language model can be treated as a program that continues a text prompt.
+
 ## 1. Motivation: why language models need external retrieval
 
 A language model alone behaves as a **lossy, frozen index** over its pre-training data, creating three fundamental failures (S2):
@@ -47,6 +63,9 @@ A language model alone behaves as a **lossy, frozen index** over its pre-trainin
 - **Access (private and permissioned data).** Internal company wikis, medical records, and course notes are never present in public pre-training corpora, and access control lists (ACLs) must be enforced dynamically at query time (S2).
 
 The information retrieval (IR) solution is to keep knowledge in an **external, updatable store**—either a text index or a knowledge graph—retrieve the relevant items for each query, and let the model reason over that evidence while producing citations a user can verify (S2).
+
+> [!question]- Check yourself — motivation
+> Name three weaknesses of a language model used alone, and how retrieval helps each. *Hallucination (answers are grounded in retrieved passages and can cite them); staleness (the collection can be updated without retraining); no access control (retrieval can filter documents by the user's permissions at query time) (S2).*
 
 ## 2. Knowledge Graphs
 
@@ -125,6 +144,10 @@ Search engines deploy KGs in four primary ways (S8):
 4. **Recommendation:** paths linking users, items, and attributes explain recommendations (*"because you watched..."*).
 
 However, KGs have structural **limits that motivate RAG**: they are precise but **incomplete** and **schema-bound**, while the vast majority of human knowledge still resides in unstructured text (S8). Text retrieval provides broad **coverage** whereas KGs provide explicit **structure**; RAG and GraphRAG aim to combine both (S8).
+
+> [!question]- Check yourself — knowledge graphs
+> - What is a knowledge graph $G = (E, R, T)$? *A set of entities $E$, relation types $R$, and triples $T$ such as (Hanoi, capitalOf, Vietnam) (S4).*
+> - In TransE the score is $-\|h + r - t\|$. What does that mean, and why does it struggle with one-to-many relations? *A relation is a translation: head + relation should land on the tail. If one head has many valid tails, they are all forced towards the same point $h + r$ (S7).*
 
 ## 3. RAG Fundamentals
 
@@ -306,6 +329,11 @@ When a RAG pipeline fails, diagnose **top-down** by checking retrieval recall fi
 
 *(Failure taxonomy from S19.)*
 
+> [!question]- Check yourself — the RAG pipeline
+> - With RRF and $k = 60$: document A is ranked 1st by BM25 and 3rd by the dense retriever; document B is 2nd in both. Which wins? *A: $1/61 + 1/63 \approx 0.03227$; B: $2/62 \approx 0.03226$; A is slightly ahead (S15).*
+> - Why use RRF rather than averaging the scores? *BM25 scores and cosine similarities are on different scales; RRF uses only ranks (S15).*
+> - Why retrieve many candidates and then re-rank with a cross-encoder? *The bi-encoder is fast and finds candidates (recall); the cross-encoder reads query and passage together, which is precise but too slow for the whole collection (precision) (S17).*
+
 ## 4. Advanced RAG
 
 Advanced RAG techniques replace the static retrieve-once pipeline with query transformations, adaptive retrieval decisions, agentic search loops, and hierarchical indexes (S20).
@@ -345,6 +373,9 @@ Rather than retrieving unconditionally once at the start, adaptive methods treat
 ### 4.4 Hierarchical indexing: RAPTOR
 
 **RAPTOR** (Sarthi et al., ICLR 2024) builds a bottom-up abstraction tree over chunks: embed leaf chunks, cluster them using Gaussian Mixture Models (GMM) on dimensionality-reduced embeddings, have an LLM summarise each cluster, and repeat recursively up to a single root summary (S25). At query time, **collapsed-tree retrieval** searches all tree levels together so fine-grained detail questions match leaf chunks while high-level thematic questions match cluster summaries—anticipating the community-summary intuition of GraphRAG (S25).
+
+> [!question]- Check yourself — advanced RAG
+> What does adaptive retrieval decide, and give one method. *Whether to retrieve at all, and whether the retrieved passages are good enough, before or while generating; e.g. Self-RAG, CRAG, Adaptive-RAG, FLARE (S22).*
 
 ## 5. GraphRAG: Knowledge Graphs as the RAG Index
 
@@ -433,6 +464,9 @@ flowchart LR
 *(Comparison table from S33.)*
 
 In practice, **hybrid is the standard production choice**: Vector + BM25 for text recall, a graph for entities and relations, and a router or agent picking per query (S33). Comparative studies from 2025 confirm that graphs help most on complex multi-hop or global reasoning questions and can trail plain RAG on simple single-passage lookups (S33).
+
+> [!question]- Check yourself — GraphRAG
+> Which questions does flat chunk retrieval handle poorly, and when is graph-based RAG worth its cost? *Multi-hop questions, questions about relations between entities, and corpus-wide questions ("what are the main themes?"); for simple fact lookups, vector RAG is usually enough and cheaper (S27–S33).*
 
 ## 6. Multimodal RAG and Knowledge Graphs
 
@@ -548,6 +582,10 @@ The concluding slide distills the lecture into five core principles (S60):
 3. **Hybrid retrieval + reranking** is the strong default; add query rewriting and adaptive retrieval where needed.
 4. **Graph-based RAG** pays off on multi-hop and corpus-level questions, at a real indexing and maintenance cost.
 5. **Evaluate separately:** measure retrieval quality, faithfulness, and correctness independently as well as end-to-end.
+
+> [!question]- Check yourself — evaluation
+> - The first relevant passage of three queries is at ranks 1, 2 and 4. What is the MRR? *(1 + 1/2 + 1/4) / 3 ≈ 0.583 (S58).*
+> - Faithful but wrong: how? *The answer follows the retrieved passages exactly, but the passages were outdated or wrong. Faithfulness and correctness are measured separately (S59).*
 
 ## 8. Supplementary — Python Implementation: Hybrid Retrieval, KG Multi-Hop Traversal, and Evaluation
 
@@ -690,6 +728,17 @@ print(f"Metrics@2: Recall={rec:.2f}, MRR={mrr:.2f}, nDCG={ndcg:.3f}")
 # Metrics@2: Recall=0.50, MRR=1.00, nDCG=0.826
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Why RAG**: hallucination, staleness, access control (S2).
+> - **Knowledge graphs**: $G = (E, R, T)$, a multi-hop example, construction from text, the idea of KG embeddings (TransE as translation) (S3–S8).
+> - **Parametric vs non-parametric memory** (S10).
+> - **The standard RAG pipeline**: chunking; sparse, dense and late-interaction retrievers; **RRF** (compute it); ANN (HNSW, IVF-PQ); **bi-encoder vs cross-encoder** re-ranking; grounded prompt and abstention (S12–S19).
+> - **Advanced RAG**: query rewriting, HyDE, decomposition; Self-RAG, CRAG, FLARE; ReAct and agentic search; RAPTOR (S21–S25).
+> - **Vector RAG vs KG search vs GraphRAG vs hybrid** (S27–S33).
+> - **Evaluation**: Recall@k, MRR, nDCG@k, context precision vs faithfulness, answer relevance, correctness (S58–S60).
+
 ## Common misconceptions and important distinctions
 
 - **Parametric memory vs. non-parametric memory:** A larger LLM does not eliminate hallucinations on long-tail facts or private/recent data because parametric weights remain a lossy, frozen compression of pre-training data (S2, S10).
@@ -708,6 +757,23 @@ print(f"Metrics@2: Recall={rec:.2f}, MRR={mrr:.2f}, nDCG={ndcg:.3f}")
 - GraphRAG (Microsoft GraphRAG, LightRAG, HippoRAG, Think-on-Graph, G-Retriever) handles multi-hop, global, and aggregation queries; hybrid Vector + KG pipelines combine text recall with explicit relational paths (S27–S33).
 - Multimodal RAG extends the same retrieve-then-generate recipe to PDF page images (ColPali, M3DocRAG), multimodal KGs (M³KG-RAG), KB-VQA (KAT, FLMR, ReflectiVA, Wiki-R1, CogniVerse, MR-RAG), visual generation (SmallCap, RA-CM3, Re-Imagen, ImageRAG), and video (Goldfish, VideoRAG, Video-RAG, EC-RAG) (S35–S56).
 - Rigorous evaluation separates retrieval metrics (`Recall@k`, `MRR`, `nDCG@k`, `Context precision`) from generator metrics (faithfulness, answer relevance, correctness, citation precision/recall) (S58–S60).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **hallucination** | a fluent answer that is not supported by facts |
+| **RAG** | retrieve passages first, then generate an answer grounded in them |
+| **parametric / non-parametric memory** | knowledge stored in the model's weights / in an external, updatable collection |
+| **knowledge graph** | facts stored as (entity, relation, entity) triples |
+| **multi-hop question** | a question that needs several linked facts |
+| **chunking** | splitting documents into passages for indexing |
+| **sparse / dense retriever** | word-matching (BM25) / embedding-based retrieval |
+| **RRF** | Reciprocal Rank Fusion: combine rankings by summing 1 / (k + rank) |
+| **bi-encoder / cross-encoder** | encode query and passage separately (fast) / read them together (precise) |
+| **GraphRAG** | RAG that uses a knowledge graph built from the corpus as its index |
+| **MRR** | mean over queries of 1 / (rank of the first relevant result) |
+| **faithfulness** | the answer says only what the retrieved passages support |
 
 ## Review questions
 

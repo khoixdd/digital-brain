@@ -16,7 +16,7 @@ sources:
   - "LN08 - Software Verification and Validation.pdf"
   - "LN09 - Software Testing.pdf"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs300, exam-prep]
@@ -28,7 +28,7 @@ publish: true
 
 ## How to use this page
 
-For each item, explain the idea without looking, give an example and check the cited lecture. Treat practice answers as supplementary study aids, not statements about an actual assessment.
+Every lecture note ends with an **Exam focus** box; read those first. Then, for each item, explain the idea without looking, give an example and check the cited lecture. Treat practice answers as supplementary study aids, not statements about an actual assessment.
 
 [[Courses/CS300/index|CS300]]
 
@@ -158,6 +158,77 @@ For each item, explain the idea without looking, give an example and check the c
 
 > [!question]- Supplementary — suggested answer
 > Executed outcomes may have weak assertions and omit boundary values or atomic condition outcomes. Mutants and specification-based inputs can reveal those gaps (LN09 S55–S58, S71–S75).
+
+## Practice problems
+
+These are supplementary exercises in the style of the lecture examples, for working by hand. Answers are collapsed.
+
+1. **Risk exposure** (LN03 S39–S42). Using the S39 values, rank: A (Occasional, Serious), B (Likely, Serious), C (Frequently, Insignificant). Then: a risk with probability 30% and loss 4 person-months has what expected loss?
+2. **Classify requirements** (LN04 S10–S21). (a) "A user can export the report as PDF." (b) "The report shall be generated within 3 seconds." (c) "The system shall be developed with Scrum." (d) "Patient data shall be handled according to health-data law." (e) "Drug doses shall follow the national pharmacopoeia limits."
+3. **Verifiable requirement** (LN04 S17–S18). Rewrite "the app shall be easy to learn" as a verifiable requirement.
+4. **Partitions and boundaries** (LN09 S38–S40). A discount code must be 6–12 characters long. Give the partitions and the 2-value and 3-value boundary values.
+5. **Decision table** (LN09 S43). "A student may register for a course if they passed the prerequisite and the class is not full. A student with an overdue fee cannot register in any case." Build the table with don't-care entries.
+6. **CFG, V(G) and coverage** (LN09 S52–S58). For the function below, compute V(G); the statement and branch coverage of the tests `fee(30, False)` and `fee(70, True)`; and the one test that reaches 100% of both.
+
+   ```python
+   def fee(age, student):
+       if age < 6:
+           return 0
+       price = 100
+       if student:
+           price = 50
+       if age >= 65:
+           price = 40
+       return price
+   ```
+
+7. **MC/DC** (LN09 S56). Give an MC/DC test set for `if (x > 0 || y > 0)`.
+8. **UML** (LN07 S33–S34). (a) Write the multiplicities for "an Order has one or more OrderLines; each OrderLine belongs to exactly one Order" and say whether it is aggregation or composition. (b) "Print receipt" is done only when the customer asks for it during "Checkout". Include or extend, and which way does the arrow point?
+9. **Process models** (LN02). Which model fits: (a) a safety-critical system with stable, fully known requirements; (b) a project whose main risk is an untested technology; (c) a product whose most valuable features should reach users first?
+10. **Severity and priority** (LN09 S103). Classify: (a) the login page crashes for every user; (b) a crash in a yearly archive export used by one admin; (c) the company logo is missing on the home page.
+
+> [!question]- Answers
+> 1. A = 50 × 75 = 3,750; B = 75 × 75 = 5,625; C = 90 × 25 = 2,250 → B, A, C. Expected loss 0.30 × 4 = 1.2 person-months.
+> 2. (a) functional; (b) non-functional, product (performance); (c) non-functional, organisational (process/implementation); (d) non-functional, external (legislative, privacy); (e) domain.
+> 3. For example: "After a 15-minute tutorial, 90% of first-time users shall complete the three main tasks without help, with at most one error each."
+> 4. Partitions: < 6, 6–12, > 12. 2-value: 5, 6, 12, 13. 3-value adds 7 and 11.
+> 5. Conditions C1 passed prerequisite, C2 class not full, C3 overdue fee. R1: C3 = Y, C1 –, C2 – → reject. R2: C3 = N, C1 = N, C2 – → reject. R3: C3 = N, C1 = Y, C2 = N → reject. R4: C3 = N, C1 = Y, C2 = Y → register. Four rules, four tests.
+> 6. Three decisions → V(G) = 4. The function has 8 statements; the two tests execute all except `return 0`: 7/8 = 87.5%. Branch outcomes: first decision only false, the other two both ways: 5/6 ≈ 83.3%. Adding `fee(3, False)` gives 100% statement and branch coverage.
+> 7. X = (x > 0), Y = (y > 0): (F, F) → F; (T, F) → T (X flips the result); (F, T) → T (Y flips it). Three tests = n + 1.
+> 8. (a) Order `1` ◆— `1..*` OrderLine: composition (a line cannot exist without its order). (b) Extend; the arrow goes from "Print receipt" to "Checkout".
+> 9. (a) Waterfall (plan-driven, high assurance); (b) spiral (risk-driven, prototype first); (c) incremental (highest-priority requirements first).
+> 10. (a) high severity, high priority; (b) high severity, low priority; (c) low severity, high priority.
+
+## Easily confused pairs
+
+| Pair | The difference | Lecture |
+| --- | --- | --- |
+| verification vs validation | product built right (meets the spec) vs right product (meets real needs) | [[Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| plan-driven vs agile | order fixed in plans and documents vs light, adaptive process | [[Courses/CS300/Lecture-2-Software-Processes\|LN02]] |
+| iterative vs incremental | repeat and refine vs deliver functionality in parts | [[Courses/CS300/Lecture-2-Software-Processes\|LN02]] |
+| process vs process model | the actual activities vs a simplified description | [[Courses/CS300/Lecture-1-Introduction\|LN01]] |
+| milestone vs deliverable | end of a period vs a result handed over | [[Courses/CS300/Lecture-3-Project-Management\|LN03]] |
+| avoidance vs minimization vs contingency | lower the chance vs lower the damage vs plan for when it happens | [[Courses/CS300/Lecture-3-Project-Management\|LN03]] |
+| user vs system requirement | high-level for users vs detailed for developers | [[Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| functional vs non-functional | what the system does vs how well / under which limits | [[Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| goal vs verifiable requirement | general intention vs measurable, testable statement | [[Courses/CS300/Lecture-4-Software-Requirements\|LN04]] |
+| use case vs scenario | set of sequences vs one concrete sequence | [[Courses/CS300/Lecture-5-Requirements-Engineering\|LN05]] |
+| include vs extend | always used, arrow from base vs optional, arrow to base | [[Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| dependency vs association | temporary use vs lasting link | [[Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| aggregation vs composition | shared parts that outlive the whole vs owned parts with the same lifetime | [[Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| C4 container vs Docker container | any separately running app or data store vs a packaging technology | [[Courses/CS300/Lecture-7-UML-and-C4\|LN07]] |
+| architectural design vs architecture | the process vs its output | [[Courses/CS300/Lecture-6-Software-Architecture\|LN06]] |
+| architectural style vs design pattern | whole-system structure vs local design solution | [[Courses/CS300/Lecture-6-Software-Architecture\|LN06]] |
+| inspection vs testing | reading any artifact vs running something executable | [[Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| static vs dynamic analysis | all paths, false positives vs real behaviour, executed paths only | [[Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| testing vs debugging | show defects exist vs locate and fix them | [[Courses/CS300/Lecture-8-Verification-and-Validation\|LN08]] |
+| error vs fault vs failure | human mistake vs flaw in the product vs wrong runtime behaviour | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| stub vs driver | replaces a called component vs calls the component under test | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| smoke vs sanity vs regression | build testable? vs fix works? vs nothing else broke? | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| black-box vs white-box | from the specification vs from the code structure | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| coverage vs mutation score | what ran vs what the tests would notice | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| TDD vs BDD | developer test-first at unit level vs Given–When–Then behaviour scenarios | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| severity vs priority | impact vs urgency | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 
 ## Formula sheet
 

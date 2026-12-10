@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022, Chapter 7"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "d733f19d569c"
+source_revision: "c6b5d3b5ed76"
 tags: [cs419, local-features, harris-corner, dog, sift, image-retrieval, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** chứa phần giải thích, suy diễn toán học, ví dụ minh họa và code thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Bài trước.** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]]: Truy hồi Boolean và mô hình không gian vector cho tài liệu văn bản.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Cho tới giờ tài liệu là văn bản. Từ bài này môn học chuyển sang **ảnh**: cho một bức ảnh, tìm những ảnh khác chụp cùng vật thể hay cùng địa điểm. So sánh hai ảnh từng điểm ảnh một sẽ thất bại ngay khi máy ảnh dịch chuyển, phóng to hay ánh sáng thay đổi. Ý tưởng của bài là tìm vài trăm điểm nhỏ, đặc trưng trong mỗi ảnh (**điểm khóa, keypoint**, như góc và đốm) và mô tả mỗi điểm bằng một danh sách số ngắn (**bộ mô tả, descriptor**) không đổi khi ảnh bị xoay, co giãn hay sáng lên. Bộ dò **Harris** tìm góc; **LoG/DoG** tìm đốm ở đúng kích thước; **SIFT** kết hợp việc dò và một bộ mô tả 128 số. Các đặc trưng cục bộ này là "từ" của những bài truy xuất ảnh tiếp theo.
 
 Trong kế hoạch giảng dạy của CS419 (đề cương §5), bài giảng này tương ứng với buổi S05 ("Local features", suy ra từ tiêu đề tệp slide `CS419-w3-Local Features.pdf`). Sau khi học truy hồi văn bản ở Bài 2, môn học chuyển sang **truy hồi ảnh (image retrieval)** (mục tiêu môn học G2). Thay vì tóm tắt toàn bộ ảnh bằng một mô tả toàn cục duy nhất, các đặc trưng cục bộ phát hiện những vùng đặc biệt và biểu diễn mỗi vùng thành một vector bất biến trước các biến đổi hình học và quang học thường gặp — tạo nền tảng cho khớp ảnh (image matching), ghép ảnh toàn cảnh (panorama stitching), và bài Bag of Visual Features tiếp theo.
 
@@ -38,6 +41,18 @@ Trong kế hoạch giảng dạy của CS419 (đề cương §5), bài giảng n
 - giải thích bộ phát hiện góc Harris (Harris corner detector) từ độ biến thiên cường độ trong cửa sổ, ma trận mô-men bậc hai $M$ và hàm đáp ứng góc $R$, cũng như các tính chất bất biến của nó;
 - giải thích lựa chọn tỷ lệ tự động (automatic scale selection) và cách Difference-of-Gaussian (DoG) xấp xỉ Laplacian-of-Gaussian (LoG) để phát hiện đốm (blob) trong không gian tỷ lệ;
 - theo dõi toàn bộ pipeline SIFT: phát hiện cực trị DoG trong không gian tỷ lệ, tinh chỉnh và loại bỏ keypoint, chuẩn hóa hướng, xây dựng descriptor 128 chiều với nội suy tam tuyến tính (trilinear interpolation), và chuẩn hóa bất biến chiếu sáng.
+
+**Lộ trình.**
+
+1. Nhắc lại gradient ảnh: độ sáng thay đổi nhanh cỡ nào, theo hướng nào (§1).
+2. Đặc trưng toàn cục và cục bộ, và thế nào là một đặc trưng cục bộ tốt (§2).
+3. Bộ dò góc Harris (§3).
+4. Chọn đúng tỉ lệ: dò đốm bằng LoG và DoG (§4).
+5. SIFT: điểm khóa bền với co giãn và xoay, và bộ mô tả 128 chiều (§5).
+6. Các đặc trưng cục bộ khác (§6).
+7. Code Python cho gradient, Harris và chuẩn hóa SIFT (§7, bổ sung).
+
+**Trước khi bắt đầu:** ảnh xám là một lưới số (độ sáng điểm ảnh). Bạn cần ý niệm đạo hàm (tốc độ thay đổi) và ma trận 2×2 cùng định thức và vết của nó. [[vi/Courses/CS419/Lecture-1-Introduction|Bài 1]] cho bối cảnh truy xuất.
 
 ## 1. Nhắc lại: Image gradient
 
@@ -111,6 +126,10 @@ flowchart LR
 
 > [!note] Bổ sung (Supplementary) — vì sao đặc trưng toàn cục gặp khó khi bị che khuất và đổi góc nhìn
 > Một histogram màu hoặc cạnh toàn cục trộn lẫn pixel của tiền cảnh và hậu cảnh vào chung một vector. Nếu một nửa công trình bị đám đông che khuất hoặc bị cắt bớt khi chụp gần hơn, vector toàn cục thay đổi mạnh. Do đặc trưng cục bộ mô tả từng mảng nhỏ độc lập, việc khớp ảnh chỉ cần một phần đủ lớn các keypoint không bị che khuất còn tồn tại giữa hai góc chụp.
+
+> [!question]- Tự kiểm tra — đặc trưng cục bộ
+> - Nêu bốn tính chất của một đặc trưng cục bộ tốt. *Lặp lại được (repeatability), nổi bật (saliency), gọn và hiệu quả (compactness, efficiency), cục bộ (locality) (S10–S11).*
+> - Vì sao đặc trưng cục bộ chịu được che khuất tốt hơn một đặc trưng toàn cục? *Mỗi mảnh được mô tả độc lập, nên che một phần vật thể chỉ làm mất một số đặc trưng; phần còn lại vẫn khớp được (S5–S9).*
 
 ## 3. Phát hiện góc và bộ phát hiện góc Harris
 
@@ -190,6 +209,9 @@ Slide 17 và 18 minh họa quy trình này trên ảnh flycam (hiển thị Sobe
 - **Bất biến một phần với biến đổi cường độ affine:** Cộng hằng số sáng $I \to I + b$ bị triệt tiêu khi lấy đạo hàm; nhân độ tương phản $I \to aI$ làm $M$ nhân với $a^2$ và $R$ nhân với $a^4$, nên thứ tự tương đối giữ nguyên nhưng một ngưỡng cố định sẽ phụ thuộc độ tương phản.
 - **Không bất biến với tỷ lệ (not invariant to scaling):** Như minh họa ở slide 19, một góc nhọn nằm gọn trong cửa sổ nhỏ khi phóng to lên sẽ trở thành đường cong thoai thoải — mọi cửa sổ nhỏ dọc theo biên phóng to đó chỉ thấy **cạnh** chứ không còn thấy góc!
 
+> [!question]- Tự kiểm tra — Harris
+> Với $R = \det(M) - \alpha\,(\operatorname{trace} M)^2$ và $\alpha = 0.05$: nếu $M$ có trị riêng 10 và 10, $R = 100 - 0.05 \cdot 400 = 80 > 0$ (một **góc**); với trị riêng 10 và 0, $R = 0 - 0.05 \cdot 100 = -5 < 0$ (một **cạnh**); với cả hai gần 0, $|R|$ nhỏ (vùng **phẳng**) (S15–S16). Harris có bất biến với tỉ lệ không? *Không: khi phóng to, một góc nhìn qua cửa sổ cố định trông như một cạnh (S18–S19).*
+
 ## 4. Lựa chọn tỷ lệ và phát hiện đốm (LoG và DoG)
 
 ### 4.1 Từ điểm quan tâm đến vùng và lựa chọn tỷ lệ tự động
@@ -234,6 +256,10 @@ Trong thực tế, cực trị DoG trong **không gian vị trí–tỷ lệ (po
 > $$
 >
 > Lưu ý thừa số $\sigma^2$! Nhân $\nabla^2 G$ với $\sigma^2$ chính là chuẩn hóa tỷ lệ của Lindeberg, giúp độ lớn đáp ứng so sánh được giữa các tỷ lệ mà không cần chia tường minh cho $\sigma^4$. Nhờ vậy, hiệu giữa hai lớp kề nhau trong tháp Gauss tự động xấp xỉ LoG chuẩn hóa tỷ lệ trong khi tái sử dụng ngay các ảnh đã làm mờ của không gian tỷ lệ Gauss.
+
+> [!question]- Tự kiểm tra — chọn tỉ lệ
+> - Tỉ lệ đặc trưng (characteristic scale) của một điểm khóa là gì? *Tỉ lệ mà tại đó đáp ứng (ví dụ LoG chuẩn hóa theo tỉ lệ) đạt cực trị địa phương; nó được chọn độc lập trong từng ảnh (S20–S24).*
+> - Vì sao dùng DoG thay vì LoG? *DoG, hiệu của hai ảnh làm mờ Gauss kề nhau, xấp xỉ LoG và tính rẻ hơn nhiều (S26–S28).*
 
 ## 5. Đặc trưng cục bộ bất biến và SIFT
 
@@ -348,6 +374,11 @@ def extract_sift_features(X):
 > [!note] Bổ sung (Supplementary) — lưu ý phiên bản OpenCV cho SIFT
 > Slide dùng API của OpenCV 3 `cv2.xfeatures2d.SIFT_create()` (thời điểm SIFT còn nằm trong `opencv-contrib` do bản quyền). Sau khi bằng sáng chế SIFT hết hạn năm 2020, các bản OpenCV hiện đại (4.4+) đưa SIFT thẳng vào module chính qua `cv2.SIFT_create()`. Ngoài ra, dòng `drawKeypoints(gray, kp, img)` trên slide giả định biến `gray` đã được tạo sẵn từ ảnh xám.
 
+> [!question]- Tự kiểm tra — SIFT
+> - Bộ mô tả SIFT 128 chiều được tạo thế nào? *Một lưới 4 × 4 ô quanh điểm khóa, mỗi ô một histogram hướng gradient 8 bin: 4 × 4 × 8 = 128 (S42–S44).*
+> - Vì sao phải xoay mảnh ảnh về hướng chủ đạo trước? *Để cùng một mảnh trong ảnh bị xoay cho ra cùng một bộ mô tả (bất biến với phép xoay) (S39–S41).*
+> - Vì sao chuẩn hóa, cắt ở 0.2, rồi chuẩn hóa lại? *Chuẩn hóa loại bỏ thay đổi độ tương phản; cắt ngưỡng hạn chế ảnh hưởng của ánh sáng phi tuyến như chói sáng (S45–S46).*
+
 ## 6. Các đặc trưng cục bộ khác
 
 Slide 50 phân nhóm các đặc trưng cục bộ khác thành hai hướng tiếp cận (S50):
@@ -445,6 +476,16 @@ print("SIFT norm (scaled):", sift_illumination_norm(scaled))
 # SIFT norm (scaled): [0.5079, 0.4778, 0.4778, 0.2389, 0.2389, 0.2389, 0.2389, 0.2389]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Đặc trưng toàn cục và cục bộ**; **bốn tính chất** của đặc trưng cục bộ tốt (S5–S11).
+> - **Harris**: ý tưởng dịch cửa sổ, ma trận $M$, đáp ứng $R$, và cách phân loại góc / cạnh / phẳng từ $R$ hoặc các trị riêng (S12–S16).
+> - **Tính bất biến của Harris**: xoay có, cộng độ sáng có, tương phản một phần, **tỉ lệ không** (S17–S19).
+> - **Chọn tỉ lệ tự động**; **LoG và DoG** và vì sao dùng DoG (S20–S28).
+> - **Các bước của SIFT theo thứ tự**: cực trị DoG → tinh chỉnh và loại điểm yếu/điểm cạnh → hướng (36 bin) → bộ mô tả 4 × 4 × 8 → chuẩn hóa, cắt 0.2, chuẩn hóa lại (S30–S46).
+> - **Bộ dò và bộ mô tả**: điểm khóa ở đâu và trông như thế nào.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Phát hiện (detection) vs. mô tả (description):** Bộ phát hiện (như Harris, DoG) chỉ ra keypoint nằm *ở đâu* (và ở tỷ lệ/hướng nào); bộ mô tả (như vector histogram 128 chiều của SIFT) mã hóa *nội dung* của vùng chuẩn hóa quanh keypoint để so khớp.
@@ -460,6 +501,23 @@ print("SIFT norm (scaled):", sift_illumination_norm(scaled))
 - **Bộ phát hiện góc Harris** tìm các điểm có biến thiên cường độ lớn theo mọi hướng thông qua $R = \det(M) - \alpha(\operatorname{trace}(M))^2$ ($R > 0$ là góc, $R < 0$ là cạnh, $|R|$ nhỏ là vùng phẳng), bất biến với phép quay nhưng **không bất biến với tỷ lệ**.
 - **Lựa chọn tỷ lệ tự động** tìm tỷ lệ đặc trưng của từng keypoint độc lập trên mỗi ảnh tại cực trị cục bộ trong không gian tỷ lệ; **DoG** xấp xỉ hiệu quả **LoG** bằng cách trừ các tầng Gauss kề nhau và kiểm tra lân cận $3 \times 3 \times 3$.
 - **SIFT** kết hợp phát hiện cực trị DoG trong không gian tỷ lệ, tinh chỉnh bậc hai 3D cùng lọc độ tương phản thấp/cạnh, gán hướng trội bằng histogram 36 bin (giữ thêm đỉnh phụ $\ge 0.8 \times$ đỉnh), và xây dựng descriptor hướng gradient $4 \times 4 \times 8 = 128$ chiều làm mượt bằng trọng số Gauss và nội suy tam tuyến tính, sau đó chuẩn hóa $\ell_2$, cắt ngưỡng $0.2$ và chuẩn hóa lại.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **image gradient** (gradient ảnh) | độ sáng thay đổi nhanh cỡ nào tại một điểm ảnh, theo hướng nào |
+| **global feature** (đặc trưng toàn cục) | một mô tả cho cả bức ảnh (ví dụ histogram màu) |
+| **local feature** (đặc trưng cục bộ) | mô tả một mảnh nhỏ quanh một điểm khóa |
+| **keypoint / interest point** (điểm khóa) | một điểm đặc trưng (góc, đốm) tìm lại được trong ảnh khác |
+| **detector** (bộ dò) | phương pháp tìm điểm khóa (Harris, DoG) |
+| **descriptor** (bộ mô tả) | vectơ số mô tả mảnh ảnh của một điểm khóa (SIFT: 128 số) |
+| **corner** (góc) | điểm mà độ sáng thay đổi mạnh theo mọi hướng |
+| **second-moment matrix M** (ma trận mômen bậc hai) | tóm tắt 2×2 các gradient trong một cửa sổ; trị riêng cho biết phẳng / cạnh / góc |
+| **scale space** (không gian tỉ lệ) | ảnh được làm mờ ở nhiều mức, để tìm đặc trưng ở mọi kích thước |
+| **LoG / DoG** | Laplacian of Gaussian, bộ dò đốm, và Difference of Gaussians, xấp xỉ nhanh của nó |
+| **invariance** (tính bất biến) | mô tả không đổi dưới một phép biến đổi (xoay, tỉ lệ, ánh sáng) |
+| **SIFT** | Scale-Invariant Feature Transform: điểm khóa DoG cộng histogram gradient 128 chiều |
 
 ## Câu hỏi ôn tập
 

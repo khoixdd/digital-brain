@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 7"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, logic, knowledge-representation, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Notation.** $\neg$ not, $\land$ and, $\lor$ or, $\Rightarrow$ implies, $\Leftrightarrow$ if and only if. Precedence (highest first): $\neg, \land, \lor, \Rightarrow, \Leftrightarrow$.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Search agents only know what is encoded in their states and actions. A **knowledge-based agent** stores facts about the world in a **knowledge base** and **reasons** with them to conclude things it has never directly observed: in the Wumpus world, "there is a breeze here, so a pit must be next to me". This lecture introduces the simplest language for such reasoning, **propositional logic**: its syntax and meaning (models, **entailment**), and several ways to decide whether a conclusion follows: checking every model with a truth table, applying inference rules, **resolution** on clauses in **CNF**, **forward and backward chaining** for Horn clauses, and the SAT solvers **DPLL** and **WalkSAT**. Exams usually ask you to convert to CNF, prove entailment by resolution, check validity or satisfiability with a truth table, and run forward or backward chaining.
 
 This lecture opens **Part II — Knowledge reasoning** of CS420: algorithms such as forward/backward chaining and resolution let an agent reason over a logical knowledge base, separating knowledge from inference (syllabus §2; §5 week 5, "Logical inference with propositional logic"). Contents (S2): knowledge-based agents; the Wumpus world; inference with propositional logic; propositional theorem proving (resolution, forward and backward chaining); effective propositional model checking (DPLL, WalkSAT).
 
@@ -37,6 +40,20 @@ This lecture opens **Part II — Knowledge reasoning** of CS420: algorithms such
 - decide entailment by model checking (truth tables) and by inference rules;
 - convert sentences to CNF and prove entailment by resolution refutation;
 - run forward and backward chaining on definite clauses, and DPLL/WalkSAT on CNF.
+
+**Roadmap.**
+
+1. Knowledge-based agents (§1).
+2. The Wumpus world (§2).
+3. Propositional logic: syntax, semantics, models, entailment (§3).
+4. Model checking with truth tables (§4).
+5. Theorem proving: inference rules, validity and satisfiability, resolution, CNF, refutation (§5).
+6. Horn clauses: forward and backward chaining (§6).
+7. Efficient model checking: DPLL and WalkSAT (§7).
+8. Choosing an inference method (§8).
+9. Python code (§9, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-0-Introduction-to-AI|Lecture 0]] (agents). You need the Boolean connectives AND, OR, NOT and truth tables.
 
 ## 1. Knowledge-based agents
 
@@ -100,6 +117,10 @@ R_5 &: B_{2,1}
 $$
 
 Three ways to answer $KB \models \alpha$? (S24): **model checking** (inference by enumeration), **inference rules** (theorem proving), and **resolution refutation** (conversion to an unsatisfiability problem).
+
+> [!question]- Check yourself — entailment
+> - What does $KB \models \alpha$ mean? *α is true in every model in which KB is true: $M(KB) \subseteq M(\alpha)$ (S17–S22).*
+> - When is $\alpha \Rightarrow \beta$ true? *Whenever α is false or β is true; it is false only for α true, β false.*
 
 ## 4. Model checking
 
@@ -291,6 +312,12 @@ function PL-RESOLUTION(KB, α) returns true or false
 
 (S50) The empty clause shows $KB \land W$ is unsatisfiable, so $KB \models \neg W$.
 
+> [!question]- Check yourself — theorem proving
+> - Valid vs satisfiable? *Valid: true in all models; satisfiable: true in at least one. $\alpha \models \beta$ iff $\alpha \Rightarrow \beta$ is valid iff $\alpha \land \neg\beta$ is unsatisfiable (S32–S33).*
+> - Convert $A \Leftrightarrow B$ to CNF. *$(\neg A \lor B) \land (A \lor \neg B)$ (S44–S46).*
+> - Prove Q from KB = {P ⇒ Q, P} by resolution refutation. *Clauses: ¬P ∨ Q, P, and the negated query ¬Q. Resolve P with ¬P ∨ Q → Q; resolve Q with ¬Q → empty clause; so KB ⊨ Q (S47–S50).*
+> - Soundness vs completeness? *Sound: derives only entailed sentences; complete: can derive every entailed sentence.*
+
 ## 6. Horn clauses, forward and backward chaining
 
 ### 6.1 Horn and definite clauses
@@ -353,6 +380,11 @@ Second example (S77): $E?$ needs $C, D$ ($C \land D \Rightarrow E$); $C?$ needs 
 > Definite clauses: $H \land S \Rightarrow F$, $A \Rightarrow S$, $F \Rightarrow R$; facts $A$, $H$.
 > - **Forward:** agenda $[A, H]$. Pop $A$: $A \Rightarrow S$ has count 0 → add $S$. Pop $H$: count of $H \land S \Rightarrow F$ drops to 1. Pop $S$: count 0 → add $F$. Pop $F$: $F \Rightarrow R$ → add $R$. Pop $R$ = query → **true**. Inferred: A, H, S, F, R.
 > - **Backward:** $R?$ ← $F \Rightarrow R$: need $F$. $F?$ ← $H \land S \Rightarrow F$: need $H$ (fact ✓) and $S$. $S?$ ← $A \Rightarrow S$: need $A$ (fact ✓), so $S$ ✓, $F$ ✓, $R$ ✓ — **true**.
+
+> [!question]- Check yourself — chaining
+> - What is a Horn clause, and a definite clause? *A disjunction with at most one positive literal / exactly one positive literal (e.g. A ∧ B ⇒ C) (S51–S54).*
+> - Forward vs backward chaining? *Forward: data-driven, fire rules whose premises are known until the query appears; backward: goal-driven, work back from the query to known facts (S55–S79).*
+> - Are they complete for any knowledge base? *Only for definite (Horn) clauses; general KBs need resolution or model checking.*
 
 ## 7. Effective propositional model checking
 
@@ -430,6 +462,10 @@ KB: $A \Rightarrow B \lor C$, $A \Rightarrow D$, $C \land D \Rightarrow \neg F$,
 > | Forward / backward chaining | yes | yes for definite clauses | Horn (definite) KBs | linear (BC often less) |
 > | DPLL | yes | yes | CNF (satisfiability) | exponential worst case, fast in practice |
 > | WalkSAT | yes (when it finds a model) | no | CNF | fast when solutions exist |
+
+> [!question]- Check yourself — SAT solvers
+> - Name DPLL's three improvements over truth-table enumeration. *Early termination, pure-symbol heuristic, unit propagation (unit clauses) (S82–S86).*
+> - WalkSAT fails to find a model. Is the sentence unsatisfiable? *Not necessarily: WalkSAT is incomplete; only complete methods (truth tables, resolution, DPLL) can prove unsatisfiability (S87–S88).*
 
 ## 9. Supplementary — model checking, resolution, DPLL and forward chaining in Python
 
@@ -557,6 +593,19 @@ print("FC quiz 05:", pl_fc_entails([({"H", "S"}, "F"), ({"A"}, "S"), ({"F"}, "R"
 # FC quiz 05: (True, ['A', 'H', 'S', 'F', 'R'])
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Knowledge-based agents**: TELL and ASK (S4–S7); **Wumpus world** percepts and rules (S9–S14).
+> - **Syntax and semantics** of propositional logic; truth tables of the connectives; **models and entailment** (S16–S22).
+> - **Model checking** with a truth table to decide entailment (S25–S27).
+> - **Valid / satisfiable / unsatisfiable**; the deduction theorem and refutation (S32–S34).
+> - **Inference rules and equivalences** (Modus Ponens, And-Elimination, De Morgan…); a short proof (S29–S39).
+> - **Convert to CNF** and **prove by resolution refutation** (S40–S50).
+> - **Horn and definite clauses**; **forward and backward chaining** traces (S51–S79).
+> - **DPLL** (early termination, pure symbols, unit clauses) and **WalkSAT** (S82–S89).
+> - **Soundness vs completeness**; which method to choose (§8).
+
 ## Common misconceptions and important distinctions
 
 - **Entailment ($\models$) vs. derivation ($\vdash$).** Entailment is semantic (truth in models); derivation is what a procedure produces. Soundness and completeness relate the two.
@@ -575,6 +624,23 @@ print("FC quiz 05:", pl_fc_entails([({"H", "S"}, "F"), ({"A"}, "S"), ({"F"}, "R"
 - $\alpha \models \beta$ iff $\alpha \Rightarrow \beta$ is valid iff $\alpha \land \neg\beta$ is unsatisfiable; resolution refutation on CNF is a complete method.
 - For Horn/definite clauses, forward chaining (data-driven) and backward chaining (goal-driven) decide entailment in linear time.
 - DPLL (early termination, pure symbols, unit propagation) is a complete SAT solver; WalkSAT is a fast incomplete local search.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **knowledge base (KB)** | a set of sentences the agent believes |
+| **TELL / ASK** | add a sentence to the KB / query what follows from it |
+| **model** | an assignment of true/false to every symbol |
+| **entailment ⊨** | the conclusion is true in every model of the premises |
+| **valid / satisfiable** | true in all models / true in at least one model |
+| **sound / complete** | derives only true conclusions / can derive every true conclusion |
+| **CNF** | a conjunction of clauses, each a disjunction of literals |
+| **resolution** | from (A ∨ B) and (¬B ∨ C) derive (A ∨ C) |
+| **refutation** | prove KB ⊨ α by showing KB ∧ ¬α leads to the empty clause |
+| **Horn / definite clause** | at most one / exactly one positive literal |
+| **forward / backward chaining** | data-driven / goal-driven inference on definite clauses |
+| **DPLL / WalkSAT** | complete backtracking SAT solver / incomplete local-search SAT solver |
 
 ## Review questions
 

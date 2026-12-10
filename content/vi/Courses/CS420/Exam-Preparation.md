@@ -8,11 +8,11 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "f627f44c5af7"
+source_revision: "54d94bdc7d4b"
 tags: [cs420, exam-prep]
 publish: true
 ---
@@ -22,7 +22,7 @@ publish: true
 
 ## Cách dùng trang này
 
-Với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Mỗi mục đều dẫn về phần tương ứng trong ghi chú bài giảng.
+Mỗi ghi chú bài giảng kết thúc bằng một khung **Trọng tâm thi**; hãy đọc chúng trước. Sau đó, với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Mỗi mục đều dẫn về phần tương ứng trong ghi chú bài giảng.
 
 ## Bài 1.1 — Phát biểu bài toán tìm kiếm
 
@@ -322,6 +322,38 @@ Ghi chú: [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Bài 6.1]]
 > [!example]- Đáp án
 > 1. $0.5 + 0.5 - 0.7 \ge 0$ chỉ với $(1, 1)$: AND. Với $x = (1, 0)$: $0.5 - 0.7 < 0$ cho $Y = 0$ và $e = Y - Y_d = -1$, nên $w_1 \leftarrow 0.5 - 0.1 \cdot 1 \cdot (-1) = 0.6$ và $w_2$ giữ nguyên 0.5.
 > 2. $\delta_k = (0.8 - 1)(0.8)(0.2) = -0.032$; $\partial E/\partial w_{jk} = \delta_k a_j = -0.016$.
+
+## Các cặp dễ nhầm lẫn
+
+| Cặp | Khác nhau ở đâu | Bài |
+| --- | --- | --- |
+| hành động như người và hành động hợp lý | cư xử như con người (phép thử Turing) và làm điều đúng (agent hợp lý) | [[vi/Courses/CS420/Lecture-0-Introduction-to-AI\|B0]] |
+| trạng thái và nút | một cấu hình thế giới và một bản ghi trong cây tìm kiếm có cha, hành động, chi phí | [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation\|B1.1]] |
+| tree search và graph search | không kiểm tra trạng thái lặp và có bảng reached | [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation\|B1.1]] |
+| BFS và UCS | nông nhất trước (tối ưu khi chi phí bằng nhau) và đường rẻ nhất trước | [[vi/Courses/CS420/Lecture-1-2-Global-Search\|B1.2]] |
+| kiểm tra đích sớm và muộn | khi sinh ra và khi lấy ra (bắt buộc với UCS và A*) | [[vi/Courses/CS420/Lecture-1-2-Global-Search\|B1.2]] |
+| GBFS và A* | f = h (nhanh, không tối ưu) và f = g + h (tối ưu với h chấp nhận được) | [[vi/Courses/CS420/Lecture-1-2-Global-Search\|B1.2]] |
+| chấp nhận được và nhất quán | không ước lượng quá và h(n) ≤ c(n, a, n′) + h(n′); nhất quán ⇒ chấp nhận được | [[vi/Courses/CS420/Lecture-1-2-Global-Search\|B1.2]] |
+| độ thích nghi và chi phí h | càng cao càng tốt và càng thấp càng tốt | [[vi/Courses/CS420/Lecture-1-3-Local-Search\|B1.3]] |
+| tìm kiếm chùm cục bộ và k lần khởi động lại | dùng chung tập láng giềng và các lần chạy độc lập | [[vi/Courses/CS420/Lecture-1-3-Local-Search\|B1.3]] |
+| bài toán nới lỏng và trừu tượng hóa | cùng trạng thái, nhiều hành động hơn và ít chi tiết hơn | [[vi/Courses/CS420/Lecture-1-4-Heuristic-Functions\|B1.4]] |
+| minimax và expectimax | trường hợp xấu nhất (đối thủ) và trung bình (ngẫu nhiên) | [[vi/Courses/CS420/Lecture-2-1-Adversarial-Search\|B2.1]] |
+| α và β | tốt nhất cho MAX tới giờ và tốt nhất cho MIN tới giờ | [[vi/Courses/CS420/Lecture-2-1-Adversarial-Search\|B2.1]] |
+| tree policy và default policy | UCT trong cây đã lưu và playout ngẫu nhiên bên ngoài | [[vi/Courses/CS420/Lecture-2-2-Monte-Carlo-Tree-Search\|B2.2]] |
+| forward checking và MAC | cắt tỉa biến kề của biến vừa gán và nhất quán cung đầy đủ | [[vi/Courses/CS420/Lecture-3-Constraint-Satisfaction-Problems\|B3]] |
+| MRV và LCV | chọn biến nào tiếp và thử giá trị nào trước | [[vi/Courses/CS420/Lecture-3-Constraint-Satisfaction-Problems\|B3]] |
+| hệ quả logic và suy dẫn | đúng trong mọi mô hình của KB và do một thủ tục tạo ra | [[vi/Courses/CS420/Lecture-4-1-Propositional-Logic\|B4.1]] |
+| hằng đúng và thỏa được | đúng trong mọi mô hình và đúng trong ít nhất một mô hình | [[vi/Courses/CS420/Lecture-4-1-Propositional-Logic\|B4.1]] |
+| đúng đắn và đầy đủ | chỉ suy ra câu là hệ quả và suy ra được mọi câu đó | [[vi/Courses/CS420/Lecture-4-1-Propositional-Logic\|B4.1]] |
+| ∀ với ⇒ và ∃ với ∧ | luật với mọi và sự kiện tồn tại | [[vi/Courses/CS420/Lecture-4-2-First-Order-Logic\|B4.2]] |
+| hằng Skolem và hàm Skolem | ∃ nằm ngoài mọi ∀ và ∃ nằm trong một ∀ | [[vi/Courses/CS420/Lecture-4-2-First-Order-Logic\|B4.2]] |
+| độc lập và độc lập có điều kiện | vô điều kiện và khi biết một biến khác | [[vi/Courses/CS420/Lecture-4-3-Bayesian-Networks\|B4.3]] |
+| liệt kê và khử biến | cộng mọi thứ và tái sử dụng nhân tử; cùng đáp án | [[vi/Courses/CS420/Lecture-4-3-Bayesian-Networks\|B4.3]] |
+| hồi quy và phân loại | đầu ra số và đầu ra phân loại | [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|B5.1]] |
+| đa lớp và đa nhãn | một nhãn trong nhiều nhãn và nhiều nhãn cùng lúc | [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|B5.1]] |
+| trường hợp 3 và 4 của ID3 | không còn ví dụ: đa số của cha và không còn thuộc tính: đa số hiện tại | [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|B5.2]] |
+| perceptron và MLP | một biên tuyến tính và có lớp ẩn (học được XOR) | [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|B6.1]] |
+| epoch và iteration | một lượt qua dữ liệu và một lần cập nhật trọng số | [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|B6.1]] |
 
 ## Bảng công thức
 

@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapters 8–9"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, logic, first-order-logic, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS420/Lecture-4-1-Propositional-Logic|Lecture 4.1]]: models, entailment, CNF, resolution, forward and backward chaining in propositional logic.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Propositional logic ([[Courses/CS420/Lecture-4-1-Propositional-Logic|Lecture 4.1]]) needs a separate symbol for every fact: "pit in square 1,2", "pit in square 1,3", and so on, with no way to say "every square next to a pit is breezy" in one sentence. **First-order logic (FOL)** adds **objects**, **relations**, **functions** and the quantifiers **for all (∀)** and **there exists (∃)**, so general rules can be written once. This lecture covers FOL's syntax and meaning, how to translate English into FOL correctly, and how to reason with it: instantiating quantifiers, **unification** (finding the substitution that makes two expressions match), **Generalized Modus Ponens** for forward and backward chaining, and **resolution** after converting to CNF with **Skolemization**. Exam favourites: translate sentences into FOL, find a most general unifier, and prove a goal by forward chaining or resolution (the crime example, "Did Curiosity kill the cat?").
 
 The syllabus pairs this lecture with Lecture 4.1 under "Logical inference with propositional logic and first-order logic" (§5, week 5). Propositional logic needs one sentence per square to say "squares next to pits are breezy". **First-order logic (FOL)** talks about **objects and relations** and can say it once, with variables and quantifiers. The lecture covers (S2): representation revisited; FOL syntax and semantics; writing FOL sentences; first-order inference (instantiation, propositionalization); unification and lifting; forward and backward chaining; resolution.
 
@@ -37,6 +40,19 @@ The syllabus pairs this lecture with Lecture 4.1 under "Logical inference with p
 - compute most general unifiers, including failure by occur check;
 - apply Generalized Modus Ponens in forward and backward chaining;
 - convert FOL sentences to CNF (with Skolemization) and prove goals by resolution refutation.
+
+**Roadmap.**
+
+1. Why a richer representation (§1).
+2. Syntax and semantics: models, interpretations, terms, quantifiers (§2).
+3. Writing FOL sentences: case studies (§3).
+4. First-order inference: universal and existential instantiation, propositionalization (§4).
+5. Unification and lifting (§5).
+6. Forward and backward chaining with Generalized Modus Ponens (§6).
+7. Resolution: CNF with Skolemization, the resolution rule, a full proof (§7).
+8. Python code (§8, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-4-1-Propositional-Logic|Lecture 4.1]] (entailment, CNF, resolution, forward and backward chaining).
 
 ## 1. Representation revisited
 
@@ -145,6 +161,11 @@ Predicates: $Pet(x)$, $Dog(x)$, $Cat(x)$, $Larger(x, y)$. Write: (1) If Bingo is
 >
 > Note the patterns: $\forall$ … $\Rightarrow$ and $\exists$ … $\land$; "at least two" needs equality.
 
+> [!question]- Check yourself — writing FOL
+> - Translate "all students who take AI are smart" and "some student failed". *∀x Student(x) ∧ Takes(x, AI) ⇒ Smart(x); ∃x Student(x) ∧ Failed(x) (S21–S25).*
+> - What goes wrong with ∀x Student(x) ∧ Smart(x)? *It says everything is a smart student; ∀ goes with ⇒ (S21–S22).*
+> - Is ∀x ∃y Loves(x, y) the same as ∃y ∀x Loves(x, y)? *No: the first says everyone loves someone; the second that there is someone loved by everyone (S23–S25).*
+
 ## 4. First-order inference
 
 ### 4.1 Universal and existential instantiation
@@ -238,6 +259,11 @@ Slides 50–51 trace it on $P(a, x, f(g(y)))$ and $P(z, f(z), f(w))$ with $a$ a 
 > 5. $x = f(y)$; $f(z) = y$: **$\{y/f(z), x/f(f(z))\}$**.
 >
 > All five checked with the UNIFY code in Section 8.
+
+> [!question]- Check yourself — instantiation and unification
+> - How often may Universal and Existential Instantiation be applied? *UI any number of times with any ground term; EI once, with a new Skolem constant (S37–S39).*
+> - Find the MGU of Knows(John, x) and Knows(y, Mother(y)). *{y/John, x/Mother(John)} (S45–S49).*
+> - Why does Knows(John, x) with Knows(x, Elizabeth) fail, and how is it fixed? *x would need to be both John and Elizabeth; standardize apart (rename the second x) to get {x/Elizabeth, x₂/John} (S45–S49).*
 
 ## 6. Forward and backward chaining
 
@@ -345,6 +371,10 @@ Same KB as Quiz 03. Find all solutions of $Parent(Tom, x)$, $Father(f, s)$, $Fat
 > - $Father(f, s)$: same rule with $f$ free: $\{f/Tom, s/John\}$, $\{f/Tom, s/Fred\}$.
 > - $Sibling(a, b)$: rule 2 needs $Father(x, a) \land Father(x, b)$; both are satisfied with $x = Tom$ and $a, b \in \{John, Fred\}$: four answers, including the unintended $Sibling(John, John)$ and $Sibling(Fred, Fred)$.
 
+> [!question]- Check yourself — chaining
+> - State Generalized Modus Ponens. *From p₁', …, pₙ' and (p₁ ∧ … ∧ pₙ ⇒ q), with a substitution θ such that SUBST(θ, pᵢ') = SUBST(θ, pᵢ) for all i, infer SUBST(θ, q) (S54–S56).*
+> - When does forward chaining terminate? *Always for Datalog (no function symbols); with functions it may run forever on non-entailed queries (S57–S67).*
+
 ## 7. Resolution
 
 ### 7.1 CNF for first-order logic
@@ -406,6 +436,10 @@ KB: Anyone whom Mary loves is a football star. Any student who does not pass doe
 > **Clauses:** (1) $\neg Loves(Mary, x) \lor Star(x)$; (2) $\neg Student(x) \lor Pass(x) \lor \neg Play(x)$; (3) $Student(John)$; (4) $\neg Student(x) \lor Study(x) \lor \neg Pass(x)$; (5) $Play(x) \lor \neg Star(x)$. Negated goal: (6) $\neg Study(John)$, (7) $Loves(Mary, John)$.
 >
 > **Resolution:** 7 + 1 $\{x/John\}$ → $Star(John)$; + 5 → $Play(John)$; + 2 → $\neg Student(John) \lor Pass(John)$; + 3 → $Pass(John)$; + 4 → $\neg Student(John) \lor Study(John)$; + 3 → $Study(John)$; + 6 → **empty clause**. Hence the goal is entailed.
+
+> [!question]- Check yourself — resolution
+> - Skolemize ∀x ∃y Loves(y, x). *∀x Loves(F(x), x): the witness depends on x, so it is a Skolem function, not a constant (S75–S78).*
+> - What are the steps of converting FOL to CNF? *Eliminate ⇔ and ⇒, move ¬ inwards, standardize variables, Skolemize, drop ∀, distribute ∨ over ∧ (S75–S78).*
 
 ## 8. Supplementary — unification and chaining in Python
 
@@ -562,6 +596,17 @@ for query in [("Parent", "Tom", "x"), ("Father", "f", "s"), ("Father", "Tom", "s
 # BC Sibling(a, b): [{'a': 'John', 'b': 'John'}, {'a': 'John', 'b': 'Fred'}, {'a': 'Fred', 'b': 'John'}, {'a': 'Fred', 'b': 'Fred'}]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Why FOL**: objects, relations, functions, quantifiers vs propositional logic (S4–S8).
+> - **Models and interpretations**; terms, atomic and complex sentences (S10–S20).
+> - **Translate English into FOL** with ∀ ⇒ and ∃ ∧, quantifier order, equality (S21–S35).
+> - **UI and EI**; propositionalization and semidecidability (S37–S43).
+> - **Find the MGU**, standardizing apart; occur check (S45–S52).
+> - **Generalized Modus Ponens**; **forward and backward chaining** on the crime example (S54–S73).
+> - **Convert to CNF with Skolemization** and **prove by resolution refutation** (S75–S84).
+
 ## Common misconceptions and important distinctions
 
 - **$\forall$ goes with $\Rightarrow$, $\exists$ with $\land$.** Swapping them gives sentences that are far too strong or too weak (S21–S22).
@@ -581,6 +626,21 @@ for query in [("Parent", "Tom", "x"), ("Father", "f", "s"), ("Father", "Tom", "s
 - Unification finds the most general substitution making two expressions identical; Generalized Modus Ponens lifts Modus Ponens to FOL.
 - Forward chaining (data-driven, complete for definite clauses, terminates for Datalog) and backward chaining (goal-driven, depth-first, basis of logic programming) operate on first-order definite clauses.
 - Resolution with CNF conversion (including Skolemization) is a complete refutation method for FOL.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **first-order logic (FOL)** | logic with objects, relations, functions and quantifiers |
+| **constant / predicate / function** | names an object / states a relation / maps objects to an object |
+| **term / atomic sentence** | an expression for an object / a predicate applied to terms |
+| **∀ / ∃** | for all / there exists |
+| **interpretation** | which objects, relations and functions the symbols refer to |
+| **Universal / Existential Instantiation** | substitute any ground term for a ∀ variable / a new constant for an ∃ variable |
+| **unifier / MGU** | a substitution making two expressions identical / the most general one |
+| **standardizing apart** | renaming variables so two sentences share none |
+| **Generalized Modus Ponens** | Modus Ponens with unification |
+| **Skolemization** | replacing ∃ variables by new constants or functions |
 
 ## Review questions
 

@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, Chapters 2–3; Walter Savitch, Absolute C++, 6th ed., Chapters 1–2"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, cpp, basics, lecture]
@@ -20,112 +20,114 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, worked solutions, and runnable code that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]]: problem solving, algorithms, binary representation, and integer/character data encoding in memory.
+> - **Source.** The lecture slides `CS160_Week2.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. Boxes titled **Going further** are optional.
+> - **Every program here was compiled and run** with `g++ -std=c++17` on 64-bit Linux; the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-This lecture corresponds to the programming-with-C++ part of Topic 1 in the course syllabus (§5, inferred from the deck title *Week 2a: C++ Overview & Basic*). Moving from general programming concepts and binary data representation in Lecture 1.2 into concrete C++ code, it covers three parts outlined on the agenda **(S1–S2)**:
+In [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] you read a complete program that converts inches to millimetres. This lecture explains **every part of it**: how a C++ program is organized, what a variable and a data type are, how input and output work, and how C++ evaluates calculations. After this lecture you can write small programs of your own.
 
-1. **C/C++ overview** — historical lineage, program structure, statements, comments, standard libraries, and preprocessor directives.
-2. **C++ basics** — variable definitions, primitive data types and their byte sizes/ranges, identifier naming rules, assignments, expressions, operators, and precedence.
-3. **Input and output** — stream output with `std::cout` and stream input with `std::cin`, culminating in two applied programming exercises.
+The lecture in three parts:
 
-**Learning objectives.** After this lecture you should be able to:
+1. where C and C++ come from, and how a program is organized (S3–S11);
+2. variables, data types and names (S12–S15);
+3. input, output, expressions and operators (S16–S24).
 
-- explain the relationship between C and C++ and describe the parts of a basic C++ program;
-- distinguish statements, blocks, compound statements, preprocessor directives, and comments;
-- choose appropriate C++ primitive data types (`short`, `int`, `long long`, `unsigned`, `float`, `double`, `char`, `bool`) based on memory size and value range, and write valid, meaningful variable names;
-- perform basic standard input/output using `std::cin >>` and `std::cout <<`;
-- construct C++ expressions using arithmetic, comparison, logical, bitwise, increment/decrement, ternary, and assignment operators according to operator precedence;
-- design and trace simple sequential C++ programs for unit conversion, time intervals, and loan payments.
+**Before you start:** [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]], especially the inches-to-millimetres program.
 
-## 1. C and C++ overview
+## 1. C, C++ and the shape of a program
 
-### 1.1 History and standardization
+### 1.1 A little history
 
-The slides introduce C and C++ side by side **(S3)**:
+- **C** (1972) was created by Dennis Ritchie and Brian Kernighan. It is simple and minimal, fast, and gives low-level access to memory; it was used to write the UNIX operating system. Its standards run from C89 to C23 (S3).
+- **C++** (1983) was created by Bjarne Stroustrup. It adds **object-oriented programming** to C and is mostly compatible with C. Its standards run from C++98 to C++23 (S3).
 
-- **C (1972)** — developed by **Dennis Ritchie** and **Brian Kernighan**; designed to be simple and minimal, with fast, low-level memory access; originally used to write the **UNIX** operating system; standardized from **C89** through **C23**.
-- **C++ (1983)** — created by **Bjarne Stroustrup**; adds **object-oriented programming** on top of C while remaining **mostly compatible with C**; standardized from **C++98** through **C++23**.
+### 1.2 How a program is organized
 
-> [!note] Supplementary — C compatibility and modern standards
-> Because C++ inherits C's syntax, primitive types, and control-flow constructs, valid C idioms (such as `/* ... */` comments and C math functions) appear throughout introductory C++ programs. However, C++ is a distinct language with stricter type checking, native `bool`, namespaces (`std::`), and stream I/O (`<iostream>`).
-
-### 1.2 Program structure, statements, and comments
-
-**Program structure (S4).** A typical multi-part C++ source file is organized into header inclusions, global declarations/prototypes, the `main()` function, and supporting function implementations:
-
-| Source code | Description |
-| --- | --- |
-| `#include <iostream>`<br>`#include <math>` | Adding libraries to the program |
-| `int inches, mm;`<br>`void calculateSum();` | Global variables<br>Function declaration/prototype |
-| `int main() { ... }` | The main program |
-| `void calculateSum() { ... }` | Function implementation |
-
-> [!note] Supplementary — header name and `return 0;` in `main()`
-> Slide 4 writes `#include <math>` to illustrate including a math library; in standard C++, the math header is `<cmath>` (or the C compatibility header `<math.h>`). Also, while `int main() { }` is valid in C++ because reaching the closing brace of `main` implicitly returns `0`, writing `return 0;` explicitly is common practice to signal successful termination to the operating system.
-
-**Statements and blocks (S5).**
-
-- A **statement** is a single command to perform a task and ends with a semi-colon `;`.
-- The compiler ignores extra spaces and blank lines.
-- A **block of statements** is a sequence of related statements enclosed in curly braces `{` and `}`.
-- A **compound statement** contains nested statements or blocks; `main()` itself is a compound statement.
-
-**Comments (S6).** Comments are explanations or notes placed anywhere in the program; the compiler ignores them completely:
-
-- **C-style comment:** enclosed in `/* ... */`.
-- **C++-style comment:** supports `/* ... */` as well as single-line comments starting with `//`.
+A C++ source file is usually laid out like this (S4):
 
 ```cpp
-// =========================================
-//   CS160 Programming Assignment #0
-//   Purpose of this program is to convert
-//   inches entered in by the user into
-//   millimeters and display the results
-// =========================================
+#include <iostream>        // adding libraries to the program
+#include <cmath>
+int inches, mm;            // global variables
+void calculateSum();       // function declaration (prototype)
+int main()                 // the main program
+{
+}
+void calculateSum()        // function implementation
+{
+}
 ```
 
-### 1.3 Standard libraries and C math functions
+(The slide writes `#include <math>`; the actual name of the C++ math header is `<cmath>`.) Functions such as `calculateSum` come in Lecture 4; for now, everything goes inside `main`.
 
-The lecture emphasizes the **KISS principle** (*Keep It Simple and Stupid*) and reusing standard libraries via `#include <library name>` **(S7)**. Slide 7 compares classic C headers with modern C++ headers:
+**Statements** (S5):
 
-| C libraries | Utilities | C++ libraries |
+- a **statement** is a single command that performs a task, and it **ends with a semicolon `;`**;
+- the compiler **ignores spaces and blank lines**, so you can lay code out to be readable;
+- a **block** is a sequence of related statements enclosed in curly braces `{ }`;
+- a **compound statement** contains nested statements or blocks; `main()` is one.
+
+**Comments** are explanations anywhere in the program, and the compiler ignores them. The C style is `/* … */`; C++ also allows `//`, which comments out the rest of the line (S6, S11).
+
+### 1.3 Libraries
+
+Follow the **KISS principle**, "Keep It Simple and Stupid": do not rewrite what already exists; use a **library** with `#include <library name>` (S7).
+
+| Purpose | C library | C++ library |
 | --- | --- | --- |
-| `<stdio.h>` | Input and output streams. | `<iostream>`, `<fstream>` |
-| `<math.h>` | Math computations and functions. | — |
-| `<string.h>` | String manipulations. | `<string>`, `<algorithm>` |
-| `<stdlib.h>` | Memory management, random numbers. | `<vector>`, `<memory>` |
-| `<time.h>` | Time operations. | `<chrono>` |
-| `<ctype.h>` | Character checks and conversions. | — |
-| `<float.h>` | Floating-point numbers. | `<limits>` |
-| `<stdbool.h>` | Boolean type. | — |
+| input and output | `<stdio.h>` | `<iostream>`, `<fstream>` |
+| math | `<math.h>` | (`<cmath>`) |
+| strings | `<string.h>` | `<string>`, `<algorithm>` |
+| memory, random numbers | `<stdlib.h>` | `<vector>`, `<memory>` |
+| time | `<time.h>` | `<chrono>` |
+| character checks | `<ctype.h>` | |
+| floating-point limits | `<float.h>` | `<limits>` |
 
-> [!note] Supplementary — C++ equivalents for blank cells in Slide 7
-> Where the C++ column is left blank on Slide 7, C++ provides `<cmath>` for `<math.h>` and `<cctype>` for `<ctype.h>` (wrapping C's functions inside namespace `std`), while `bool` is a built-in keyword in C++ so no header corresponding to `<stdbool.h>` is needed.
+(S7; `<cmath>` added for completeness: it is the C++ name of `<math.h>`.)
 
-**The math library from C language (S8).** Slide 8 lists common mathematical functions and usage examples:
+The **math library** from C offers, for example (S8):
 
-| Functions | Descriptions | Examples |
+| Functions | What they do | Example |
 | --- | --- | --- |
-| `sin`, `cos`, `tan`, `atan` | Trigonometry | `float x = sin(30 * 3.14 / 180);` |
-| `log`, `log10`, `exp` | Logarithm | `float y = log(exp(5.0));` |
-| `sqrt`, `cbrt` | Square/cube root | `float z = sqrt(2.0);` |
-| `pow` | Exponentiation | `float a = pow(2.0, 5);` |
-| `floor`, `ceil`, `round` | Round | `float b = ceil(2.4);` |
-| `abs`, `fabs` | Absolute | `float c = fabs(a);` |
+| `sin`, `cos`, `tan`, `atan` | trigonometry (angles in radians) | `float x = sin(30 * 3.14 / 180);` |
+| `log`, `log10`, `exp` | logarithm and exponential | `float y = log(exp(5.0));` |
+| `sqrt`, `cbrt` | square root, cube root | `float z = sqrt(2.0);` |
+| `pow` | power | `float a = pow(2.0, 5);` |
+| `floor`, `ceil`, `round` | rounding down, up, to nearest | `float b = ceil(2.4);` |
+| `abs`, `fabs` | absolute value | `float c = fabs(a);` |
 
-> [!note] Supplementary — math library details
-> - Trigonometric functions expect angles in **radians**, which is why Slide 8 converts $30^\circ$ via `30 * 3.14 / 180`.
-> - `log` computes the **natural logarithm** ($\ln$), whereas `log10` computes $\log_{10}$; thus `log(exp(5.0))` evaluates to `5.0`.
-> - In `<cmath>`, `std::abs` is overloaded for both integers and floating-point numbers, whereas in C `<math.h>`, `abs` was for `int` and `fabs` for floating-point values.
+> [!example] Supplementary — Run the slide's examples
+> ```cpp
+> #include <cmath>
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     float x = sin(30 * 3.14 / 180);   // sine of 30 degrees (3.14 approximates pi)
+>     float y = log(exp(5.0));          // log undoes exp
+>     float z = sqrt(2.0);
+>     float a = pow(2.0, 5);            // 2 to the power 5
+>     float b = ceil(2.4);              // round up
+>     float c = fabs(-a);               // absolute value
+>     cout << x << ' ' << y << ' ' << z << ' ' << a << ' ' << b << ' ' << c << '\n';
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 0.49977 5 1.41421 32 3 32
+> ```
+>
+> `sin` expects radians, so 30° is converted with `30 * 3.14 / 180`. Because 3.14 is only close to π, the result is 0.49977 rather than exactly 0.5.
 
-### 1.4 Minimal C++ program, preprocessor directives, and comments
+### 1.4 The smallest program, line by line
 
-Slide 9 presents the minimal skeleton of a C++ program **(S9)**:
+The basic form of a C++ program (S9):
 
 ```cpp
 #include <iostream>
@@ -136,35 +138,14 @@ int main()
 }
 ```
 
-**Preprocessor directives (S10).** The line `#include <iostream>` is a **preprocessor directive**. Before actual compilation begins, `#include` copies the contents of the named header file (`iostream`) so the program behaves as if that file were typed at the top of the source file. Including `<iostream>` enables input from the keyboard (**standard in**) and output to the screen (**standard out**).
+- `#include <iostream>` is a **preprocessor directive**. `#include` copies the contents of another file (here `iostream`) into your program, as if you had typed it at the beginning. `iostream` lets the program read from the keyboard (**standard in**) and write to the screen (**standard out**) (S10).
+- The `//` lines are **comments**: from `//` to the end of the line is documentation (S11).
 
-> [!note] Supplementary — where the preprocessor fits in the build pipeline
-> Preprocessor directives start with `#` and do not end with `;`. The build pipeline runs in three logical stages before execution:
->
-> ```mermaid
-> flowchart LR
->     A["Source (.cpp) + Headers"] --> B["Preprocessor (#include)"]
->     B --> C["Compiler (syntax & type checks)"]
->     C --> D["Object code (.o)"]
->     D --> E["Linker (standard libraries)"]
->     E --> F["Executable program"]
-> ```
+## 2. Variables and data types
 
-**Inline vs. block comments (S11).** Returning to the skeleton on Slide 9:
+### 2.1 What a variable is
 
-- Lines beginning with `//` are **in-line comments**: once `//` is encountered, the remainder of that line is treated as documentation.
-- Multi-line (block) comments use `/* ... */`:
-
-```cpp
-/* CS160 programming week 2
-   Showing how to program in C++ */
-```
-
-## 2. Variables, data types, and naming rules
-
-### 2.1 Variable definitions
-
-Slide 12 introduces a variable definition example and four guiding questions, which Slide 13 begins answering **(S12–S13)**:
+The converter program from Lecture 1.2 begins with (S12):
 
 ```cpp
 //Define variables
@@ -172,403 +153,384 @@ float inches, //to save # inches
       mm;     //to save the result
 ```
 
-- **What are variables?** Variables **allocate memory to store data** **(S13)**.
-- **How are they defined?** Using the syntax `data_type variable_name;` **(S13)** (multiple variables of the same type can be separated by commas as in `float inches, mm;`).
-- **What is a data type and why is it important?** **(S12–S13)**
-- **What kind of variable names can we use?** **(S12–S13)**
+A **variable** is a named piece of memory that **stores data** (S13). You define one with (S12–S13):
 
-> [!note] Supplementary — answering "What is a data type and why is it important?"
-> Remember from Lecture 1.2 that memory holds raw sequences of bits. A **data type** tells the compiler three things:
-> 1. **How many bytes** of memory to reserve for the variable (e.g., 4 bytes for `int` vs. 8 bytes for `double`).
-> 2. **How to interpret those bits** (two's complement integer, IEEE 754 floating-point number, ASCII character, or Boolean truth value).
-> 3. **Which operations are permitted** on the variable (for instance, `%` is allowed on integers, not on `float` or `double`).
+```text
+data_type variable_name;
+```
+
+The **data type** says what kind of value the variable holds, which decides **how much memory** it needs and **which operations** make sense.
+
+> [!note] Supplementary — An analogy
+> A variable is a labelled box. The label is its **name**; the shape and size of the box is its **type** (a small box for a character, a bigger one for a real number); what is inside is its **value**. Assignment replaces what is in the box.
 
 ### 2.2 Basic data types
 
-Slide 14 summarizes the fundamental C++ data types, their typical sizes, and their value ranges **(S14)**:
-
-| Data types | Descriptions | Size | Range |
+| Data type | Holds | Size | Range |
 | --- | --- | --- | --- |
-| `int`, `long`<br>`unsigned int` | Integers<br>(normal size) | 4 bytes | `-2147483648.. 2147483647`<br>`0.. 4,294,967,295` |
-| `long long`<br>`unsigned long long` | Integers<br>(large size) | 8 bytes | `–9,223,372,036,854,775,808.. 9,223,372,036,854,775,807`<br>`0..18,446,744,073,709,551,615` |
-| `short`<br>`unsigned short` | Integers<br>(small size) | 2 bytes | `-32768..32767` |
-| `float` | Real numbers<br>(single precision) | 4 bytes | $\pm 3.4 \times 10^{38}$ (7 digits) |
-| `double` | Real numbers<br>(double precision) | 8 bytes | $\pm 1.7 \times 10^{308}$ (15 digits) |
-| `char` | Character | 1 byte | `-128..127` |
-| `bool` (C++) | Logic | 1 byte | `true`, `false` |
+| `int`, `long` | integers (normal size) | 4 bytes | −2,147,483,648 … 2,147,483,647 |
+| `unsigned int` | | | 0 … 4,294,967,295 |
+| `long long` | integers (large) | 8 bytes | −9,223,372,036,854,775,808 … 9,223,372,036,854,775,807 |
+| `unsigned long long` | | | 0 … 18,446,744,073,709,551,615 |
+| `short`, `unsigned short` | integers (small) | 2 bytes | −32,768 … 32,767 |
+| `float` | real numbers, single precision | 4 bytes | about $3.4 \times 10^{\pm 38}$, 7 digits |
+| `double` | real numbers, double precision | 8 bytes | about $1.7 \times 10^{\pm 308}$, 15 digits |
+| `char` | a character | 1 byte | −128 … 127 |
+| `bool` (C++) | logic | 1 byte | `true`, `false` |
 
-> [!note] Supplementary — exact range formulas, `unsigned short`, and platform notes
-> - **Integer range formulas.** For an $n$-bit ($n = 8 \times \text{bytes}$) two's complement signed integer, the range is $[-2^{n-1},\; 2^{n-1} - 1]$; for an $n$-bit unsigned integer, the range is $[0,\; 2^n - 1]$. Thus `unsigned short` (2 bytes = 16 bits) has range `0..65535` (omitted in the Slide 14 cell for `short` / `unsigned short`).
-> - **Floating-point notation on Slide 14.** Slide 14 prints `3.4E +- 10^38` and `1.7E +- 10^308`; mathematically these mean $\pm 3.4 \times 10^{38}$ and $\pm 1.7 \times 10^{308}$ (around 7 and 15 significant decimal digits of precision, respectively).
-> - **Platform-dependent sizes.** The C++ standard guarantees minimum widths (`short` $\ge 16$ bits, `int` $\ge 16$ bits, `long` $\ge 32$ bits, `long long` $\ge 64$ bits), not fixed sizes. On 64-bit Windows (LLP64) `long` is 4 bytes, whereas on 64-bit Linux/macOS (LP64) `long` is 8 bytes; `sizeof(T)` returns the exact size in bytes on your compiler.
-> - **Signed overflow vs. unsigned wrap-around.** Exceeding `unsigned int` wraps modulo $2^{32}$ in C++, whereas signed integer overflow (`int` exceeding `2147483647`) is **undefined behavior** in C++.
+(S14)
 
-### 2.3 Variable naming rules
+> [!note] Supplementary — What the columns mean
+> - **unsigned** types cannot be negative, so the same bytes reach twice as high.
+> - **Precision** ("7 digits", "15 digits") is how many significant digits a real number keeps. Use `double` unless you have a reason not to.
+> - A `char` stores a character as its number, the ASCII code from Lecture 1.1.
 
-Slide 15 lists the rules and best practices for identifier names **(S15)**:
+> [!example]- Going further — Sizes depend on the computer
+> The C++ standard only fixes **minimum** sizes. On this site's 64-bit Linux test machine, `long` is 8 bytes, not 4 as on the slide (on 64-bit Windows it is 4). Check with `sizeof`:
+>
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     cout << "short:     " << sizeof(short) << " bytes\n";
+>     cout << "int:       " << sizeof(int) << " bytes\n";
+>     cout << "long:      " << sizeof(long) << " bytes\n";
+>     cout << "long long: " << sizeof(long long) << " bytes\n";
+>     cout << "float:     " << sizeof(float) << " bytes\n";
+>     cout << "double:    " << sizeof(double) << " bytes\n";
+>     cout << "char:      " << sizeof(char) << " byte\n";
+>     cout << "bool:      " << sizeof(bool) << " byte\n";
+>     return 0;
+> }
+> ```
+>
+> Output on 64-bit Linux:
+>
+> ```text
+> short:     2 bytes
+> int:       4 bytes
+> long:      8 bytes
+> long long: 8 bytes
+> float:     4 bytes
+> double:    8 bytes
+> char:      1 byte
+> bool:      1 byte
+> ```
 
-- **Allowed characters:** uppercase letters `A–Z`, lowercase letters `a–z`, digits `0–9`, and underscore `_`.
-- **Starting character:** must start with a letter (or underscore, as in `_letter_123` on the slide); **the first character cannot be a digit**.
-- **Avoid language keywords:**
-  - From C: `int`, `float`, `char`, `void`, `if`, `else`, `while`, `do`, `return`, ...
-  - From C++: `bool`, `true`, `false`, `new`, `delete`, `class`, ...
-- **Should be meaningful:** choose descriptive names rather than single letters.
+### 2.3 Naming variables
 
-Examples from Slide 15 **(S15)**:
+Rules for names (S15):
+
+- use only letters `A–Z`, `a–z`, digits `0–9` and the underscore `_`;
+- the **first character cannot be a digit**;
+- do not use **keywords**, words that already mean something in the language: from C, `int`, `float`, `char`, `void`, `if`, `else`, `while`, `do`, `return`, …; from C++, `bool`, `true`, `false`, `new`, `delete`, `class`, …;
+- names **should be meaningful**.
 
 ```cpp
-int a, b;                    // Valid, not meaningful
-float inches, milimeters;    // Valid, meaningful
-char _letter_123;            // Valid, meaningful
-int 123num, new;             // Invalid
+int a, b;                 // Valid, not meaningful
+float inches, milimeters; // Valid, meaningful
+char _letter_123;         // Valid, meaningful
+int 123num, new;          // Invalid
 ```
 
-> [!note] Supplementary — case sensitivity and leading underscores
-> - C++ identifiers are **case-sensitive**: `inches`, `Inches`, and `INCHES` are three distinct names.
-> - Although names beginning with `_` (such as `_letter_123`) are syntactically legal, C++ reserves identifiers starting with `__` or `_` followed by an uppercase letter (e.g., `_Value`) for the compiler and standard library. Starting normal variable names with a lowercase letter avoids accidental collisions.
+(S15) `123num` starts with a digit and `new` is a keyword. Names are also **case-sensitive**: `Total` and `total` are different variables.
 
-## 3. Basic input and output
+> [!question]- Check yourself
+> Which are valid names: `total_price`, `2ndPlace`, `while`, `_count`, `my-score`?
+>
+> **Answer.** `total_price` and `_count` are valid. `2ndPlace` starts with a digit, `while` is a keyword, and `my-score` contains `-`, which is not allowed.
 
-### 3.1 Displaying output with `std::cout`
+## 3. Input, output and calculations
 
-Slide 16 introduces standard output **(S16)**:
+### 3.1 Output with `cout`
 
 ```cpp
 std::cout << "Message" << endl;
 ```
 
-- `cout` is pronounced **"see out"**.
-- `<<` is the **insertion operator**.
-- Think of `<<` as an arrow pointing toward the destination: the message on the right is sent to the **output device** on the left:
+`cout` is pronounced "see-out". `<<` is the **insertion operator**. Think of `<<` as an **arrow**: the message is sent **towards the output device**, the screen (S16). Text in double quotes is printed exactly as written.
 
-```text
-output_device  <---  message in double quotes
-```
-
-> [!note] Supplementary — compiling `endl` and comparing `std::endl` vs. `'\n'`
-> In Slide 16's snippet, `endl` needs the `std::` prefix (`std::endl`) unless `using namespace std;` or `using std::endl;` has been declared. Both `std::endl` and `'\n'` start a new line, but `std::endl` also **flushes** the output buffer immediately; in tight loops printing thousands of lines, `'\n'` is noticeably faster.
-
-### 3.2 Receiving input with `std::cin`
-
-Slide 17 introduces standard input **(S17)**:
+### 3.2 Input with `cin`
 
 ```cpp
-std::cin >> inches;    //read the # inches
+std::cin >> inches;   //read the # inches
 ```
 
-- `cin` is pronounced **"see in"**.
-- `>>` is the **extraction operator**.
-- Think of `>>` as an arrow showing data flowing from the **input device** on the left into the **variable in memory** on the right:
+`cin` is pronounced "see-in". `>>` is the **extraction operator**. Again think of an arrow: data **comes from the input device** (the keyboard) and is **saved in the variable's memory** (S17).
 
-```text
-input_device  --->  variable_name
-```
+> [!tip] Supplementary — Remembering the arrows
+> The arrows point the way the data flows: `cout << x` sends `x` **out** to the screen; `cin >> x` takes a value **in** and puts it into `x`.
 
-> [!example] Supplementary — complete inches-to-millimeters program
-> Combining the comment block (S6), program skeleton (S9), variable definition (S12), output (S16), input (S17), and assignment (S18) gives a complete compilable C++ program. Replacing interactive `std::cin >> inches;` with a fixed test value `10.0` (or feeding `10` via standard input) outputs `10 in = 254 mm`:
->
-> ```cpp
-> #include <iostream>
->
-> int main() {
->     double inches = 10.0; // For interactive input: std::cin >> inches;
->     double mm = 25.4 * inches;
->     std::cout << inches << " in = " << mm << " mm" << std::endl;
->     return 0;
-> }
-> ```
-
-## 4. Assignments, expressions, and operators
-
-### 4.1 Assignment operation
-
-Slide 18 demonstrates the assignment statement **(S18)**:
+### 3.3 Assignment
 
 ```cpp
 //Step #3 Convert inches to millimeters
 mm = 25.4 * inches;
 ```
 
-- **Multiplication requires the asterisk `*`** — unlike algebra, multiplication cannot be omitted (`3x` must be written as `3 * x` in C++).
-- **`=` is the assignment operator** (not mathematical equality): it evaluates the expression on the right-hand side and stores the resulting value into the memory location of the variable on the left-hand side.
+(S18)
 
-### 4.2 Expressions
+- Multiplication **needs the asterisk** `*`. In math you write $3x$; in C++ you must write `3 * x`.
+- `=` is the **assignment operation**: it takes the value on the **right** and saves it in the variable on the **left**. It is not "equals" as in math: `x = x + 1` is perfectly sensible in C++ (add one to `x`).
 
-An **expression** is a finite sequence of **operators** and **operands**, such as `a * (b - d) / (c + e)` **(S19)**:
+### 3.4 Expressions
 
-- **Operand:** a variable or a constant.
-- **Operator arity:**
-  - **Unary:** `<operator> a` $\to$ `!a`, `~b`, `++c`.
-  - **Binary:** `a <operator> b` $\to$ `a + b`, `x >= y`.
-  - **Ternary condition:** `<condition> ? <true value> : <false value>`.
-- Every expression evaluates to a resulting ("residue") value **(S19)**.
+An **expression** is a finite sequence of **operators** and **operands**, such as `a * (b - d) / (c + e)` (S19).
 
-### 4.3 Basic operations
+- An **operand** is a variable or a constant.
+- An **operator** can be **unary** (one operand: `!a`, `~b`, `++c`), **binary** (two operands: `a + b`, `x >= y`) or **ternary** (three parts: `condition ? value_if_true : value_if_false`).
+- Every expression produces a **resulting value** (S19).
 
-Slides 20–21 group C++'s core operators by category **(S20–S21)**:
+### 3.5 The basic operators
 
-- **Arithmetic (S20):** `+`, `-`, `*`, `/`, `%`.
-  - Division `/` depends on its operands: integer division truncates when both operands are integers, whereas floating-point division preserves the fractional part if at least one operand is floating-point.
-  - Modulo `%` (remainder) works on **integers only**.
-- **Comparisons (S20):** `>`, `<`, `>=`, `<=`, `==`, `!=`.
-- **Logic (S20):** `!` (not), `&&` (and), `||` (or).
-- **Bitwise (S21):** `&` (and), `|` (or), `^` (xor), `~` (complement), `<<` (left shift), `>>` (right shift).
-- **Increment / decrement (S21):** `++`, `--`, in both **prefix form** (`++x`) and **postfix form** (`x++`).
-- **Assignment (S21):** `=`, and **compound assignment** operators `+=`, `-=`, `*=`, `/=` (and similarly `%=`).
-
-> [!note] Supplementary — key operator behaviors in C++
-> - **Integer vs. floating-point `/`:** `7 / 2` evaluates to `3`, and `7 % 2` evaluates to `1`, whereas `7.0 / 2` evaluates to `3.5`. With negative integers in C++11 and later, `/` truncates toward zero (so `-7 / 2 == -3` and `-7 % 2 == -1`, preserving `(a / b) * b + (a % b) == a`).
-> - **Prefix `++x` vs. postfix `x++`:** Prefix `++x` increments `x` first and evaluates to the **new** value; postfix `x++` evaluates to the **old** value of `x` and then increments `x`.
-> - **Logical `&&`, `||` vs. bitwise `&`, `|`:** Logical operators treat `0` as `false` and any nonzero value as `true`, return a `bool`, and **short-circuit** (stop evaluating if the left operand already determines the result). Bitwise operators operate bit-by-bit on integer representations and do not short-circuit.
-
-### 4.4 Operator precedence
-
-Slide 22 gives a 10-level precedence order from highest (1) to lowest (10) for evaluating expressions **(S22)**:
-
-| Order | Descriptions | Operators |
+| Group | Operators | Notes |
 | --- | --- | --- |
-| 1 | Unary arithmetic | `++`, `--`, `+`, `-` |
-| 2 | Unary logic | `!`, `~` |
-| 3 | Binary arithmetic | `*`, `/`, `%` |
-| 4 | Binary arithmetic | `+`, `-` |
-| 5 | Binary bitwise shift | `<<`, `>>` |
-| 6 | Binary comparisons | `>`, `<`, `==`, `!=` |
-| 7 | Binary bitwise logic | `&`, `^`, `|` |
-| 8 | Binary logic | `&&`, `||` |
-| 9 | Ternary condition | `? :` |
-| 10 | Assignments | `=`, `+=`, `-=`, ... |
+| arithmetic | `+ - * / %` | `/` depends on the operands; `%` (remainder) is for integers only |
+| comparison | `> < >= <= == !=` | the result is `true` or `false` |
+| logic | `!` (not), `&&` (and), `\|\|` (or) | |
+| bitwise | `&` (and), `\|` (or), `^` (xor), `~` (complement), `<<` (left shift), `>>` (right shift) | work on the individual bits |
+| increment / decrement | `++`, `--` | prefix `++x`, postfix `x++` |
+| assignment | `=`, compound `+= -= *= /=` | `x += 3` means `x = x + 3` |
 
-> [!note] Supplementary — standard C++ refinements to the simplified table
-> Slide 22 condenses the C++ operator table into 10 easy-to-remember tiers. When writing tricky expressions, keep these standard C++ details in mind:
-> - **Postfix vs. prefix `++`/`--`:** Postfix `x++`/`x--` actually binds tighter than prefix `++x`/`--x` and unary `+`/`-`/`!`/`~` (which share one unary tier in standard C++).
-> - **Comparisons and bitwise/logical tiers:** Standard C++ places `<, <=, >, >=` just above `==, !=`; separates `&`, then `^`, then `|`; and places `&&` above `||`.
-> - **Associativity:** Most binary operators (arithmetic, shift, comparisons, bitwise, logical) associate **left-to-right** (`a - b - c` is `(a - b) - c`), while unary operators, `? :`, and assignments associate **right-to-left** (`a = b = 5` sets `b = 5` then `a = b`).
-> - **Best practice:** Use parentheses `(...)` whenever mixing bitwise, comparison, and logical operators so intent is unmistakable.
+(S20–S21)
 
-## 5. In-lecture exercises
-
-### 5.1 Exercise 1 — Distance between two timepoints
-
-**Problem (S23).** Write a C++ program to compute the distance in seconds between two timepoints of a day, where each timepoint is defined as `hour:minute:second`.
-
-> [!example]- Supplementary — worked algorithm and C++ solution (Exercise 1)
-> **Idea.** Convert each timepoint $(h, m, s)$ into total seconds since `00:00:00`:
->
-> $$
-> t = 3600h + 60m + s
-> $$
->
-> Then the distance in seconds is $|t_2 - t_1|$ using `std::abs` from `<cmath>`, so the answer is non-negative regardless of which timepoint comes first.
->
-> **C++ implementation (verified with `g++ -std=c++17`, sample `08:30:15` and `10:15:05`):**
->
+> [!example] Supplementary — The operators that surprise beginners
 > ```cpp
-> #include <cmath>
 > #include <iostream>
+> using namespace std;
 >
 > int main() {
->     int h1 = 8, m1 = 30, s1 = 15;
->     int h2 = 10, m2 = 15, s2 = 5;
->     // For interactive input: std::cin >> h1 >> m1 >> s1 >> h2 >> m2 >> s2;
->     int total1 = h1 * 3600 + m1 * 60 + s1;
->     int total2 = h2 * 3600 + m2 * 60 + s2;
->     int diff = std::abs(total2 - total1);
->     std::cout << "Distance in seconds: " << diff << std::endl;
+>     cout << 7 / 2 << '\n';      // both operands int: integer division
+>     cout << 7.0 / 2 << '\n';    // one operand is a real number
+>     cout << 7 % 2 << '\n';      // remainder (integers only)
+>
+>     int x = 5;
+>     int y = x++;                // postfix: y gets the OLD value, then x becomes 6
+>     int z = ++x;                // prefix: x becomes 7 first, then z gets 7
+>     cout << x << ' ' << y << ' ' << z << '\n';
+>
+>     x += 10;                    // same as x = x + 10
+>     cout << x << '\n';
+>
+>     int age = 20;
+>     cout << (age >= 18 ? "adult" : "minor") << '\n';   // the ternary operator
+>
+>     cout << 2 + 3 * 4 << '\n';  // * before +
 >     return 0;
 > }
 > ```
 >
-> Output: `Distance in seconds: 6290` (since $(10 \cdot 3600 + 15 \cdot 60 + 5) - (8 \cdot 3600 + 30 \cdot 60 + 15) = 36905 - 30615 = 6290$ seconds).
-
-### 5.2 Exercise 2 — Loan Interest Calculator
-
-**Problem (S24).** Write an algorithm and implement it in C++ to build a **Loan Interest Calculator**: given the loan amount, the annual interest rate, and the number of months to borrow money from a bank, calculate and print how much money you must pay per month if each month you pay evenly.
-
-> [!example]- Supplementary — worked algorithm and C++ solution (Exercise 2)
-> **Two common interpretations.** Banking problems usually mean **amortized equal monthly payments** (compounded monthly), though introductory exercises sometimes use **flat (simple) interest**:
+> Output:
 >
-> 1. **Standard amortized loan payment:** let principal be $P$, monthly interest rate $r = \frac{\text{annual\_rate\_pct}}{100 \times 12}$, and number of months $n$. If $r = 0$, the payment is $P / n$; otherwise:
+> ```text
+> 3
+> 3.5
+> 1
+> 7 5 7
+> 17
+> adult
+> 14
+> ```
+>
+> - `7 / 2` is **3**: when both sides are integers, `/` throws away the fractional part. This is what slide 20 means by "division depends on operands".
+> - `x++` uses the old value and then adds one; `++x` adds one first.
+
+### 3.6 Order of precedence
+
+When an expression has several operators, C++ applies them in this order, from first (1) to last (10) (S22):
+
+| Order | Kind | Operators |
+| --- | --- | --- |
+| 1 | unary arithmetic | `++ -- + -` |
+| 2 | unary logic | `! ~` |
+| 3 | binary arithmetic | `* / %` |
+| 4 | binary arithmetic | `+ -` |
+| 5 | bitwise shift | `<< >>` |
+| 6 | comparisons | `> < == !=` |
+| 7 | bitwise logic | `& ^ \|` |
+| 8 | logic | `&& \|\|` |
+| 9 | ternary condition | `?:` |
+| 10 | assignments | `= += -= …` |
+
+So `2 + 3 * 4` is 14, not 20. **When in doubt, add parentheses**: `(2 + 3) * 4` is 20.
+
+> [!example]- Going further — The full rule is a little finer
+> The slide's table groups some levels together. In real C++: `< > <= >=` come before `== !=`; `&` comes before `^`, which comes before `|`; and `&&` comes before `||`. So `a || b && c` means `a || (b && c)`. Parentheses make such code easier to read anyway.
+
+> [!question]- Check yourself
+> What is the value of `10 - 4 / 2 * 3`? And of `17 % 5 + 1`?
+>
+> **Answer.** `4 / 2` is 2, times 3 is 6, and 10 − 6 = **4**. `17 % 5` is 2 (17 = 3 × 5 + 2), plus 1 = **3**.
+
+## 4. Exercises
+
+**Exercise 1** (S23). Write a C++ program to compute the **distance in seconds** between 2 timepoints of a day, where a timepoint is `hour:minute:second`.
+
+> [!example]- Supplementary — One solution (try first!)
+> **Idea.** Turn each timepoint into "seconds since midnight": h × 3600 + m × 60 + s. Then subtract, and make the result positive.
+>
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     int h1, m1, s1, h2, m2, s2;
+>     cout << "First timepoint (h m s): ";
+>     cin >> h1 >> m1 >> s1;
+>     cout << "Second timepoint (h m s): ";
+>     cin >> h2 >> m2 >> s2;
+>
+>     int t1 = h1 * 3600 + m1 * 60 + s1;   // seconds since 00:00:00
+>     int t2 = h2 * 3600 + m2 * 60 + s2;
+>
+>     int distance = t2 - t1;
+>     if (distance < 0) distance = -distance;   // make it positive
+>
+>     cout << "Distance: " << distance << " seconds\n";
+>     return 0;
+> }
+> ```
+>
+> Run with input `8 30 15` and `10 5 45`:
+>
+> ```text
+> First timepoint (h m s): Second timepoint (h m s): Distance: 5730 seconds
+> ```
+>
+> Check: 8:30:15 is 30 615 s and 10:05:45 is 36 345 s; the difference is 5 730 s = 1 h 35 min 30 s. (`if` is introduced properly in Lecture 3.1.)
+
+**Exercise 2** (S24). Write an algorithm, then a C++ program, for a **loan interest calculator**: given the amount borrowed, the interest rate per year, and the number of months, print how much to pay **each month** if every month's payment is the same.
+
+> [!example]- Supplementary — One solution (try first!)
+> **Algorithm.**
+> 1. Read the amount A, the yearly rate (in %) and the number of months n.
+> 2. Monthly rate r = yearly rate / 100 / 12.
+> 3. If r = 0, payment = A / n. Otherwise use the standard equal-payment formula:
 >
 > $$
-> M = P \cdot \frac{r(1 + r)^n}{(1 + r)^n - 1}
+> \text{payment} = \frac{A \cdot r}{1 - (1 + r)^{-n}}
 > $$
 >
-> 2. **Flat (simple) interest:** total repayment is $P \left(1 + \frac{\text{annual\_rate\_pct}}{100} \cdot \frac{n}{12}\right)$, divided evenly by $n$.
->
-> **Algorithm:**
-> 1. Read `principal`, `annual_rate_pct`, and `months`.
-> 2. Compute `r = (annual_rate_pct / 100.0) / 12.0`.
-> 3. Use `std::pow(1.0 + r, months)` from `<cmath>` to compute $M$ (handling `r == 0.0` separately).
-> 4. Print the monthly payment formatted to two decimal places.
->
-> **C++ implementation (verified with `g++ -std=c++17` for $P = 10000$, $12\%$ annual rate, $12$ months):**
+> 4. Print the payment (and the total paid, payment × n).
 >
 > ```cpp
 > #include <cmath>
 > #include <iomanip>
 > #include <iostream>
+> using namespace std;
 >
 > int main() {
->     double principal = 10000.0;
->     double annual_rate_pct = 12.0; // 12% per year
->     int months = 12;
+>     double amount, ratePerYear;   // ratePerYear in percent, e.g. 12 means 12%
+>     int months;
+>     cout << "Amount, interest rate per year (%), months: ";
+>     cin >> amount >> ratePerYear >> months;
 >
->     double r = (annual_rate_pct / 100.0) / 12.0; // monthly rate
->     double monthly_amortized = 0.0;
->     if (r == 0.0) {
->         monthly_amortized = principal / months;
->     } else {
->         double factor = std::pow(1.0 + r, months);
->         monthly_amortized = principal * (r * factor) / (factor - 1.0);
->     }
+>     double r = ratePerYear / 100 / 12;   // interest rate per month
+>     double payment;
+>     if (r == 0)
+>         payment = amount / months;
+>     else
+>         payment = amount * r / (1 - pow(1 + r, -months));
 >
->     // Flat (simple) interest model
->     double total_simple = principal * (1.0 + (annual_rate_pct / 100.0) * (months / 12.0));
->     double monthly_simple = total_simple / months;
->
->     std::cout << std::fixed << std::setprecision(2);
->     std::cout << "Monthly (amortized): " << monthly_amortized << "\n";
->     std::cout << "Monthly (simple):    " << monthly_simple << "\n";
+>     cout << fixed << setprecision(2);
+>     cout << "Pay per month: " << payment << '\n';
+>     cout << "Total paid:    " << payment * months << '\n';
 >     return 0;
 > }
 > ```
 >
-> Output: `Monthly (amortized): 888.49` and `Monthly (simple):    933.33`.
-
-## 6. Supplementary — C++ verification and Python simulation
-
-> [!note] Supplementary — verifying data type sizes, operators, and wrap-around
-> The C++ program below verifies `sizeof`, `std::numeric_limits`, integer vs. floating-point division, prefix vs. postfix `++`, and operator precedence (`g++ -std=c++17`):
+> Run with input `10000 12 12` (10 000 borrowed at 12% a year for 12 months):
 >
-> ```cpp
-> #include <iostream>
-> #include <limits>
->
-> int main() {
->     std::cout << "sizeof(short)=" << sizeof(short)
->               << ", sizeof(int)=" << sizeof(int)
->               << ", sizeof(long long)=" << sizeof(long long) << "\n";
->     std::cout << "sizeof(float)=" << sizeof(float)
->               << ", sizeof(double)=" << sizeof(double)
->               << ", sizeof(char)=" << sizeof(char)
->               << ", sizeof(bool)=" << sizeof(bool) << "\n";
->     std::cout << "int range: " << std::numeric_limits<int>::min()
->               << " .. " << std::numeric_limits<int>::max() << "\n";
->
->     // Integer vs. floating-point division
->     std::cout << "7 / 2 = " << (7 / 2) << ", 7 % 2 = " << (7 % 2)
->               << ", 7.0 / 2 = " << (7.0 / 2) << "\n";
->
->     // Prefix vs. postfix increment
->     int a = 5, b = 5;
->     int p = ++a; // a becomes 6, then p = 6
->     int q = b++; // q = 5, then b becomes 6
->     std::cout << "prefix: p=" << p << ", a=" << a
->               << " | postfix: q=" << q << ", b=" << b << "\n";
->
->     // Precedence: * before +
->     std::cout << "2 + 3 * 4 = " << (2 + 3 * 4)
->               << ", (2 + 3) * 4 = " << ((2 + 3) * 4) << "\n";
->     return 0;
-> }
+> ```text
+> Amount, interest rate per year (%), months: Pay per month: 888.49
+> Total paid:    10661.85
 > ```
 >
-> Because Python integers have arbitrary precision and Python's `//` uses floor division rather than truncation toward zero, the stdlib-only Python script below explicitly simulates fixed-width integer ranges/wrap-around, C++ integer division, and Slide 22's operator precedence:
+> With a 0% rate (`10000 0 10`) the payment is simply 1000.00. The slide does not say how interest is charged; some teachers use simple interest instead (A × (1 + yearly rate × n / 12) / n, which gives 933.33 here), so follow your class's convention. `fixed` and `setprecision(2)` (two decimals) are explained in Lecture 2.1.
 
-```python
-def int_range(bits, signed=True):
-    if signed:
-        return -(1 << (bits - 1)), (1 << (bits - 1)) - 1
-    return 0, (1 << bits) - 1
+## Exam focus
 
-
-def wrap_unsigned(val, bits):
-    return val & ((1 << bits) - 1)
-
-
-def wrap_signed(val, bits):
-    u = wrap_unsigned(val, bits)
-    sign_bit = 1 << (bits - 1)
-    return u - (1 << bits) if (u & sign_bit) else u
-
-
-def cpp_int_div(a, b):
-    q = int(a / b)  # truncates toward zero in C++11+
-    r = a - q * b   # satisfies (a / b) * b + a % b == a
-    return q, r
-
-
-for bits in (16, 32, 64):
-    s_lo, s_hi = int_range(bits, signed=True)
-    u_lo, u_hi = int_range(bits, signed=False)
-    print(f"{bits}-bit signed: [{s_lo}, {s_hi}] | unsigned: [{u_lo}, {u_hi}]")
-
-print("32-bit unsigned wrap 4294967295 + 1 ->", wrap_unsigned(4294967295 + 1, 32))
-print("32-bit two's-complement wrap 2147483647 + 1 ->", wrap_signed(2147483647 + 1, 32))
-
-for a, b in ((7, 2), (-7, 2), (7, -2)):
-    q, r = cpp_int_div(a, b)
-    print(f"C++ {a}/{b}={q}, {a}%{b}={r} | Python {a}//{b}={a//b}, {a}%{b}={a%b} | float={a/b}")
-
-# Precedence check matching Slide 22: * before +, + before <<, << before <, < before &&
-expr_val = (2 + 3 * 4) << 1
-cmp_val = (1 + 2 < 4) and (5 > 3)
-print("2 + 3 * 4 << 1 =", expr_val, "| 1 + 2 < 4 && 5 > 3 =", cmp_val)
-# 16-bit signed: [-32768, 32767] | unsigned: [0, 65535]
-# 32-bit signed: [-2147483648, 2147483647] | unsigned: [0, 4294967295]
-# 64-bit signed: [-9223372036854775808, 9223372036854775807] | unsigned: [0, 18446744073709551615]
-# 32-bit unsigned wrap 4294967295 + 1 -> 0
-# 32-bit two's-complement wrap 2147483647 + 1 -> -2147483648
-# C++ 7/2=3, 7%2=1 | Python 7//2=3, 7%2=1 | float=3.5
-# C++ -7/2=-3, -7%2=-1 | Python -7//2=-4, -7%2=1 | float=-3.5
-# C++ 7/-2=-3, 7%-2=1 | Python 7//-2=-4, 7%-2=-1 | float=-3.5
-# 2 + 3 * 4 << 1 = 28 | 1 + 2 < 4 && 5 > 3 = True
-```
+> [!tip] What a paper exam is likely to ask
+> - **Evaluate expressions by hand**: integer division (`7 / 2`), remainder (`%`), `x++` vs `++x`, compound assignment, precedence (S19–S22).
+> - **Valid and invalid variable names**, and why (S15).
+> - **Sizes and ranges** of `int`, `short`, `long long`, `float`, `double`, `char`, `bool` (S14).
+> - **`=` vs `==`**, and `3x` vs `3 * x` (S18, S20).
+> - **Program layout**: preprocessor directive, prototype, `main`, statement, block (S4–S5, S10).
+> - **Write a short program** with input, a formula and output (S23–S24).
 
 ## Common misconceptions and important distinctions
 
-- **`=` vs. `==`.** `=` is assignment (copying the right-hand value into the left-hand variable), whereas `==` is equality comparison. Writing `if (x = 5)` assigns `5` rather than comparing!
-- **Integer division `/` vs. floating-point division.** `5 / 2` in C++ is `2`, not `2.5`, because both operands are `int`. At least one operand must be floating-point (e.g., `5.0 / 2` or `static_cast<double>(a) / b`). Also, `%` is only valid for integer types.
-- **Logical `&&`, `||`, `!` vs. bitwise `&`, `|`, `~`.** `5 && 2` evaluates to `true` (`1`), whereas `5 & 2` computes `0101 & 0010 = 0000` (`0`).
-- **Direction of `<<` and `>>`.** In I/O, `std::cout << x` inserts `x` into the output stream (right-to-left data flow) and `std::cin >> x` extracts from the input stream into `x` (left-to-right data flow). When applied to integers, `<<` and `>>` mean bitwise left and right shift.
-- **Prefix `++x` vs. postfix `x++`.** Both add `1` to `x`, but `++x` yields the updated value while `x++` yields the original value before incrementing.
-- **Forgetting `std::` or `#include`.** Using `cout`, `cin`, `endl`, or `sqrt` without `std::` (or `using namespace std;`) or without including `<iostream>` / `<cmath>` causes compile errors.
-- **Implicit multiplication.** Writing `3x` or `2(a + b)` is a syntax error in C++; always write `3 * x` and `2 * (a + b)`.
+- **`=` is assignment, not equality.** `x = 5` stores 5; comparing uses `==` (S18, S20).
+- **Integer division drops the fraction.** `7 / 2` is 3; write `7.0 / 2` to get 3.5 (S20).
+- **`%` works only on integers** (S20).
+- **`3x` is not C++.** Write `3 * x` (S18).
+- **`x++` vs `++x`.** Both add one; they differ in which value the expression produces (S21).
+- **Sizes can differ between computers**, e.g. `long` is 4 bytes on the slide and 8 bytes on 64-bit Linux (S14).
+- **The math header is `<cmath>`**, not `<math>` (S4, S8).
 
 ## Summary
 
-- **C (1972)** and **C++ (1983)** share syntax, low-level efficiency, and standard-library conventions; C++ adds OOP, stream I/O (`<iostream>`), `bool`, and modern headers.
-- A C++ program is built from `#include` preprocessor directives, declarations, `main()`, statements ending with `;`, `{ ... }` blocks, and `//` or `/* ... */` comments.
-- Variables allocate typed memory (`short`, `int`, `long long`, `unsigned`, `float`, `double`, `char`, `bool`); identifier names use letters, digits, and `_`, cannot begin with a digit, and cannot be keywords.
-- Standard output uses `std::cout << ...;` (insertion) and standard input uses `std::cin >> ...;` (extraction).
-- Expressions combine operands and operators (unary, binary, ternary) across arithmetic, comparison, logical, bitwise, increment/decrement, and assignment categories, governed by operator precedence.
+| Idea | Code | Slides |
+| --- | --- | --- |
+| Program layout | `#include`, globals, prototypes, `main`, functions | S4 |
+| Statement, block | ends with `;`; `{ … }` groups statements | S5 |
+| Comments | `// …` and `/* … */` | S6, S11 |
+| Libraries | `#include <iostream>`, `<cmath>`, … | S7–S8, S10 |
+| Variable | `data_type variable_name;` | S12–S13 |
+| Data types | `int`, `long long`, `short`, `float`, `double`, `char`, `bool` | S14 |
+| Names | letters, digits, `_`; not starting with a digit; no keywords | S15 |
+| Output / input | `cout << …;` / `cin >> variable;` | S16–S17 |
+| Assignment | `mm = 25.4 * inches;` | S18 |
+| Operators | arithmetic, comparison, logic, bitwise, `++`, `+=` | S19–S21 |
+| Precedence | `*` before `+`; when in doubt, use parentheses | S22 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **statement** | one command, ending with `;` |
+| **block** | statements grouped by `{ }` |
+| **preprocessor directive** | a line starting with `#`, handled before compiling (e.g. `#include`) |
+| **library** | ready-made code you can use with `#include` |
+| **variable** | a named piece of memory that stores a value |
+| **data type** | the kind of value a variable holds; decides its size and operations |
+| **keyword** | a word reserved by C++, such as `int` or `while` |
+| **insertion operator `<<`** | sends data to an output stream (`cout`) |
+| **extraction operator `>>`** | takes data from an input stream (`cin`) into a variable |
+| **assignment `=`** | stores the right-hand value into the left-hand variable |
+| **expression** | operators and operands that produce a value |
+| **operand / operator** | the values / the symbols that combine them |
+| **precedence** | the order in which operators are applied |
 
 ## Review questions
 
-1. Who created C and C++, in which years, and what major paradigm did C++ add to C?
-2. Why does `#include <iostream>` not end with a semicolon `;`, and what does the preprocessor do with it?
-3. How many bytes do `short`, `int`, `long long`, `float`, `double`, `char`, and `bool` typically occupy on Slide 14, and what are the signed ranges of `short` and `int`?
-4. Which of the following variable names are valid, invalid, or valid-but-poor in C++, and why: `total_mm`, `2ndValue`, `class`, `_count`, `x`?
-5. What is the difference between `<<` in `std::cout << x` and `>>` in `std::cin >> x`?
-6. Evaluate `7 / 2`, `7.0 / 2`, and `7 % 2` in C++. Why is `7.5 % 2` rejected by the compiler?
-7. Trace `int x = 5; int y = x++; int z = ++x;` — what are the final values of `x`, `y`, and `z`?
-8. Using Slide 22's precedence table, how is `1 + 2 * 3 << 1` parenthesized and evaluated?
+1. What did C++ add to C? Who created each language?
+2. What are a statement, a block and a compound statement?
+3. What does `#include <iostream>` do?
+4. Give the size and range of `int`, `short` and `double` from slide 14. Why might `sizeof(long)` differ between computers?
+5. Which names are invalid, and why: `int 123num, new;`?
+6. Explain the arrows in `cout << x` and `cin >> x`.
+7. What are the values of `7 / 2`, `7.0 / 2` and `7 % 2`?
+8. After `int x = 5; int y = x++;`, what are `x` and `y`?
+9. Evaluate `2 + 3 * 4` and `(2 + 3) * 4`. Which rule decides?
 
 > [!question]- Short answers
-> 1. C was developed in 1972 by Dennis Ritchie and Brian Kernighan; C++ was created in 1983 by Bjarne Stroustrup, adding object-oriented programming while remaining mostly compatible with C.
-> 2. It is a preprocessor directive, not a C++ statement; before compilation, `#include` copies the contents of the `iostream` header into the translation unit.
-> 3. `short`: 2 bytes (`-32768..32767`); `int`: 4 bytes (`-2147483648..2147483647`); `long long`: 8 bytes; `float`: 4 bytes; `double`: 8 bytes; `char`: 1 byte; `bool`: 1 byte.
-> 4. `total_mm` is valid and meaningful; `2ndValue` is invalid (starts with a digit); `class` is invalid (C++ keyword); `_count` is valid (though leading underscores are discouraged in user code); `x` is valid but not meaningful.
-> 5. `<<` is the insertion operator sending data to the output stream (`cout`); `>>` is the extraction operator reading data from the input stream (`cin`) into a variable.
-> 6. `7 / 2 == 3`, `7.0 / 2 == 3.5`, and `7 % 2 == 1`. `%` is defined only for integer operands, so `7.5 % 2` is a compile-time error.
-> 7. `y` receives `5` (`x` becomes `6`), then `x` becomes `7` and `z` receives `7`. Final values: `x = 7, y = 5, z = 7`.
-> 8. `*` (level 3) binds before `+` (level 4), which binds before `<<` (level 5): `((1 + (2 * 3)) << 1) = (7 << 1) = 14`.
+> 1. Object-oriented programming. C: Dennis Ritchie and Brian Kernighan (1972); C++: Bjarne Stroustrup (1983) (S3).
+> 2. A statement is one command ending with `;`; a block is related statements in `{ }`; a compound statement contains nested statements or blocks, like `main()` (S5).
+> 3. It copies the contents of the `iostream` file into the program, which provides keyboard input and screen output (S10).
+> 4. `int`: 4 bytes, −2,147,483,648 … 2,147,483,647; `short`: 2 bytes, −32,768 … 32,767; `double`: 8 bytes, about $1.7 \times 10^{\pm 308}$ with 15 digits (S14). The standard fixes only minimum sizes, so compilers may choose differently.
+> 5. `123num` starts with a digit; `new` is a C++ keyword (S15).
+> 6. The arrow shows the direction of the data: `<<` sends `x` to the screen, `>>` takes a value from the keyboard into `x` (S16–S17).
+> 7. 3 (integer division), 3.5, and 1 (S20).
+> 8. `x` is 6 and `y` is 5: postfix `++` gives the old value, then increments (S21).
+> 9. 14 and 20: multiplication has higher precedence than addition; parentheses override it (S22).
 
 ## References
 
-- Lecture slides: `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*, 10/2025, `dbtien – Introduction to CS`; private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan and §7 References (private).
-- Stephen Prata, *C++ Primer Plus*, SAMS (listed in syllabus §7) — Chapters 2–3 cover C++ program structure, `cout`/`cin`, integer/floating-point types, and arithmetic operators.
-- Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley (listed in syllabus §7) — Chapters 1–2 cover C++ basics, variables, expressions, and console I/O.
+- Lecture slides: `CS160_Week2.pdf` (*Week 2a: C++ Overview & Basic*, slides 1–24), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan and §7 textbooks.
+- Stephen Prata, *C++ Primer Plus*, chapters 2–3.
+- Walter Savitch, *Absolute C++*, 6th ed., chapters 1–2.
 
-Previous: [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] · Next: [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]] · Course: [[Courses/CS160/index|CS160]]

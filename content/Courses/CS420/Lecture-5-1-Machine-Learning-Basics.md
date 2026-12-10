@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 19 (§19.1–19.2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, machine-learning, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Source.** Lecture slides `2025-CS420-Lecture5-P1-MachineLearning.pdf`. **(S12)** = slide 12. Several slides are images, research showcases or a video (S9, S13–S14, S16, S19); they are only summarized.
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+The first two parts of the course built intelligence by hand: we wrote the search problem, the heuristic, the rules or the probabilities. **Machine learning** lets the agent build these things **from data** instead: a spam filter learns from labelled emails, a recommender from what users clicked. This short lecture gives the map of the field before the algorithms of the next lectures: what learning is and why an agent needs it, the main settings (**supervised**, **unsupervised**, **semi-supervised**, **reinforcement** learning), the main task types (**regression** vs **classification**, binary vs multi-class vs multi-label, clustering and dimensionality reduction), and where ML sits next to statistics, data science and AI. Exams usually ask you to classify a described task into the right setting and type.
 
 This short lecture opens **Part III — Machine learning**, in which "techniques such as decision trees and neural networks allow the agent to operate autonomously" (syllabus §2). The syllabus lists "Machine learning: basic concepts" with outcome G2.4, "explain the fundamental concepts of machine learning" (§5). It defines machine learning, motivates learning agents, and surveys the four families — supervised, unsupervised, semi-supervised and reinforcement learning — before Lecture 5.2 (decision trees) and Lecture 6.1 (neural networks).
 
@@ -35,6 +38,17 @@ This short lecture opens **Part III — Machine learning**, in which "techniques
 - distinguish regression from classification, binary from multi-class, and single-label from multi-label classification;
 - name common unsupervised tasks (clustering, dimensionality reduction, association analysis) and their uses;
 - place machine learning among statistics, data science and artificial intelligence.
+
+**Roadmap.**
+
+1. What machine learning is, and why agents should learn (§1).
+2. Supervised learning: regression and classification (§2).
+3. Unsupervised learning: clustering, dimensionality reduction, association analysis (§3).
+4. Semi-supervised and reinforcement learning (§4).
+5. The landscape: ML, statistics, data science, AI (§5).
+6. Python code (§6, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-0-Introduction-to-AI|Lecture 0]] (agents). No other machine-learning knowledge is needed.
 
 ## 1. What is machine learning?
 
@@ -74,6 +88,10 @@ Slide 9 shows research applications by HCMUS groups: classifying protein structu
 > [!example] Supplementary — a regression and a classification in numbers
 > *Regression:* fitting the least-squares line to $(1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8), (5, 10.1)$ gives $y \approx 1.99x + 0.05$, so the prediction at $x = 6$ is about 11.99 — a number. *Classification:* a 1-nearest-neighbor classifier trained on (weight, diameter) of apples and grapes labels a new fruit (160 g, 7.2 cm) as *Apple* — a category. Both are supervised: the training data carry the answers. (Code in Section 6.)
 
+> [!question]- Check yourself — supervised learning
+> - Regression or classification? (a) predict a house price; (b) decide whether an email is spam; (c) recognize a handwritten digit 0–9. *(a) regression (continuous output); (b) binary classification; (c) multi-class classification (S4–S8).*
+> - Multi-class vs multi-label? *Multi-class: exactly one label out of several; multi-label: several labels at once, e.g. a photo tagged "beach" and "sunset" (S4–S8).*
+
 ## 3. Unsupervised learning
 
 An unsupervised model learns from **unlabeled examples** to describe patterns and insights in the data (S10). Slide 11: unlabeled data are grouped by the trained model into categories (Group 1, 2, 3) that nobody named in advance.
@@ -105,6 +123,10 @@ Slide 14 shows an analysis of Twitter and YouTube during the 2020 US elections (
 > | Unsupervised | none | groups, low-dimensional codes, rules |
 > | Semi-supervised | answers for a few inputs | a predictor that also exploits unlabeled data |
 > | Reinforcement | a reward after acting, possibly delayed | a policy: state → action |
+
+> [!question]- Check yourself — other settings
+> - Which setting? (a) group customers by buying behaviour, without labels; (b) a robot learns to walk from rewards; (c) 100 labelled and 10,000 unlabelled images. *(a) unsupervised (clustering); (b) reinforcement learning; (c) semi-supervised (S10–S18).*
+> - Give two uses of dimensionality reduction. *Visualizing high-dimensional data; compressing features before another algorithm (S10–S14).*
 
 ## 5. The landscape
 
@@ -142,6 +164,15 @@ print("clusters:", groups, "centers:", centers)
 # clusters: [[1.0, 1.5, 2.0], [8.0, 8.5, 9.0]] centers: [1.5, 8.5]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Define machine learning** and give reasons an agent should learn (S2–S3).
+> - **Classify a task** into supervised, unsupervised, semi-supervised or reinforcement learning, from its data and feedback (S4–S18).
+> - **Regression vs classification**; binary vs multi-class vs multi-label (S4–S8).
+> - **Unsupervised tasks**: clustering, dimensionality reduction, association analysis, outlier detection, with an example each (S10–S14).
+> - **How ML relates** to statistics, data science and AI (S20–S22).
+
 ## Common misconceptions and important distinctions
 
 - **Regression vs. classification is about the output type** (continuous vs. categorical), not the algorithm: decision trees and neural networks can do both.
@@ -157,6 +188,20 @@ print("clusters:", groups, "centers:", centers)
 - Unsupervised learning describes unlabeled data: clustering, dimensionality reduction, association analysis, outlier detection.
 - Semi-supervised learning combines few labels with much unlabeled data; reinforcement learning learns from rewards through interaction.
 - ML is one part of AI and a key tool of data science, alongside statistics and domain knowledge.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **machine learning** | improving at a task from experience (data) instead of explicit programming |
+| **supervised learning** | learning from examples with the correct answers (labels) |
+| **regression / classification** | predicting a number / predicting a category |
+| **binary / multi-class / multi-label** | two classes / one of many classes / several labels at once |
+| **unsupervised learning** | finding structure in data without labels |
+| **clustering** | grouping similar examples |
+| **dimensionality reduction** | describing data with fewer features |
+| **semi-supervised learning** | learning from a few labelled and many unlabelled examples |
+| **reinforcement learning** | learning by acting and receiving rewards |
 
 ## Review questions
 

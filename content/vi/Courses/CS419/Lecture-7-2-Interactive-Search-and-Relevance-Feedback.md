@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 9 (Relevance Feedback & Query Expansion)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "dfe3ba098906"
+source_revision: "f73cc83cc431"
 tags: [cs419, ir, interactive-search, relevance-feedback, multimedia-retrieval, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** (và Mục 10) là phần giải thích, lời giải mẫu và code Python được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh đề cương.** Buổi học S13–S14 ("Query Operations; Interactive Search", đề cương §5; bộ slide mở rộng năm 2026), tiếp nối [[vi/Courses/CS419/Lecture-7-1-Interactive-Search|Bài 7.1]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Bộ slide dài này (85 slide) quay lại tìm kiếm tương tác sâu hơn nhiều so với [[vi/Courses/CS419/Lecture-7-1-Interactive-Search|Bài 7.1]]. Ý tưởng trung tâm vẫn vậy: con người **nhận ra** một kết quả tốt dễ hơn nhiều so với **mô tả** nó, nên hệ thống nên học từ phản ứng của họ. Bài đi theo ý tưởng đó qua chín phần: các công thức kinh điển (Rocchio, Ide) trong không gian văn bản và không gian nhúng; các phương pháp truy xuất ảnh theo nội dung cũ hơn (dời truy vấn, đánh lại trọng số đặc trưng, học một bộ phân loại, tìm mục tiêu kiểu Bayes, học chủ động); phản hồi tự động và xếp hạng lại thị giác; làm một vòng phản hồi đủ nhanh; phản hồi phong phú hơn bằng thuộc tính, phác thảo và văn bản; tìm kiếm hội thoại và tác tử với mô hình ngôn ngữ lớn; tìm kiếm video và nhật ký đời sống; sinh dữ liệu và RAG; và cuối cùng là cách đánh giá hệ thống tương tác một cách trung thực. Khi ôn thi, hãy tập trung vào định nghĩa, công thức và các phép so sánh; nhiều hệ thống có tên riêng chỉ là ví dụ của từng họ.
 
 Tìm kiếm một lần (single-shot search) xem truy xuất như một phép tra cứu tĩnh: người dùng viết một truy vấn, nhận một danh sách xếp hạng, rồi phải làm lại từ đầu nếu kết quả chưa đúng ý. Trong truy xuất đa phương tiện — nơi truy vấn vốn mơ hồ, cảm nhận thị giác mang tính chủ quan, và các đặc trưng hay embedding bậc thấp hiếm khi khớp trực tiếp với hình dung trong đầu người dùng — truy xuất hiệu quả hơn khi trở thành một **cuộc đối thoại nhiều lượt (multi-pass dialogue)** **(S3–S4)**. Bài giảng mở rộng năm 2026 này theo dõi toàn bộ tiến trình của **tìm kiếm tương tác và phản hồi liên quan (interactive search & relevance feedback — RF)** từ biến đổi truy vấn không gian vector cổ điển đến các hệ thống đa phương thức, đối thoại, tìm kiếm video/lifelog, sinh ảnh và tìm kiếm tác tử (agentic retrieval) hiện đại **(S1–S85)**.
 
@@ -42,6 +45,21 @@ Bài giảng được chia thành chín phần (Phần 00–08): **(00)** nền 
 - đánh giá phương pháp RF nào chạy trực tiếp trên chỉ mục vector ANN (IVF, PQ, HNSW) và phương pháp nào cần kiến trúc hai giai đoạn (shortlist + re-ranking);
 - định vị các mô hình tương tác giàu ngữ nghĩa — thuộc tính tương đối, SBIR theo từng nét vẽ, bản đồ độ nổi bật tương đồng (similarity saliency), CIR, đối thoại nhiều lượt, vòng lặp LMM tác tử và tìm kiếm video VBS/LSC/egocentric — trên thang bậc phản hồi;
 - đánh giá đúng hệ thống tương tác bằng tập phần dư (residual collection), các độ đo theo lượt và nghiên cứu người dùng thật vs. mô phỏng, đồng thời tính đến bong bóng lọc (filter bubbles), khuếch đại định kiến và machine unlearning.
+
+**Lộ trình.**
+
+1. Nền tảng: vòng lặp phản hồi, các loại phản hồi, Rocchio và Ide (§1).
+2. Phản hồi kinh điển cho truy xuất ảnh: bốn họ, MARS, MindReader, PicHunter, SVM-Active (§2).
+3. Phản hồi giả và xếp hạng lại thị giác: Total Recall, AQE, αQE, DBA, khuếch tán, k-reciprocal (§3).
+4. Tốc độ: phương pháp nào chạy được trên chỉ mục láng giềng gần nhất xấp xỉ (§4).
+5. Phản hồi phong phú hơn: thuộc tính, phác thảo, vùng ảnh, văn bản và truy xuất ảnh kết hợp (§5).
+6. Truy xuất hội thoại và tác tử (§6).
+7. Tìm kiếm video, nhật ký đời sống và góc nhìn thứ nhất tương tác (§7).
+8. Vượt ra ngoài truy xuất: sinh dữ liệu, RAG, phản hồi ngầm (§8).
+9. Đánh giá, thiên lệch và quyền riêng tư; tổng kết (§9).
+10. Code Python cho các thuật toán chính (§10, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-7-1-Interactive-Search|Bài 7.1]] (Rocchio, phản hồi giả), [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Bài 4]] (precision, recall, MAP) và [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (vectơ nhúng CLIP, FAISS).
 
 ## 1. Nền tảng phản hồi liên quan (Phần 00)
 
@@ -222,6 +240,11 @@ Toàn bộ mẫu dương được cộng vào, nhưng **chỉ trừ đi mục kh
 
 Cuối cùng, Slide 24 đối chiếu ba phản đối kinh điển đối với RF (người dùng ngại phản hồi, truy vấn dài tốn tính toán, thiếu minh bạch) với câu trả lời từ đa phương tiện ở các phần sau: nhấp ảnh rẻ / phản hồi ngầm / phản hồi giả (Phần 2, 7), embedding kích thước cố định + chỉ mục ANN (Phần 3), và bản đồ nổi bật tương đồng / giải thích bằng VLM (Phần 4) **(S24)**.
 
+> [!question]- Tự kiểm tra — nền tảng
+> - Nêu bốn loại phản hồi. *Tường minh (người dùng đánh dấu kết quả), ngầm (lượt nhấp, thời gian xem), giả (giả định các kết quả đầu là liên quan), tác tử (một mô hình đưa ra phản hồi) (S3–S7).*
+> - Vì sao Ide Dec-Hi chỉ trừ một mẫu âm? *Các mục không liên quan nằm rải rác theo nhiều hướng, nên trung bình của chúng ít ý nghĩa; lỗi tệ nhất (mẫu âm xếp hạng cao nhất) mang nhiều thông tin nhất (S19–S24).*
+> - Vì sao lấy trung bình hai ví dụ dương khác nhau là rủi ro? *Nếu chúng thuộc hai "kiểu" khác nhau (bãi biển lúc hoàng hôn, bãi biển có thuyền), trung bình có thể rơi vào giữa, không gần cái nào; gộp bằng max hai truy vấn giữ được cả hai (S18).*
+
 ## 2. Phản hồi liên quan cổ điển cho truy xuất dựa trên nội dung (Phần 01)
 
 ### 2.1 Động lực và bốn họ phương pháp RF
@@ -311,6 +334,9 @@ Cuối cùng, Zhou & Huang (*Multimedia Systems* 2003) nêu **ba khó khăn cố
 2. **Bất đối xứng (Asymmetry):** mẫu dương giống nhau còn mẫu âm tản mát mọi hướng nên không thể xem mẫu âm là một cụm đặc (do đó có Ide Dec-Hi và mô hình một lớp).
 3. **Mất cân bằng & dài hạn (Imbalance & long-term):** số mẫu dương ít hơn mẫu âm nhiều đòi hỏi đánh trọng số lớp; ngoài ra nhật ký qua nhiều phiên có thể được tích lũy vì các ảnh thường được đánh dấu chung với nhau nhiều khả năng có liên hệ.
 
+> [!question]- Tự kiểm tra — phản hồi CBIR kinh điển
+> Ghép mỗi họ với ý tưởng của nó: dời điểm truy vấn, MARS / MindReader, phân loại (SVM), PicHunter. *Dời truy vấn về phía các mẫu dương; đánh lại trọng số đặc trưng / học một ma trận khoảng cách (đường chéo với MARS, đầy đủ với MindReader); huấn luyện bộ phân loại tách mẫu dương khỏi mẫu âm; giữ xác suất mỗi ảnh là mục tiêu và cập nhật bằng quy tắc Bayes sau mỗi câu trả lời (S26–S31).* SVM-Active cho người dùng xem gì? *Những ảnh gần ranh giới quyết định nhất, nơi một câu trả lời dạy được nhiều nhất (khám phá), thay vì những ảnh tốt nhất hiện tại (S32–S34).*
+
 ## 3. Phản hồi giả và xếp hạng lại thị giác (Phần 02)
 
 ### 3.1 Phản hồi giả / phản hồi mù và Total Recall
@@ -368,6 +394,9 @@ Slide 39 kết lại bằng một đối chiếu súc tích: **QE thay đổi tr
 > - **Diffusion:** dựng trước đồ thị ái lực $k$-NN trên toàn kho và lan truyền độ tương đồng theo đường đi trên đồ thị (random walk / manifold ranking), giúp hai ảnh cùng đối tượng đạt điểm cao qua các ảnh cầu nối trung gian ngay cả khi cosine trực tiếp không lớn.
 > - **Xếp hạng lại $k$-reciprocal:** chỉ xem $x$ là láng giềng đáng tin của $q$ nếu cả hai cùng nằm trong top-$k$ của nhau ($x \in \text{NN}_k(q)$ và $q \in \text{NN}_k(x)$), rồi so sánh độ chồng lấp Jaccard của tập láng giềng tương hỗ mở rộng. Cách này loại bỏ các "nút trục" (hub) một chiều thường gây trôi truy vấn.
 
+> [!question]- Tự kiểm tra — phản hồi giả và xếp hạng lại
+> Mỗi phương pháp thay đổi cái gì: mở rộng truy vấn (AQE / αQE), DBA, khuếch tán / k-reciprocal? *QE thay đổi **truy vấn** (lấy trung bình với các kết quả đầu; αQE đánh trọng số theo độ tương tự); DBA thay đổi **vectơ trong cơ sở dữ liệu** từ trước (offline); khuếch tán và k-reciprocal thay đổi **độ tương tự** nhờ một đồ thị láng giềng (S36–S40).* Làm sao ngăn trôi truy vấn? *Kiểm chứng hình học các kết quả đầu trước khi dùng (Total Recall), dùng ít láng giềng và đánh trọng số hợp lý (S36–S40).*
+
 ## 4. Tốc độ: vòng lặp phải khép lại dưới một giây (Phần 03)
 
 Tìm kiếm tương tác thất bại nếu một vòng bị khựng—Slide 43 nhấn mạnh **chỉ một vòng chậm 5 giây là mất người dùng**, nên cần đo **độ trễ p95** **(S43)**. Các chỉ mục tìm kiếm lân cận gần đúng (ANN) giúp mỗi vòng phản hồi chạy nhanh **(S41)**:
@@ -404,6 +433,9 @@ flowchart LR
     MERGE --> RERANK["Stage 2: Expensive re-ranker (Kernel SVM / Diffusion / k-reciprocal / Bayes)"]
     RERANK -->|"Top 20–50 thumbnails (< 1s p95)"| UI["User display"]
 ```
+
+> [!question]- Tự kiểm tra — tốc độ
+> Phương pháp phản hồi nào chạy trực tiếp trên chỉ mục ANN (IVF, PQ, HNSW), phương pháp nào cần danh sách ứng viên hai giai đoạn? *Phương pháp cho ra một vectơ truy vấn (Rocchio, αQE, bộ dò tuyến tính) chạy trực tiếp trên chỉ mục; SVM phi tuyến, khuếch tán, k-reciprocal và PicHunter cần một danh sách ứng viên rồi xếp hạng lại (S41–S43).*
 
 ## 5. Phản hồi giàu thông tin hơn: thuộc tính, nét vẽ, vùng ảnh và văn bản (Phần 04)
 
@@ -484,7 +516,7 @@ Rủi ro gồm việc hệ thống hỏi những câu người dùng không th�
 Với video, tính tương tác là bắt buộc: mỗi giờ có **hàng nghìn cảnh quay (shots)** nên một truy vấn đơn lẻ hầu như không thể đưa đúng khoảnh khắc lên hạng 1; trí nhớ con người vốn **rời rạc** (*"Một người đàn ông mặc áo đỏ, rồi cảnh chuyển ra bãi biển"*); và các cuộc thi trực tiếp đo đồng thời độ chính xác lẫn thời gian với con người điều khiển trực tiếp **(S65)**.
 
 - **Video Browser Showdown (VBS) (S66):** Thi đấu ba tác vụ chạy đua thời gian: **Visual KIS** (chiếu một đoạn ngắn $\to$ tìm lại đúng phân đoạn thật nhanh), **Textual KIS** (mô tả được hé lộ dần $\to$ tìm phân đoạn mà không hề được xem), và **AVS** (tìm kiếm video ad-hoc $\to$ tìm càng nhiều cảnh khớp chủ đề càng tốt). Bài học từ kỳ VBS thứ 11 (Lokoč et al., *Multimedia Systems* 2023) là dù embedding liên kết như CLIP kết hợp giao diện tương tác rất mạnh, **người dùng và cách họ đặt truy vấn vẫn làm thay đổi kết quả**—chỉ có mô hình tốt thôi là chưa đủ **(S66)**.
-- **Lifelog Search Challenge (LSC) (S67–S68):** Tìm kiếm khoảnh khắc trong nhiều tháng ảnh từ camera đeo người kèm siêu dữ liệu từng phút (sinh trắc học, vị trí, hoạt động), khái niệm thị giác và OCR trên các tác vụ KIS, ad-hoc và hỏi đáp; xu hướng 2018$\to$2024 chuyển từ quy trình khái niệm–siêu dữ liệu sang embedding và LLM, nhấn mạnh vai trò thiết kế giao diện (Gurrin et al., 2019; Tran et al., *IEEE Access* 2025) **(S67)**. Slide 68 dẫn Bảng 1 (tác vụ LSC'20 Task 1): trong giới hạn **300 giây** (nộp sai bị trừ điểm), cứ mỗi **30 giây** lại thêm một gợi ý (`0s` lắp máy tính sáng thứ Sáu $\to$ `30s` tại bàn $\to$ `60s` nền xanh dương $\to$ `90s` sách hướng dẫn $\to$ `120s` áp phích chữ Hán $\to$ `150s` Đại học Thành phố Dublin năm 2015)—giống hệt các vòng phản hồi văn bản liên tiếp từ người giao nhiệm vụ **(S68)**.
+- **Lifelog Search Challenge (LSC) (S67–S68):** Tìm kiếm khoảnh khắc trong nhiều tháng ảnh từ camera đeo người kèm siêu dữ liệu từng phút (sinh trắc học, vị trí, hoạt động), khái niệm thị giác và OCR trên các tác vụ KIS, ad-hoc và hỏi đáp; xu hướng 2018–2024 chuyển từ quy trình khái niệm–siêu dữ liệu sang embedding và LLM, nhấn mạnh vai trò thiết kế giao diện (Gurrin et al., 2019; Tran et al., *IEEE Access* 2025) **(S67)**. Slide 68 dẫn Bảng 1 (tác vụ LSC'20 Task 1): trong giới hạn **300 giây** (nộp sai bị trừ điểm), cứ mỗi **30 giây** lại thêm một gợi ý (`0s` lắp máy tính sáng thứ Sáu $\to$ `30s` tại bàn $\to$ `60s` nền xanh dương $\to$ `90s` sách hướng dẫn $\to$ `120s` áp phích chữ Hán $\to$ `150s` Đại học Thành phố Dublin năm 2015)—giống hệt các vòng phản hồi văn bản liên tiếp từ người giao nhiệm vụ **(S68)**.
 - **Kiến trúc chung của hệ thống tìm kiếm video tương tác (S69):** Gồm năm giai đoạn:
   1. **Lập chỉ mục ngoại tuyến:** phát hiện ranh giới cảnh, khung hình khóa (keyframes), embedding CLIP, OCR, ASR, thẻ đối tượng/màu sắc, chỉ mục ANN và văn bản;
   2. **Truy vấn ban đầu:** văn bản, ảnh mẫu, nét vẽ, bộ lọc siêu dữ liệu (ngày, kênh, chữ trên màn hình);
@@ -591,6 +623,9 @@ Slide 84 đúc kết toàn bộ bài giảng trong **một bảng tổng hợp**
 | **Tác tử (Agent)** | Truy vấn lại, xếp hạng lại, tóm tắt | MMSearch |
 
 **Thông điệp cốt lõi (S85):** *Phản hồi liên quan không biến mất. Nó dịch chuyển từ cú nhấp chuột của người dùng sang ngôn ngữ, sang hành vi, và sang các tác tử.* **(S85)**
+
+> [!question]- Tự kiểm tra — đánh giá
+> Vì sao precision sau phản hồi gây hiểu lầm, và sửa thế nào? *Những ảnh người dùng đã đánh dấu liên quan tự động lên đầu; hãy đo trên **tập còn lại (residual collection)**, loại bỏ các mục đã được đánh giá (S9, S79).* Nêu một rủi ro khi đánh giá bằng người dùng mô phỏng. *Một mô hình thị giác–ngôn ngữ đóng vai người dùng có thể kiên nhẫn một cách phi thực tế, và nếu cùng họ mô hình với hệ thống thì việc đánh giá thành vòng lặp tự xác nhận (S81).*
 
 ## 10. Bổ sung (Supplementary) — Thuật toán RF tương tác bằng Python
 
@@ -716,6 +751,17 @@ for rnd, display in enumerate([["red_boat", "sea_car_1", "city_car"], ["sea_car_
 
 Kết quả đầu ra minh họa rõ hai bài học: (1) khi top-3 Vòng 0 chứa hai kết quả nhiễu (`crowd_red`, `red_boat`), phản hồi giả mù (`AQE` và `alphaQE(3)`) bị trôi về phía sai lầm đó, trong khi một vòng Rocchio hoặc Ide Dec-Hi từ người dùng kéo truy vấn trở lại đúng cụm mục tiêu; và (2) `city_car` có `sea_car_2`, `sea_car_1` trong top-2 láng giềng nhưng cả hai đều không có `city_car` trong top-2 của chúng (`reciprocal=[]`), cho thấy cách kiểm tra $k$-reciprocal loại bỏ liên kết giả một chiều.
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Nhận ra và mô tả**; **bốn loại phản hồi** (S3–S7).
+> - **Rocchio, Ide Regular, Ide Dec-Hi**: công thức, khác biệt, và vì sao giữ $q_0$ và hạn chế lực đẩy âm; cắt trọng số âm với TF-IDF và chuẩn hóa với vectơ nhúng (S15–S24).
+> - **Bốn họ CBIR kinh điển** và **SVM-Active** (khám phá và khai thác) (S26–S34).
+> - **Phản hồi giả và xếp hạng lại**: Total Recall, AQE, αQE, DBA, khuếch tán, k-reciprocal; mỗi phương pháp sửa đổi cái gì; **trôi truy vấn** (S36–S40).
+> - **Tương thích với chỉ mục**: chạy trực tiếp trên ANN hay xếp hạng lại hai giai đoạn (S41–S43).
+> - **Phản hồi phong phú hơn**: thuộc tính tương đối, phác thảo, truy xuất ảnh kết hợp; **tìm kiếm hội thoại và tác tử** (S44–S63).
+> - **Đánh giá**: tập còn lại, chỉ số theo lượt, người dùng mô phỏng và thật; **thiên lệch và quyền riêng tư** (bong bóng lọc, machine unlearning) (S77–S85).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Cắt trọng số âm về 0 chỉ áp dụng cho TF-IDF văn bản, không áp dụng cho dense embedding.** Trọng số từ trong văn bản không thể âm nên bị cắt về $0$, còn embedding CNN/CLIP vốn có sẵn tọa độ âm và được chuẩn hóa $\ell_2$ trên mặt cầu đơn vị **(S16, S21)**.
@@ -733,6 +779,23 @@ Kết quả đầu ra minh họa rõ hai bài học: (1) khi top-3 Vòng 0 chứ
 - CBIR cổ điển phát triển bốn họ RF: dịch chuyển điểm truy vấn, tái đánh trọng số / học độ đo ($M$ đường chéo của MARS, $M$ đầy đủ của MindReader), phân loại (SVM, một lớp, linear probe trên CLIP) và tìm kiếm mục tiêu Bayes (PicHunter), bổ trợ bởi SVM-Active dưới căng thẳng khám phá–khai thác **(S27–S34)**.
 - Phản hồi giả (kiểm chứng hình học Total Recall, AQE, $\alpha$QE, DBA, LAttQE, diffusion, $k$-reciprocal) tăng recall không cần người dùng nhấp nhưng phải kiểm soát trôi truy vấn; các phương pháp một vector tích hợp thẳng vào ANN trong khi mô hình đồ thị/phi tuyến xếp hạng lại shortlist **(S36–S43)**.
 - Truy xuất tương tác hiện đại mở rộng sang thuộc tính tương đối (WhittleSearch), nét vẽ tức thời, bản đồ nổi bật tương đồng, CIR một câu (Pic2Word, CIReVL, CompoDiff), hội thoại LLM nhiều lượt (ChatIR, PlugIR), vòng lặp LMM tác tử (MMSearch), tìm kiếm video/lifelog trực tiếp (VBS, LSC, Ego4D), RAG/VQA đa phương thức và tín hiệu nhấp/feed ngầm—đòi hỏi đánh giá phần dư, giảm thiểu thiên kiến và machine unlearning **(S45–S85)**.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **explicit / implicit feedback** (phản hồi tường minh / ngầm) | người dùng đánh dấu kết quả / hệ thống suy ra từ lượt nhấp và thời gian xem |
+| **pseudo feedback** (phản hồi giả) | giả định các kết quả đầu là liên quan, không hỏi ai |
+| **agentic feedback** (phản hồi tác tử) | một mô hình (ví dụ mô hình đa phương thức lớn) đánh giá kết quả và tinh chỉnh tìm kiếm |
+| **query point movement** (dời điểm truy vấn) | dời vectơ truy vấn về phía các ví dụ dương |
+| **metric re-weighting (MARS, MindReader)** (đánh lại trọng số độ đo) | học đặc trưng nào quan trọng bằng cách thay đổi hàm khoảng cách |
+| **Bayesian target search (PicHunter)** (tìm mục tiêu kiểu Bayes) | cập nhật xác suất mỗi ảnh là mục tiêu sau mỗi câu trả lời |
+| **active learning (SVM-Active)** (học chủ động) | hỏi về những mục mang nhiều thông tin nhất, không phải những mục trông tốt nhất |
+| **AQE / αQE** | mở rộng truy vấn bằng trung bình / như trên, đánh trọng số láng giềng theo độ tương tự |
+| **DBA** | tăng cường phía cơ sở dữ liệu: làm mượt vectơ dữ liệu bằng láng giềng của chúng, từ trước |
+| **k-reciprocal re-ranking** | tin một láng giềng hơn khi mỗi bên đều nằm trong top-k của bên kia |
+| **ANN index (IVF, PQ, HNSW)** (chỉ mục ANN) | cấu trúc dữ liệu tìm láng giềng gần nhất xấp xỉ |
+| **residual collection** (tập còn lại) | bộ sưu tập trừ đi các mục người dùng đã đánh giá, dùng để đánh giá công bằng |
 
 ## Câu hỏi ôn tập
 

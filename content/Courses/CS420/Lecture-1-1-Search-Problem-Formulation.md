@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4–5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.1–3.3)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, search, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Source.** Lecture slides `2025-CS420-Lecture1-P1-SearchProblemFormulation.pdf` (CS420 *Artificial Intelligence*, part "Problem Solving by Search"). A reference such as **(S12)** points to slide 12.
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** contain explanations, worked solutions and code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Many AI tasks look different on the surface (finding a route between cities, solving the 8-puzzle, placing 8 queens on a chessboard) but share one structure: there are states, actions that move between states, a starting state and a goal. Once a problem is written in this form, the same **search algorithms** can solve all of them. This lecture teaches the first and most important step: **formulating** a problem as a search problem with six components, choosing a good **abstraction**, and understanding how a search algorithm explores it by building a **search tree** with a **frontier** and a **reached** table. Every later search lecture (uninformed, heuristic, local, adversarial search, CSPs) builds on these definitions.
 
 This lecture opens Part I of CS420, *Problem Solving by Search*. The syllabus lists it as the week-1 topic "Problem solving by Search: Problem Formulation" (syllabus §5). It answers three questions:
 
@@ -42,6 +45,14 @@ The next lectures reuse every definition introduced here: uninformed and informe
 - trace the generic **best-first search** algorithm and describe the node data structure;
 - explain redundant paths and compare tree search, graph search and cycle checking;
 - state the four criteria used to evaluate search algorithms and the meaning of $b$, $d$ and $m$.
+
+**Roadmap.**
+
+1. Problem-solving agents: the Romania example, the four phases, the six components, abstraction (§1).
+2. Example problems: vacuum world, 8-puzzle, 8-queens, Knuth's "4" problem, real-world problems (§2).
+3. Searching for solutions: search trees, frontier and reached, best-first search, redundant paths, performance measures (§3).
+
+**Before you start:** [[Courses/CS420/Lecture-0-Introduction-to-AI|Lecture 0]] (agents). You need the idea of a graph (nodes and edges) and of a queue.
 
 ## 1. Problem-solving agents
 
@@ -113,6 +124,11 @@ Slide 14 illustrates this with a face drawn with less and less detail: too much 
 
 > [!tip] Supplementary — checking validity in practice
 > For Romania, the abstract action *ToSibiu* is valid because, from any real location in Arad, there is a real way to drive to some real location in Sibiu. It is useful because driving between two adjacent cities is a far easier problem (for a human driver) than planning the whole trip.
+
+> [!question]- Check yourself — formulation
+> - Name the six components of a search problem. *State space, initial state, goal states, Actions(s), Result(s, a), Action-Cost(s, a, s') (S8–S10).*
+> - What are the four phases of a problem-solving agent? *Goal formulation, problem formulation, search, execution (S5–S7).*
+> - When is an abstraction valid, and when useful? *Valid: every abstract solution can be expanded into a real solution; useful: carrying out the abstract actions is easier than the original problem (S12–S14).*
 
 ## 2. Example problems
 
@@ -239,6 +255,11 @@ The slide asks to formulate the Tower of Hanoi with **three pegs and three disks
 > - **Transition model:** the moved disk $i$ gets $p_i = Y$; all other disks stay.
 > - **Goal state:** $(C, C, C)$ — all disks on the target peg.
 > - **Action cost:** 1 per move. The optimal solution has $2^3 - 1 = 7$ moves.
+
+> [!question]- Check yourself — example problems
+> - How many states does the two-cell vacuum world have? *2 agent positions × 2 × 2 dirt states = 8.*
+> - How many reachable states does the 8-puzzle have? *9!/2 = 181,440 (S19–S20).*
+> - Why does the second 8-queens formulation help? *Placing queens column by column only on non-attacked squares shrinks the space from about 1.8 × 10¹⁴ sequences to 2,057 states (S21–S23).*
 
 ## 3. Searching for solutions
 
@@ -496,6 +517,23 @@ Draw the first two levels of the search tree for the Tower of Hanoi with **three
 >
 > Note that $(C, A)$ and $(B, A)$ appear twice in the tree: the search tree repeats states even though the state space contains each state once.
 
+> [!question]- Check yourself — searching
+> - State vs node? *A state is a world configuration; a node is a search-tree record holding a state, its parent, the action and the path cost. Many nodes can share a state.*
+> - Reached vs expanded? *Reached = expanded ∪ frontier; a frontier node was generated but not yet expanded (S32–S35).*
+> - Name the four performance criteria and the symbols b, d, m. *Completeness, cost optimality, time and space complexity; b = branching factor, d = depth of the shallowest solution, m = maximum depth (S45).*
+
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Formulate a problem** (e.g. Tower of Hanoi, vacuum world, 8-puzzle) with all six components (S8–S10, S17–S28).
+> - **Abstraction**: why, and what makes it valid and useful (S12–S14).
+> - **State-space size** of a formulation, and how a better formulation shrinks it (8-queens) (S19–S23).
+> - **State space vs search tree**; **state vs node**; **expanded, generated, frontier, reached** (S30–S35).
+> - **Best-first search**: the pseudocode, the node fields, when the goal test happens (S38–S41).
+> - **Redundant paths**: tree search, graph search, cycle checking (S42–S44).
+> - **Performance criteria**: completeness, cost optimality, time, space; meaning of b, d, m (S45).
+> - **Draw a search tree** for a small problem (Quiz 02, S46).
+
 ## Common misconceptions and important distinctions
 
 - **State vs. node.** A state is a configuration of the world; a node is a bookkeeping structure in the search tree that also stores parent, action and path cost. Many nodes can share one state.
@@ -514,6 +552,23 @@ Draw the first two levels of the search tree for the Tower of Hanoi with **three
 - Search algorithms build a **search tree** over the state space using a **frontier** and a **reached** table; **best-first search** with an evaluation function $f$ is the general template.
 - Redundant paths are handled by **tree search**, **graph search** or **cycle checking**.
 - Algorithms are compared by **completeness, cost optimality, time and space complexity**, expressed in $b$, $d$ and $m$.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **state** | one possible configuration of the world |
+| **state space** | all states and the actions linking them (a graph) |
+| **initial state / goal state** | where the agent starts / a state where the task is done |
+| **Actions(s), Result(s, a)** | actions possible in s / the state reached by doing a in s |
+| **action cost** | the (positive) cost of one action; path costs add up |
+| **abstraction** | removing irrelevant detail from a problem description |
+| **search tree** | the tree of paths an algorithm explores from the initial state |
+| **node** | a search-tree record: state, parent, action, path cost |
+| **frontier** | generated nodes waiting to be expanded |
+| **reached** | all states already generated (expanded ∪ frontier) |
+| **best-first search** | always expand the frontier node with the smallest evaluation f(n) |
+| **b, d, m** | branching factor, depth of shallowest solution, maximum depth |
 
 ## Review questions
 

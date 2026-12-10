@@ -11,7 +11,7 @@ sources:
   - "CS419 - 2026 - Composed Image Retrieval.pdf (slides 1–95)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, composed-image-retrieval, multimodal, vision-language, zero-shot, reranking, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked calculations, Mermaid diagrams, and Python code for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Syllabus context.** Additional 2026 topic extending image retrieval and query modification (syllabus §5: S10, S13, S14), building directly on [[Courses/CS419/Lecture-7-2-Interactive-Search-and-Relevance-Feedback|Lecture 7.2]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Sometimes the best way to say what you want is "this, but different": a photo of a dress plus "in red with long sleeves". **Composed image retrieval (CIR)** handles exactly this kind of query: a **reference image** plus a **modification text**, and the target is an image that makes the change while keeping everything else. It is one round of the natural-language feedback seen in [[Courses/CS419/Lecture-7-1-Interactive-Search|Lecture 7.1]]. This long deck (95 slides) defines the task, explains the vision-language encoders it is built on (CLIP-style dual encoders and fusion encoders), the benchmarks and metrics, supervised methods, zero-shot methods that need no labelled triplets, re-ranking with reasoning, and extensions. For an exam, concentrate on the definitions, the two requirements, the encoder trade-off, the metrics and the four zero-shot families; the many named models are examples.
 
 Traditional search asks the user to express an entire information need either as keywords (text-to-image retrieval) or as a single example (image-to-image retrieval). **Composed Image Retrieval (CIR)** combines both modalities into one multimodal query $q = (I_{\text{ref}}, T_{\text{mod}})$: a **reference image** anchors what to preserve, while a **modification text** specifies what must change (S1–S4). Because a single similarity score hides two competing demands—**edit satisfaction** and **reference preservation**—CIR exposes fundamental limits of joint vision-language encoders and motivates modern retrieval pipelines that pair fast dual-encoder indexing with fine-grained reasoning, verification, and multi-turn interaction (S5, S16, S66).
 
@@ -36,6 +39,20 @@ Traditional search asks the user to express an entire information need either as
 - compare **supervised CIR** architectures (TIRG, VAL, CoSMo, CIRPLANT, CLIP4Cir, SRAIN, CASE, ConText-CIR, ConeSep, ReCALL) and explain why annotation cost and noise motivate zero-shot approaches;
 - categorize the **four families of zero-shot CIR** (textual inversion, training-free LLM pipelines, generative proxies, and synthetic-data/MLLM methods) along with their accuracy–latency–interpretability trade-offs;
 - describe **two-stage retrieve-then-verify architectures**, chain-of-thought and agentic CIR (MCoT-MVS, CIR-CoT, XR, OCTOPUS, FIRE-CIR), and **extensions** to multi-turn dialogue (CoCo-IR/TIE), instance anchoring, video (CoVR/TARA), sketches, and specialized domains (HOMIE).
+
+**Roadmap.**
+
+1. The task: an image plus a sentence; edit satisfaction and reference preservation (§1).
+2. Vision-language foundations: dual encoders, fusion encoders, the simplest baseline, CLIP's blind spots (§2).
+3. Datasets and metrics: FashionIQ, CIRR, CIRCO, Recall@K, mAP@K, pitfalls (§3).
+4. Supervised CIR (§4).
+5. Zero-shot CIR: four families (§5).
+6. Re-ranking and fine-grained reasoning (§6).
+7. Extensions: conversational, instance-anchored, video, sketch + text (§7).
+8. Experimental protocol, open problems, ethics (§8).
+9. Python simulation of baselines and metrics (§9, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (CLIP, contrastive training), [[Courses/CS419/Lecture-7-1-Interactive-Search|Lecture 7.1]] (text feedback) and [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Lecture 4]] (recall, AP).
 
 ## 1. Motivation and problem definition
 
@@ -121,6 +138,10 @@ Notably, older ideas do not disappear: feature composition remains a strong, che
 
 **Applications.** CIR powers **e-commerce & fashion** (*"This dress, but in red and knee-length"*, the original driver of CIR), **creative & stock search** (finding variants in another season, angle, or style), **personal photos & lifelogs** (*"The photo of this dish, but the one we had at night"*), **landmarks & instances** (same place at sunset, in winter, or from the air), **specialised domains** (remote sensing, medical imaging, person/pose search, cultural heritage), and **interactive shopping/search assistants** (S11).
 
+> [!question]- Check yourself — the task
+> - What two things must a correct target satisfy? *It makes the requested edit (**edit satisfaction**) and keeps the rest of the reference image (**reference preservation**) (S4–S5).*
+> - Why is the modification text not a caption of the target? *It is relative ("longer", "without…"), leaves things out, and does not say which attributes to keep (S6).*
+
 ## 2. Vision-language foundations
 
 ### 2.1 Dual encoders (CLIP) and joint embedding spaces
@@ -172,6 +193,11 @@ Moreover, contrastive VLMs like CLIP have severe **blind spots** because they be
 - **Addition** is easy across methods: **75–95% R@1** (LinCIR $75.3$, Slerp $76.3$, SPRC $79.4$, MagicLens $87.6$, and $>90$ for E5-V and MA-CIR's method).
 - **Negation collapses** below the $50\%$ chance line for standard CLIP-based methods: **Slerp $11.1\%$**, **MagicLens $22.2\%$**, **LinCIR $24.4\%$**, and **SPRC $33.3\%$** (while E5-V reaches $47.4\%$ and MA-CIR's method reaches $73.0\%$). Replacement is also hard ($21.3$–$34.3\%$ for baselines, $52.0\%$ for MA-CIR).
 - Counting, spatial relations, word order, and small attributes are likewise fragile: *"Remove the dog"* still contains the token *"dog"*, so the CLIP text vector pulls the query *toward* images containing dogs (S18).
+
+> [!question]- Check yourself — encoders
+> - Dual encoder vs fusion encoder? *A dual encoder (CLIP) encodes images and text separately, so database images can be indexed once and searched fast, but it cannot look at fine details of the pair together; a fusion encoder (e.g. BLIP) reads image and text jointly, which is more precise but must run once per candidate (S12–S16).*
+> - What is the simplest composition baseline, and what does sweeping $\lambda$ reveal? *$\operatorname{norm}(\lambda e(T) + (1-\lambda) e(I))$; on CIRR and FashionIQ, text alone ($\lambda = 1$) is already close to the best, so high scores there do not prove real composition (S17).*
+> - Why does "without the dog" fail with CLIP? *A contrastive dual encoder behaves partly like a bag of words: the word "dog" pulls the query towards dogs (S18).*
 
 ## 3. Datasets and evaluation
 
@@ -275,6 +301,9 @@ With `{B, D}` labelled: $R@1 = 0$, $R@5 = 1$, and $\text{AP}@5 = \frac{1}{2}(\fr
 
 By contrast, on CIRR and FashionIQ a text-only baseline is strong because the benchmark leaks the answer through the relative caption, and single-positive labels undercount valid retrieved images (S33).
 
+> [!question]- Check yourself — metrics
+> Four queries have their single target at ranks 1, 3, 7 and 12. What are Recall@5 and Recall@10? *2/4 = 0.5 and 3/4 = 0.75.* Why do CIRCO and similar benchmarks use mAP@K? *They list several correct targets per query; a single-positive label misses valid answers (false negatives) and lowers the scores unfairly (S31–S33).*
+
 ## 4. Supervised CIR
 
 ### 4.1 The supervised training recipe
@@ -334,6 +363,9 @@ Inspecting qualitative CIRR examples (e.g. *"More dogs and they are more huddled
 1. **Annotation is expensive:** relative captions must be written per image *pair*, not per image (only $36.5\text{K}$ human-annotated pairs in all of CIRR).
 2. **Models overfit the domain:** a FashionIQ model does not transfer to landmarks or food.
 3. **Labels are noisy and incomplete:** partial matches and missing positives teach the wrong signal.
+
+> [!question]- Check yourself — supervised CIR
+> What training data does supervised CIR need, and why is that a problem? *Triplets (reference image, modification text, target image); they are expensive to annotate and noisy, which motivates zero-shot methods (S34–S35, S43–S45).*
 
 ## 5. Zero-shot CIR
 
@@ -402,6 +434,9 @@ Rather than forcing features into a fixed rule (`"a photo of S*"` or vector arit
 | Generative proxy | Diffusion model (+ LLM) | Very high | Medium (image) | Generated artefacts, latency |
 | Synthetic data · distil | Large offline compute | Low: 1 embedding | Low | Inherits generator bias |
 | MLLM embedder | Multimodal LLM | Medium–high | Low | Loses fine-grained grounding |
+
+> [!question]- Check yourself — zero-shot CIR
+> Name the four families of zero-shot CIR, with one example each. *Textual inversion: map the reference image to a pseudo-word and put it in a sentence (Pic2Word, SEARLE); training-free LLM pipelines: caption the image, let an LLM rewrite the caption, search with text (CIReVL); generative proxies: generate the target image and search with it; synthetic data / MLLM embedders trained on generated triplets (S46–S64).*
 
 ## 6. Reranking and fine-grained reasoning
 
@@ -477,6 +512,9 @@ An ablation on FashionIQ average recall confirms steady, modest gains from addin
 | **MMRet-MLLM-S1 + reranking** | **0.290** | **2.01** | **0.056** |
 
 - **Robustness under corruption (BenchCIR) (S76):** clean accuracy does not equal robustness. Stronger pretrained models (`CLIP4Cir`, `CIRPLANT`) are generally more robust than `TIRG`, `MAAF`, or `ARTEMIS`, yet rankings shift across visual and textual corruption types (typos and homophones break word-level matching). Always report clean score, corrupted score, and relative robustness (S76).
+
+> [!question]- Check yourself — re-ranking
+> What does a two-stage CIR system do, and what does the KEEP / REMOVE / ADD decomposition check? *A fast dual encoder retrieves the top-K; a slower model (fusion encoder, MLLM, agent) re-ranks them. The decomposition checks, for each candidate, that kept attributes are present, removed ones are gone, and added ones appear (S65–S67).*
 
 ## 7. Extensions of CIR
 
@@ -665,6 +703,18 @@ for name, q_vec in methods.items():
 # TIRG gate+residual   -> top1=target_dark_dress  R@1=1 AP@5=1.00
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Define CIR**: $q = F(E_I(I_{\text{ref}}), E_T(T_{\text{mod}}))$; the two requirements; why the text is relative (S4–S7).
+> - **Relation to relevance feedback and sketch-based retrieval** (S8–S9).
+> - **Dual vs fusion encoders**: indexing, speed, fine-grained grounding; **CLIP's blind spots** (negation) (S12–S18).
+> - **Benchmarks and metrics**: FashionIQ, CIRR (Recall@K, Recall_subset@K), CIRCO (mAP@K); compute Recall@K; **pitfalls**: text-only shortcut, false negatives (S19–S33).
+> - **Supervised recipe** and its limits (S34–S45).
+> - **The four zero-shot families** and their trade-offs (S46–S64).
+> - **Two-stage retrieve-then-verify**; KEEP / REMOVE / ADD (S65–S74).
+> - Easy to confuse: **zero-shot ≠ training-free**; **clean accuracy ≠ robustness** (S29, S76).
+
 ## Common misconceptions and important distinctions
 
 - **CIR modification text is *not* a full target caption.** It is relative, underspecified, and mixes preserved attributes with desired edits without marking which is which (S6).
@@ -681,6 +731,22 @@ for name, q_vec in methods.items():
 - **Benchmarks & evaluation:** Evaluation has progressed from templated sets (Fashion200K, MIT-States, CSS) and single-positive sets (FashionIQ, CIRR) to multi-positive (CIRCO), large synthetic (LaSCo), arithmetic (MA-CIR), instance-level (i-CIR), explicit-negative/paraphrase (PinPoint), and corruption-robustness (BenchCIR) benchmarks (S20–S33).
 - **Methods:** Supervised models evolved from gated residuals (TIRG), multi-level/content–style modulation (VAL, CoSMo), and VLP transformers (CIRPLANT) to light CLIP/BLIP fusion (CLIP4Cir, SPRC, SRAIN) and concept/noise/reasoning fixes (ConText-CIR, ConeSep, ReCALL); zero-shot CIR spans textual inversion (Pic2Word, SEARLE, LinCIR), learned flow/focus composition (FoCo, FlowCIR), training-free LLM pipelines (CIReVL, WISER), generative proxies (Imagine-and-Seek, CIG, Paracosm), distillation, and universal MLLM embedders (MM-Embed, GME, UniME, U-MARVEL) (S35–S64).
 - **Reasoning & extensions:** Explicit KEEP/REMOVE/ADD decomposition, chain-of-thought (MCoT-MVS, CIR-CoT), agent funnels (XR, OCTOPUS), and VQA verification (FIRE-CIR) boost precision on top-$K$ candidates, while extensions cover multi-turn dialogue (CoCo-IR/TIE), object-anchored retrieval, video/audio/reasoning (CoVR, TF-CoVR, OmniCVR, CoVA, CoVR-R, TARA), sketch+text, conditional similarity (GeneCIS), and specialized domains like pathology (HOMIE) (S67–S95).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **composed image retrieval (CIR)** | searching with a reference image plus text describing a change |
+| **reference image / modification text** | the starting picture / the words saying what to change |
+| **edit satisfaction / reference preservation** | the change is made / everything else stays |
+| **dual (bi-) encoder** | image and text encoded separately; fast to index and search |
+| **fusion (cross-) encoder** | image and text read together; precise but slow per candidate |
+| **Recall@K** | fraction of queries whose target is in the top K results |
+| **mAP@K** | mean average precision over the top K, for queries with several correct targets |
+| **false negative (in a benchmark)** | a correct image that the labels do not mark as correct |
+| **zero-shot CIR** | CIR without labelled (reference, text, target) triplets |
+| **textual inversion** | turning an image into a pseudo-word that a text encoder understands |
+| **retrieve-then-verify** | fast retrieval of candidates, then a slower model checks them |
 
 ## Review questions
 

@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus (chapters on pointers, memory models, and dynamic allocation); Walter Savitch, Absolute C++ (chapters on pointers and dynamic arrays)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, pointers, dynamic-memory, memory-management, lecture]
@@ -20,265 +20,373 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week7a.pdf` (slides 1–32). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, memory diagrams, worked solutions, and runnable code that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]]: fixed-size arrays, row-major memory layout, and `struct` definitions.
+> - **Source.** The lecture slides `CS160_Week7a.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides: analogies, step-by-step traces, programs and answers. Boxes titled **Going further** are optional; skip them on a first reading.
+> - **Every program here was compiled and run** with `g++ -std=c++17`; the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-In the CS160 syllabus (§5), Topic 7 introduces **Pointers & Dynamic memory allocation** (the mapping to `CS160_Week7a.pdf` is inferred from its title, *Week 7a: Pointers and Dynamic Memory*). In [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]], array capacities such as `int a[5];` or `Item shop[100];` had to be fixed at compile time. This lecture explains how variables occupy byte-addressed RAM, how **pointer variables** store and manipulate memory addresses, and how `new` / `delete` (and `new[]` / `delete[]`) allocate and release **dynamic memory** at run time (S1–S2).
+Until now, every array you wrote had a size fixed **when the program was written**: `int a[5];`, `Item shop[100];` ([[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]]). But often the size is only known **while the program runs**: how many students are in the file? How many items does the user want to enter? Pointers solve this. They let a program ask for memory while it is running, so that data structures can **grow and shrink** as needed (S9–S10).
 
-**Learning objectives.** After this lecture you should be able to:
+This lecture builds that ability in five steps:
 
-- explain how RAM is organized into 1-byte addressed cells and how multi-byte variables (such as `int`) are stored starting at their base address;
-- declare and initialize pointers safely (avoiding multi-declarator traps and uninitialized garbage by using `nullptr` or `&variable`);
-- allocate and deallocate single dynamic variables with `new` and `delete`, read/write targets via dereferencing (`*`), and explain why `delete` can leave a dangling pointer;
-- pass pointers to functions by value (`int*`) vs. by reference (`int*&`), and access `struct` members through a pointer using `(*p).member` and `p->member`;
-- allocate and free dynamic arrays with `new[]` and `delete[]`, avoid memory leaks and segmentation faults, and relate array indexing `ptr[i]` to pointer arithmetic `*(ptr + i)`.
+1. how memory is organized, and what an **address** is (S3–S4);
+2. what a **pointer** is and how to declare one (S5–S12);
+3. how to ask for memory with `new` and give it back with `delete` (S13–S18);
+4. how pointers work with **functions** and **structs** (S19–S21);
+5. **dynamic arrays**: arrays whose size is decided at run time (S22–S32).
 
-## 1. Computer memory and memory addresses
+**Before you start**, make sure you are comfortable with: variables and types, arrays and `struct` ([[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]]), and pass-by-reference parameters (`int& x`, [[Courses/CS160/Lecture-4-Functions-and-Strings|Lecture 4]]).
 
-### 1.1 RAM organization and 1-byte cells
+## 1. Memory: a long row of numbered boxes
 
-Computer programs execute inside **RAM (Random Access Memory)**, which is **primary memory** as opposed to secondary storage (S3). RAM is managed jointly by the **operating system** and **applications** (which store variables and functions in memory) (S3). Physically and logically, RAM is modeled as a linear sequence of **1-byte cells** (S3):
+### 1.1 Cells and addresses
 
-- A **4 GB** RAM contains roughly **4 billion** 1-byte cells ($4 \times 2^{30} = 2^{32}$ bytes) (S3).
-- Every 1-byte cell has a unique **address number**; in a 4 GB address space, byte addresses run from $0$ to $2^{32} - 1$ (S3):
+When a program runs, its variables live in **RAM** (Random Access Memory), the computer's **primary memory**. Files on a disk are **secondary memory** (S3). RAM is shared: the **operating system** uses part of it, and each **application** uses part of it for its variables and functions (S3).
+
+Picture RAM as a very long row of boxes (S3):
+
+- each box, called a **cell**, holds **1 byte** (8 bits);
+- each cell has a number, its **address**, starting at 0;
+- a 4 GB RAM has about 4 billion cells, with addresses from $0$ to $2^{32} - 1$ (S3).
 
 ```text
-Address:
-  0     -->  [ ][ ][ ][ ][ ][ ][ ][ ]
-             [ ][ ][ ][ ][ ][ ][ ][ ]
-             ...
-             [ ][ ][ ][ ][ ][ ][ ][ ]
-2^32-1  -->  [ ][ ][ ][ ][ ][ ][ ][ ]   (4 GB RAM = 2^32 1-byte cells)
+address:   0     1     2     3    ...   65    66    67    68   ...   2^32-1
+         [   ] [   ] [   ] [   ]  ... [   ] [   ] [   ] [   ]  ...  [   ]
 ```
 
-> [!note] Supplementary — 32-bit vs. 64-bit address spaces and Stack vs. Heap
-> Slide 3 illustrates a 4 GB ($2^{32}$-byte) RAM model, where each address fits in 32 bits (4 bytes). On modern 64-bit systems, pointers themselves typically occupy **8 bytes** (`sizeof(int*) == 8`) so they can address virtual memory far beyond 4 GB.
->
-> Within an application's virtual memory, variables live in distinct regions:
->
-> | Region | Lifetime & allocation | Managed by | Typical contents |
-> | :--- | :--- | :--- | :--- |
-> | **Stack** | Automatic; created on block/function entry, destroyed on return | Compiler / call stack | Local variables (`int x;`), parameters, pointer variables (`int* ptr1;`) |
-> | **Heap (Free Store)** | Dynamic; persists until explicitly freed | Programmer (`new` / `delete`) | Dynamic variables (`new int`) and runtime-sized arrays (`new int[size]`) |
->
-> Notice the crucial separation: a local pointer variable `ptr1` usually lives on the **stack**, while the address stored inside `ptr1` after `new int` points to an unnamed memory block on the **heap**.
+> [!note] Supplementary — An analogy
+> Think of a street with houses numbered 0, 1, 2, … Every house can hold one small thing (one byte). To find something, you need its **house number**. In a computer, the house number is the **address**.
 
-### 1.2 Variable addresses and multi-byte storage
+### 1.2 Where a variable lives
 
-When a variable is declared, three steps occur (S4):
+What happens when you write `int x;`? (S4)
 
-1. A contiguous series of 1-byte memory cells is allocated.
-2. The variable name is associated with the **first cell**.
-3. The **number of cells** allocated is determined by the **variable type** (S4).
+1. The computer reserves a **group of neighbouring cells**.
+2. The name `x` is attached to the **first** of those cells.
+3. **How many** cells? That depends on the type. An `int` usually needs 4 bytes, so 4 cells.
 
-Therefore, a **variable's address** is defined as the **address of its first cell** (S4). For example, declaring `int x;` reserves 4 consecutive 1-byte cells (say, addresses `65, 66, 67, 68`), initially holding indeterminate `?` values (S4):
+So the **address of a variable is the address of its first cell** (S4). If `x` occupies cells 65, 66, 67 and 68, then the address of `x` is 65. Right after `int x;`, the cells hold whatever was there before: unknown values, shown as `?`.
 
 ```text
 int x;
-      65   66   67   68
-  x [ ? ][ ? ][ ? ][ ? ]    <-- variable address of x is 65
+          65    66    67    68
+   x   [  ? ] [  ? ] [  ? ] [  ? ]        address of x = 65
 ```
 
-When a value is assigned, such as `x = 1057;`, the value is split into bytes and each byte is stored in a cell starting from the first cell (S4):
+When you assign `x = 1057;`, the value is **split into bytes**, and the bytes are stored one per cell, **starting from the first cell** (S4). The slide shows the result as `21 4 0 0`:
 
 ```text
 x = 1057;
-      65   66   67   68
-  x [ 21 ][ 4 ][ 0 ][ 0 ]   <-- byte values shown on Slide 4 (little-endian hex)
+          65    66    67    68
+   x   [ 21 ] [  4 ] [  0 ] [  0 ]
 ```
 
-> [!note] Supplementary — Why `1057` appears as `21 4 0 0` on Slide 4
-> On x86/x86-64 machines, integers are stored in **little-endian** byte order (least-significant byte at the lowest address). Converting $1057$ to hexadecimal:
+> [!example]- Going further — Why is 1057 stored as `21 4 0 0`?
+> The slide writes the bytes in **hexadecimal** (base 16). In hexadecimal, $1057 = 4 \times 256 + 33$, so 1057 is `0x421`: the low byte is `0x21` (33 in decimal) and the next byte is `0x04`. Most PCs store the **lowest byte first**; this order is called *little-endian*. So the four cells hold `21`, `4`, `0`, `0`.
 >
-> $$
-> 1057_{10} = 4 \times 256 + 33 = 4 \times 16^2 + 2 \times 16^1 + 1 \times 16^0 = \texttt{0x00000421}
-> $$
->
-> Splitting `0x00000421` into 1-byte chunks from least-significant to most-significant byte gives `0x21` ($33_{10}$), `0x04` ($4_{10}$), `0x00`, `0x00` — which is why Slide 4 writes `21 4 0 0` in cells `65, 66, 67, 68`.
->
-> Verified with `g++ -std=c++17` on x86-64 Linux:
+> You can check it yourself. This program prints the four bytes of `x` in hexadecimal:
 >
 > ```cpp
-> int x = 1057;
-> const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&x);
-> // sizeof(x) == 4
-> // Decimal bytes: 33 4 0 0
-> // Hex bytes:     21 04 00 00
+> #include <cstdio>
+>
+> int main() {
+>     int x = 1057;
+>     const unsigned char* b = reinterpret_cast<const unsigned char*>(&x);
+>     for (int i = 0; i < 4; i++)
+>         std::printf("%x ", b[i]);   // print each byte in hexadecimal
+>     std::printf("\n");
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 21 4 0 0
 > ```
 
-## 2. Introduction to pointers
+> [!question]- Check yourself
+> A `double` usually takes 8 bytes. If `double d;` is placed starting at cell 200, which cells does it occupy, and what is the address of `d`?
+>
+> **Answer.** Cells 200 to 207; the address of `d` is 200, the address of its first cell.
 
-### 2.1 What a pointer is
+## 2. What is a pointer?
 
-In C++, a **pointer** is simply a different kind of variable whose stored value is the **memory address of another memory block** (that is, it "points to" another variable or object) (S5–S6):
+### 2.1 A variable that stores an address
 
-- Just like any variable, a pointer variable is assigned its own memory in RAM, except the contents of that memory location represent an address rather than an `int`, `float`, `char`, or object payload (S6).
-- Pointers must first be **defined** and **initialized** before they can be safely **manipulated** (S5).
-- Because the compiler needs to know how many bytes sit at the target address and how to interpret them, pointers to different target types (`int*`, `float*`, `char*`, `struct` pointers, or class-object pointers) are **distinct pointer types** (S7).
+A **pointer** is just another kind of variable (S5). An `int` variable stores a whole number; a `float` variable stores a real number; a **pointer variable stores an address**, the location of another variable or object in memory (S5–S6). We say the pointer **points to** that variable.
 
-### 2.2 Pointer declaration syntax
+Like any variable, a pointer has its own cells in memory. What is written in those cells is an address (S6). So **the value of a pointer is a memory location** (S6).
 
-Slide 8 gives two ways to declare a variable of pointer (address) type (S8):
-
-1. **Method 1 — Direct pointer syntax** (`<type>* <pointer name>;`):
-
-```cpp
-int* p1;    // Pointer storing the address of an int
-float* p2;  // Pointer storing the address of a float
+```text
+     p                        x
+  [  65  ]  ───────────►  [ 1057 ]
+  a pointer               an int at address 65
+  (its value is 65)
 ```
 
-2. **Method 2 — Type alias with `typedef`** (`typedef <type>* <alias>;`):
+> [!note] Supplementary — The analogy continued
+> If `x` is a house, a pointer is a **piece of paper with the house number written on it**. The paper is not the house. But if you hold the paper, you can go to the house, look inside, or change what is inside.
+
+A pointer must be **defined** (declared) and **initialized** (given a starting value) before you use it (S5). We can have pointers to integers, to floating-point numbers, to characters, to structs and to objects. **Each of these is a different pointer type**: a pointer to `int` is not the same type as a pointer to `float` (S7).
+
+> [!note] Supplementary — Why does the type matter?
+> An address only says where something **starts**. The type tells the computer **how many cells to read and how to interpret them**: 4 cells as a whole number for `int*`, 1 cell as a character for `char*`, and so on.
+
+### 2.2 Declaring a pointer
+
+Put a `*` after the type (S8):
 
 ```cpp
-typedef int* int_pointer;
-int_pointer p1;
+int* p1;    // p1 can store the address of an int
+float* p2;  // p2 can store the address of a float
 ```
 
-### 2.3 Why pointers are necessary
+Read `int* p1` as "**p1 is a pointer to int**".
 
-Pointers are essential because they allow programs to build **data structures that grow and shrink as the program is running** (S9). As a first application, pointers let us **determine the size of an array at run time** rather than fixing its size at compile time — for instance, storing a list of names whose length is only known while the program executes, which simple fixed-size arrays cannot do (S10).
-
-### 2.4 Declaration pitfalls, `nullptr`, and the address-of operator
-
-In C++, the `*` binds to the **individual declarator**, not to the base type across a comma-separated list. Slide 11 highlights this classic trap (S11):
+A second way gives the pointer type a new name with `typedef` (S8):
 
 ```cpp
-int* ptr1, obj1;      // watch out! ptr1 is int*, but obj1 is a plain int
-char* ptr2, *ptr3;    // both ptr2 and ptr3 are char*
-float obj2, *ptr4;    // obj2 is float, ptr4 is float*
+typedef int* int_pointer;  // int_pointer now means "int*"
+int_pointer p1;            // same as: int* p1;
 ```
 
-Two critical initialization rules follow (S11–S12):
+### 2.3 Why do we need pointers?
 
-- **Uninitialized local pointers contain garbage.** Just like uninitialized local `int`s, a local pointer declared without an initializer holds a random leftover address; dereferencing it is undefined behavior (S11).
-- **Initialize unused pointers to `nullptr`.** Slide 11 states that **`nullptr`** is the best initial value for a pointer that does not yet point to a valid object (S11).
-- **Initialize with the address-of operator `&`.** To store the address of an existing variable in a pointer, use `&` (S12):
+You may be wondering why pointers are needed at all (S9). They make it possible to use **data structures that grow and shrink while the program is running** (S9). The first use you will see: choosing the **size of an array at run time** instead of at compile time. A list of names, for example, can get its size from the user while the program runs, which a simple fixed-size array cannot do (S10). Section 5 shows how.
+
+### 2.4 A trap, and the best starting value
+
+What are the types of these variables? (S11)
+
+```cpp
+int* ptr1, obj1;      // watch out!
+char* ptr2, *ptr3;
+float obj2, *ptr4;
+```
+
+The `*` belongs to **each name separately**, not to the type at the front:
+
+| Variable | Type | Why |
+| --- | --- | --- |
+| `ptr1` | `int*` | it has a `*` |
+| `obj1` | `int` | **no `*`**, so it is a plain `int`: the trap |
+| `ptr2`, `ptr3` | `char*` | both have a `*` |
+| `obj2` | `float` | no `*` |
+| `ptr4` | `float*` | it has a `*` |
+
+**What value does a local pointer start with?** The slide's answer: **garbage** (S11). Like an uninitialized `int`, an uninitialized pointer holds whatever bits were left in its cells, so it "points" to a random place. Using it is a serious bug.
+
+The **best initial value for a pointer is `nullptr`** (S11). `nullptr` means "this pointer points to nothing yet", and you can test for it.
+
+```cpp
+int* p = nullptr;   // safe: clearly points nowhere
+```
+
+> [!tip] Supplementary — A habit that avoids the trap
+> Declare **one pointer per line** and always give it a value: `int* p = nullptr;`
+
+### 2.5 Getting an address with `&`
+
+To make a pointer point to an existing variable, use the **address-of operator** `&` (S12):
 
 ```cpp
 int variable;
-int* ptr1 = &variable;
+int* ptr1 = &variable;   // ptr1 now holds the address of variable
 ```
 
-> [!note] Supplementary — Clarifying the two meanings of `*` and `&` in C++
-> Beginners often confuse `&` and `*` because each symbol serves **two different roles** depending on whether it appears in a **type declaration** or an **expression**:
+`&variable` means "the address of `variable`".
+
+To go the other way, from an address to the value stored there, write `*` in front of the pointer. This is called **dereferencing**, and Section 3 introduces it properly (S15).
+
+> [!example] Supplementary — `&` and `*` in one small program
+> ```cpp
+> #include <iostream>
+> using namespace std;
 >
-> | Symbol | In a declaration (`T* p`, `T& r`) | In an expression (`*p`, `&x`) |
-> | :--- | :--- | :--- |
-> | **`*`** | Declares a **pointer type** (`int* ptr1;` = pointer to `int`) | **Dereference operator**: accesses the value at the stored address (`*ptr1 = 10;`) |
-> | **`&`** | Declares a **reference type** (`int*& p` = reference to pointer, S19–S20) | **Address-of operator**: yields the memory address of a variable (`&variable`) |
+> int main() {
+>     int x = 1057;
+>     int* p = &x;          // p stores the address of x
 >
-> A clean mental model is **stack aliasing**: after `int variable = 42; int* ptr1 = &variable;`, `ptr1` holds the address of `variable`, so reading or writing `*ptr1` reads or modifies `variable` itself.
+>     cout << "x  = " << x << '\n';
+>     cout << "*p = " << *p << '\n';          // follow the address: read x
+>     cout << "p == &x ? " << (p == &x) << '\n';
+>
+>     *p = 2024;            // follow the address: write into x
+>     cout << "x  = " << x << '\n';
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> x  = 1057
+> *p = 1057
+> p == &x ? 1
+> x  = 2024
+> ```
+>
+> The last line shows the key idea: we never wrote `x = 2024`, yet `x` changed. Writing to `*p` writes to whatever `p` points to.
 
-## 3. Dynamic memory allocation and deallocation
+> [!warning] Supplementary — The symbols `*` and `&` each have two meanings
+> | Symbol | In a declaration | In an expression |
+> | --- | --- | --- |
+> | `*` | `int* p;` — "p is a pointer to int" | `*p` — "the value at the address in p" (dereference) |
+> | `&` | `int& r = x;` — "r is a reference to x" (Lecture 4) | `&x` — "the address of x" |
+>
+> Ask yourself: am I **declaring** something, or **using** it?
 
-### 3.1 Allocating memory with `new` and pointer diagrams
+> [!question]- Check yourself
+> After `int a = 3; int* p = &a; *p = *p + 4;`, what is the value of `a`?
+>
+> **Answer.** `7`. `*p` is `a`, so the line means `a = a + 4`.
 
-Instead of pointing to an existing named variable, a program can **allocate memory dynamically at run time** using the `new` operator and assign the returned address to a pointer variable (S13–S14):
+## 3. Asking for memory while the program runs
+
+### 3.1 `new`: get a fresh block of memory
+
+So far a pointer pointed to a variable that already had a name. Now the interesting part: a program can **allocate memory dynamically**, that is, ask for memory **while it is running**, and store the address of that memory in a pointer (S13):
 
 ```cpp
 int* ptr1 = new int;
 ```
 
-Slide 13 introduces a **pointer diagram** to visualize allocated blocks and what each pointer references (S13–S14):
+The picture below is called a **pointer diagram**. It helps you see which memory has been allocated and what each pointer refers to (S13–S14). The box on the left is the pointer; the arrow shows where it points; the box on the right is the new memory.
 
 ```text
-  +------+         +------------------+
-  |      | ------> |        ?         |
-  +------+         +------------------+
-    ptr1             dynamic variable
+   ptr1
+  [  ●──]──────►  [  ?  ]
+                  dynamic variable (an int, no name)
 ```
 
-Key properties of `int* ptr1 = new int;` noted on Slide 14 (S14):
+Facts about `int* ptr1 = new int;` (S14):
 
-- The allocated block has size `sizeof(int)`.
-- Its contents are **uninitialized** (`?`), not zeroed.
-- `new` is an operator that supplies back the **starting address** of the allocated memory block.
+- the new block has the size of **one `int`**;
+- its contents are **uninitialized**: the `?` in the diagram;
+- `new` is an **operator**: it gives back the **address** of the block it allocated.
 
-> [!note] Supplementary — Visualizing stack vs. heap for `int* ptr1 = new int;`
-> ```mermaid
-> flowchart LR
->   subgraph Stack["Stack Frame (main)"]
->     ptr1["ptr1 (int*)\nvalue: 0x55a0"]
->   end
->   subgraph Heap["Heap (Free Store)"]
->     dyn["unnamed int (4 bytes)\naddr: 0x55a0\nvalue: ? (garbage)"]
->   end
->   ptr1 --> dyn
-> ```
+> [!note] Supplementary — "A variable with no name"
+> The new `int` has **no name** of its own. The only way to reach it is through the address stored in `ptr1`. If you lose that address, you lose the block (see *memory leak* in Section 5.3).
 >
-> Notice that the dynamic `int` on the heap has **no variable name** of its own; the only handle your program has to reach it is the address stored inside `ptr1`.
+> Programmers call this area of memory the **heap** (or *free store*). Ordinary local variables, including the pointer `ptr1` itself, live in another area called the **stack**, and they disappear automatically at the end of their block.
 
-### 3.2 Dereferencing pointers
+### 3.2 Dereferencing: using the memory
 
-Once a pointer holds the address of another variable or dynamically allocated memory, we read or write the target value by **dereferencing** the pointer with `*` (S15):
+We now have a pointer to some memory. How do we **put a value there, or read it**? By **dereferencing** the pointer with `*` (S15):
 
 ```cpp
-*ptr1 = 10;
+*ptr1 = 10;   // "store 10 at the address held in ptr1"
 ```
 
-Slide 16 presents the complete lifecycle for a single dynamic integer together with its updated pointer diagram (S16):
+Here is the **complete sequence** from the slide (S16): allocate, use, release.
 
 ```cpp
 int* ptr1;
 ptr1 = new int;
 *ptr1 = 10;
 // ...
-cout << *ptr1; // displays 10
+cout << *ptr1;   // displays 10
 delete ptr1;
 ```
 
 ```text
-  +------+         +------------------+
-  |      | ------> |        10        |
-  +------+         +------------------+
-    ptr1             dynamic variable
+   ptr1
+  [  ●──]──────►  [ 10 ]
+                  dynamic variable
 ```
 
-### 3.3 Deallocating memory with `delete` and dangling pointers
+> [!example] Supplementary — Step by step
+> | Line | What happens | `ptr1` | the block |
+> | --- | --- | --- | --- |
+> | `int* ptr1;` | a pointer is created | garbage | — |
+> | `ptr1 = new int;` | a new `int` is allocated; its address goes into `ptr1` | address of the block | `?` |
+> | `*ptr1 = 10;` | 10 is written into the block | (unchanged) | `10` |
+> | `cout << *ptr1;` | the value in the block is read and printed | (unchanged) | `10` |
+> | `delete ptr1;` | the block is given back to the system | **still the old address** | not yours anymore |
+>
+> The same program, made safe with `nullptr`:
+>
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     int* ptr1 = nullptr;   // points nowhere yet
+>     ptr1 = new int;        // ask for one int on the heap
+>     *ptr1 = 10;            // store 10 in that int
+>     cout << *ptr1 << '\n'; // displays 10
+>     delete ptr1;           // give the int back
+>     ptr1 = nullptr;        // forget the old address
+>     cout << (ptr1 == nullptr) << '\n';
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 10
+> 1
+> ```
 
-When dynamic memory is no longer needed, the programmer **must explicitly deallocate it** (release it back to the system) because **C++ does not require automatic garbage collection** (S17). Deallocation uses the `delete` operator (S17):
+### 3.3 `delete`: give the memory back
+
+When you are done with dynamic memory, you **must deallocate it**, that is, give it back to the system (S17). C++ does **not** clean it up for you: there is no required "garbage collection" (S17). To release it, use the `delete` operator:
 
 ```cpp
 delete ptr1;
 ```
 
-Slides 17 and 18 emphasize four critical facts about `delete ptr1;` (S17–S18):
+Read the slide's warning twice: **this does not delete the pointer variable!** (S17–S18). What `delete ptr1;` really does (S18):
 
-1. **`delete ptr1;` does NOT delete the pointer variable `ptr1` itself** — `ptr1` still exists on the stack and can be reassigned later (S17–S18).
-2. Instead, it releases the **memory block referenced by `ptr1`** back to the allocator (S18).
-3. Calling `delete ptr1;` when `ptr1` is **`nullptr`** is a safe **no-op** (S18).
-4. `delete ptr1;` **does not reset `ptr1`** (its stored address remains unchanged) and **does not erase the contents** of the freed memory block (S18).
+- it **releases the memory block that `ptr1` points to**;
+- if `ptr1` is `nullptr`, it does **nothing** (it is safe);
+- it does **not** reset `ptr1`: `ptr1` still holds the old address;
+- it does **not** change the contents of that memory.
 
-> [!warning] Supplementary — Ramifications of `delete` not resetting the pointer (S18)
-> Slide 18 closes with *"Let's talk about the ramifications of this..."*. Because `ptr1` still holds the old heap address after `delete ptr1;`:
+The slide ends with "*Let's talk about the ramifications of this…*" (S18). Here they are.
+
+> [!warning] Supplementary — A pointer to memory you gave back
+> After `delete ptr1;`, `ptr1` still holds the old address, but that memory **no longer belongs to you**. Such a pointer is called a **dangling pointer**.
 >
-> - **Dangling pointer:** `ptr1` points to memory the program no longer owns.
-> - **Use-after-free (UAF):** Reading or writing `*ptr1` after `delete ptr1;` accesses freed memory; because `delete` did not wipe the bytes, `*ptr1` may *seem* to still print `10` in a tiny test before silently corrupting another object or crashing with a segmentation fault!
-> - **Double `delete`:** Calling `delete ptr1;` a second time on the same non-null address corrupts the heap allocator and causes undefined behavior (often an immediate abort).
-> - **Best practice:** Immediately set `ptr1 = nullptr;` after `delete ptr1;` (as shown for arrays on Slide 28). Then an accidental second `delete ptr1;` is a guaranteed no-op, and a null check `if (ptr1 != nullptr)` catches invalid use reliably.
+> Analogy: you moved out of a rented room but kept a note with its room number. The note still "works", yet someone else may live there now. Going back in is not allowed.
+>
+> Two typical bugs follow:
+>
+> - **using it again** (`*ptr1 = 5;` after `delete`). It may seem to work in a small test, because the old value is still there, and then crash or corrupt data later;
+> - **deleting it twice** (`delete ptr1;` again). This damages the memory manager.
+>
+> **The fix is one line: after `delete ptr1;` write `ptr1 = nullptr;`** A second `delete` then does nothing, and a check `if (ptr1 != nullptr)` tells you whether the pointer is usable. The slides use the same habit for arrays (S28).
+
+> [!question]- Check yourself
+> True or false: after `delete p;`, the variable `p` no longer exists.
+>
+> **Answer.** False. `p` still exists and still holds the old address. Only the block it pointed to was released (S17–S18).
 
 ## 4. Pointers with functions and structs
 
-### 4.1 Passing pointers to functions
+### 4.1 Passing a pointer to a function
 
-Just like any other parameter type, a pointer can be passed to a function either **by value** or **by reference** (S19):
+A pointer can be passed to a function in the two ways you already know (S19).
 
-| Mode | Parameter syntax | What is passed | Target value (`*p`) | Caller's pointer address (`p`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Pass by value** | `int* p` | A **copy** of the pointer address | **Can be changed** | **Cannot be changed** in caller |
-| **Pass by reference (C++)** | `int*& p` | The **actual pointer variable** | **Can be changed** | **Can be changed** in caller |
+**Pass by value**, as in `int* p`: the function receives a **copy** of the pointer.
+- The address stored in the caller's pointer is **not changed**.
+- The variable it points to **can be changed**.
 
-Slide 20 illustrates this contrast directly with `doSth` vs. `doSthElse` (S20):
+**Pass by reference** (C++), as in `int*& p`: the function receives the **actual pointer**.
+- The address stored in the caller's pointer **can be changed**.
+- The variable it points to **can be changed**.
+
+The two examples from the slide (S20):
 
 ```cpp
 void doSth(int* p, int* q) {
     *p = 10; // the mem block p points to WILL be changed
     //...
-    p = q;   // p is changed LOCALLY, ACTUAL arg has NOT changed
+    p = q;   // p is changed LOCALLY, the ACTUAL argument is NOT changed
 }
 
 void doSthElse(int*& p, int* q) {
@@ -288,32 +396,52 @@ void doSthElse(int*& p, int* q) {
 }
 ```
 
-> [!example] Supplementary — Step-by-step trace of `doSth` and `doSthElse` (S20)
-> Suppose in `main`:
+> [!example] Supplementary — Trace it
 > ```cpp
-> int a = 1, b = 20;
-> int* p = &a;
-> int* q = &b;
-> doSth(p, q);
-> doSthElse(p, q);
+> #include <iostream>
+> using namespace std;
+>
+> void doSth(int* p, int* q) {
+>     *p = 10;  // changes the int that p points to
+>     p = q;    // changes only the local copy of p
+> }
+>
+> void doSthElse(int*& p, int* q) {
+>     *p = 5;   // changes the int that p points to
+>     p = q;    // changes the caller's p too
+> }
+>
+> int main() {
+>     int a = 1, b = 20;
+>     int* p = &a;
+>     int* q = &b;
+>
+>     doSth(p, q);
+>     cout << "after doSth:     a=" << a << " b=" << b
+>          << " p points to " << (p == &a ? "a" : "b") << '\n';
+>
+>     doSthElse(p, q);
+>     cout << "after doSthElse: a=" << a << " b=" << b
+>          << " p points to " << (p == &a ? "a" : "b") << '\n';
+>     return 0;
+> }
 > ```
 >
-> 1. **Call `doSth(p, q)`** (`p` passed by value):
->    - Parameter `p` is a local copy holding `&a`.
->    - `*p = 10;` writes `10` into `a`, so `a` becomes `10`.
->    - `p = q;` redirects only the **local parameter `p`** to `&b`; `main`'s `p` still holds `&a`.
->    - Verified output: `a=10, b=20, *p=10, p==&a? 1`.
-> 2. **Call `doSthElse(p, q)`** (`p` passed by reference `int*&`):
->    - Parameter `p` aliases `main`'s `p` (which still points to `a`).
->    - `*p = 5;` overwrites `a` with `5`.
->    - `p = q;` overwrites `main`'s `p` with `&b`!
->    - Verified output: `a=5, b=20, *p=20, p==&b? 1`.
+> Output:
 >
-> Passing a pointer by reference (`T*&`) is especially common when a helper function allocates memory (`p = new T;`), frees and nulls a pointer (`delete p; p = nullptr;`), or updates a linked-list `head` pointer.
+> ```text
+> after doSth:     a=10 b=20 p points to a
+> after doSthElse: a=5 b=20 p points to b
+> ```
+>
+> 1. **`doSth(p, q)`**: the function gets a **copy** of `p`, which points to `a`. `*p = 10` writes into `a`, so `a` becomes 10. `p = q` changes only the copy; `main`'s `p` still points to `a`.
+> 2. **`doSthElse(p, q)`**: the function's `p` **is** `main`'s `p`. `*p = 5` writes into `a`, so `a` becomes 5. `p = q` makes `main`'s `p` point to `b`.
+>
+> Rule of thumb: use `T*&` when the function must **change where the caller's pointer points**, for example a function that allocates memory for it.
 
-### 4.2 Pointer to a `struct`
+### 4.2 A pointer to a struct
 
-A pointer to a `struct` stores the starting address of a `struct` variable (S21). Slide 21 uses the `Item` structure and shows two equivalent ways to access its members through `Item* pStruct` (S21):
+A pointer can also store the address of a `struct` variable (S21). There are two ways to reach a member through it:
 
 ```cpp
 struct Item {
@@ -325,102 +453,18 @@ struct Item {
 
 Item* pStruct;
 
-// 1. Dereference and direct member access:
-(*pStruct).price = 7.5;
-
-// 2. Indirect member access (arrow operator):
-pStruct->price = 7.5;
+(*pStruct).price = 7.5;   // dereference, then direct access with "."
+pStruct->price = 7.5;     // the same thing: indirect access with "->"
 ```
 
-> [!note] Supplementary — Why parentheses are required in `(*pStruct).price`
-> In C++, the member-access dot operator `.` has **higher precedence** than the unary dereference operator `*`. Writing `*pStruct.price` without parentheses parses as `*(pStruct.price)`, which fails to compile because `pStruct` is a pointer, not a `struct`. Wrapping `(*pStruct)` forces dereferencing first, and `pStruct->price` is syntactic sugar for `(*pStruct).price`.
+(The slide only declares `pStruct`; in a real program it must first point to an `Item`, as in the example below.)
 
-## 5. Dynamic arrays and pointer arithmetic
-
-### 5.1 From single dynamic variables to dynamic arrays
-
-Allocating a single `int` dynamically is mainly useful for learning the mechanics of `new` and `delete`; the real payoff comes when applying those mechanics to **arrays** (S22). With dynamic allocation, we can wait until **run time** to decide the array's size — the array still has a fixed size once created, but that size can now be stored in a **variable** (S23).
-
-Recall from [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] that the name of a statically declared array (such as `char name[21];`) acts as a **constant pointer** whose value is the address of the first element in a sequence of 21 characters (S24). To allocate an array dynamically, we first declare a pointer to the **element type** (S25):
-
-```cpp
-char* char_ptr; // for an array of characters
-int* int_ptr;   // for an array of integers
-```
-
-Then we read the desired size at run time and allocate with `new <type>[<size>]` (S26):
-
-```cpp
-int size;
-int* pArr;
-cout << "Please input the number of elements: ";
-cin >> size;
-pArr = new int[size];
-```
-
-If the user enters `21`, the resulting pointer diagram looks like this (S26):
-
-```text
-  +------+         +-----------------------------------------------+
-  |      | ------> |           21 integers (elements 0-20)         |
-  +------+         +-----------------------------------------------+
-    pArr
-```
-
-Because this pointer diagram is structurally identical to a statically allocated array, elements are accessed using the **exact same subscript syntax** (S27):
-
-```cpp
-pArr[index] = 37;
-```
-
-### 5.2 Deallocating arrays, memory leaks, and segmentation faults
-
-The crucial difference when finished with a dynamic array is that we must release the whole array block back to the system using **`delete []`** (array delete) (S28):
-
-```cpp
-delete [] pArr;
-```
-
-After `delete [] pArr;`, `pArr` points to memory that is no longer yours (S28):
-
-```text
-  +------+
-  |      | ------>  not-your-memory
-  +------+
-    pArr
-```
-
-Slide 28 stresses two rules (S28):
-
-- **Reset the pointer:** Immediately write `pArr = nullptr;` after `delete [] pArr;` (S28).
-- **Memory leaking:** If we forget to deallocate dynamic memory when we are done with it, no other part of the program or system can reclaim that memory block while the program runs; this bug is called **Memory Leaking** (S28).
-
-Slide 29 identifies one of the most frequent runtime errors with dynamic memory — a **segmentation fault**, which means your program accessed memory that does not belong to it for one of three reasons (S29):
-
-1. Dereferencing a **null pointer** (`nullptr`).
-2. Stepping **outside the array bounds** (e.g., `pArr[-1]` or `pArr[size]`).
-3. Accessing **memory that has already been deallocated** (use-after-free).
-
-> [!warning] Supplementary — Always pair `new` with `delete` and `new[]` with `delete[]`
-> - Single object: `int* p = new int;` $\leftrightarrow$ `delete p;`
-> - Dynamic array: `int* a = new int[n];` $\leftrightarrow$ `delete[] a;`
+> [!note] Supplementary — Why the parentheses, and why `->`
+> In C++ the dot `.` is applied **before** the `*`. So `*pStruct.price` would mean `*(pStruct.price)`, which is an error because a pointer has no members. The parentheses in `(*pStruct).price` say "first follow the pointer, then take `.price`". Because this is written so often, C++ offers the shortcut **`pStruct->price`**, read "the price of the item that pStruct points to".
 >
-> Mixing them (`delete a;` on `new int[n]`, or `delete[] p;` on `new int`) is **undefined behavior** in C++. Also remember that if you overwrite `pArr` with another `new int[m]` without calling `delete[] pArr;` first, the old array becomes unreachable and **leaks** permanently until the process exits.
-
-### 5.3 In-class review walkthrough
-
-Slide 30 proposes a five-part board walkthrough tying together dynamic arrays of primitives and dynamic arrays of `Item` structs (S30):
-
-1. Dynamically allocate an array of `int`s.
-2. Deallocate that array.
-3. Write a loop to set the element values.
-4. Dynamically allocate an array of `Item`s.
-5. Show how to access the name (`sName`) of the **3rd `Item`** (at index `2`).
-
-> [!example]- Supplementary — Worked C++17 walkthrough for Slide 30
 > ```cpp
 > #include <iostream>
-> #include <cstring>
+> using namespace std;
 >
 > struct Item {
 >     int ID;
@@ -430,27 +474,171 @@ Slide 30 proposes a five-part board walkthrough tying together dynamic arrays of
 > };
 >
 > int main() {
->     // 1 & 3. Allocate an array of ints dynamically and populate with a loop
->     int size = 5;
->     int* pArr = new int[size];
->     for (int i = 0; i < size; ++i) {
+>     Item coffee = {101, "Coffee", 3.5f, 20};
+>     Item* pStruct = &coffee;
+>
+>     (*pStruct).price = 7.5;   // dereference, then use the dot
+>     cout << coffee.price << '\n';
+>
+>     pStruct->price = 8.0;     // the arrow does both steps
+>     cout << coffee.price << '\n';
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 7.5
+> 8
+> ```
+
+## 5. Dynamic arrays
+
+### 5.1 Why allocate at run time?
+
+Why would anyone allocate a **single** integer at run time instead of just declaring it? Mostly, we don't. Allocating one `int` was a way to learn the **mechanics** of `new` and `delete`. The real use is for **arrays** (S22).
+
+With dynamic allocation, we can **wait until the program runs** to decide how big the array should be. The array is still "fixed size" once created, but the size can now come from a **variable** (S23).
+
+### 5.2 Allocating and using a dynamic array
+
+First, recall what an array name is. After `char name[21];`, the name `name` is a **constant address**: the address of the first of 21 characters (S24). A dynamic array works the same way, except that the address is stored in a pointer variable.
+
+**Step 1.** Declare a pointer to the **element type** (S25): `char* char_ptr;` for an array of characters, `int* int_ptr;` for an array of integers.
+
+**Step 2.** Allocate with `new type[size]`, where `size` can be a variable (S26):
+
+```cpp
+int size;
+int* pArr;
+cout << "Please input the number of elements: ";
+cin >> size;
+pArr = new int[size];
+```
+
+If the user types 21:
+
+```text
+   pArr
+  [  ●──]──────►  [ | | | | | | | | | | | | | | | | | | | | ]
+                    21 integers (elements 0 – 20)
+```
+
+**Step 3.** Use it **exactly like an ordinary array**. The pointer diagram looks the same as for a static array, so the elements are accessed the same way (S27):
+
+```cpp
+pArr[index] = 37;
+```
+
+### 5.3 Releasing it: `delete[]`
+
+The only difference comes at the end: you must give the memory back, and for an array you write **`delete []`** (S28):
+
+```cpp
+delete [] pArr;
+```
+
+After that, `pArr` points to "not-your-memory". It is best to then write `pArr = nullptr;` (S28).
+
+If you forget to deallocate, nobody else can use that block. This bug is called a **memory leak** (S28).
+
+> [!example] Supplementary — A complete program
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     int size;
+>     cout << "Please input the number of elements: ";
+>     cin >> size;
+>
+>     int* pArr = new int[size];      // size is chosen while the program runs
+>
+>     for (int i = 0; i < size; i++)  // use pArr exactly like an array
 >         pArr[i] = (i + 1) * 10;
->     }
 >
->     // 2. Deallocate the int array and null the pointer
->     delete[] pArr;
+>     for (int i = 0; i < size; i++)
+>         cout << pArr[i] << ' ';
+>     cout << '\n';
+>
+>     delete[] pArr;                  // give the whole array back
 >     pArr = nullptr;
+>     return 0;
+> }
+> ```
 >
->     // 4. Allocate an array of Items dynamically
->     int n = 3;
->     Item* items = new Item[n];
+> Run with input `4`:
+>
+> ```text
+> Please input the number of elements: 10 20 30 40
+> ```
+>
+> **Match the pairs.** `new` goes with `delete`; `new[]` goes with `delete[]`. Mixing them is an error.
+>
+> **How leaks happen.** The usual cause is overwriting the only pointer: `pArr = new int[10];` followed by `pArr = new int[20];` without a `delete[]` in between. The first block can never be reached or freed again.
+
+### 5.4 Segmentation faults
+
+A common error once you use dynamic memory is a **segmentation fault**: the program crashes because it **accessed memory that is not yours** (S29). The slide lists three causes:
+
+1. you **dereferenced the null pointer**;
+2. you **stepped outside the array bounds**;
+3. you accessed **memory that has already been deallocated**.
+
+> [!example] Supplementary — One line of each (do not run these)
+> ```text
+> int* p = nullptr;    *p = 1;          // 1. dereferencing nullptr
+> int* a = new int[5]; a[5] = 1;        // 2. valid indices are 0..4
+> delete[] a;          a[0] = 1;        // 3. using memory after delete[]
+> ```
+> Case 1 almost always crashes immediately. Cases 2 and 3 may crash, or may silently corrupt other data. That is why they are hard to find.
+
+### 5.5 In review: a walkthrough
+
+The lecture reviews everything with a board example (S30):
+- allocate an array of integers dynamically;
+- deallocate that array;
+- write a loop to set the values;
+- allocate an array of `Item`s dynamically;
+- show how to access the name of the **3rd** `Item`.
+
+> [!example]- Supplementary — The walkthrough as one program
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> struct Item {
+>     int ID;
+>     char sName[50];
+>     float price;
+>     int stock;
+> };
+>
+> int main() {
+>     // 1. allocate an array of ints dynamically
+>     int n = 5;
+>     int* numbers = new int[n];
+>
+>     // 3. a loop that sets the values
+>     for (int i = 0; i < n; i++)
+>         numbers[i] = i * i;
+>     cout << "numbers[4] = " << numbers[4] << '\n';
+>
+>     // 2. deallocate that array
+>     delete[] numbers;
+>     numbers = nullptr;
+>
+>     // 4. allocate an array of Items dynamically
+>     int m = 3;
+>     Item* items = new Item[m];
 >     items[0] = {101, "Coffee", 3.5f, 20};
 >     items[1] = {102, "Green Tea", 2.75f, 15};
 >     items[2] = {103, "Espresso", 4.0f, 10};
 >
->     // 5. Access the name of the 3rd Item (0-based index 2):
->     std::cout << items[2].sName << '\n';       // Espresso (subscript + dot)
->     std::cout << (items + 2)->sName << '\n';   // Espresso (pointer arithmetic + arrow)
+>     // 5. the name of the 3rd Item (index 2)
+>     cout << items[2].sName << '\n';
+>     cout << (items + 2)->sName << '\n';
 >
 >     delete[] items;
 >     items = nullptr;
@@ -458,286 +646,209 @@ Slide 30 proposes a five-part board walkthrough tying together dynamic arrays of
 > }
 > ```
 >
-> Verified output with `g++ -std=c++17`:
+> Output:
+>
 > ```text
+> numbers[4] = 16
 > Espresso
 > Espresso
 > ```
+>
+> The 3rd item has **index 2**, because counting starts at 0. `items[2].sName` and `(items + 2)->sName` are two ways to write the same thing; the next section explains why.
 
-### 5.4 Pointer arithmetic
+### 5.6 Pointer arithmetic
 
-When we use the subscript operator `[]`, **pointer arithmetic** is happening underneath (S31). Slide 31 states the fundamental equivalence:
+When you write `ptr1[3]`, **pointer arithmetic** is happening behind the scenes. These two expressions are equivalent (S31):
 
 ```cpp
 ptr1[3]   <==>   *(ptr1 + 3)
 ```
 
-In words, `ptr1[index]` adds `index` to the starting address `ptr1` (automatically scaled by the size of the pointed-to element type) and then dereferences the resulting address (S31).
+The subscript operator `[]` **adds the index to the starting address, then dereferences the result** (S31).
 
-> [!note] Supplementary — Scaled byte offsets in pointer arithmetic
-> In C++, adding an integer $i$ to a pointer `T* ptr` does **not** add $i$ bytes — it advances by $i \cdot \text{sizeof}(T)$ bytes:
+> [!note] Supplementary — "+ 3" means 3 elements, not 3 bytes
+> When you add a number to a pointer, C++ moves by whole **elements**. For an `int*`, `ptr1 + 1` is 4 bytes further on (one `int`), and `ptr1 + 3` is 12 bytes further on.
 >
-> $$
-> \text{addr}(\texttt{ptr + i}) = \text{addr}(\texttt{ptr}) + i \cdot \text{sizeof}(T)
-> $$
+> ```text
+> address:  1000   1004   1008   1012   1016
+>         [  10  |  20  |  30  |  40  |  50  ]
+>           ptr1  ptr1+1 ptr1+2 ptr1+3 ptr1+4
+> ```
 >
-> For example, if `pArr` (`int*`, 4-byte `int`) starts at `0x1000`, then `pArr + 1` is `0x1004` and `pArr + 3` is `0x100c`. If `cPtr` (`char*`, 1-byte `char`) starts at `0x2000`, then `cPtr + 3` is `0x2003`. Verified with `g++ -std=c++17`:
-> `reinterpret_cast<const char*>(pArr + 1) - reinterpret_cast<const char*>(pArr)` equals `4` bytes.
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> int main() {
+>     int a[5] = {10, 20, 30, 40, 50};
+>     int* ptr1 = a;
+>
+>     cout << ptr1[3] << ' ' << *(ptr1 + 3) << '\n';   // the same element
+>
+>     // how many bytes apart are ptr1 and ptr1 + 1?
+>     const char* start = reinterpret_cast<const char*>(ptr1);
+>     const char* next  = reinterpret_cast<const char*>(ptr1 + 1);
+>     cout << "bytes between ptr1 and ptr1+1: " << (next - start) << '\n';
+>     cout << "sizeof(int) = " << sizeof(int) << '\n';
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 40 40
+> bytes between ptr1 and ptr1+1: 4
+> sizeof(int) = 4
+> ```
+>
+> (The addresses 1000, 1004, … in the diagram are made up; real addresses change every run.)
 
-### 5.5 Exercise: Shop Management System with dynamic item names
+### 5.7 Exercise: the Shop Management System with dynamic names
 
-Slide 32 assigns an improvement to the **Shop Management System** from [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]]: redefine the `Name` (`sName`) of `Item` as a **dynamic array of characters** (`char*`) instead of a fixed `char sName[50]` buffer (S32).
+The lecture ends with an exercise (S32): improve the **Shop Management System** from Week 5 ([[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]]) so that the **name of an item is a dynamic array of characters**, `char*` instead of `char sName[50]`.
 
-> [!example]- Supplementary — Worked C++17 core module for the dynamic Shop Management System (S32)
-> When `sName` becomes `char* sName`, each item's string buffer lives on the heap and must be allocated with `strlen(name) + 1` bytes (the `+ 1` reserves space for the `'\0'` null terminator) and freed **before** freeing the `shop` array itself:
+> [!example]- Supplementary — One possible solution (try it yourself first)
+> The idea: each name gets a heap buffer that is **exactly** as long as needed, `strlen(name) + 1` characters. The `+ 1` is for the `'\0'` that ends every C-string. When the program finishes, free **every name first**, then the array of items.
 >
 > ```cpp
 > #include <iostream>
 > #include <cstring>
+> using namespace std;
 >
-> struct DynItem {
+> struct Item {
 >     int ID;
->     char* sName;
+>     char* sName;      // was: char sName[50];
 >     float price;
 >     int stock;
 > };
 >
-> void setItem(DynItem& item, int id, const char* name, float price, int stock) {
->     item.ID = id;
->     item.sName = new char[std::strlen(name) + 1]; // +1 for '\0'
->     std::strcpy(item.sName, name);
->     item.price = price;
->     item.stock = stock;
+> // Copy a name into a new heap buffer that is exactly big enough.
+> void setName(Item& item, const char* name) {
+>     item.sName = new char[strlen(name) + 1];   // +1 for the '\0' at the end
+>     strcpy(item.sName, name);
 > }
 >
-> void updateItemName(DynItem& item, const char* newName) {
->     delete[] item.sName; // release old buffer before reallocating
->     item.sName = new char[std::strlen(newName) + 1];
->     std::strcpy(item.sName, newName);
-> }
->
-> void freeShop(DynItem* shop, int n) {
->     for (int i = 0; i < n; ++i) {
->         delete[] shop[i].sName;
->         shop[i].sName = nullptr;
->     }
->     delete[] shop;
+> void changeName(Item& item, const char* newName) {
+>     delete[] item.sName;                       // free the old buffer first
+>     setName(item, newName);
 > }
 >
 > int main() {
 >     int n = 2;
->     DynItem* shop = new DynItem[n];
->     setItem(shop[0], 101, "Arabica Coffee", 3.5f, 20);
->     setItem(shop[1], 102, "Matcha Latte", 4.5f, 12);
+>     Item* shop = new Item[n];
 >
->     updateItemName(shop[1], "Iced Matcha Latte");
->     for (int i = 0; i < n; ++i) {
->         std::cout << shop[i].ID << " | " << shop[i].sName
->                   << " | $" << shop[i].price << " | stock=" << shop[i].stock << '\n';
->     }
+>     shop[0] = {101, nullptr, 3.5f, 20};
+>     setName(shop[0], "Arabica Coffee");
+>     shop[1] = {102, nullptr, 4.5f, 12};
+>     setName(shop[1], "Matcha Latte");
 >
->     freeShop(shop, n);
+>     changeName(shop[1], "Iced Matcha Latte");
+>
+>     for (int i = 0; i < n; i++)
+>         cout << shop[i].ID << " | " << shop[i].sName << " | " << shop[i].price << '\n';
+>
+>     for (int i = 0; i < n; i++)                // free every name first ...
+>         delete[] shop[i].sName;
+>     delete[] shop;                             // ... then the array of items
 >     shop = nullptr;
 >     return 0;
 > }
 > ```
 >
-> Verified with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` (zero leaks, zero UB):
+> Output (also checked with AddressSanitizer: no leaks, no invalid access):
+>
 > ```text
-> 101 | Arabica Coffee | $3.5 | stock=20
-> 102 | Iced Matcha Latte | $4.5 | stock=12
+> 101 | Arabica Coffee | 3.5
+> 102 | Iced Matcha Latte | 4.5
 > ```
+>
+> **Why free the names first?** If `delete[] shop;` ran first, the `sName` pointers stored inside the items would be gone, and the name buffers could never be freed: a leak.
 
-## 6. Supplementary — Python memory, aliasing, and heap simulator
+## Exam focus
 
-The runnable standard-library Python script below simulates four core mechanisms from this lecture: (1) byte-addressed memory cells and little-endian storage of `int x = 1057` at cells `65..68` (S3–S4), (2) pointer aliasing and pass-by-value (`doSth`) vs. pass-by-reference (`doSthElse`) (S20), (3) scaled pointer arithmetic `*(pArr + idx)` (S26, S31), and (4) `new`/`delete` vs. `new[]`/`delete[]` diagnostics detecting out-of-bounds access, dangling use-after-free, `delete nullptr` no-ops, and memory leaks (S17–S18, S28–S29).
-
-```python
-class MemoryErrorSim(Exception):
-    pass
-
-
-class MemorySimulator:
-    def __init__(self, stack_base=65, heap_base=1000, size=2048):
-        self.cells = [0] * size
-        self.stack_ptr = stack_base
-        self.heap_ptr = heap_base
-        self.heap_blocks = {}
-
-    def alloc_stack_int(self, value=0):
-        addr = self.stack_ptr
-        self.stack_ptr += 4
-        self.write_int(addr, value, check_heap=False)
-        return addr
-
-    def write_int(self, addr, value, check_heap=True):
-        if check_heap:
-            self._check_access(addr, 4)
-        for i in range(4):
-            self.cells[addr + i] = (value >> (8 * i)) & 0xFF
-
-    def read_int(self, addr, check_heap=True):
-        if check_heap:
-            self._check_access(addr, 4)
-        val = 0
-        for i in range(4):
-            val |= self.cells[addr + i] << (8 * i)
-        return val
-
-    def read_bytes_hex(self, addr, count=4):
-        return [f"{self.cells[addr + i]:02x}" for i in range(count)]
-
-    def new_int(self, count=1, is_array=False):
-        addr = self.heap_ptr
-        total = 4 * count
-        self.heap_ptr += total + 16
-        self.heap_blocks[addr] = {
-            "size": total,
-            "is_array": is_array,
-            "freed": False,
-        }
-        return addr
-
-    def delete(self, addr, is_array=False):
-        if addr is None:
-            return "no-op (nullptr)"
-        if addr not in self.heap_blocks:
-            raise MemoryErrorSim(f"Segmentation fault: invalid pointer {addr}")
-        blk = self.heap_blocks[addr]
-        if blk["freed"]:
-            raise MemoryErrorSim(f"Double delete at address {addr}")
-        if blk["is_array"] != is_array:
-            raise MemoryErrorSim(f"Mismatched delete/delete[] at address {addr}")
-        # Mark freed without clearing cell contents (Slide 18)
-        blk["freed"] = True
-        return f"freed {blk['size']} bytes at {addr} (pointer still holds {addr})"
-
-    def _check_access(self, addr, width):
-        if addr is None:
-            raise MemoryErrorSim("Segmentation fault: dereferenced nullptr")
-        for base, blk in self.heap_blocks.items():
-            if base <= addr < base + blk["size"]:
-                if blk["freed"]:
-                    raise MemoryErrorSim(f"Segmentation fault / UAF: address {addr} already freed")
-                if addr + width > base + blk["size"]:
-                    raise MemoryErrorSim(f"Segmentation fault: partial out-of-bounds at {addr}")
-                return
-        raise MemoryErrorSim(f"Segmentation fault: address {addr} is out of bounds")
-
-    def leaks(self):
-        return {a: b["size"] for a, b in self.heap_blocks.items() if not b["freed"]}
-
-
-sim = MemorySimulator(stack_base=65, heap_base=1000)
-
-# 1. Slide 4: int x = 1057 stored across cells 65..68
-addr_x = sim.alloc_stack_int(1057)
-print(f"x addr={addr_x}, bytes(hex)={sim.read_bytes_hex(addr_x)}, value={sim.read_int(addr_x, False)}")
-
-# 2. Slide 20: pass pointer by value vs. by reference
-a_addr = sim.alloc_stack_int(1)
-b_addr = sim.alloc_stack_int(20)
-p_box = [a_addr]
-
-def do_sth(p_val, q_val):
-    sim.write_int(p_val, 10, check_heap=False)
-    p_val = q_val  # local copy only
-
-def do_sth_else(p_ref, q_val):
-    sim.write_int(p_ref[0], 5, check_heap=False)
-    p_ref[0] = q_val  # updates caller's pointer
-
-do_sth(p_box[0], b_addr)
-print(f"After doSth: a={sim.read_int(a_addr, False)}, p==&a? {p_box[0] == a_addr}")
-do_sth_else(p_box, b_addr)
-print(f"After doSthElse: a={sim.read_int(a_addr, False)}, p==&b? {p_box[0] == b_addr}")
-
-# 3. Dynamic array, pointer arithmetic, OOB, UAF, nullptr, and leak checks
-p_arr = sim.new_int(count=4, is_array=True)
-for idx in range(4):
-    sim.write_int(p_arr + idx * 4, (idx + 1) * 10)
-print(f"p_arr[3] via *(p_arr + 3*4) = {sim.read_int(p_arr + 3 * 4)}")
-
-try:
-    sim.read_int(p_arr + 4 * 4)
-except MemoryErrorSim as err:
-    print("OOB check:", err)
-
-print("Delete array:", sim.delete(p_arr, is_array=True))
-try:
-    sim.read_int(p_arr)
-except MemoryErrorSim as err:
-    print("Dangling check:", err)
-
-p_arr = None
-print("Delete nullptr:", sim.delete(p_arr, is_array=True))
-
-leaked = sim.new_int(count=1, is_array=False)
-print("Active leaks:", sim.leaks())
-print("Cleanup leak:", sim.delete(leaked, is_array=False))
-print("Remaining leaks:", sim.leaks())
-# x addr=65, bytes(hex)=['21', '04', '00', '00'], value=1057
-# After doSth: a=10, p==&a? True
-# After doSthElse: a=5, p==&b? True
-# p_arr[3] via *(p_arr + 3*4) = 40
-# OOB check: Segmentation fault: address 1016 is out of bounds
-# Delete array: freed 16 bytes at 1000 (pointer still holds 1000)
-# Dangling check: Segmentation fault / UAF: address 1000 already freed
-# Delete nullptr: no-op (nullptr)
-# Active leaks: {1032: 4}
-# Cleanup leak: freed 4 bytes at 1032 (pointer still holds 1032)
-# Remaining leaks: {}
-```
+> [!tip] What a paper exam is likely to ask
+> - **Trace pointer code** with a pointer diagram: `&x`, `*p`, assignment through `*p` (S12, S15–S16).
+> - **Declaration trap**: the type of each name in `int* ptr1, obj1;` (S11).
+> - **What `delete p;` does and does not do**; why set `p = nullptr;` afterwards (S17–S18, S28).
+> - **Pointer by value vs by reference** (`int*` vs `int*&`): trace `doSth` / `doSthElse` (S19–S20).
+> - **`(*p).member` vs `p->member`**, and why `*p.member` is wrong (S21).
+> - **Dynamic arrays**: `new int[n]` … `delete[]`; memory leak; the three causes of a segmentation fault (S26–S29).
+> - **`a[i]` equals `*(a + i)`**; `+ i` moves i elements (S31).
 
 ## Common misconceptions and important distinctions
 
-- **`int* ptr1, obj1;` declares ONE pointer and ONE integer, not two pointers.** Put `*` before every pointer variable (`int *ptr1, *ptr2;`) or declare pointers on separate lines (S11).
-- **`delete ptr1;` does not delete `ptr1` or set it to `nullptr`.** It only returns the heap block to the allocator, leaving `ptr1` as a dangling pointer whose target bytes are not wiped; always write `ptr1 = nullptr;` afterward (S17–S18, S28).
-- **C++ has no built-in garbage collector.** Every `new` must be paired with `delete`, and every `new[]` with `delete[]`; otherwise the program leaks memory (S17, S28).
-- **Pass-by-value `int* p` vs. pass-by-reference `int*& p`.** Both allow modifying `*p`, but only `int*& p` allows reassigning the caller's pointer variable (`p = q`) permanently (S19–S20).
-- **Operator precedence: `(*pStruct).price` vs. `*pStruct.price`.** Because `.` binds tighter than `*`, parentheses are mandatory when dereferencing before `.`, or use `pStruct->price` directly (S21).
-- **Dynamic array size is fixed at allocation time, just determined at run time.** `new int[size]` lets `size` be a runtime variable, unlike `int a[N];`, but it does not automatically resize itself afterward (S23).
-- **`ptr1 + 3` adds `3 * sizeof(*ptr1)` bytes, not `3` bytes.** Pointer arithmetic automatically scales by element size so `ptr1[3]` equals `*(ptr1 + 3)` (S31).
+- **`int* a, b;` makes one pointer and one `int`.** The `*` applies to `a` only. Write one declaration per line (S11).
+- **"`delete p;` deletes `p`."** No: it frees the block `p` points to. `p` still exists and still holds the old address. Follow it with `p = nullptr;` (S17–S18, S28).
+- **"C++ frees memory for me."** Not for `new`: every `new` needs a `delete`, and every `new[]` needs a `delete[]` (S17, S28).
+- **`p = q` inside a function.** With `int* p` it changes only the function's copy; with `int*& p` it changes the caller's pointer. Both versions can change `*p` (S19–S20).
+- **`*pStruct.price` is wrong.** Write `(*pStruct).price` or, better, `pStruct->price` (S21).
+- **A dynamic array does not grow by itself.** `new int[size]` fixes the size at the moment of allocation; the only difference from `int a[N]` is that `size` may be a variable (S23).
+- **`ptr + 3` moves 3 elements, not 3 bytes** (S31).
 
 ## Summary
 
-- RAM consists of 1-byte addressed cells; a variable's address is the address of its first byte cell, and its size is determined by its type (S3–S4).
-- A **pointer** stores the memory address of another variable or dynamic block, must be initialized (`nullptr`, `&var`, or `new`), and is dereferenced via `*ptr` (S5–S16).
-- Dynamic memory allocated via `new` / `new[]` lives until explicitly released with `delete` / `delete[]`; forgetting causes **memory leaks**, while dereferencing `nullptr`, out-of-bounds indices, or freed blocks causes **segmentation faults** (S17–S18, S28–S29).
-- Passing a pointer by value (`T*`) lets a function mutate `*p` only, whereas passing by reference (`T*&`) lets it mutate both `*p` and `p` itself (S19–S20).
-- Struct members through a pointer are accessed via `(*pStruct).member` or `pStruct->member` (S21).
-- Dynamic arrays behave like ordinary arrays under indexing because `ptr[i]` is equivalent to `*(ptr + i)` via scaled pointer arithmetic (S26–S27, S31).
+| Idea | Code | Slides |
+| --- | --- | --- |
+| Memory is numbered 1-byte cells; a variable's address is the address of its first cell | `&x` | S3–S4 |
+| A pointer stores an address | `int* p = &x;` | S5–S8, S12 |
+| Start pointers at `nullptr`, never at garbage | `int* p = nullptr;` | S11 |
+| Allocate one value while running | `p = new int;` | S13–S14 |
+| Read or write through a pointer (dereference) | `*p = 10;` | S15–S16 |
+| Give memory back, then forget the address | `delete p; p = nullptr;` | S17–S18 |
+| Change the caller's pointer from a function | `void f(int*& p)` | S19–S20 |
+| Member through a pointer | `pStruct->price` | S21 |
+| Array with run-time size | `int* a = new int[n];` … `delete[] a;` | S22–S28 |
+| Crashes: null, out of bounds, already freed | — | S29 |
+| Indexing is pointer arithmetic | `a[i]` ≡ `*(a + i)` | S31 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **address** | the number of a memory cell; a variable's address is that of its first cell |
+| **pointer** | a variable whose value is an address |
+| **`nullptr`** | the value meaning "points to nothing" |
+| **address-of `&`** | `&x` gives the address of `x` |
+| **dereference `*`** | `*p` is the value stored at the address in `p` |
+| **dynamic allocation** | asking for memory while the program runs (`new`, `new[]`) |
+| **deallocation** | giving that memory back (`delete`, `delete[]`) |
+| **pointer diagram** | a drawing of pointers as boxes with arrows to the memory they point to |
+| **dangling pointer** | a pointer that still holds the address of memory already given back |
+| **memory leak** | memory that was allocated and never released |
+| **segmentation fault** | a crash caused by accessing memory that is not yours |
+| **pointer arithmetic** | adding an integer to a pointer to move by whole elements |
 
 ## Review questions
 
-1. In Slide 3's 4 GB RAM model, how large is each memory cell, and what is the valid range of cell addresses?
-2. After `int x;`, what determines how many cells `x` occupies, and which cell's address is the address of `x`?
-3. In `int* ptr1, obj1; float obj2, *ptr4;`, identify the exact data type of each of the four variables, and explain what initial value local pointer variables hold if uninitialized.
-4. What is the difference between `int* ptr1 = &variable;` and `int* ptr1 = new int;` in terms of where the target memory lives and how its lifetime ends?
-5. List four facts from Slides 17–18 about what `delete ptr1;` does and does **not** do. Why should you immediately follow `delete ptr1;` with `ptr1 = nullptr;`?
-6. Explain the difference in caller-visible effects between `void doSth(int* p, int* q)` and `void doSthElse(int*& p, int* q)` on Slide 20.
-7. Given `Item* pStruct;`, why is `(*pStruct).price = 7.5;` valid whereas `*pStruct.price = 7.5;` fails to compile, and what shorthand operator replaces `(*pStruct).price`?
-8. How do you allocate and deallocate a dynamic array of `size` integers at run time, and what bug occurs if you omit deallocation?
-9. List the three causes of a **segmentation fault** mentioned on Slide 29.
-10. Rewrite `items[2].sName` (the name of the 3rd `Item`) using pointer arithmetic and the `->` operator instead of `[]` and `.`.
+1. In the 4 GB RAM of slide 3, how big is one cell, and what is the range of addresses?
+2. After `int x;`, what decides how many cells `x` uses, and which cell's address is "the address of `x`"?
+3. Give the type of each variable: `int* ptr1, obj1; float obj2, *ptr4;`. What value does a local pointer have if you do not initialize it?
+4. What is the difference between `int* p = &variable;` and `int* p = new int;`?
+5. Name the four facts about `delete ptr1;` from slides 17–18. Why write `ptr1 = nullptr;` right after it?
+6. After `doSth(p, q)` and `doSthElse(p, q)` from slide 20, which one can make the caller's `p` point somewhere else?
+7. Why does `*pStruct.price = 7.5;` not compile, and what is the shorter correct form?
+8. How do you allocate and release an array of `size` integers whose size is typed by the user? What bug do you get if you skip the release?
+9. List the three causes of a segmentation fault given on slide 29.
+10. Write `items[2].sName` without `[]`, using pointer arithmetic and `->`.
 
 > [!question]- Short answers
-> 1. Each cell is 1 byte, and addresses in 4 GB ($2^{32}$ bytes) RAM run from $0$ to $2^{32} - 1$ (S3).
-> 2. The variable's type (`int`) determines the number of cells; the address of `x` is the address of its **first** cell (S4).
-> 3. `ptr1` is `int*`, `obj1` is `int`, `obj2` is `float`, and `ptr4` is `float*`; uninitialized local variables hold indeterminate garbage values (S11).
-> 4. `&variable` points to an existing automatic (stack) variable managed by scope, whereas `new int` allocates an unnamed dynamic (heap) block with uninitialized contents that persists until `delete ptr1;` (S12–S14, S17).
-> 5. `delete ptr1;` releases the referenced memory block back to the system, is a no-op if `ptr1 == nullptr`, does **not** delete the pointer variable `ptr1`, does **not** reset `ptr1`, and does **not** clear memory contents; setting `ptr1 = nullptr;` prevents dangling-pointer use-after-free and double-delete bugs (S17–S18, S28).
-> 6. Both functions modify `*p` in the caller, but in `doSth`, `p = q;` changes only the local copy of `p`, whereas in `doSthElse` (`int*&`), `p = q;` redirects the caller's actual `p` variable to `q` (S19–S20).
-> 7. Because `.` has higher precedence than `*`, `*pStruct.price` tries to access `.price` on a pointer before dereferencing; the shorthand arrow operator is `pStruct->price = 7.5;` (S21).
-> 8. Allocate with `int* pArr = new int[size];` and deallocate with `delete [] pArr; pArr = nullptr;`; omitting deallocation causes a **memory leak** (S26, S28).
-> 9. Dereferencing `nullptr`, stepping outside array bounds, or accessing memory that has already been deallocated (S29).
-> 10. `(items + 2)->sName`, because `items[2]` is equivalent to `*(items + 2)` (S21, S30–S31).
+> 1. One cell is 1 byte; addresses go from $0$ to $2^{32} - 1$ (S3).
+> 2. The type decides the number of cells; the address of `x` is the address of its **first** cell (S4).
+> 3. `ptr1`: `int*`; `obj1`: `int`; `obj2`: `float`; `ptr4`: `float*`. An uninitialized local pointer holds **garbage**; start it at `nullptr` (S11).
+> 4. `&variable` points to a variable that already exists and has a name. `new int` creates a new, nameless `int` while the program runs; it stays until you `delete` it (S12–S14, S17).
+> 5. It frees the block `ptr1` points to; it does nothing if `ptr1` is `nullptr`; it does not reset `ptr1`; it does not change the memory's contents (S17–S18). Setting `ptr1 = nullptr;` prevents using or deleting the freed block again by mistake (S28).
+> 6. Only `doSthElse`, because its parameter is `int*&`, a reference to the caller's pointer (S19–S20).
+> 7. The `.` is applied before `*`, so the compiler tries to take `.price` of a pointer. Write `pStruct->price = 7.5;` (S21).
+> 8. `cin >> size; int* pArr = new int[size];` … `delete [] pArr; pArr = nullptr;`. Skipping `delete []` causes a **memory leak** (S26, S28).
+> 9. Dereferencing a null pointer, going outside the array bounds, using memory that was already deallocated (S29).
+> 10. `(items + 2)->sName`, because `items[2]` is `*(items + 2)` (S21, S31).
 
 ## References
 
-- Lecture slides: `CS160_Week7a.pdf` (*Week 7a: Pointers and Dynamic Memory*, slides 1–32), CS160 Introduction to Computer Science (private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan and §7 Textbooks (private).
-- Stephen Prata, *C++ Primer Plus*, SAMS — chapters on compound types (pointers, free store, and pointer arithmetic) and memory models.
-- Walter Savitch, *Absolute C++*, 6th ed., Addison-Wesley — chapters on pointers and dynamic arrays.
+- Lecture slides: `CS160_Week7a.pdf` (*Week 7a: Pointers and Dynamic Memory*, slides 1–32), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan and §7 textbooks.
+- Stephen Prata, *C++ Primer Plus*, SAMS: chapters on pointers, the free store and pointer arithmetic.
+- Walter Savitch, *Absolute C++*, 6th ed., Addison-Wesley: chapters on pointers and dynamic arrays.
 
-Previous: [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] · Next: [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]] · Course: [[Courses/CS160/index|CS160]]

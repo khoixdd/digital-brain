@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapters 12–13 (slide 63 cites the 3rd edition)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "fa28590733a8"
+source_revision: "819ad7db5577"
 tags: [cs420, probability, bayesian-networks, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nguồn.** Slide bài giảng `2025-CS420-Lecture4-P3-BayesianNetwork.pdf`. **(S12)** = slide 12.
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, kiểm tra, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại. **Có hai vấn đề về số liệu trên slide** được đánh dấu: CPT của chuông báo động ở slide 13/21 (Mục 3.2) và tích số ở slide 57 (Mục 5.1).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Logic ([[vi/Courses/CS420/Lecture-4-1-Propositional-Logic|Bài 4.1]]–[[vi/Courses/CS420/Lecture-4-2-First-Order-Logic|4.2]]) làm việc với các sự kiện chỉ đúng hoặc sai. Agent thực tế thì không chắc chắn: chuông báo động có thể reo mà không có trộm, một triệu chứng có thể do nhiều nguyên nhân. **Xác suất** xử lý điều này, nhưng một bảng đầy đủ mọi tổ hợp của n biến có/không cần $2^n$ con số. Một **mạng Bayes (Bayesian network)** lưu cùng thông tin đó một cách gọn: một đồ thị có hướng cho biết biến nào ảnh hưởng trực tiếp tới biến nào, và mỗi nút chỉ giữ một bảng xác suất nhỏ theo các nút cha. Bài này ôn lại xác suất, định nghĩa mạng Bayes và ý nghĩa của nó, chỉ cách trả lời những câu hỏi như "xác suất có trộm là bao nhiêu khi cả hai hàng xóm đều gọi?" (**suy diễn bằng liệt kê** và **khử biến**), và cách xây một mạng từ một câu chuyện nhân quả. Đề thi yêu cầu tính một xác suất đồng thời từ các CPT, trả lời một truy vấn bằng liệt kê, và đếm số tham số.
 
 Logic (Bài 4.1–4.2) chỉ có đúng/sai. Agent thực tế đối mặt với **tính bất định**: cảm biến có nhiễu, nguyên nhân bị ẩn. Đề cương đặt "Bayesian network for uncertain inference" ngay sau giữa kỳ (§5, chuẩn đầu ra G2.3: "biểu diễn một thế giới phức tạp và suy luận bằng logic và xác suất"). Bài giảng gồm (S2): ôn tập ngắn về xác suất, suy luận trong miền bất định (mạng Bayes, suy luận chính xác bằng liệt kê và khử biến), và xây dựng mạng Bayes.
 
@@ -37,6 +40,19 @@ Logic (Bài 4.1–4.2) chỉ có đúng/sai. Agent thực tế đối mặt vớ
 - trả lời truy vấn bằng liệt kê và giải thích khử biến (variable elimination) tránh lặp công việc thế nào;
 - giải thích vì sao suy luận chính xác là tuyến tính với polytree và NP-hard trong trường hợp tổng quát;
 - xây dựng mạng từ một câu chuyện nhân quả và đếm số tham số CPT so với phân phối đồng thời đầy đủ.
+
+**Lộ trình.**
+
+1. Ôn nhanh về xác suất (§1).
+2. Mạng Bayes: cấu trúc, CPT, ngữ nghĩa (§2).
+3. Suy diễn chính xác: liệt kê, khử biến, độ phức tạp (§3).
+4. Xây dựng mạng Bayes (§4).
+5. Tình huống mẫu: chẩn đoán hỏa hoạn (§5).
+6. Mạng Bayes và phân phối đồng thời đầy đủ (§6).
+7. Tóm tắt về độc lập (§7).
+8. Code Python (§8, bổ sung).
+
+**Trước khi bắt đầu:** xác suất cơ bản: $P(A \land B)$, xác suất có điều kiện $P(A \mid B) = P(A \land B) / P(B)$, quy tắc nhân và quy tắc Bayes.
 
 ## 1. Ôn tập ngắn về xác suất
 
@@ -73,6 +89,10 @@ Biên (cộng gộp các dòng): $P(S = 0) = 0.28$, $P(S = 1) = 0.72$. Có đi�
 - $P(cavity \lor toothache) = 0.108 + 0.012 + 0.072 + 0.008 + 0.016 + 0.064 = 0.28$.
 
 Mọi câu hỏi đều trả lời được từ FJPD, vì mọi biến cố đều là tổng của các điểm mẫu. Nhưng FJPD tăng **theo hàm mũ** với số biến, và gán xác suất cho cả một thế giới khả dĩ là không tự nhiên. **Tính độc lập (có điều kiện)** giúp giảm rất nhiều số xác suất cần có (S8).
+
+> [!question]- Tự kiểm tra — xác suất
+> - Mưa R với P(R) = 0,2; cỏ ướt W với P(W | R) = 0,9 và P(W | ¬R) = 0,1. P(W) và P(R | W) bằng bao nhiêu? *P(W) = 0,2 × 0,9 + 0,8 × 0,1 = 0,26; P(R | W) = 0,18 / 0,26 ≈ 0,69 (quy tắc Bayes).*
+> - Vì sao phân phối đồng thời đầy đủ không thực tế? *Nó cần $2^n - 1$ con số cho n biến Boolean (S4–S8).*
 
 ## 2. Mạng Bayes
 
@@ -125,6 +145,11 @@ Hai tính chất nhất quán:
 > **Quiz 01.** Mạng **(ii)**: $A \to S \leftarrow F$, $S \to R$, $S \to H$, $F \to V$. (i) vẽ $S \to F$, nhưng cúm gây nghẹt xoang chứ không ngược lại; (iii) cho Sổ mũi là con trực tiếp của Dị ứng, trong khi dị ứng chỉ gây sổ mũi thông qua nghẹt xoang; (iv) thiếu $F \to S$, nên cúm không thể gây nghẹt xoang.
 >
 > **Quiz 02.** $C \to U$, $C \to R$, $U \to W$, $R \to W$, với $P(c) = 0.6$; $P(u \mid c) = 0.8$, $P(u \mid \neg c) = 0.1$; $P(r \mid c) = 0.7$, $P(r \mid \neg c) = 0.3$; $P(w \mid r, u) = 0.2$, $P(w \mid r, \neg u) = 1.0$, $P(w \mid \neg r, u) = P(w \mid \neg r, \neg u) = 0.1$. (Tính thêm với mạng này: $P(w) \approx 0.308$ và $P(r \mid w) \approx 0.850$.)
+
+> [!question]- Tự kiểm tra — mạng
+> - Viết phân phối đồng thời của một mạng Bayes. *$P(x_1, \dots, x_n) = \prod_i P(x_i \mid parents(X_i))$ (S18–S20).*
+> - Một nút Boolean có k cha Boolean cần bao nhiêu con số? *$2^k$ (một xác suất mỗi dòng; mỗi dòng có tổng bằng 1) (S14–S15).*
+> - Trong mạng báo trộm, JohnCalls và MaryCalls có độc lập không? *Nói chung là không, nhưng chúng độc lập khi biết Alarm (S18–S20).*
 
 ## 3. Suy luận chính xác
 
@@ -245,6 +270,11 @@ Mùi lưu huỳnh (S) có thể do trứng thối (E) hoặc do Ngày tận th�
 > - $P(+m \mid +s, +b, +e) = \dfrac{0.1 \times 1.0 \times 1.0}{0.1 \times 1.0 \times 1.0 + 0.9 \times 0.8 \times 0.1} = \dfrac{0.1}{0.172} \approx 0.581$ (thừa số $P(+e)$ triệt tiêu).
 >
 > Mọi giá trị đều được tính bằng liệt kê ở Mục 8.
+
+> [!question]- Tự kiểm tra — suy diễn
+> - Suy diễn bằng liệt kê tính gì, và α là gì? *Lấy tổng xác suất đồng thời theo các biến ẩn cho mỗi giá trị của truy vấn, rồi chuẩn hóa: α làm các giá trị cộng lại bằng 1 (S24–S28).*
+> - Khử biến cải tiến liệt kê thế nào? *Nó lưu kết quả trung gian dưới dạng các nhân tử và lấy tổng theo từng biến một lần, tránh tính lặp; đáp án vẫn như cũ (S29–S35).*
+> - Khi nào suy diễn chính xác dễ? *Với polytree (giữa hai nút bất kỳ có nhiều nhất một đường đi) thì tuyến tính; nói chung là NP-khó (S36–S37).*
 
 ## 4. Xây dựng mạng Bayes
 
@@ -433,6 +463,18 @@ print("CPT sizes: fire network", 1 + 1 + 4 + 2 + 2 + 2, "vs FJPD", 2 ** 6 - 1, "
 # CPT sizes: fire network 12 vs FJPD 63 | 30 nodes, 5 parents: 960 vs 1073741824
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Tính xác suất đồng thời, biên và có điều kiện** từ bảng phân phối đầy đủ (S4–S8).
+> - **Đọc một mạng Bayes**: nút, cung, CPT; mỗi dòng có tổng bằng 1 (S10–S15).
+> - **Công thức phân rã** và **tính một ô xác suất đồng thời** từ các CPT (S18–S23, S57).
+> - **Trả lời truy vấn bằng liệt kê** và chuẩn hóa với α (S24–S28, quiz S38–S39).
+> - **Khử biến**: nhân tử, tích từng điểm, lấy tổng, thứ tự (S29–S35).
+> - **Độ phức tạp**: polytree tuyến tính, tổng quát NP-khó (S36–S37).
+> - **Xây một mạng** từ câu chuyện nhân quả; **đếm tham số** so với phân phối đầy đủ (S42–S45, S59–S62).
+> - **Độc lập và độc lập có điều kiện** (§7).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Mũi tên là ảnh hưởng trực tiếp, không chỉ là tương quan**; một mạng tốt đặt nguyên nhân trước kết quả, điều đó cũng giúp mạng gọn.
@@ -450,6 +492,21 @@ print("CPT sizes: fire network", 1 + 1 + 4 + 2 + 2 + 2, "vs FJPD", 2 ** 6 - 1, "
 - Suy luận chính xác: liệt kê (thời gian $O(2^n)$, bộ nhớ tuyến tính) và khử biến (factor, tích từng điểm, lấy tổng theo biến, thứ tự, bỏ biến không liên quan); tuyến tính với polytree, NP-hard trong trường hợp tổng quát.
 - Xây dựng: sắp biến theo thứ tự nguyên nhân trước, chọn tập cha tối thiểu, điền CPT; mạng không chu trình và nhất quán theo cách xây dựng.
 - Mạng cần $n 2^k$ con số thay vì $2^n$ — ví dụ 12 thay vì 63 với mạng hỏa hoạn — và có lợi trong miền thưa.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **joint distribution** (phân phối đồng thời) | xác suất của mọi tổ hợp giá trị các biến |
+| **marginal probability** (xác suất biên) | xác suất của một biến, lấy tổng theo các biến khác |
+| **conditional probability** (xác suất có điều kiện) | P(A \| B): xác suất của A khi đã biết B |
+| **Bayesian network** (mạng Bayes) | một DAG mà mỗi nút có bảng xác suất theo các nút cha |
+| **CPT** | bảng xác suất có điều kiện của một nút theo các nút cha |
+| **conditional independence** (độc lập có điều kiện) | A và B độc lập khi đã biết C |
+| **inference by enumeration** (suy diễn bằng liệt kê) | trả lời truy vấn bằng tổng xác suất đồng thời theo các biến ẩn |
+| **normalization constant α** (hằng chuẩn hóa) | hệ số làm các đáp án cộng lại bằng 1 |
+| **variable elimination** (khử biến) | liệt kê có tái sử dụng các nhân tử trung gian |
+| **polytree** | mạng có nhiều nhất một đường đi vô hướng giữa hai nút bất kỳ |
 
 ## Câu hỏi ôn tập
 

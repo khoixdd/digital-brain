@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-09
 content_status: complete
 review_status: unreviewed
 tags: [cs160, course]
@@ -16,7 +16,7 @@ publish: true
 ---
 
 > [!info] Status
-> Course structure taken from the course syllabus (`APCS_CS160_Course syllabus_2025.pdf`). Lecture notes have been written for all 24 CS160 slide decks across both slide series in the course folder (`CS160_Week*.pdf`, `week 3-float.pdf`, and `CS160_Topic*_Updated.pdf` / `Week_7_Updated.pdf`).
+> Course structure taken from the course syllabus (`APCS_CS160_Course syllabus_2025.pdf`). Lecture notes exist for all 23 CS160 slide decks in the course folder (`CS160_Week*.pdf` and `CS160_Topic*_Updated.pdf`). New to programming? Start with the **Reading order** below.
 
 ## Course overview
 
@@ -33,7 +33,7 @@ Course goals (syllabus §3):
 
 ## Table of contents
 
-Topics follow the syllabus teaching plan (§5). The course folder contains two complete slide series: `CS160_Week*.pdf` (Weeks 1–10a + `week 3-float.pdf`) and `CS160_Topic*_Updated.pdf` / `Week_7_Updated.pdf` (updated Topics 1–10). Matching decks to syllabus topics **by their titles** is an inference, not stated in the syllabus.
+Topics follow the syllabus teaching plan (§5). The course folder contains two slide series: the weekly lectures `CS160_Week*.pdf` (Weeks 1–10a) and the updated topic decks `CS160_Topic*_Updated.pdf` (Topics 1–10). Matching decks to syllabus topics **by their titles** is an inference, not stated in the syllabus.
 
 | # | Topic (syllabus) | Slide deck(s) | Notes |
 | --- | --- | --- | --- |
@@ -44,21 +44,35 @@ Topics follow the syllabus teaching plan (§5). The course folder contains two c
 | 5 | Character strings and arrays | `CS160_Week4.pdf`, `CS160_Week5.pdf`, `CS160_Topic4_Updated.pdf`, `CS160_Topic5_Updated.pdf` | [[Courses/CS160/Lecture-4-Functions-and-Strings\|Lecture 4]], [[Courses/CS160/Lecture-5-Arrays-and-Structs\|Lecture 5]], [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data\|Topic 4]], [[Courses/CS160/Topic-5-Strings-Functions-and-Contracts\|Topic 5]] |
 | 6 | Arrays (cont.); midterm review | `CS160_Topic4_Updated.pdf` | [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data\|Topic 4]] |
 | 7 | Pointers and dynamic memory allocation | `CS160_Week7a.pdf`, `CS160_Week7b.pdf`, `CS160_Topic6_Updated.pdf` | [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory\|Lecture 7.1]], [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|Lecture 7.2]], [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership\|Topic 6]] |
-| 8 | Linked lists (singly, doubly, circular) | `CS160_Week7b.pdf`, `CS160_Week8.pdf`, `Week_7_Updated.pdf` | [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|Lecture 7.2]], [[Courses/CS160/Lecture-8-Linked-Lists-Doubly-and-Circular\|Lecture 8]], [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants\|Topic 7]] |
+| 8 | Linked lists (singly, doubly, circular) | `CS160_Week7b.pdf`, `CS160_Week8.pdf`, `CS160_Topic7_Updated.pdf` | [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|Lecture 7.2]], [[Courses/CS160/Lecture-8-Linked-Lists-Doubly-and-Circular\|Lecture 8]], [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants\|Topic 7]] |
 | 9 | Stack and queue | `CS160_Week9.pdf`, `CS160_Topic9_Updated.pdf` | [[Courses/CS160/Lecture-9-Stack-and-Queue\|Lecture 9]], [[Courses/CS160/Topic-9-Stacks-and-Queues\|Topic 9]] |
 | 10 | Binary files; review | `CS160_Week10a.pdf`, `CS160_Topic10_Updated.pdf` | [[Courses/CS160/Lecture-10-Binary-Files\|Lecture 10]], [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats\|Topic 10]], [[Courses/CS160/Exam-Preparation\|Exam preparation]] |
-| — | IEEE 754 floating point (supplemental deck) | `week 3-float.pdf` | [[Courses/CS160/Lecture-1-4-Floating-Point-IEEE754\|Lecture 1.4]] |
 
-*(Note: `BN-Analysis and Examples.pdf` in the slides folder is a Bayesian networks exercise sheet from another course and is omitted.)*
+## Reading order
+
+New to programming? Read in this order. The **weekly lectures** (Lecture 1.1 … 10) follow the slides taught in class; read each one first. The **Topic** notes come from the updated topic decks: they go over the same ideas again with core points, explorations and lab exercises, so read each one right after its lecture. The pairing is inferred from the deck titles.
+
+| Step | Read first | Then | What you learn |
+| --- | --- | --- | --- |
+| 1 | [[Courses/CS160/Lecture-1-1-Problem-Solving-and-Algorithms\|Lecture 1.1]] → [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation\|1.2]] → [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics\|1.3]] | [[Courses/CS160/Topic-1-Values-Types-and-Representation\|Topic 1]] | how a computer stores data; your first C++ program; variables and types |
+| 2 | [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files\|Lecture 2.1]] | — | reading input, formatting output, simple text files |
+| 3 | [[Courses/CS160/Lecture-3-1-Conditional-Statements\|Lecture 3.1]] | [[Courses/CS160/Topic-2-Decisions-and-Boolean-Logic\|Topic 2]] | making decisions with `if` and `switch` |
+| 4 | [[Courses/CS160/Lecture-3-2-Repetition-and-Loops\|Lecture 3.2]] | [[Courses/CS160/Topic-3-Repeated-Computation-and-Invariants\|Topic 3]] | repeating work with loops |
+| 5 | [[Courses/CS160/Lecture-4-Functions-and-Strings\|Lecture 4]] → [[Courses/CS160/Lecture-5-Arrays-and-Structs\|Lecture 5]] | [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data\|Topic 4]] → [[Courses/CS160/Topic-5-Strings-Functions-and-Contracts\|Topic 5]] | functions, strings, arrays and `struct` |
+| 6 | [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory\|Lecture 7.1]] → [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|7.2]] | [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership\|Topic 6]] | pointers, `new`/`delete`, dynamic arrays |
+| 7 | [[Courses/CS160/Lecture-8-Linked-Lists-Doubly-and-Circular\|Lecture 8]] | [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants\|Topic 7]] | linked lists |
+| 8 | — | [[Courses/CS160/Topic-8-Text-Files-and-Robust-Input\|Topic 8]] | text files again, now with careful input checking (builds on Lecture 2.1) |
+| 9 | [[Courses/CS160/Lecture-9-Stack-and-Queue\|Lecture 9]] | [[Courses/CS160/Topic-9-Stacks-and-Queues\|Topic 9]] | stacks and queues |
+| 10 | [[Courses/CS160/Lecture-10-Binary-Files\|Lecture 10]] | [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats\|Topic 10]] | binary files |
+| 11 | [[Courses/CS160/Exam-Preparation\|Exam preparation]] | | checklists and practice questions for the whole course |
 
 ## Lecture notes
 
-### Foundational Week series (`CS160_Week*` & `week 3-float`)
+### Weekly lectures (`CS160_Week*`)
 
 - [[Courses/CS160/Lecture-1-1-Problem-Solving-and-Algorithms|Lecture 1.1 — Introduction to Computer Systems, Memory, and Storage]]
 - [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2 — Programming Concepts, Algorithms, and First C++ Program]]
 - [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Lecture 1.3 — C++ Overview, Variables, Data Types, and Basic I/O]]
-- [[Courses/CS160/Lecture-1-4-Floating-Point-IEEE754|Lecture 1.4 — IEEE 754 Floating-Point Representation]]
 - [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files|Lecture 2.1 — Standard I/O, Output Formatting, and Text Files]]
 - [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1 — Conditional Statements and Program Style]]
 - [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2 — Repetition and Loops (while, do...while, for)]]
@@ -70,7 +84,7 @@ Topics follow the syllabus teaching plan (§5). The course folder contains two c
 - [[Courses/CS160/Lecture-9-Stack-and-Queue|Lecture 9 — Stack and Queue]]
 - [[Courses/CS160/Lecture-10-Binary-Files|Lecture 10 — Binary Files in C++]]
 
-### Updated Topic series (`Topic 1` – `Topic 10`)
+### Updated topics (`CS160_Topic*_Updated`)
 
 - [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1 — Values, Types, Input, and Representation]]
 - [[Courses/CS160/Topic-2-Decisions-and-Boolean-Logic|Topic 2 — Decisions, Boolean Logic, Policy Rules, and Tests]]
@@ -80,22 +94,16 @@ Topics follow the syllabus teaching plan (§5). The course folder contains two c
 - [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership|Topic 6 — Dynamic Arrays, Pointers, Lifetime, and Ownership]]
 - [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants|Topic 7 — Linked Lists and Structural Invariants]]
 - [[Courses/CS160/Topic-8-Text-Files-and-Robust-Input|Topic 8 — Text Files, Streams, Validation, and Persistence]]
-- [[Courses/CS160/Topic-9-Stacks-and-Queues|Topic 9 — Stacks, Queues, Monotonic Structures, and BFS]]
+- [[Courses/CS160/Topic-9-Stacks-and-Queues|Topic 9 — Stacks and Queues]]
 - [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats|Topic 10 — Binary Files and Portable Formats]]
 
 ## Exercises and worked examples
 
-In-lecture exercises, worked C++17 solutions (compiled and verified with `g++ -std=c++17`), and runnable Python simulations live inside each lecture note. Lab sheets and project/exam solutions are not published:
-
-- Lectures 1.1–1.4: ASCII/storage unit conversions, virtual memory swap simulation, inches-to-mm program, and IEEE 754 bit-field decoding (`15213.0f`, denormals, `NaN`, round-to-even).
-- Lectures 2.1–5: `iomanip` formatting traces, EVN electricity & income tax worked solutions, Play Golf decision tree, `while`/`do...while`/`for` loop traces, call-stack value/reference traces, C-string exercises, 2D matrix rotations, and `struct` padding/Shop Management helpers.
-- Lectures 7.1–10: RAM cell/endianness tracing, dynamic `DynItem` shop management, singly/ordered/doubly/circular linked-list operations (`search4X`, `removeAllXs2`, `findX`), linked & array `Stack`/`Queue` traces, and binary `Output.bin` / `FixedItem` seeking & BMP header parsing.
-- Topics 1–5: $2^{53}$ `double` precision/overflow guards, $2^n$ decision tables & MC/DC testing, harmonic loop bounds & Euclid/binary exponentiation invariants, duplicate-safe lower-bound binary search & array compaction, and `npos`/delayed-commit record parsers.
-- Topics 6–10: capacity-doubling potential proofs & RAII ownership, singly/doubly/circular list invariants & Floyd cycle detection, strict stream/EOF parsing & temp-file replacement, circular ring queues / monotonic structures / 0–1 BFS / two-stack amortized proofs, and canonical varints / SCOR v1 binary records / bounded-memory external merge.
+Each note has small "Check yourself" questions, step-by-step traces, and worked answers to the exercises shown in the lecture, in collapsed **Supplementary** boxes. Every C++ program in the notes is compiled and run with `g++ -std=c++17`, and its real output is shown. Lab sheets and project or exam solutions are not published.
 
 ## Exam preparation
 
-See [[Courses/CS160/Exam-Preparation|CS160 exam preparation]] for checklists, practice questions with collapsed answers, and a quick-reference formula sheet.
+See [[Courses/CS160/Exam-Preparation|CS160 exam preparation]] for checklists, practice questions with collapsed answers, and a quick-reference sheet.
 
 ## References
 

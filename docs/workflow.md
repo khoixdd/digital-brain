@@ -1,5 +1,8 @@
 # Workflow: adding and updating notes
 
+For the overall order of work (new semester, new materials, posts, publishing) see
+[runbook.md](runbook.md). This page details a single lecture note.
+
 All commands assume Node 24.22.2 (`nvm use 24.22.2`) and the repository root.
 
 ## Add a lecture note

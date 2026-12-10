@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapters 6 and 11; Robertson & Zaragoza (2009); Thakur et al. (2021)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "faeb47f1ac96"
+source_revision: "4710172c5f1a"
 tags: [cs419, lexical-search, bm25, vector-search, ann, hybrid-search, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, biến đổi chi tiết và code Python được thêm vào để hỗ trợ việc học; chúng không có trong slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức nền.** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]]: chỉ mục đảo (inverted index), truy hồi Boolean, TF-IDF và độ tương đồng cosine.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Buổi seminar này nối các phần của môn học bằng một câu hỏi thực tế: một hệ thống tìm kiếm nên khớp **từ** (tìm kiếm từ vựng, BM25) hay khớp **nghĩa** (tìm kiếm vectơ bằng vectơ nhúng)? Không cách nào thắng ở mọi nơi. Khớp từ không có đối thủ với mã chính xác, tên riêng, số phiên bản và phủ định; tìm kiếm vectơ thắng với từ đồng nghĩa, diễn đạt lại, và tìm kiếm giữa các ngôn ngữ hay giữa văn bản và ảnh. Bài giải thích **BM25**, cải tiến chuẩn của TF-IDF; vì sao so lần lượt từng vectơ sẽ hết bộ nhớ, và các chỉ mục xấp xỉ (**IVF**, **PQ**, **HNSW**) khắc phục điều đó; và cách kết hợp hai loại kết quả (**tìm kiếm lai**) bằng gộp điểm hoặc **Reciprocal Rank Fusion**, có thể thêm một bộ xếp hạng lại cross-encoder. Bài kết thúc bằng một danh sách kiểm tra thiết kế áp dụng được cho mọi dự án tìm kiếm.
 
 Trong kế hoạch giảng dạy của đề cương CS419 (§5), bài seminar này nối liền phần nền tảng truy hồi và lập chỉ mục văn bản (S04/S07/S09) với **tìm kiếm vector** (vector search) hiện đại và **tìm kiếm lai** (hybrid retrieval) (S1–S3). Xuất phát từ câu hỏi ở trang bìa — *vượt ra ngoài TF-IDF và FAISS vét cạn (brute-force)* (S1) — bài giảng đi theo kế hoạch 6 phần: (1) động lực, (2) chọn phương pháp tìm kiếm theo dữ liệu, (3) tìm kiếm từ vựng (TF-IDF, BM25, Elasticsearch), (4) tìm kiếm vector (Flat, IVF, PQ, HNSW, FAISS), (5) tìm kiếm lai và hợp nhất danh sách (hybrid and fusion), và (6) tổng kết thiết kế hệ thống (S2).
 
@@ -39,6 +42,17 @@ Trong kế hoạch giảng dạy của đề cương CS419 (§5), bài seminar n
 - phân biệt các hướng mở rộng sau BM25 (BM25F, RM3, doc2query, SPLADE) và giải thích vì sao tiếng Việt cần tách từ (word segmentation) trước khi lập chỉ mục từ vựng;
 - so sánh tìm kiếm chính xác `Flat` với `IVF-Flat`, `IVF-PQ` (cùng lượng tử hóa vô hướng/nhị phân), và `HNSW` về bộ nhớ, độ phủ (recall), chi phí dựng chỉ mục và tham số tinh chỉnh;
 - kết hợp danh sách xếp hạng từ vựng và vector dày đặc bằng hợp nhất theo điểm (chuẩn hóa min-max, tổ hợp lồi, CombSUM, CombMNZ) hoặc hợp nhất theo hạng (Reciprocal Rank Fusion, RRF), và đặt bước xếp hạng lại bằng cross-encoder hai giai đoạn vào đúng vị trí trong đường ống xử lý.
+
+**Lộ trình.**
+
+1. Vì sao không phương pháp nào thắng tuyệt đối; bằng chứng từ BEIR; khi nào tìm kiếm vectơ vét cạn thất bại (§1).
+2. Tìm kiếm từ vựng: TF-IDF, BM25, các mở rộng, tách từ tiếng Việt (§2).
+3. Tìm kiếm vectơ: Flat, IVF, lượng tử hóa, HNSW (§3).
+4. Tìm kiếm lai: gộp điểm, RRF, xếp hạng lại bằng cross-encoder (§4).
+5. Danh sách kiểm tra thiết kế hệ thống (§5).
+6. Code Python cho BM25, tìm kiếm vectơ và gộp kết quả (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (TF-IDF, chỉ mục ngược, cosine) và [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (vectơ nhúng, FAISS). [[vi/Courses/CS419/Lecture-8-3-Knowledge-Graphs-and-RAG|Bài 8.3]] đã dùng RRF.
 
 ## 1. Động lực và lựa chọn theo dữ liệu
 
@@ -110,6 +124,10 @@ Truy hồi văn bản đang trải qua đúng sự dịch chuyển kiến trúc 
 
 - **Tuần 3 (Bag of Visual Words):** ảnh → đặc trưng điểm chốt → gom cụm thành từ thị giác → biểu đồ BoW → chỉ mục đảo.
 - **Tuần 7 (CLIP + FAISS):** ảnh hoặc văn bản → bộ mã hóa (CLIP Text/Image Encoder) → một vector $(f_Q, f_R^1, \dots, f_R^N)$ → láng giềng gần nhất trong FAISS.
+
+> [!question]- Tự kiểm tra — chọn phương pháp
+> - Cho một truy vấn mà tìm kiếm từ vựng thắng và một truy vấn mà tìm kiếm vectơ thắng. *Một mã sản phẩm chính xác hay "không phải X" (từ vựng); "cheap flight" so với trang ghi "low-cost airfare", hoặc truy vấn bằng ngôn ngữ khác (vectơ) (S4, S7).*
+> - Một chỉ mục Flat cho 1 triệu vectơ float32 768 chiều cần bao nhiêu bộ nhớ? *1.000.000 × 768 × 4 byte ≈ 3,07 GB; với 100 triệu là khoảng 307 GB (S6).*
 
 ## 2. Tìm kiếm từ vựng: từ TF-IDF đến BM25 và các mở rộng
 
@@ -207,6 +225,9 @@ Slide 19 tổng hợp các đánh đổi của tìm kiếm từ vựng (S19):
 | Ổn định trên miền dữ liệu mới | |
 
 **Demo 1 (BM25 so với truy hồi dày đặc)** (S20) kiểm chứng sự tương phản này trên tập bài báo đã thu thập ở Tuần 1: **Truy vấn A** (tên riêng hoặc mã chính xác) nghiêng về BM25, còn **Truy vấn B** (cách diễn đạt tương đương — paraphrase) nghiêng về mô hình vector dày đặc (S20).
+
+> [!question]- Tự kiểm tra — BM25
+> Với $k_1 = 1.2$ và một tài liệu có độ dài trung bình ($b$ không tác động), hệ số tần suất của BM25 $\frac{tf (k_1 + 1)}{tf + k_1}$ bằng 1 khi $tf = 1$ và $22 / 11.2 \approx 1.96$ khi $tf = 10$; nó không bao giờ đạt $k_1 + 1 = 2.2$. $b$ làm gì? *Chuẩn hóa theo độ dài tài liệu: tài liệu dài bị phạt theo tỉ lệ $|d| / \text{avgdl}$ (S12–S13).* Vì sao văn bản tiếng Việt phải được tách từ trước? *Những từ như "học sinh" gồm hai âm tiết; tách theo dấu cách sẽ trộn chúng với các từ không liên quan như "sinh học" (S16–S18).*
 
 ## 3. Tìm kiếm vector: Flat, IVF, PQ và HNSW
 
@@ -321,6 +342,9 @@ Slide 32 tóm tắt các đánh đổi của tìm kiếm vector (S32):
 > [!note] Bổ sung (Supplementary) — vì sao tìm kiếm vector có bộ lọc lại khó
 > Nếu bộ lọc siêu dữ liệu chỉ giữ lại $1\%$ số tài liệu, **lọc sau (post-filtering)** (lấy top-$k$ vector trước rồi bỏ phần tử không thỏa điều kiện) có thể trả về gần như rỗng, còn **lọc trước (pre-filtering)** (ẩn các vector không hợp lệ trước khi duyệt đồ thị) có thể làm đứt liên thông của đồ thị HNSW khiến thuật toán tham lam bị kẹt. Các cơ sở dữ liệu vector dùng chiến lược lai như duyệt đồ thị nhận biết bộ lọc hoặc quét IVF theo từng phân vùng.
 
+> [!question]- Tự kiểm tra — chỉ mục ANN
+> Ghép mỗi chỉ mục với ý tưởng của nó: IVF, PQ, HNSW. *IVF chia vectơ thành các cụm và chỉ tìm trong vài danh sách gần nhất; PQ nén mỗi vectơ thành mã ngắn để tiết kiệm bộ nhớ; HNSW dựng một đồ thị láng giềng nhiều tầng và đi theo kiểu tham lam, nhanh và chính xác nhưng tốn bộ nhớ (S24–S28).* Các chỉ mục này có sửa được một bộ mã hóa yếu không? *Không; chúng giải quyết bộ nhớ và tốc độ, không giải quyết phủ định hay lệch miền (S23).*
+
 ## 4. Tìm kiếm lai (hybrid) và hợp nhất danh sách (fusion)
 
 ### 4.1 Khi nào nên dùng tìm kiếm lai và đường ống hybrid
@@ -410,6 +434,11 @@ flowchart TD
 ```
 
 **Demo 3 (RRF so với tổ hợp lồi)** (S41) dùng lại hai danh sách xếp hạng từ Demo 1 (khoảng mười dòng code cho mỗi phương pháp) và thử thay đổi $k$ trong RRF cũng như $\alpha$ trong tổ hợp lồi (S41).
+
+> [!question]- Tự kiểm tra — gộp kết quả
+> - Điểm BM25 của ba tài liệu là 23.1, 10 và 5. Chuẩn hóa min-max cho ra gì? *1, (10 − 5)/18.1 ≈ 0.28, 0 (S37).*
+> - Vì sao không thể cộng thẳng điểm BM25 với độ tương tự cosine? *Chúng ở các thang khác nhau (không giới hạn và [−1, 1]); hãy chuẩn hóa trước, hoặc dùng RRF vốn chỉ dùng thứ hạng (S37–S39).*
+> - Cross-encoder nằm ở đâu? *Sau bước gộp, xếp hạng lại 100–1.000 ứng viên đầu (S40).*
 
 ## 5. Danh sách kiểm tra thiết kế hệ thống và tổng kết
 
@@ -536,6 +565,17 @@ for d in sorted(rrf_scores, key=lambda x: -rrf_scores[x]):
 # D5 | BM25=0.000 (#-) | Dense=0.936 (#3) | RRF=0.0159 | Convex=0.390
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Tìm kiếm từ vựng và tìm kiếm vectơ**: mỗi loại xử lý kiểu truy vấn nào; kết quả BEIR (S4–S7).
+> - **Bộ nhớ của chỉ mục Flat**: tính $N \times d \times 4$ byte (S6, S22).
+> - **BM25**: viết công thức, giải thích $k_1$ (bão hòa) và $b$ (chuẩn hóa độ dài), so sánh với TF-IDF thô (S11–S13).
+> - **Vượt ra ngoài BM25**: BM25F, RM3, doc2query, SPLADE; **tách từ tiếng Việt** (S14–S18).
+> - **Chỉ mục ANN**: Flat, IVF-Flat, IVF-PQ, HNSW: bộ nhớ, recall, chi phí xây dựng, tham số (S24–S31).
+> - **Tìm kiếm lai**: chuẩn hóa min-max, tổ hợp lồi, CombSUM, CombMNZ, **RRF**; xếp hạng lại hai giai đoạn (S34–S41).
+> - Dễ nhầm: **chỉ mục không phải bộ mã hóa**; **HNSW không phải lúc nào cũng tốt hơn IVF-PQ** (bộ nhớ) (S23, S29–S31).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **"Tìm kiếm vector đã thay thế BM25 ở mọi nơi."** Sai. Trên các chuẩn đánh giá ngoài miền (zero-shot) như BEIR (S5), BM25 vẫn ngang bằng hoặc vượt nhiều bộ truy hồi dày đặc (`DPR`, `ANCE`, `TAS-B`, `GenQ`), đồng thời vượt trội ở mã định danh, số hiệu phiên bản và phủ định (S4).
@@ -551,6 +591,22 @@ for d in sorted(rrf_scores, key=lambda x: -rrf_scores[x]):
 - **BM25** cải tiến TF-IDF nhờ tần suất từ bão hòa (bị chặn bởi $k_1 + 1$) và chuẩn hóa độ dài ($b$); truy hồi thưa hiện đại bổ sung trọng số trường (`BM25F`), mở rộng truy vấn/tài liệu (`RM3`, `doc2query`) và trọng số học được (`SPLADE`), còn tiếng Việt đòi hỏi tách từ (S11–S16).
 - Tìm kiếm vector **Flat** chính xác bị nghẽn bộ nhớ trước khi $N$ lớn ($3\text{ GB}$ ở 1M, $307\text{ GB}$ ở 100M, $18\text{ TB}$ ở 5.85B vector 768 chiều) (S6, S22). Chỉ mục **ANN** đánh đổi một ít độ phủ qua phân hoạch không gian (`IVF`), nén vector (`PQ`, lượng tử hóa vô hướng/nhị phân), hoặc đồ thị láng giềng (`HNSW`) (S24–S29).
 - **Tìm kiếm lai (Hybrid search)** gộp danh sách BM25 và ANN bằng hợp nhất theo điểm đã chuẩn hóa (**tổ hợp lồi**, **CombSUM/CombMNZ**) hoặc hợp nhất theo hạng (**RRF**, $k=60$), và có thể nối tiếp bằng bước xếp hạng lại bằng **cross-encoder** trên top 100–1,000 ứng viên (S35–S40).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **lexical search** (tìm kiếm từ vựng) | khớp các từ của truy vấn trong tài liệu (ví dụ BM25) |
+| **vector (dense) search** (tìm kiếm vectơ) | so sánh vectơ nhúng của truy vấn và tài liệu |
+| **BM25** | chấm điểm kiểu TF-IDF với tần suất bão hòa và chuẩn hóa độ dài |
+| **saturation ($k_1$)** (bão hòa) | các từ lặp lại cộng thêm điểm ngày càng ít |
+| **BEIR** | bộ chuẩn gồm nhiều tập dữ liệu truy xuất, dùng để thử truy xuất zero-shot |
+| **word segmentation** (tách từ) | chia văn bản thành từ, cần cho tiếng Việt trước khi lập chỉ mục |
+| **Flat index** (chỉ mục Flat) | tìm chính xác: so truy vấn với mọi vectơ đã lưu |
+| **IVF / PQ / HNSW** | danh sách theo cụm / mã nén / đồ thị láng giềng nhiều tầng |
+| **hybrid search** (tìm kiếm lai) | kết hợp kết quả từ vựng và vectơ |
+| **min-max normalization** (chuẩn hóa min-max) | co giãn điểm về [0, 1] bằng điểm nhỏ nhất và lớn nhất |
+| **CombSUM / CombMNZ** | tổng các điểm đã chuẩn hóa / như trên nhân với số danh sách tìm thấy mục đó |
 
 ## Câu hỏi ôn tập
 

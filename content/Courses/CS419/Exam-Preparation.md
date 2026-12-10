@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: draft
 review_status: unreviewed
 tags: [cs419, exam-prep]
@@ -20,7 +20,7 @@ publish: true
 
 ## How to use this page
 
-For each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Follow the links back to each lecture note for full derivations and runnable Python implementations.
+Every lecture note now ends with an **Exam focus** box; read it first. Then, for each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Follow the links back to each lecture note for full derivations and runnable Python implementations.
 
 ## Lecture 1 — Introduction to Information Retrieval
 
@@ -313,6 +313,32 @@ Notes: [[Courses/CS419/Lecture-9-Lexical-vs-Vector-Search|Lecture 9]]
 > [!example]- Answers
 > 1. Raw: $10^6 \times 768 \times 4\text{ B} = 3{,}072{,}000{,}000\text{ B} \approx 3.07\text{ GB}$ ($\approx 2.86\text{ GiB}$). PQ stores $64\text{ bytes}$ per vector instead of $3{,}072\text{ bytes}$ ($48\times$ compression, $\approx 64\text{ MB}$ for $10^6$ codes plus small codebooks).
 > 2. BM25 scores are unbounded ($[0, \infty)$) while cosine sits in $[-1, 1]$; RRF depends only on ranks and is invariant to incompatible score scales.
+
+## Easily confused pairs
+
+| Pair | The difference | Note |
+| --- | --- | --- |
+| IR vs databases | free text, ranked by relevance vs structured data, exact answers | [[Courses/CS419/Lecture-1-Introduction\|L1]] |
+| lexical gap vs semantic gap | different word forms vs different words, related meaning | [[Courses/CS419/Lecture-1-Introduction\|L1]] |
+| information need vs query | what the user wants vs the words typed | [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|L2]] |
+| precision vs recall | share of results that are relevant vs share of relevant documents found | [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|L2]] |
+| df vs TF | documents containing the term vs occurrences in one document | [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|L2]] |
+| cosine vs Euclidean distance | compares direction vs punishes long documents | [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval\|L2]] |
+| detector vs descriptor | where the keypoint is vs what its patch looks like | [[Courses/CS419/Lecture-3-1-Local-Features\|L3.1]] |
+| LoG vs DoG | blob detector vs its fast approximation | [[Courses/CS419/Lecture-3-1-Local-Features\|L3.1]] |
+| global vs local feature | one vector per image vs one per keypoint | [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features\|L3.2]] |
+| 11-point interpolated AP vs MAP | precision at fixed recall levels vs precision at each relevant document, averaged over queries | [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems\|L4]] |
+| DCG vs NDCG | discounted gain vs the same divided by the ideal DCG | [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems\|L4]] |
+| NNDR small vs large | reliable match vs ambiguous match | [[Courses/CS419/Lecture-5-1-Feature-Matching\|L5.1]] |
+| DLT vs RANSAC | fits a homography to all matches vs finds the matches that agree | [[Courses/CS419/Lecture-5-1-Feature-Matching\|L5.1]] |
+| contrastive vs triplet loss | pairs with a margin vs anchor–positive–negative with a margin | [[Courses/CS419/Lecture-6-Image-Encoding\|L6]] |
+| Rocchio vs Ide Regular vs Dec-Hi | averages vs sums vs only the top non-relevant document | [[Courses/CS419/Lecture-7-1-Interactive-Search\|L7.1]] |
+| explicit vs pseudo feedback | user marks results vs top results assumed relevant | [[Courses/CS419/Lecture-7-1-Interactive-Search\|L7.1]] |
+| dual vs fusion encoder | separate, fast, indexable vs joint, precise, slow | [[Courses/CS419/Lecture-8-1-Composed-Image-Retrieval\|L8.1]] |
+| ZS-SBIR vs generalized ZS-SBIR | unseen classes only vs seen and unseen mixed | [[Courses/CS419/Lecture-8-2-Sketch-Based-Image-Retrieval\|L8.2]] |
+| faithfulness vs correctness | follows the passages vs is actually true | [[Courses/CS419/Lecture-8-3-Knowledge-Graphs-and-RAG\|L8.3]] |
+| score fusion vs RRF | needs normalized scores vs uses only ranks | [[Courses/CS419/Lecture-9-Lexical-vs-Vector-Search\|L9]] |
+| index vs encoder | solves memory and speed vs decides what "similar" means | [[Courses/CS419/Lecture-9-Lexical-vs-Vector-Search\|L9]] |
 
 ## Formula sheet
 

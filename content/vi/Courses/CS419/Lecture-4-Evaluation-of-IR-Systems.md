@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 8"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "95f49ba88862"
+source_revision: "2851e4241112"
 tags: [cs419, evaluation, ir-metrics, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu, đối chiếu giáo trình và code được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh đề cương.** Buổi học S08 ("Evaluation of IR Systems", suy luận từ tiêu đề bộ slide; đề cương §5), tiếp nối [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Hai công cụ tìm kiếm trả về hai danh sách khác nhau cho cùng một truy vấn. Cái nào tốt hơn, và tốt hơn bao nhiêu? Nếu không đo được, mọi lựa chọn thiết kế trong môn này (có dùng TF-IDF không, bộ từ vựng thị giác lớn hơn không) chỉ là đoán. Bài này định nghĩa các phép đo chuẩn. **Precision** và **recall** đánh giá một tập kết quả; **đường precision–recall**, **P@k**, **R-precision**, **AP** và **MAP** đánh giá một danh sách đã xếp hạng; **DCG** và **NDCG** xử lý các mức liên quan như "rất tốt / tốt / tạm". Hãy chuẩn bị tính chúng bằng tay: phần lớn chỉ là những tổng ngắn trên một danh sách xếp hạng.
 
 Khi một hệ thống truy xuất thông tin (Information Retrieval — IR) đã có thể lập chỉ mục tài liệu và xếp hạng kết quả bằng mô hình Boolean, không gian vector hay đặc trưng thị giác, ta cần các phương pháp chuẩn xác để đo lường **mức độ tốt** của một bảng xếp hạng và **thiết kế hệ thống nào hoạt động hiệu quả nhất**. Bài giảng này trình bày: bản chất của tính liên quan (relevance) và bộ dữ liệu chuẩn vàng (gold-standard test collections); các độ đo trên tập hợp (precision và recall); đánh giá danh sách xếp hạng qua đường cong Precision–Recall, 11-point interpolated average precision, R-Precision, F-measure và Mean Average Precision (MAP); đánh giá liên quan đa mức (graded relevance) qua Cumulative Gain (CG), Discounted Cumulative Gain (DCG) và Normalized DCG (NDCG); cùng thực tế đánh giá tại các công cụ tìm kiếm lớn, bao gồm tín hiệu clickthrough và marginal relevance.
 
@@ -39,6 +42,18 @@ Khi một hệ thống truy xuất thông tin (Information Retrieval — IR) đ�
 - tính **Average Precision (AP)** và **Mean Average Precision (MAP)** trên nhiều truy vấn, kể cả trường hợp có tài liệu liên quan không được truy xuất;
 - tính **CG**, **DCG**, **IDCG** và **NDCG** cho đánh giá liên quan đa mức (không nhị phân);
 - mô tả các thành phần của một quy trình đánh giá tự động và phân biệt relevance với **marginal relevance** (tính đa dạng và tính mới).
+
+**Lộ trình.**
+
+1. Vì sao cần đánh giá và vì sao khó đánh giá độ liên quan (§1).
+2. Precision, recall và sự đánh đổi giữa chúng (§2).
+3. Danh sách xếp hạng: các điểm precision–recall, đường răng cưa, nội suy, P@k, precision trung bình 11 điểm (§3).
+4. Các chỉ số một con số: R-precision, F-measure, AP và MAP (§4).
+5. Độ liên quan nhiều mức: CG, DCG và NDCG (§5).
+6. Quy trình đánh giá, tìm kiếm web và tính đa dạng (§6).
+7. Code Python tính mọi chỉ số (§7, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (precision, recall, truy xuất có xếp hạng). Bạn cần phân số, trung bình và $\log_2$.
 
 ## 1. Vì sao phải đánh giá hệ thống IR và điều gì khiến việc xác định relevance trở nên khó
 
@@ -136,6 +151,10 @@ Trên đồ thị Precision theo Recall (S11):
 - **Góc trên bên trái** (precision cao, recall thấp): trả về các tài liệu liên quan, nhưng bỏ sót nhiều tài liệu hữu ích khác.
 - **Góc dưới bên phải** (precision thấp, recall cao): trả về hầu hết tài liệu liên quan, nhưng lẫn rất nhiều rác.
 - **Góc trên bên phải** $(1, 1)$: **điểm lý tưởng** (đồng thời đạt precision và recall cao).
+
+> [!question]- Tự kiểm tra — precision và recall
+> - Vì sao hệ thống IR không báo cáo độ chính xác (accuracy) thông thường? *Gần như mọi tài liệu đều không liên quan, nên không trả về gì cũng đạt hơn 99,9% accuracy dù chẳng tìm được gì hữu ích (§2.1).*
+> - Vì sao khó đo recall trên web? *Không ai biết hết các tài liệu liên quan; recall được ước lượng bằng lấy mẫu hoặc bằng **gộp (pooling)** các kết quả đầu của nhiều hệ thống (S9).*
 
 ## 3. Đánh giá kết quả xếp hạng và đường cong Precision–Recall
 
@@ -237,6 +256,9 @@ Dù hữu dụng, precision và recall vẫn đối mặt với ba **khó khăn 
 > | **Ví dụ 2** ($P_{\text{interp}}$) | $1.000$ | $1.000$ | $0.667$ | $0.667$ | $0.600$ | $0.600$ | $0.556$ | $0.556$ | $0.556$ | $0.429$ | $0.429$ | **$0.6416$** |
 >
 > Ở Ví dụ 1, vì chỉ tìm thấy $5$ trong số $6$ tài liệu liên quan (recall tối đa $5/6 \approx 0.833$), không có điểm nào thỏa $r' \ge 0.9$ hoặc $r' \ge 1.0$, nên $P_{\text{interp}}(0.9) = P_{\text{interp}}(1.0) = 0$. Ở Ví dụ 2, tại $r = 0.6$ ($r' \ge 0.6$), điểm $(R = 5/6 = 0.833, P = 5/9 = 0.556)$ cao hơn $(R = 4/6 = 0.667, P = 0.500)$, nên $P_{\text{interp}}(0.6) = 0.556$.
+
+> [!question]- Tự kiểm tra — danh sách xếp hạng
+> Trong danh sách xếp hạng R N R N N R (R = liên quan), P@3 bằng bao nhiêu, và precision được ghi ở những mức recall nào nếu tổng cộng có 3 tài liệu liên quan? *P@3 = 2/3. Precision được ghi tại mỗi tài liệu liên quan: recall 1/3 với precision 1/1, recall 2/3 với precision 2/3, recall 3/3 với precision 3/6 (S12–S15).* Nội suy làm gì? *Tại mỗi mức recall nó lấy precision cao nhất ở mức đó hoặc bất kỳ mức cao hơn, làm mất hình răng cưa (S16–S17).*
 
 ## 4. Các độ đo tóm tắt đơn trị cho liên quan nhị phân
 
@@ -341,6 +363,11 @@ Tính chất và hạn chế của MAP (S27):
 - Giả định người dùng quan tâm đến việc tìm **nhiều** tài liệu liên quan cho mỗi truy vấn.
 - Đòi hỏi **nhiều phán đoán liên quan** trong bộ dữ liệu kiểm thử.
 
+> [!question]- Tự kiểm tra — AP, MAP và F
+> - Với R N R N N R và tổng cộng 3 tài liệu liên quan, AP bằng bao nhiêu? *(1 + 2/3 + 1/2) / 3 ≈ 0.722.* Nếu bộ sưu tập còn tài liệu liên quan thứ 4 chưa bao giờ được trả về? *(1 + 2/3 + 1/2) / 4 ≈ 0.542: tài liệu bị bỏ sót tính là precision 0 (S24–S25).*
+> - $F_1$ bằng bao nhiêu khi $P = 0.5$ và $R = 0.75$? *2 · 0.5 · 0.75 / 1.25 = 0.6 (S22).*
+> - MAP là gì? *Trung bình các giá trị AP trên mọi truy vấn (S24–S27).*
+
 ## 5. Đánh giá liên quan đa mức và NDCG
 
 ### 5.1 Liên quan không nhị phân và Cumulative Gain (CG)
@@ -437,6 +464,9 @@ Các tính chất quan trọng của NDCG (S33):
 > [!note] Bổ sung (Supplementary) — Biến thể công thức DCG và lỗi sót trên slide 31
 > 1. **Biến thể công thức DCG:** Nhiều thư viện hiện đại (và Burges et al.) dùng $DCG_n = \sum_{i=1}^n \frac{2^{rel_i} - 1}{\log_2(i + 1)}$, chiết khấu cả hạng $1$ bằng $\log_2 2 = 1$ và khuếch đại theo hàm mũ các mức liên quan cao. Các slide bài giảng (S30–S33) dùng dạng gain tuyến tính nguyên bản của Järvelin & Kekäläinen là $rel_1 + \sum_{i=2}^n rel_i / \log_2 i$ (cũng được dùng trong Manning et al., Chương 8, §8.4).
 > 2. **Lỗi sót trên slide 31:** Ý nhỏ cuối cùng trên slide 31 ("Compute the precision (at rank) where each (new) relevant document is retrieved => p(1),...,p(k), if we have k rel. docs") là phần sao chép sót lại từ slide 25 (MAP) và không thuộc về định nghĩa NDCG.
+
+> [!question]- Tự kiểm tra — DCG và NDCG
+> Mức lợi theo thứ hạng là 3, 2, 0, 1. Với $DCG_n = rel_1 + \sum_{i=2}^{n} rel_i / \log_2 i$: $DCG_4 = 3 + 2/1 + 0/\log_2 3 + 1/2 = 5.5$. Thứ tự lý tưởng 3, 2, 1, 0 cho $IDCG_4 = 3 + 2 + 1/\log_2 3 \approx 5.631$, nên $NDCG_4 \approx 0.977$ (S30–S33). Vì sao chia cho DCG lý tưởng? *Để điểm nằm trong [0, 1] và lấy trung bình được giữa các truy vấn có số tài liệu liên quan khác nhau (S31–S33).*
 
 ## 6. Quy trình đánh giá, tìm kiếm Web và tính đa dạng
 
@@ -572,6 +602,18 @@ for n in (1, 2, 4, 6, 13):
 # n=13: CG=3.6, DCG=2.44, NDCG=0.84
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Nhu cầu thông tin và truy vấn**; vì sao đánh giá độ liên quan khó (chủ quan, theo tình huống, theo nhận thức, thay đổi theo thời gian) (S3–S6).
+> - **Tính precision, recall, F (và E / $F_\beta$ có trọng số)** từ ma trận nhầm lẫn hoặc danh sách xếp hạng (S7–S8, S22–S23).
+> - **Vẽ các điểm precision–recall** của một danh sách xếp hạng và đường **nội suy**; **AP nội suy 11 điểm** (S12–S20).
+> - **P@k và R-precision**, và vì sao P@k lấy trung bình giữa các truy vấn kém (S18–S21).
+> - **AP và MAP**, kể cả các tài liệu liên quan không bao giờ được trả về (S24–S27).
+> - **CG, DCG, IDCG và NDCG** bằng tay; vì sao NDCG có thể giảm ở thứ hạng sâu hơn (S28–S33).
+> - **Độ liên quan biên (marginal relevance)**: đa dạng và mới mẻ (S36–S37).
+> - Dễ nhầm: **AP nội suy 11 điểm và MAP**; **DCG trên slide và biến thể $2^{rel} - 1$** mà một số bộ công cụ dùng.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Tính liên quan được chấm theo *nhu cầu thông tin*, không phải theo *truy vấn*.** Chứa đủ từ khóa truy vấn không đảm bảo tài liệu liên quan, và thiếu nguyên văn từ khóa cũng không khiến tài liệu thành không liên quan (S6).
@@ -589,6 +631,22 @@ for n in (1, 2, 4, 6, 13):
 - Truy xuất có xếp hạng được đánh giá qua **đường cong Precision–Recall** (làm mượt bằng nội suy $P(r) = \max_{r' \ge r} P(r')$) và các độ đo tóm tắt: **$P@k$**, **11-point interpolated AP**, **R-Precision**, **$F$-measure** (trung bình điều hòa, hoặc $E$ có tham số) và **MAP** (S12–S27).
 - Với **liên quan không nhị phân (đa mức)**, **CG** cộng dồn gain, **DCG** chiết khấu các hạng thấp bằng $1/\log_2(\text{rank})$, và **NDCG** chuẩn hóa theo DCG của bảng xếp hạng lý tưởng ($IDCG_n$) để điểm nằm trong $[0, 1]$ và so sánh được giữa các truy vấn (S28–S33).
 - Đánh giá tìm kiếm thực tế kết hợp các độ đo tự động ($P@10$, NDCG) với hành vi người dùng tổng hợp (clickthrough ở kết quả đầu) và xét đến **marginal relevance** (tính đa dạng và tính mới) vượt ra ngoài tính liên quan của từng tài liệu đơn lẻ (S34–S37).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **gold standard / test collection** (bộ dữ liệu chuẩn) | tài liệu, truy vấn và đánh giá liên quan của con người dùng để chấm hệ thống |
+| **pooling** (gộp) | chỉ đánh giá hợp các kết quả đầu của nhiều hệ thống, để ước lượng recall |
+| **P@k** | precision trong k kết quả đầu |
+| **R-precision** | precision ở thứ hạng R, với R là số tài liệu liên quan |
+| **interpolated precision** (precision nội suy) | precision tốt nhất ở mức recall này hoặc bất kỳ mức cao hơn |
+| **F-measure** | trung bình điều hòa của precision và recall |
+| **AP** | trung bình các precision tại thứ hạng của các tài liệu liên quan |
+| **MAP** | trung bình AP trên nhiều truy vấn |
+| **graded relevance** (độ liên quan nhiều mức) | độ liên quan theo thang (ví dụ 0–3) thay vì có/không |
+| **DCG / NDCG** | mức lợi bị giảm theo thứ hạng; NDCG chia cho DCG tốt nhất có thể |
+| **marginal relevance** (độ liên quan biên) | lượng thông tin mới một kết quả thêm vào so với các kết quả phía trên |
 
 ## Câu hỏi ôn tập
 

@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus (chapters on dynamic memory and linked structures); Walter Savitch, Absolute C++ (chapter on linked data structures)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, linked-lists, doubly-linked-list, circular-linked-list, lecture]
@@ -20,114 +20,50 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week8.pdf` (slides 1–16). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, memory diagrams, worked solutions, and runnable code that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]]: pointers, dynamic allocation, and singly linked list fundamentals.
+> - **Source.** The lecture slides `CS160_Week8.pdf`. **(S12)** means "slide 12". The code on slides 10, 13 and 16 is reproduced exactly.
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. **Exam focus** lists what is most likely to be asked on a paper exam.
+> - **Every program here was compiled and run** with `g++ -std=c++17 -fsanitize=address,undefined` (no leaks, no invalid access); the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-In the CS160 syllabus (§5), Topic 8 covers **linked lists (singly, doubly, and circular)** (the mapping to `CS160_Week8.pdf` is inferred from the slide title, *Week 8: Linked Lists*, S1). Building on [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]], this lecture reviews the singly linked list representation and core node-manipulation exercises, then introduces three additional linked list variants in slide order (S2, S6): **ordered linked lists**, **doubly linked lists**, and **circular linked lists**.
+[[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]] built a singly linked list: each node knows only the next one. That makes some jobs awkward: you cannot go backwards, removing a node needs the node before it, and searching always walks to the end. This lecture shows three variations, each solving one of these problems by changing **how the nodes are linked** or **what is promised about their order**:
 
-**Learning objectives.** After this lecture you should be able to:
+1. a review of singly linked lists and their operations (S3–S5);
+2. the **ordered** linked list: values kept in order, so a search can stop early (S6–S10);
+3. the **doubly** linked list: each node also knows the previous one (S11–S13);
+4. the **circular** linked list: the last node links back to the first (S14–S16).
 
-- describe the empty state and node-chain layout of a singly linked list using `pHead`, `pNext`, and `nullptr` (S3–S4);
-- implement core singly linked list operations — inserting after/before a node `K`, removing a node `X`, and deduplicating while keeping the first occurrence (S5, Supplementary);
-- state the ordering invariant of an ordered linked list and explain how early stopping works in `search4X` (S7–S10);
-- define a doubly linked list node with `pPrev` and `pNext`, trace boundary `nullptr` links, and explain how `removeAllXs2` updates neighbor links and `pHead` safely (S11–S13);
-- explain the ring topology of a circular linked list (including the 1-node self-loop) and prove why `findX` terminates after one full circle around `pFirst` (S14–S16).
+**Before you start:** [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]] (nodes, `pHead`, traversal, inserting at the beginning).
 
-## 1. Review of a singly linked list
+## 1. Review: singly linked lists
 
-### 1.1 Empty list and chain structure
+A singly linked list starts **empty**, represented by a null pointer, `pHead` (S3). When it has nodes (S4):
 
-A singly linked list begins as an **empty list**, represented by a null pointer commonly named **`pHead`** (S3):
-
-```text
-pHead = nullptr   (empty list)
-```
-
-When non-empty, the list forms a linear chain of nodes (S4):
+- `pHead` points to the **first** node;
+- each node's `pNext` points to the **next** node;
+- the **last** node's `pNext` is `nullptr`.
 
 ```text
-pHead --> [ data | pNext ] --> [ data | pNext ] --> ... --> [ data | nullptr ]
+  pHead
+ [  ●──]──► [ data | ●─]──► [ data | ●─]──► ... ──► [ data | null ]
 ```
 
-- **`pHead`** points to the first `Node` (S4).
-- Each node's **`pNext`** points to the next node in the sequence (S4).
-- The last node's `pNext` points to **`nullptr`** (S4).
-
-### 1.2 Node definition and popular operations
-
-Slide 5 defines the singly linked list node as:
-
-```cpp
-struct Node {
-    int val;
-    Node* pNext;
-};
-```
-
-*(Note: Slide 5 names the integer field `val`, whereas Slides 10, 11, 13, and 16 use `data`; both denote the node payload.)*
-
-The lecture poses four popular singly linked list functions to implement (S5):
-
-1. Insert a new node with value `X` **after** node `K` (S5).
-2. Insert a new node `X` **before** node `K` (S5).
-3. Remove a node `X` (S5).
-4. Remove all duplicated nodes while **keeping the first one** of each value (S5).
-
-> [!example] Supplementary — worked design for Slide 5 operations
-> Each operation in Slide 5 teaches a specific pointer-update pattern:
->
-> 1. **Insert `X` after node `K`.** Locate node `K` (either given as a `Node* k` pointer or by searching for value `K`). Allocate `Node* n = new Node{x, k->pNext};` and update `k->pNext = n;`. Because `k->pNext` is read *before* it is overwritten, the rest of the chain is never lost, and `pHead` never changes.
-> 2. **Insert `X` before node `K`.** Unlike inserting after `K`, inserting *before* `K` modifies the pointer that **points to `K`**. If `K == pHead`, that pointer is `pHead` itself (so `pHead` must be passed by reference `Node*& pHead` or indirected via `Node** link = &pHead`). Using `Node** link = &pHead`, advance `while (*link && *link != K) link = &((*link)->pNext);` and splice with `*link = new Node{x, *link};` — this handles both the head case and any interior node uniformly in one branchless update.
-> 3. **Remove a node `X`.** Search with `Node** link = &pHead` (or a trailing `prev` pointer) until `*link` points to the target node, save `Node* victim = *link;`, bypass it via `*link = victim->pNext;`, and free it with `delete victim;`.
-> 4. **Remove all duplicates, keeping the first occurrence.** With no auxiliary hash table, fix an outer pointer `cur` starting at `pHead`, and sweep an inner pointer `runner = cur` through the suffix while `runner->pNext != nullptr`: whenever `runner->pNext->val == cur->val`, unlink and `delete runner->pNext` without advancing `runner`; otherwise advance `runner = runner->pNext`. This preserves the first occurrence of every value in $O(n^2)$ time and $O(1)$ extra space. Full runnable C++17 code for all four operations is in Section 5.
+The popular operations (S5), with the node `struct Node { int val; Node* pNext; };`: insert X **after** node K, insert X **before** node K, **remove** node X, and remove all **duplicates** keeping the first of each. They are the exercises of Lecture 7.2; worked solutions are in [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|that note]], section 3.6.
 
 ## 2. Ordered linked lists
 
-### 2.1 Motivation and ordering invariant
+### 2.1 The idea and its operations
 
-Slide 6 introduces three other types of linked lists beyond the basic unsorted singly linked list:
+Besides the plain singly linked list, there are **ordered**, **doubly** linked and **circular** linked lists (S6). In an **ordered linked list**, the values are kept in order: $a_1 \le a_2 \le a_3 \le \dots \le a_N$ (S7).
 
-- **Ordered Linked List** (S6)
-- **Doubly Linked List** (S6)
-- **Circular Linked List** (S6)
+Its operations (S8): create the list; find a node with value X; insert X; remove a node with value X; remove all nodes with value X; **merge** two ordered lists into one; and so on.
 
-In an **ordered linked list**, nodes are arranged in sorted (non-decreasing) order (S7):
+### 2.2 Stopping early
 
-```text
-pHead --> [ a_1 | ] --> [ a_2 | ] --> [ a_3 | ] --> ... --> [ a_N | nullptr ]
-```
+When searching for X, you do **not** need to go further once the current value is **already bigger than X**: all later values are bigger still (S9). For example, the search pointer `pCur` can stop at $a_3$ if $a_3 > X$ (S9).
 
-where the node values satisfy the ordering invariant (S7):
-
-$$
-a_1 \le a_2 \le a_3 \le \cdots \le a_N
-$$
-
-Typical operations on an ordered linked list include (S8):
-
-- Create the ordered linked list (S8)
-- Find a node with value `X` (S8)
-- Insert a new node with value `X` (S8)
-- Remove a node with value `X` (S8)
-- Remove all nodes with value `X` (S8)
-- Merge two ordered lists into one (S8)
-
-### 2.2 Early stopping during traversal and `search4X`
-
-Because node values are arranged in non-decreasing order, searching for a target value `X` does **not** have to scan to `nullptr` when `X` is absent: traversal can stop as soon as the current node's value is already larger than `X` (S9). For instance, in the diagram on Slide 9, `pCur` stops at $a_3$ if $a_3 > X$ (S9):
-
-```text
-pHead --> [ a_1 | ] --> [ a_2 | ] --> [ a_3 | ] --> [ a_4 | ] --> ...
-                                         ^
-                                         |
-                                        pCur  (stops if a_3 > X)
-```
-
-Slide 10 gives the C++ implementation of early-stopping search:
+The slide's search (S10), where the node is `struct Node { int data; Node* pNext; };`:
 
 ```cpp
 //Search for X, return the pointer to X
@@ -140,49 +76,116 @@ Node* search4X(Node* pHead, int x) {
 }
 ```
 
-> [!note] Supplementary — analyzing `search4X`, ordered insertion, and merging
-> Several subtle details make Slide 10's `search4X` concise and safe:
+> [!example] Supplementary — How `search4X` works
+> - The loop moves **while** the current value is **smaller** than x. It stops at the first node with `data >= x`, or at the end (`pHead` becomes `nullptr`).
+> - After the loop, the node is either x (found) or bigger than x (x is not in the list), or there is no node at all.
+> - `pHead &&` comes **first** in both conditions: short-circuit evaluation (Topic 2) makes sure `pHead->data` is never read through a null pointer.
+> - Moving `pHead` here is **safe**: it is a copy (passed by value), so the caller's head does not change. (Compare Lecture 7.2, where moving the real head lost the list.)
 >
-> - **Pass-by-value `pHead`:** Because `pHead` is `Node*` (not `Node*&`), reassigning `pHead = pHead->pNext;` inside `search4X` only advances the function's local copy and leaves the caller's `pHead` untouched.
-> - **Short-circuit guard:** `pHead && pHead->data < x` checks `pHead != nullptr` *before* dereferencing `pHead->data`, preventing null-pointer dereference on an empty list or when `x` is greater than every element.
-> - **Why `pHead->data < x` instead of `!=`:** Stopping at the first node with `data >= x` handles both a match (`data == x`) and an overshoot (`data > x`). The trailing `if (pHead && pHead->data == x)` separates the two outcomes: if we reached `nullptr` or stopped at a value strictly greater than `x`, `search4X` returns `nullptr`.
-> - **Worst-case complexity remains $O(n)$:** Unlike a sorted array, a linked list lacks $O(1)$ random access to the middle element, so binary search does not apply directly; early termination cuts the average unsuccessful search cost roughly in half (when targets fall in range) while remaining $O(n)$ in the worst case.
-> - **Ordered insert and merge:** To insert `x` while preserving $a_1 \le a_2 \le \cdots \le a_N$, advance until the first node with `data >= x` (keeping `prev` or `Node** link`) and splice the new node just before it. To merge two ordered lists, repeatedly attach the smaller front node using a tail pointer (or dummy head) in $O(n + m)$ time without allocating new nodes.
+> **Trace** in the list `1 3 5 9`, searching for 4: 1 < 4 → move; 3 < 4 → move; 5 < 4 is false → stop at 5. 5 ≠ 4, so return `nullptr` after looking at only 3 nodes. Searching for 9 visits all four nodes and finds it.
+
+> [!example]- Supplementary — Inserting in order, and merging two ordered lists
+> ```cpp
+> #include <iostream>
+> using namespace std;
+>
+> struct Node {
+>     int data;
+>     Node* pNext;
+> };
+>
+> //Search for X, return the pointer to X
+> //or nullptr if not found
+> Node* search4X(Node* pHead, int x) {
+>     while (pHead && pHead->data < x)
+>         pHead = pHead->pNext;
+>     if (pHead && pHead->data == x) return pHead;
+>     else return nullptr;
+> }
+>
+> // Insert x so that the list stays in ascending order.
+> void insertOrdered(Node*& pHead, int x) {
+>     Node* p = new Node{x, nullptr};
+>     if (pHead == nullptr || x <= pHead->data) {   // new first node
+>         p->pNext = pHead;
+>         pHead = p;
+>         return;
+>     }
+>     Node* prev = pHead;                           // last node with data < x
+>     while (prev->pNext != nullptr && prev->pNext->data < x)
+>         prev = prev->pNext;
+>     p->pNext = prev->pNext;
+>     prev->pNext = p;
+> }
+>
+> // Merge two ascending lists into one ascending list (reusing their nodes).
+> Node* merge(Node* a, Node* b) {
+>     Node dummy{0, nullptr};                       // a helper node in front of the result
+>     Node* tail = &dummy;
+>     while (a != nullptr && b != nullptr) {
+>         if (a->data <= b->data) { tail->pNext = a; a = a->pNext; }
+>         else                    { tail->pNext = b; b = b->pNext; }
+>         tail = tail->pNext;
+>     }
+>     tail->pNext = (a != nullptr) ? a : b;         // attach what is left
+>     return dummy.pNext;
+> }
+>
+> void print(Node* p) { for (; p; p = p->pNext) cout << p->data << " "; cout << endl; }
+> void destroy(Node* p) { while (p) { Node* n = p->pNext; delete p; p = n; } }
+>
+> int main() {
+>     Node* L1 = nullptr;
+>     for (int x : {5, 1, 9, 3}) insertOrdered(L1, x);
+>     print(L1);
+>     cout << (search4X(L1, 9) != nullptr) << (search4X(L1, 4) != nullptr) << endl;
+>
+>     Node* L2 = nullptr;
+>     for (int x : {8, 2, 4}) insertOrdered(L2, x);
+>     Node* M = merge(L1, L2);
+>     print(M);
+>     destroy(M);
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 1 3 5 9 
+> 10
+> 1 2 3 4 5 8 9 
+> ```
+>
+> **Insert in order**: find the last node whose value is smaller than x, and link the new node after it; inserting before the first node is the special case that changes `pHead`. **Merge**: repeatedly take the smaller front node of the two lists, then attach whatever remains. Each node is visited once, so merging lists of lengths n and m takes about n + m steps.
 
 ## 3. Doubly linked lists
 
-### 3.1 Two-link node structure and boundary pointers
+### 3.1 Two links per node
 
-In a **doubly linked list**, each `Node` carries **two links**: `pPrev` (pointing backward) and `pNext` (pointing forward) (S11):
+In a **doubly linked list**, each node has **two links**: `pPrev` to the previous node and `pNext` to the next (S11). The first node's `pPrev` is `nullptr`, and the last node's `pNext` is `nullptr` (S11).
+
+```text
+          null ◄──┐
+  pHead          │
+ [  ●──]──► [ ● | a1 | ●─]◄─►[ ● | a2 | ●─]◄─► ... ◄─►[ ● | aN | ● ]──► null
+```
 
 ```cpp
 struct Node {
     int data;
-    Node* pNext, *pPrev;
+    Node* pPrev;
+    Node* pNext;
 };
 ```
 
-The boundary invariants are (S11):
+What this buys: you can go **backwards**, and a node can be removed **without first finding the node before it**, since `cur->pPrev` gives it directly. The price: twice as many links to update on every insertion or removal.
 
-- The **`pPrev`** of the first node points to **`nullptr`** (S11).
-- The **`pNext`** of the last node points to **`nullptr`** (S11).
+Common operations (S12): create the list; insert at the beginning; insert X **after** node K; insert X **before** node K; remove a node with value X; remove all nodes with value X; and so on.
 
-```text
-pHead --> [ nullptr | a_1 | ] <---> [ | a_2 | ] <---> [ | a_3 | ] <---> ... <---> [ | a_N | nullptr ]
-```
+### 3.2 Removing all nodes with value X
 
-Slide 12 lists common doubly linked list operations:
-
-- Create the doubly linked list (S12)
-- Insert a new node at the beginning of the list (S12)
-- Insert a new node `X` after a node `K` (S12)
-- Insert a new node `X` before a node `K` (S12)
-- Remove a node with value `X` (S12)
-- Remove all nodes with value `X` (S12)
-
-### 3.2 Removing all occurrences of `X`: `removeAllXs2`
-
-Slide 13 demonstrates removing every node whose `data == x` in a doubly linked list:
+The slide's code (S13):
 
 ```cpp
 void removeAllXs2(Node* &pHead, int x) {
@@ -201,66 +204,114 @@ void removeAllXs2(Node* &pHead, int x) {
 }
 ```
 
-The three callout annotations on Slide 13 highlight why each line is written that way (S13):
+The slide's notes (S13):
 
-1. **Single traversal pointer (`while (cur)`):** Thanks to the **double links** (`pPrev` and `pNext`), we can traverse with `cur` alone without maintaining a separate trailing `prev` pointer (S13).
-2. **Neighbor null checks (`if (cur->pNext)` and `if (cur->pPrev)`):** Before dereferencing `cur->pNext->pPrev` or `cur->pPrev->pNext`, we verify that the neighbor node exists (is not `nullptr`) (S13).
-3. **Updating `pHead` (`else pHead = cur->pNext;`):** When `cur->pPrev` is `nullptr`, `cur` is currently the first node, so removing it requires updating `pHead` (passed by reference `Node* &pHead`) to `cur->pNext` (S13).
+- **thanks to the double links**, we just traverse, without worrying about keeping a `prev` pointer;
+- **make sure the node is valid** before using it: `if (cur->pNext)` and `if (cur->pPrev)` avoid following a null pointer;
+- **update `pHead` when the old first node is removed**: a node with no `pPrev` is the first node, so `pHead` moves to the next one.
 
-> [!note] Supplementary — four-case trace, deletion order, and doubly-linked insertion
-> **Why `removeAllXs2` works in all four structural cases:**
+> [!example] Supplementary — What the four link updates do
+> To remove `cur` between `A` and `B` (`A ◄─► cur ◄─► B`):
 >
-> | Case for `cur` | `cur->pNext` | `cur->pPrev` | Effect of the three rewiring lines |
-> | --- | --- | --- | --- |
-> | Interior node | non-null | non-null | Successor's `pPrev` points to predecessor; predecessor's `pNext` points to successor; `pHead` unchanged. |
-> | Head node (list size $\ge 2$) | non-null | `nullptr` | New head's `pPrev` becomes `nullptr`; `else` branch updates `pHead` to `cur->pNext`. |
-> | Tail node (list size $\ge 2$) | `nullptr` | non-null | First `if` skipped safely; predecessor's `pNext` becomes `nullptr`. |
-> | Sole node (list size $= 1$) | `nullptr` | `nullptr` | First `if` skipped safely; `else` branch sets `pHead = nullptr`. |
+> 1. `B->pPrev = A` (B now looks back to A);
+> 2. `A->pNext = B` (A now looks forward to B);
+> 3. remember `cur` in `tmp`, move `cur` to `B` **first**;
+> 4. `delete tmp`.
 >
-> **Order of advancement and deallocation:** Writing `Node* tmp = cur; cur = cur->pNext; delete tmp;` advances `cur` *before* freeing `tmp`. Reversing those two lines (`delete cur; cur = cur->pNext;`) would read `cur->pNext` from freed memory — undefined behavior (use-after-free).
+> Moving `cur` before `delete` matters: after `delete`, reading `tmp->pNext` would be using freed memory.
 >
-> **Inserting `X` before or after a given node `K` (S12):** In a doubly linked list, given a pointer `K`, inserting *before* `K` takes $O(1)$ time without searching from `pHead`:
->
+> The four cases, all handled by the two `if`s: `cur` in the middle (both links exist); `cur` is the last node (`pNext` is null: skip step 1); `cur` is the first node (`pPrev` is null: move `pHead` instead of step 2); `cur` is the only node (both null: `pHead` becomes `nullptr`).
+
+> [!example]- Supplementary — Insert at the beginning, insert after a node, and `removeAllXs2` together
 > ```cpp
-> Node* n = new Node{x, K, K->pPrev};
-> if (K->pPrev) K->pPrev->pNext = n;
-> else pHead = n;
-> K->pPrev = n;
+> #include <iostream>
+> using namespace std;
+>
+> struct Node {
+>     int data;
+>     Node* pPrev;
+>     Node* pNext;
+> };
+>
+> void insertAtBeginning(Node*& pHead, int x) {
+>     Node* p = new Node{x, nullptr, pHead};
+>     if (pHead != nullptr) pHead->pPrev = p;   // the old first node now has a previous
+>     pHead = p;
+> }
+>
+> void insertAfter(Node* k, int x) {            // k is a valid node of the list
+>     Node* p = new Node{x, k, k->pNext};
+>     if (k->pNext != nullptr) k->pNext->pPrev = p;
+>     k->pNext = p;
+> }
+>
+> void removeAllXs2(Node* &pHead, int x) {
+>     Node* cur = pHead;
+>     while (cur) {
+>         if (cur->data == x) {
+>             if (cur->pNext) cur->pNext->pPrev = cur->pPrev;
+>             if (cur->pPrev) cur->pPrev->pNext = cur->pNext;
+>             else pHead = cur->pNext;
+>             Node* tmp = cur;
+>             cur = cur->pNext;
+>             delete tmp;
+>         }
+>         else cur = cur->pNext;
+>     }
+> }
+>
+> void print(Node* p) {
+>     Node* last = nullptr;
+>     for (; p; p = p->pNext) { cout << p->data << " "; last = p; }
+>     cout << "| backwards: ";
+>     for (; last; last = last->pPrev) cout << last->data << " ";
+>     cout << endl;
+> }
+>
+> int main() {
+>     Node* pHead = nullptr;
+>     for (int x : {2, 7, 2, 2}) insertAtBeginning(pHead, x);   // 2 2 7 2
+>     print(pHead);
+>     insertAfter(pHead->pNext->pNext, 5);                       // after the 7
+>     print(pHead);
+>     removeAllXs2(pHead, 2);
+>     print(pHead);
+>     removeAllXs2(pHead, 7);
+>     removeAllXs2(pHead, 5);
+>     cout << (pHead == nullptr) << endl;
+>     return 0;
+> }
 > ```
 >
-> Notice the invariant: update `K->pPrev->pNext` (using the old `K->pPrev`) *before* overwriting `K->pPrev = n`.
+> Output:
+>
+> ```text
+> 2 2 7 2 | backwards: 2 7 2 2 
+> 2 2 7 5 2 | backwards: 2 5 7 2 2 
+> 7 5 | backwards: 5 7 
+> 1
+> ```
+>
+> Printing the list **backwards** checks that every `pPrev` link was updated correctly. Removing all the 2s removed the first node twice in a row, the last node, and nodes in the middle.
 
 ## 4. Circular linked lists
 
-### 4.1 Ring topology and the one-node case
+### 4.1 The last node links back to the first
 
-A **circular linked list** is a singly linked list in which the **last node points back to the first node** instead of `nullptr` (S14). Slide 14 uses **`pFirst`** to name the entry pointer:
-
-- **Multi-node circular list ($N \ge 2$):** `pFirst` points to $a_1$, which links through $a_2 \to a_3 \to \cdots \to a_N$, and $a_N$'s `pNext` points back to $a_1$ (S14).
-- **One-node circular list ($N = 1$):** `pFirst` points to $a_1$, and $a_1$'s `pNext` points to **itself** (`pFirst->pNext == pFirst`) (S14).
+A **circular linked list** is a singly linked list whose **last node points to the first** (S14). Its entry pointer is called `pFirst`. A circular list with **only one node** has that node pointing to **itself** (S14).
 
 ```text
-One node:   pFirst --> [ a_1 | * ]--+
-                         ^          |
-                         +----------+
-
-N nodes:    pFirst --> [ a_1 | ] --> [ a_2 | ] --> ... --> [ a_N | * ]
-                         ^                                         |
-                         +-----------------------------------------+
+  pFirst
+ [  ●──]──► [ a1 | ●─]──► [ a2 | ●─]──► ... ──► [ aN | ●─]──┐
+                ▲                                          │
+                └──────────────────────────────────────────┘
 ```
 
-Slide 15 lists common operations on a circular linked list:
+Operations (S15): create the list; find X; insert X after node K; insert X before node K; remove a node with value X; remove all nodes with value X; and so on.
 
-- Create the circular linked list (S15)
-- Find `X` from the list (S15)
-- Insert a new node `X` after a node `K` (S15)
-- Insert a new node `X` before a node `K` (S15)
-- Remove a node with value `X` (S15)
-- Remove all nodes with value `X` (S15)
+### 4.2 Finding X: stop after one full circle
 
-### 4.2 Full-circle termination in `findX`
-
-Because no node in a non-empty circular linked list has `pNext == nullptr`, a traversal loop like `while (pCur != nullptr)` would loop forever! Therefore, you must **make sure to stop when going around the whole list** (S16). Slide 16 implements `findX` as:
+There is no `nullptr` at the end, so a loop like `while (p != nullptr)` would **never stop**. **Stop when you have gone around the whole list** (S16). The slide's code (S16):
 
 ```cpp
 Node* findX(Node* pFirst, int x) {
@@ -273,486 +324,149 @@ Node* findX(Node* pFirst, int x) {
 }
 ```
 
-As Slide 16 annotates: `pCur` **starts from the 2nd node** (`pFirst->pNext`) and **finishes a full circle when meeting `pFirst` again** (`pCur != pFirst`) (S16).
+It checks the first node, then **starts from the 2nd node**, and has finished a full circle **when it meets `pFirst` again** (S16).
 
-> [!note] Supplementary — tracing `findX` across 0, 1, and $N$ nodes (and circular updates)
-> Let us verify every boundary case of Slide 16's `findX`:
+> [!example] Supplementary — Why the first line is needed
+> - `!pFirst`: an **empty** list returns `nullptr` at once (returning `pFirst`, which is null).
+> - `pFirst->data==x`: the first node is checked **separately**, because the loop uses "back at `pFirst`" as its stopping condition and would never look at it.
+> - After the loop, `pCur` is either the node with x, or `pFirst` again (a full circle without finding x). In the second case `pFirst->data != x` was already checked, so the function returns `nullptr`.
 >
-> 1. **Empty list (`pFirst == nullptr`):** `!pFirst` is true, so `findX` immediately returns `nullptr` without dereferencing anything.
-> 2. **Target at `pFirst` (`pFirst->data == x`):** Returns `pFirst` on line 1.
-> 3. **1-node list, target absent (`pFirst->pNext == pFirst`, `pFirst->data != x`):** `pCur` is set to `pFirst->pNext`, which equals `pFirst`. The `while (pCur != pFirst && ...)` condition is immediately `false`, so the loop runs 0 times. Then `if (pCur->data == x)` checks `pFirst->data == x` (known `false`), and `findX` returns `nullptr`.
-> 4. **Multi-node list ($N \ge 2$), target at $a_k$ ($k \ge 2$):** `pCur` starts at $a_2$ and advances until `pCur->data == x`, exiting the `while` loop with `pCur != pFirst` and returning `pCur`.
-> 5. **Multi-node list ($N \ge 2$), target absent:** `pCur` visits $a_2, \dots, a_N$ and returns to `pFirst`, ending the loop. Since `pFirst->data != x` was established on line 1, `if (pCur->data == x)` is `false` and `findX` returns `nullptr`.
+> **Trace** in the circle `1 → 2 → 3 → (1)`, searching for 9: 1 ≠ 9; start at 2: 2 ≠ 9 → 3; 3 ≠ 9 → back to 1 = `pFirst` → stop; 1 ≠ 9 → `nullptr`.
+
+> [!example]- Supplementary — Building and freeing a circular list
+> ```cpp
+> #include <iostream>
+> using namespace std;
 >
-> **Why not start `pCur = pFirst` with a `while (pCur != pFirst)` loop?** That loop would never execute even once. Starting at `pFirst->pNext` after checking `pFirst` (as Slide 16 does) or using a `do { ... } while (pCur != pFirst);` loop solves this cleanly.
+> struct Node {
+>     int data;
+>     Node* pNext;
+> };
 >
-> **Tip for circular insertion and deletion:** When inserting before `pFirst` or removing `pFirst` in a singly-linked circular list that only stores `pFirst`, you must also find the last node (the node whose `pNext == pFirst`) so its `pNext` is redirected to the new first node — and if the sole node is removed, set `pFirst = nullptr`. Storing `pTail` instead of `pFirst` (so the first node is `pTail->pNext`) avoids scanning the whole ring for head insertions and removals, making both $O(1)$.
+> Node* findX(Node* pFirst, int x) {
+>     if (!pFirst || pFirst->data==x) return pFirst;
+>     Node* pCur = pFirst->pNext;
+>     while (pCur!=pFirst && pCur->data!=x)
+>         pCur = pCur->pNext;
+>     if (pCur->data==x) return pCur;
+>     return nullptr;
+> }
+>
+> // Insert x after node k (k is in the list); with an empty list, x becomes the only node.
+> void insertAfter(Node*& pFirst, Node* k, int x) {
+>     if (pFirst == nullptr) {
+>         pFirst = new Node{x, nullptr};
+>         pFirst->pNext = pFirst;            // one node pointing to itself
+>         return;
+>     }
+>     k->pNext = new Node{x, k->pNext};
+> }
+>
+> void print(Node* pFirst) {
+>     if (!pFirst) { cout << "(empty)" << endl; return; }
+>     Node* p = pFirst;
+>     do { cout << p->data << " "; p = p->pNext; } while (p != pFirst);
+>     cout << endl;
+> }
+>
+> int main() {
+>     Node* pFirst = nullptr;
+>     insertAfter(pFirst, nullptr, 1);       // 1 -> itself
+>     insertAfter(pFirst, pFirst, 3);        // 1 3
+>     insertAfter(pFirst, pFirst, 2);        // 1 2 3
+>     print(pFirst);
+>     cout << findX(pFirst, 3)->data << " " << (findX(pFirst, 9) == nullptr) << endl;
+>
+>     // free: break the circle, then delete like a singly linked list
+>     Node* p = pFirst->pNext;
+>     pFirst->pNext = nullptr;
+>     while (p) { Node* n = p->pNext; delete p; p = n; }
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 1 2 3 
+> 3 1
+> ```
+>
+> `print` uses `do … while` (Lecture 3.2): the body must run once **before** the "back at `pFirst`" test, otherwise it would stop immediately. To free the list, first **break the circle**, then delete node by node as in a singly linked list.
 
-## 5. Supplementary — Complete C++17 implementations and Python simulation
+## Exam focus
 
-### 5.1 Verified C++17 program (singly, ordered, doubly, and circular lists)
-
-The following self-contained C++17 program implements the Slide 5 singly linked list exercises, Slide 10's `search4X`, Slide 12–13's doubly linked list operations (`insertBeforeDoubly`, `removeAllXs2`), and Slide 16's circular `findX`, and frees all heap allocations cleanly.
-
-```cpp
-#include <iostream>
-#include <vector>
-using namespace std;
-
-// --- 1. Singly / Ordered Linked List ---
-struct SNode {
-    int data;
-    SNode* pNext;
-};
-
-SNode* buildSingly(const vector<int>& vals) {
-    SNode* pHead = nullptr;
-    SNode* pTail = nullptr;
-    for (int v : vals) {
-        SNode* node = new SNode{v, nullptr};
-        if (!pHead) {
-            pHead = pTail = node;
-        } else {
-            pTail->pNext = node;
-            pTail = node;
-        }
-    }
-    return pHead;
-}
-
-void printSingly(SNode* pHead) {
-    cout << "[";
-    for (SNode* cur = pHead; cur != nullptr; cur = cur->pNext) {
-        cout << cur->data;
-        if (cur->pNext) cout << " -> ";
-    }
-    cout << "]";
-}
-
-void freeSingly(SNode*& pHead) {
-    while (pHead) {
-        SNode* tmp = pHead;
-        pHead = pHead->pNext;
-        delete tmp;
-    }
-}
-
-// Slide 5: Insert X after node K (first node with val == K)
-bool insertAfterSingly(SNode* pHead, int k, int x) {
-    SNode* cur = pHead;
-    while (cur && cur->data != k) cur = cur->pNext;
-    if (!cur) return false;
-    cur->pNext = new SNode{x, cur->pNext};
-    return true;
-}
-
-// Slide 5: Insert X before node K (first node with val == K)
-bool insertBeforeSingly(SNode*& pHead, int k, int x) {
-    SNode** link = &pHead;
-    while (*link && (*link)->data != k) {
-        link = &((*link)->pNext);
-    }
-    if (!*link) return false;
-    *link = new SNode{x, *link};
-    return true;
-}
-
-// Slide 5: Remove first node with value X
-bool removeSingly(SNode*& pHead, int x) {
-    SNode** link = &pHead;
-    while (*link && (*link)->data != x) {
-        link = &((*link)->pNext);
-    }
-    if (!*link) return false;
-    SNode* victim = *link;
-    *link = victim->pNext;
-    delete victim;
-    return true;
-}
-
-// Slide 5: Remove all duplicated nodes keeping the first one of each
-void removeDuplicatesKeepFirst(SNode* pHead) {
-    for (SNode* cur = pHead; cur != nullptr; cur = cur->pNext) {
-        SNode* runner = cur;
-        while (runner->pNext) {
-            if (runner->pNext->data == cur->data) {
-                SNode* dup = runner->pNext;
-                runner->pNext = dup->pNext;
-                delete dup;
-            } else {
-                runner = runner->pNext;
-            }
-        }
-    }
-}
-
-// Slide 10: Search in ordered singly linked list
-SNode* search4X(SNode* pHead, int x) {
-    while (pHead && pHead->data < x)
-        pHead = pHead->pNext;
-    if (pHead && pHead->data == x) return pHead;
-    else return nullptr;
-}
-
-// --- 2. Doubly Linked List ---
-struct DNode {
-    int data;
-    DNode* pNext, *pPrev;
-};
-
-DNode* buildDoubly(const vector<int>& vals) {
-    DNode* pHead = nullptr;
-    DNode* pTail = nullptr;
-    for (int v : vals) {
-        DNode* node = new DNode{v, nullptr, pTail};
-        if (!pHead) {
-            pHead = pTail = node;
-        } else {
-            pTail->pNext = node;
-            pTail = node;
-        }
-    }
-    return pHead;
-}
-
-void printDoublyForwardBackward(DNode* pHead) {
-    cout << "fwd=[";
-    DNode* tail = nullptr;
-    for (DNode* cur = pHead; cur != nullptr; cur = cur->pNext) {
-        cout << cur->data;
-        if (cur->pNext) cout << " <-> ";
-        tail = cur;
-    }
-    cout << "] bwd=[";
-    for (DNode* cur = tail; cur != nullptr; cur = cur->pPrev) {
-        cout << cur->data;
-        if (cur->pPrev) cout << " <-> ";
-    }
-    cout << "]";
-}
-
-void freeDoubly(DNode*& pHead) {
-    while (pHead) {
-        DNode* tmp = pHead;
-        pHead = pHead->pNext;
-        delete tmp;
-    }
-}
-
-// Slide 12: Insert X before a given node pointer K in doubly linked list
-void insertBeforeDoubly(DNode*& pHead, DNode* K, int x) {
-    if (!K) return;
-    DNode* node = new DNode{x, K, K->pPrev};
-    if (K->pPrev) K->pPrev->pNext = node;
-    else pHead = node;
-    K->pPrev = node;
-}
-
-// Slide 13: Remove all nodes with value x
-void removeAllXs2(DNode* &pHead, int x) {
-    DNode* cur = pHead;
-    while (cur) {
-        if (cur->data == x) {
-            if (cur->pNext) cur->pNext->pPrev = cur->pPrev;
-            if (cur->pPrev) cur->pPrev->pNext = cur->pNext;
-            else pHead = cur->pNext;
-            DNode* tmp = cur;
-            cur = cur->pNext;
-            delete tmp;
-        }
-        else cur = cur->pNext;
-    }
-}
-
-// --- 3. Circular Linked List ---
-struct CNode {
-    int data;
-    CNode* pNext;
-};
-
-CNode* buildCircular(const vector<int>& vals) {
-    if (vals.empty()) return nullptr;
-    CNode* pFirst = new CNode{vals[0], nullptr};
-    CNode* pTail = pFirst;
-    for (size_t i = 1; i < vals.size(); ++i) {
-        pTail->pNext = new CNode{vals[i], nullptr};
-        pTail = pTail->pNext;
-    }
-    pTail->pNext = pFirst;
-    return pFirst;
-}
-
-// Slide 16: Find X in a circular linked list
-CNode* findX(CNode* pFirst, int x) {
-    if (!pFirst || pFirst->data == x) return pFirst;
-    CNode* pCur = pFirst->pNext;
-    while (pCur != pFirst && pCur->data != x)
-        pCur = pCur->pNext;
-    if (pCur->data == x) return pCur;
-    return nullptr;
-}
-
-void printCircular(CNode* pFirst) {
-    cout << "(";
-    if (pFirst) {
-        CNode* cur = pFirst;
-        do {
-            cout << cur->data;
-            cur = cur->pNext;
-            if (cur != pFirst) cout << " -> ";
-        } while (cur != pFirst);
-        cout << " -> back to " << pFirst->data;
-    }
-    cout << ")";
-}
-
-void freeCircular(CNode*& pFirst) {
-    if (!pFirst) return;
-    CNode* cur = pFirst->pNext;
-    while (cur != pFirst) {
-        CNode* tmp = cur;
-        cur = cur->pNext;
-        delete tmp;
-    }
-    delete pFirst;
-    pFirst = nullptr;
-}
-
-int main() {
-    SNode* s = buildSingly({10, 20, 20, 30, 10});
-    insertAfterSingly(s, 20, 25);
-    insertBeforeSingly(s, 10, 5);
-    removeSingly(s, 30);
-    removeDuplicatesKeepFirst(s);
-    cout << "Singly after ops: ";
-    printSingly(s);
-    cout << "\n";
-    freeSingly(s);
-
-    SNode* ord = buildSingly({2, 5, 8, 12, 19});
-    cout << "search4X(8)=" << (search4X(ord, 8) ? "found" : "nullptr")
-         << ", search4X(10)=" << (search4X(ord, 10) ? "found" : "nullptr") << "\n";
-    freeSingly(ord);
-
-    DNode* d = buildDoubly({7, 3, 7, 7, 9, 7});
-    insertBeforeDoubly(d, d, 1);
-    removeAllXs2(d, 7);
-    cout << "Doubly after ops: ";
-    printDoublyForwardBackward(d);
-    cout << "\n";
-    freeDoubly(d);
-
-    CNode* c0 = buildCircular({});
-    CNode* c1 = buildCircular({42});
-    CNode* c4 = buildCircular({10, 20, 30, 40});
-    cout << "Circular empty find(42): " << (findX(c0, 42) ? "found" : "nullptr") << "\n";
-    cout << "Circular 1-node find(42): " << (findX(c1, 42) ? "found" : "nullptr")
-         << ", find(99): " << (findX(c1, 99) ? "found" : "nullptr") << "\n";
-    cout << "Circular 4-node ";
-    printCircular(c4);
-    cout << " find(30): " << (findX(c4, 30) ? "found" : "nullptr")
-         << ", find(99): " << (findX(c4, 99) ? "found" : "nullptr") << "\n";
-    freeCircular(c0);
-    freeCircular(c1);
-    freeCircular(c4);
-    return 0;
-}
-```
-
-Verified output (`g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined`):
-
-```text
-Singly after ops: [5 -> 10 -> 20 -> 25]
-search4X(8)=found, search4X(10)=nullptr
-Doubly after ops: fwd=[1 <-> 3 <-> 9] bwd=[9 <-> 3 <-> 1]
-Circular empty find(42): nullptr
-Circular 1-node find(42): found, find(99): nullptr
-Circular 4-node (10 -> 20 -> 30 -> 40 -> back to 10) find(30): found, find(99): nullptr
-```
-
-### 5.2 Runnable Python simulation of pointer updates and circular termination
-
-The following Python script simulates doubly linked list pointer updates (`removeAllXs2` and `insertBeforeDoubly`, checking `pPrev`/`pNext` symmetry and boundary `None` invariants at every step) and circular linked list traversal termination (`findX` across 0-node, 1-node, and 4-node rings).
-
-```python
-from dataclasses import dataclass
-from typing import Optional
-
-
-@dataclass
-class DNode:
-    data: int
-    pNext: Optional["DNode"] = None
-    pPrev: Optional["DNode"] = None
-
-
-def build_doubly(vals: list[int]) -> Optional[DNode]:
-    head = tail = None
-    for v in vals:
-        node = DNode(v, None, tail)
-        if head is None:
-            head = tail = node
-        else:
-            tail.pNext = node
-            tail = node
-    return head
-
-
-def verify_doubly_invariants(head: Optional[DNode]) -> list[int]:
-    if head is None:
-        return []
-    assert head.pPrev is None
-    fwd, cur, tail = [], head, None
-    while cur is not None:
-        fwd.append(cur.data)
-        if cur.pNext is not None:
-            assert cur.pNext.pPrev is cur
-        tail = cur
-        cur = cur.pNext
-    assert tail.pNext is None
-    bwd = []
-    cur = tail
-    while cur is not None:
-        bwd.append(cur.data)
-        cur = cur.pPrev
-    assert fwd == list(reversed(bwd))
-    return fwd
-
-
-def insert_before_doubly(head: Optional[DNode], target: Optional[DNode], x: int) -> Optional[DNode]:
-    if target is None:
-        return head
-    node = DNode(x, target, target.pPrev)
-    if target.pPrev is not None:
-        target.pPrev.pNext = node
-    else:
-        head = node
-    target.pPrev = node
-    return head
-
-
-def remove_all_xs_doubly(head: Optional[DNode], x: int) -> tuple[Optional[DNode], list[str]]:
-    cur = head
-    steps = []
-    while cur is not None:
-        if cur.data == x:
-            if cur.pNext is not None:
-                cur.pNext.pPrev = cur.pPrev
-            if cur.pPrev is not None:
-                cur.pPrev.pNext = cur.pNext
-            else:
-                head = cur.pNext
-            steps.append(f"del({cur.data})->head={head.data if head else None}")
-            cur = cur.pNext
-        else:
-            cur = cur.pNext
-    return head, steps
-
-
-@dataclass
-class CNode:
-    data: int
-    pNext: Optional["CNode"] = None
-
-
-def build_circular(vals: list[int]) -> Optional[CNode]:
-    if not vals:
-        return None
-    first = CNode(vals[0])
-    tail = first
-    for v in vals[1:]:
-        tail.pNext = CNode(v)
-        tail = tail.pNext
-    tail.pNext = first
-    return first
-
-
-def find_x_circular(first: Optional[CNode], x: int) -> tuple[Optional[CNode], list[int]]:
-    if first is None:
-        return None, []
-    visited = [first.data]
-    if first.data == x:
-        return first, visited
-    cur = first.pNext
-    while cur is not first and cur.data != x:
-        visited.append(cur.data)
-        cur = cur.pNext
-    if cur is not first:
-        visited.append(cur.data)
-    if cur.data == x:
-        return cur, visited
-    return None, visited
-
-
-d = build_doubly([5, 5, 2, 5, 8, 5])
-d = insert_before_doubly(d, d.pNext.pNext, 1)  # insert 1 before 2
-print("doubly after insert_before(2, 1):", verify_doubly_invariants(d))
-d, trace = remove_all_xs_doubly(d, 5)
-print("doubly after removeAllXs2(5):", verify_doubly_invariants(d))
-print("doubly trace:", trace)
-
-for label, arr, target in [
-    ("empty", [], 10),
-    ("1-node-hit", [7], 7),
-    ("1-node-miss", [7], 9),
-    ("4-node-hit", [10, 20, 30, 40], 30),
-    ("4-node-miss", [10, 20, 30, 40], 99),
-]:
-    c = build_circular(arr)
-    node, visited = find_x_circular(c, target)
-    print(f"{label} find({target}): found={node.data if node else None}, visited={visited}")
-# doubly after insert_before(2, 1): [5, 5, 1, 2, 5, 8, 5]
-# doubly after removeAllXs2(5): [1, 2, 8]
-# doubly trace: ['del(5)->head=5', 'del(5)->head=1', 'del(5)->head=1', 'del(5)->head=1']
-# empty find(10): found=None, visited=[]
-# 1-node-hit find(7): found=7, visited=[7]
-# 1-node-miss find(9): found=None, visited=[7]
-# 4-node-hit find(30): found=30, visited=[10, 20, 30]
-# 4-node-miss find(99): found=None, visited=[10, 20, 30, 40]
-```
+> [!tip] What a paper exam is likely to ask
+> - **Compare the four kinds**: singly (one link, ends at `nullptr`), ordered (values sorted, early stop), doubly (`pPrev` and `pNext`), circular (last node → first, no `nullptr`).
+> - **Trace `search4X`, `removeAllXs2` and `findX`** on a small list: count the nodes visited; say what is returned.
+> - **Why `pHead &&` comes first**: short-circuit evaluation protects against dereferencing `nullptr`.
+> - **Doubly linked removal**: write the two link updates and the special case for the first node; move `cur` before `delete`.
+> - **Circular traversal**: stop when you return to `pFirst`; check the first node separately; a one-node circle points to itself.
+> - **Draw pointer diagrams** before and after each operation, and name every link that changes.
+> - **Advantages / costs**: doubly = backwards traversal and easy removal, but more links to maintain; ordered = early stop, but insertion must find the right place.
 
 ## Common misconceptions and important distinctions
 
-- **Ordered linked list search is still $O(n)$ in the worst case.** Early stopping in `search4X` avoids visiting nodes with `data > x`, so unsuccessful searches for smaller values finish sooner, but you still cannot jump to the middle node in $O(1)$ as in binary search on an array (S9–S10).
-- **Doubly linked list operations must guard *both* `cur->pPrev` and `cur->pNext` against `nullptr`.** Omitting `if (cur->pNext)` crashes when deleting the tail node, and omitting `if (cur->pPrev) ... else pHead = cur->pNext;` crashes on the head node or leaves `pHead` dangling (S11, S13).
-- **Advance `cur` before `delete` when deleting during traversal.** In `removeAllXs2`, saving `Node* tmp = cur;`, moving `cur = cur->pNext;`, and *then* calling `delete tmp;` prevents reading `cur->pNext` from freed heap memory (S13).
-- **A 1-node circular linked list does not have `pNext == nullptr`.** Its sole node points to itself (`pFirst->pNext == pFirst`), and only an empty circular list has `pFirst == nullptr` (S14).
-- **Circular traversal must stop on `pCur == pFirst`, not `pCur == nullptr`.** Using a `nullptr` loop condition on a circular list causes an infinite loop; `findX` avoids this by checking `pFirst` first and then walking from `pFirst->pNext` until `pCur == pFirst` (S16).
-- **Structural vs. value variations.** "Ordered" describes a **value invariant** ($a_1 \le a_2 \le \cdots \le a_N$), whereas "singly", "doubly", and "circular" describe **pointer topology**; in practice, a doubly or circular list can also be maintained in sorted order (S6–S7, S11, S14).
+- **"An ordered list can use binary search."** No: there is no direct access to the middle; you still walk node by node, but you can **stop early** (S9).
+- **"Moving `pHead` in `search4X` loses the list."** Not here: `pHead` is a copy (passed by value). It would if passed by reference (S10).
+- **"In a doubly linked list you need `prev` to remove a node."** No: `cur->pPrev` gives it (S13).
+- **"Deleting `cur` then moving to `cur->pNext`."** That reads freed memory; move first, then delete (S13).
+- **"A circular list ends at `nullptr`."** It never does; a `nullptr` test would loop forever (S14, S16).
 
 ## Summary
 
-- A **singly linked list** represents an empty list with `pHead = nullptr` and chains nodes via `pNext` until the last node's `nullptr`; common exercises include inserting before/after `K`, removing `X`, and deduplicating while keeping the first occurrence (S3–S5).
-- An **ordered linked list** maintains $a_1 \le a_2 \le \cdots \le a_N$, enabling `search4X` to stop early as soon as `pHead->data >= x` (S7–S10).
-- A **doubly linked list** adds `pPrev` alongside `pNext` (with `nullptr` at both ends), allowing `removeAllXs2` to unlink matched nodes in a single pass with `cur` while updating neighbor links and `pHead` via null checks (S11–S13).
-- A **circular linked list** connects the last node back to `pFirst` (with a 1-node list pointing to itself), so `findX` starts at `pFirst->pNext` after checking `pFirst` and halts after one full circle upon returning to `pFirst` (S14–S16).
+| Idea | Code or rule | Slides |
+| --- | --- | --- |
+| Singly linked list | `pHead`; each `pNext` → next; last → `nullptr` | S3–S5 |
+| Kinds of lists | ordered, doubly linked, circular | S6 |
+| Ordered list | values sorted; operations include merge | S7–S8 |
+| Early stop | stop once `data >= x` | S9–S10 |
+| Doubly linked node | `pPrev`, `pNext`; ends are `nullptr` | S11–S12 |
+| Remove all X (doubly) | relink both neighbours; move `pHead` for the first node | S13 |
+| Circular list | last → first; one node → itself | S14–S15 |
+| Find in a circle | check `pFirst`, then loop until back at `pFirst` | S16 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **ordered linked list** | a linked list whose values are kept in ascending order |
+| **early stop** | ending a search as soon as the values pass the target |
+| **merge** | combining two ordered lists into one ordered list |
+| **doubly linked list** | each node links to both the previous and the next node |
+| **`pPrev`** | the link to the previous node |
+| **circular linked list** | the last node links back to the first one |
+| **`pFirst`** | the entry pointer into a circular list |
+| **full circle** | going around a circular list until reaching the start again |
 
 ## Review questions
 
-1. How is an empty singly linked list represented, and what is the `pNext` value of the last node in a non-empty singly linked list?
-2. Why does inserting a new node *before* node `K` in a singly linked list require a `Node*& pHead` parameter (or `Node**`), whereas inserting *after* `K` does not?
-3. In Slide 10's `search4X(Node* pHead, int x)`, why does advancing `pHead = pHead->pNext;` inside the loop not corrupt the caller's `pHead` pointer, and why must the `if` statement check `pHead && pHead->data == x` after the loop?
-4. What are the boundary pointer values (`pPrev` of the first node and `pNext` of the last node) in a doubly linked list?
-5. In Slide 13's `removeAllXs2(Node* &pHead, int x)`, what happens if `cur` is (a) the head node of a 3-node list, (b) the tail node of a 3-node list, and (c) the sole node of a 1-node list?
-6. Why must `cur = cur->pNext;` execute *before* `delete tmp;` in `removeAllXs2`?
-7. What does `pFirst->pNext` point to in a circular linked list with only **one** node?
-8. Trace Slide 16's `findX(pFirst, x)` on a 1-node circular list containing `[42]` when searching for `x = 99`. Why does the `while` loop not run forever?
+1. How is an empty singly linked list represented? What does the last node point to?
+2. Why can a search in an ordered list stop early? Trace `search4X` for x = 6 in `2 4 7 9`.
+3. Why is it safe for `search4X` to move `pHead`?
+4. Draw a doubly linked node and list. What are `pPrev` of the first node and `pNext` of the last node?
+5. In `removeAllXs2`, what happens when the removed node is the first one? The last one?
+6. Why must `cur = cur->pNext;` come before `delete tmp;`?
+7. What does a circular list with one node look like?
+8. Why does `findX` check `pFirst->data` before the loop?
+9. Give one advantage and one cost of a doubly linked list compared with a singly linked one.
 
 > [!question]- Short answers
-> 1. An empty list is represented by `pHead == nullptr`, and the last node's `pNext` is `nullptr` (S3–S4).
-> 2. If `K` is the first node (`pHead`), inserting *before* `K` changes which node is the new head, so the caller's `pHead` must be updated; inserting *after* `K` only modifies `K->pNext` (S5, Supplementary).
-> 3. `pHead` is passed by value (`Node*`), so only the local copy moves; after the loop, `pHead` may be `nullptr` or point to a node with `data > x`, so both conditions must be checked to confirm a match (S10).
-> 4. The first node's `pPrev` is `nullptr`, and the last node's `pNext` is `nullptr` (S11).
-> 5. (a) `cur->pNext->pPrev` becomes `nullptr` and the `else` branch sets `pHead = cur->pNext`; (b) `if (cur->pNext)` is skipped and `cur->pPrev->pNext` becomes `nullptr`; (c) `if (cur->pNext)` is skipped and the `else` branch sets `pHead = nullptr` (S13).
-> 6. Once `delete tmp` frees the node, reading `cur->pNext` (when `cur == tmp`) would be a use-after-free undefined behavior bug (S13, Supplementary).
-> 7. It points back to `pFirst` itself (`pFirst->pNext == pFirst`) (S14).
-> 8. `pFirst->data == 99` is false, so `pCur = pFirst->pNext` sets `pCur = pFirst`; the `while (pCur != pFirst && ...)` condition is immediately false, and `if (pCur->data == 99)` is false, so `findX` returns `nullptr` (S16).
+> 1. By `pHead == nullptr`; the last node's `pNext` is `nullptr` (S3–S4).
+> 2. All later values are larger, so once a value passes x, x cannot appear. For 6: 2 → 4 → 7 (7 ≥ 6, stop); 7 ≠ 6 → `nullptr` (S9–S10).
+> 3. It is a copy of the caller's pointer (passed by value) (S10).
+> 4. Each node has `pPrev`, data and `pNext`; the first node's `pPrev` and the last node's `pNext` are `nullptr` (S11).
+> 5. First node: it has no `pPrev`, so `pHead` moves to the next node. Last node: it has no `pNext`, so only the previous node's `pNext` is updated (S13).
+> 6. After `delete`, the node's memory is no longer ours; reading its `pNext` would use freed memory (S13).
+> 7. A single node whose `pNext` points to itself (S14).
+> 8. The loop stops when it returns to `pFirst`, so it never examines `pFirst` itself (S16).
+> 9. Advantage: backwards traversal, and removing a node without searching for its predecessor. Cost: an extra pointer per node and more links to update (S11–S13).
 
 ## References
 
-- Lecture slides: `CS160_Week8.pdf` (*Week 8: Linked Lists*, slides 1–16), CS160 Introduction to Computer Science (private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan (Topic 8: Linked lists — singly, doubly, and circular) and §7 Textbooks (private).
-- Stephen Prata, *C++ Primer Plus*, SAMS — chapters on dynamic memory allocation and linked structures.
-- Walter Savitch, *Absolute C++*, 6th ed., Addison-Wesley — chapter on linked data structures.
+- Lecture slides: `CS160_Week8.pdf` (*Week 8: Linked Lists*, slides 1–16), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan.
+- Stephen Prata, *C++ Primer Plus*: chapters on dynamic memory and linked structures.
+- Walter Savitch, *Absolute C++*: chapter on linked data structures.
 
-Previous: [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership|Topic 6]] · Next: [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants|Topic 7]] · Course: [[Courses/CS160/index|CS160]]

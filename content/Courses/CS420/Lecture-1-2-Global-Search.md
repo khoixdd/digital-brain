@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.4–3.6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, search, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]]: search problems, search trees, frontier, reached table, BEST-FIRST-SEARCH, and the measures $b$, $d$, $m$.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+[[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]] turned problems into search problems and gave one general template, best-first search. This lecture fills the template with concrete strategies and compares them. **Uninformed** strategies know nothing about where the goal is: breadth-first, uniform-cost, depth-first, depth-limited, iterative deepening and bidirectional search. **Informed** strategies use a **heuristic**, an estimate of the remaining cost: greedy best-first search and **A\***, the most important algorithm of the course. For each one you must be able to trace it by hand on a small graph, give the expansion order and the returned path, and state whether it is complete and cost-optimal and how much time and memory it needs. These hand traces are the most common exam questions on search.
 
 The syllabus pairs this lecture with local search as the week-2 topic "Problem solving by Search: Global search and Local search" (syllabus §5). Lecture 1.1 gave one template, BEST-FIRST-SEARCH, that repeatedly expands the frontier node with the smallest evaluation value $f(n)$. This lecture shows that most classical search strategies are just **different choices of $f$ or of the frontier data structure** (S2):
 
@@ -46,6 +49,14 @@ The syllabus pairs this lecture with local search as the week-2 topic "Problem s
 - explain the early vs. late goal test and why UCS and A* must stop only when the goal is **popped**;
 - define heuristic, admissible heuristic and consistent heuristic, and check them on examples;
 - explain why A* with an admissible heuristic is cost-optimal, and what weighted A* trades away.
+
+**Roadmap.**
+
+1. Uninformed search: BFS, UCS, DFS, DLS, IDS, bidirectional search, and their comparison (§1).
+2. Informed search: heuristics, greedy best-first search, A\*, admissibility and consistency, contours, weighted A\*, memory-bounded search (§2).
+3. Python code for all strategies (§3, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]] (frontier, reached, best-first search, b, d, m). You need queues (FIFO), stacks (LIFO) and priority queues.
 
 ## 1. Uninformed search
 
@@ -341,6 +352,12 @@ flowchart LR
 >
 > All answers were checked with the Python code in Section 3.
 
+> [!question]- Check yourself — uninformed search
+> - Which frontier does each strategy use? *BFS: FIFO queue; DFS: LIFO stack; UCS: priority queue ordered by path cost g (S6–S45).*
+> - Why must UCS stop only when the goal is popped, not when it is generated? *A cheaper path to the goal may still be in the frontier; on the example graph G is first generated with cost 10 while cheaper nodes remain (S33).*
+> - Why is IDS not wasteful? *With b = 10, d = 5, BFS generates 111,110 nodes and IDS 123,450: the repeated upper levels add only about 1/b (S47–S54).*
+> - Which uninformed strategy uses the least memory, and why can it loop? *DFS, O(bm): it keeps no reached table, so it can revisit states (S39–S45).*
+
 ## 2. Informed (heuristic) search
 
 ### 2.1 Heuristic functions
@@ -496,6 +513,12 @@ Slide 87: for the 8-puzzle, which heuristics are admissible? $h_1$ = misplaced t
 >
 > **Admissible heuristics** (S87): $h_1$ yes, $h_2$ yes, $h_3 = 0$ yes (trivially), $h_4 = 1$ **no** (at the goal $h^* = 0 < 1$), $h_5 = h^*$ yes, $h_6 = \min(2, h^*)$ yes (never above $h^*$), $h_7 = \max(2, h^*)$ **no** (at the goal or one move away it exceeds $h^*$).
 
+> [!question]- Check yourself — informed search
+> - What do GBFS and A\* minimize? *GBFS: f = h; A\*: f = g + h (S64–S72).*
+> - Define admissible and consistent heuristics. *Admissible: h(n) ≤ h\*(n), never overestimates; consistent: h(n) ≤ c(n, a, n') + h(n'); consistent implies admissible (S73–S79).*
+> - h(A) = 7, the edge A → B costs 2, h(B) = 4. Consistent? *No: 7 > 2 + 4 = 6.*
+> - What does weighted A\* (f = g + W·h, W > 1) trade? *Fewer expanded nodes for a solution that may cost more than optimal (S83–S84).*
+
 ## 3. Supplementary — all strategies in Python
 
 > [!example] Supplementary — runnable reference implementation
@@ -604,6 +627,17 @@ print("IDS :", iterative_deepening("Start", "Goal"))
 # IDS : (1, ['Start', 'D', 'Goal'])
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Trace BFS, UCS, DFS, DLS, IDS, GBFS and A\*** on a small graph: frontier contents, expansion order, returned path and cost (S6–S87, quizzes S19, S37, S46, S67, S86–S87).
+> - **The comparison table**: completeness, cost optimality, time and space for each uninformed strategy, and under which conditions (S58).
+> - **Early vs late goal test**; why UCS and A\* stop only when the goal is popped (S33).
+> - **Heuristics**: admissible vs consistent; check them on a graph; consistent ⇒ admissible (S60–S79).
+> - **Why A\* with an admissible heuristic is cost-optimal**; contours; optimal efficiency (S73–S82).
+> - **Dominance**: a larger admissible heuristic expands fewer nodes.
+> - **Weighted A\*** and **memory-bounded** variants (IDA\*, RBFS, SMA\*, beam search) (S83–S85).
+
 ## Common misconceptions and important distinctions
 
 - **"BFS finds the cheapest path."** Only when all actions cost the same. On the example graph BFS returns S → e → r → f → G (cost 14) while UCS finds cost 10.
@@ -623,6 +657,23 @@ print("IDS :", iterative_deepening("Start", "Goal"))
 - Informed strategies use a heuristic $h(n)$: GBFS ($f = h$) is fast but not optimal; A* ($f = g + h$) is complete, cost-optimal with an admissible $h$, and optimally efficient.
 - Admissible: $h(n) \le h^*(n)$. Consistent: $h(n) \le c(n, a, n') + h(n')$; consistent ⇒ admissible.
 - Weighted A* ($f = g + W h$) trades a little solution quality for much less search; memory-bounded variants (IDA*, RBFS, SMA*, beam search) address A*'s memory use.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **uninformed (blind) search** | search with no information about where the goal is |
+| **BFS** | expand the shallowest node first (FIFO queue) |
+| **UCS** | expand the node with the lowest path cost g(n) first |
+| **DFS** | expand the deepest node first (LIFO stack) |
+| **DLS / IDS** | DFS with a depth limit / repeated DLS with limits 0, 1, 2, … |
+| **bidirectional search** | search forward from the start and backward from the goal until they meet |
+| **heuristic h(n)** | an estimate of the cost from n to the nearest goal |
+| **GBFS** | expand the node with the smallest h(n) |
+| **A\*** | expand the node with the smallest f(n) = g(n) + h(n) |
+| **admissible** | never overestimates the true remaining cost |
+| **consistent** | h(n) ≤ c(n, a, n') + h(n') for every edge |
+| **weighted A\*** | f = g + W·h with W > 1: faster, possibly suboptimal |
 
 ## Review questions
 

@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 8"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, evaluation, ir-metrics, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked solutions, textbook comparisons, and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Syllabus context.** Session S08 ("Evaluation of IR Systems", inferred from deck title; syllabus §5), following [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Two search engines return different lists for the same query. Which one is better, and by how much? Without a way to measure, every design choice in this course (TF-IDF or not, a bigger visual vocabulary or not) would be a guess. This lecture defines the standard measurements. **Precision** and **recall** judge a set of results; **precision–recall curves**, **P@k**, **R-precision**, **AP** and **MAP** judge a ranked list; **DCG** and **NDCG** handle relevance grades such as "perfect / good / fair". Expect to compute these by hand: most of them are short sums over a ranked list.
 
 Once an information retrieval (IR) system can index documents and rank results using Boolean, vector-space, or visual-feature models, we need principled ways to measure **how good** a ranking is and **which system design works best**. This lecture covers: the nature of relevance and gold-standard test collections; set-based metrics (precision and recall); ranked evaluation via Precision–Recall curves, 11-point interpolated average precision, R-Precision, F-measure, and Mean Average Precision (MAP); graded relevance via Cumulative Gain (CG), Discounted Cumulative Gain (DCG), and Normalized DCG (NDCG); and practical evaluation at large search engines, including clickthrough signals and marginal relevance.
 
@@ -37,6 +40,18 @@ Once an information retrieval (IR) system can index documents and rank results u
 - compute **Average Precision (AP)** and **Mean Average Precision (MAP)** across multiple queries, including unretrieved relevant documents;
 - compute **CG**, **DCG**, **IDCG**, and **NDCG** for graded (non-binary) relevance judgments;
 - describe the components of an automatic evaluation pipeline and contrast relevance with **marginal relevance** (diversity and novelty).
+
+**Roadmap.**
+
+1. Why evaluation is needed and why judging relevance is hard (§1).
+2. Precision, recall and the trade-off between them (§2).
+3. Ranked lists: precision–recall points, the saw-tooth curve, interpolation, P@k, 11-point average precision (§3).
+4. One-number summaries: R-precision, F-measure, AP and MAP (§4).
+5. Graded relevance: CG, DCG and NDCG (§5).
+6. Evaluation pipelines, web search and diversity (§6).
+7. Python code that computes every metric (§7, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (precision, recall, ranked retrieval). You need fractions, averages and $\log_2$.
 
 ## 1. Why evaluate IR systems and what makes relevance hard
 
@@ -134,6 +149,10 @@ On a Precision-vs.-Recall plot (S11):
 - **Top-left** (high precision, low recall): returns relevant documents, but misses many useful ones too.
 - **Bottom-right** (low precision, high recall): returns most relevant documents, but includes lots of junk.
 - **Top-right** $(1, 1)$: **the ideal** (high precision and high recall simultaneously).
+
+> [!question]- Check yourself — precision and recall
+> - Why do IR systems not report plain accuracy? *Almost all documents are irrelevant, so returning nothing already gives over 99.9% accuracy while finding nothing useful (§2.1).*
+> - Why is recall hard to measure on the web? *Nobody knows all the relevant documents; recall is estimated by sampling or by **pooling** the top results of many systems (S9).*
 
 ## 3. Evaluating ranked results and Precision–Recall curves
 
@@ -235,6 +254,9 @@ Despite their usefulness, precision and recall face three practical **difficulti
 > | **Example 2** ($P_{\text{interp}}$) | $1.000$ | $1.000$ | $0.667$ | $0.667$ | $0.600$ | $0.600$ | $0.556$ | $0.556$ | $0.556$ | $0.429$ | $0.429$ | **$0.6416$** |
 >
 > In Example 1, because only $5$ of $6$ relevant documents are retrieved (max recall $5/6 \approx 0.833$), there are no points with $r' \ge 0.9$ or $r' \ge 1.0$, so $P_{\text{interp}}(0.9) = P_{\text{interp}}(1.0) = 0$. In Example 2, at $r = 0.6$ ($r' \ge 0.6$), the point $(R = 5/6 = 0.833, P = 5/9 = 0.556)$ is higher than $(R = 4/6 = 0.667, P = 0.500)$, so $P_{\text{interp}}(0.6) = 0.556$.
+
+> [!question]- Check yourself — ranked lists
+> In the ranked list R N R N N R (R = relevant), what is P@3, and what are the recall levels at which precision is recorded if 3 documents are relevant in total? *P@3 = 2/3. Precision is recorded at each relevant document: recall 1/3 with precision 1/1, recall 2/3 with precision 2/3, recall 3/3 with precision 3/6 (S12–S15).* What does interpolation do? *At each recall level it takes the highest precision at that recall or any higher one, which removes the saw-tooth (S16–S17).*
 
 ## 4. Single-value summary metrics for binary relevance
 
@@ -339,6 +361,11 @@ Properties and limitations of MAP (S27):
 - Assumes the user is interested in finding **many** relevant documents for each query.
 - Requires **many relevance judgments** in the test collection.
 
+> [!question]- Check yourself — AP, MAP and F
+> - For R N R N N R with 3 relevant documents in total, what is AP? *(1 + 2/3 + 1/2) / 3 ≈ 0.722.* If the collection holds a 4th relevant document that was never retrieved? *(1 + 2/3 + 1/2) / 4 ≈ 0.542: the missed document counts as precision 0 (S24–S25).*
+> - What is $F_1$ when $P = 0.5$ and $R = 0.75$? *2 · 0.5 · 0.75 / 1.25 = 0.6 (S22).*
+> - What is MAP? *The mean of the AP values over all queries (S24–S27).*
+
 ## 5. Graded relevance and NDCG
 
 ### 5.1 Non-binary relevance and Cumulative Gain (CG)
@@ -435,6 +462,9 @@ Key properties of NDCG (S33):
 > [!note] Supplementary — Alternative DCG formulation and slide 31 erratum
 > 1. **Alternative DCG formula:** Many modern toolkits (and Burges et al.) use $DCG_n = \sum_{i=1}^n \frac{2^{rel_i} - 1}{\log_2(i + 1)}$, which discounts rank $1$ by $\log_2 2 = 1$ and exponentially rewards higher relevance grades. The lecture slides (S30–S33) follow Järvelin & Kekäläinen's original linear-gain form $rel_1 + \sum_{i=2}^n rel_i / \log_2 i$ (also used in Manning et al., Ch. 8, §8.4).
 > 2. **Slide 31 erratum:** The final sub-bullet on slide 31 ("Compute the precision (at rank) where each (new) relevant document is retrieved => p(1),...,p(k), if we have k rel. docs") is a stray copy-paste from slide 25 (MAP) and is not part of NDCG.
+
+> [!question]- Check yourself — DCG and NDCG
+> Gains by rank are 3, 2, 0, 1. With $DCG_n = rel_1 + \sum_{i=2}^{n} rel_i / \log_2 i$: $DCG_4 = 3 + 2/1 + 0/\log_2 3 + 1/2 = 5.5$. The ideal order 3, 2, 1, 0 gives $IDCG_4 = 3 + 2 + 1/\log_2 3 \approx 5.631$, so $NDCG_4 \approx 0.977$ (S30–S33). Why divide by the ideal DCG? *So scores lie in [0, 1] and can be averaged across queries with different numbers of relevant documents (S31–S33).*
 
 ## 6. Evaluation pipelines, Web search, and diversity
 
@@ -570,6 +600,18 @@ for n in (1, 2, 4, 6, 13):
 # n=13: CG=3.6, DCG=2.44, NDCG=0.84
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Information need vs query**; why relevance judgments are hard (subjective, situational, cognitive, dynamic) (S3–S6).
+> - **Compute precision, recall, F (and the weighted E / $F_\beta$)** from a confusion matrix or a ranked list (S7–S8, S22–S23).
+> - **Draw the precision–recall points** of a ranked list and the **interpolated** curve; **11-point interpolated AP** (S12–S20).
+> - **P@k and R-precision**, and why P@k averages badly across queries (S18–S21).
+> - **AP and MAP**, including relevant documents that were never retrieved (S24–S27).
+> - **CG, DCG, IDCG and NDCG** by hand; why NDCG can go down at deeper ranks (S28–S33).
+> - **Marginal relevance**: diversity and novelty (S36–S37).
+> - Easy to confuse: **11-point interpolated AP vs MAP**; **DCG of the slides vs the $2^{rel} - 1$ variant** used by some toolkits.
+
 ## Common misconceptions and important distinctions
 
 - **Relevance is judged against the *information need*, not the *query*.** Having all query keywords does not make a document relevant, and missing exact keywords does not make it irrelevant (S6).
@@ -587,6 +629,22 @@ for n in (1, 2, 4, 6, 13):
 - Ranked retrieval is evaluated via **Precision–Recall curves** (smoothed by interpolation $P(r) = \max_{r' \ge r} P(r')$) and summary metrics: **$P@k$**, **11-point interpolated AP**, **R-Precision**, **$F$-measure** (harmonic mean, or parameterized $E$), and **MAP** (S12–S27).
 - For **non-binary (graded) relevance**, **CG** sums gains, **DCG** discounts lower ranks by $1/\log_2(\text{rank})$, and **NDCG** normalizes by the ideal ranking's DCG ($IDCG_n$) so scores lie in $[0, 1]$ and are comparable across queries (S28–S33).
 - Practical search evaluation combines automatic metrics ($P@10$, NDCG) with aggregate user behavior (first-result clickthrough) and considers **marginal relevance** (diversity and novelty) beyond single-document relevance (S34–S37).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **gold standard / test collection** | documents, queries and human relevance judgments used to score systems |
+| **pooling** | judging only the union of the top results of many systems, to estimate recall |
+| **P@k** | precision among the first k results |
+| **R-precision** | precision at rank R, where R is the number of relevant documents |
+| **interpolated precision** | the best precision at this recall level or any higher one |
+| **F-measure** | the harmonic mean of precision and recall |
+| **AP** | average of the precision values at the ranks of the relevant documents |
+| **MAP** | mean of AP over many queries |
+| **graded relevance** | relevance on a scale (e.g. 0–3) instead of yes/no |
+| **DCG / NDCG** | gains discounted by rank; NDCG divides by the best possible DCG |
+| **marginal relevance** | how much new information a result adds beyond the ones above it |
 
 ## Review questions
 

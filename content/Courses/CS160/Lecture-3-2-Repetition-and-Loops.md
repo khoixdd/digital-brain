@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, Chapter 5 (Loops and Relational Expressions); Walter Savitch, Absolute C++, 6th ed., Chapter 2 (Flow of Control)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, loops, control-flow, cpp, lecture]
@@ -20,287 +20,261 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week3b.pdf` (*Week 3b: Repetition*, 10/2025, slides 1–17). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** (and Section 5) add explanations, worked solutions, edge-case notes and runnable code that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]]: relational and logical expressions, operator precedence, and `if` statements.
+> - **Source.** The lecture slides `CS160_Week3b.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. **Exam focus** lists what is most likely to be asked on a paper exam.
+> - **Every program here was compiled and run** with `g++ -std=c++17`; the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-In the CS160 syllabus teaching plan (§5), Topic 3 covers *Selective execution (operator precedence, if) and repetition (while, do…while, for)*. Matching `CS160_Week3b.pdf` to the repetition half of Topic 3 is inferred from the deck title (*Week 3b: Repetition*) (S1). Whereas [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] used logical expressions to decide **whether** a block runs once, this lecture uses logical expressions to decide **how many times** a block repeats:
+Real programs repeat work: let the user re-enter wrong input, add up N numbers, check every possible divisor (S3). Writing the same statement N times is impossible when N is only known at run time. **Loops** repeat a block of code while a condition holds. C++ has three of them, and each can do the same job; the difference is in how you think about the problem (S4).
 
-- motivation for repetition in real-world programs and the three loop constructs (`while`, `do...while`, `for`) (S2–S4);
-- pre-test repetition with `while`, loop-control discipline, infinite loops, and numeric/sentinel exercises (S5–S10);
-- post-test repetition with `do...while` and input confirmation (S11–S13);
-- counter-style repetition with `for`, its flowchart and equivalence to `while`, and algorithmic loop exercises (primes, Fibonacci, longest monotone run) (S14–S17).
+The lecture in four parts:
 
-**Learning objectives.** After this lecture you should be able to:
+1. the `while` loop (S5–S9) and exercises (S10);
+2. the `do … while` loop (S11–S13);
+3. the `for` loop (S14–S15);
+4. exercises with loops (S16–S17).
 
-- explain why loops are needed for input validation and processing $N$ or sentinel-terminated inputs;
-- trace and write `while`, `do...while`, and `for` loops using their exact syntax and execution order;
-- avoid infinite loops by properly initializing and updating loop-control variables;
-- choose between a pre-test loop (`while`, `for`) and a post-test loop (`do...while`);
-- solve multi-step programming problems involving sentinel loops, digit manipulation, primality testing, Fibonacci sequences, and contiguous monotone runs.
+**Before you start:** [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] (conditions and `if`).
 
-## 1. Why repetition matters and types of loops
+## 1. The `while` loop
 
-(S1–S4)
-
-Real-world programs rarely execute each statement only once (S3). Slide 3 gives two motivating scenarios:
-
-1. **Re-prompting after invalid input:** after a user enters data, if they make a mistake, the program lets them input the data again.
-2. **Processing a sequence of $N$ items:** reading $N$ integers and summing them up.
-
-Both tasks require **loops** (S3).
-
-C++ provides three ways to repeat a set of statements using loops (S4):
-
-- `while` loop
-- `do...while` loop (written `do while loop` on S4)
-- `for` loop
-
-As slide 4 emphasizes, **each of these three constructs can perform the same operations** — choosing among them is a matter of how you think about the problem and structure the loop logic (S4).
-
-> [!note] Supplementary — pre-test vs. post-test mental model
-> Although any of `while`, `do...while`, and `for` can express the same computation, each communicates a different intent:
-> - **`while`**: repeat *zero or more* times as long as a condition holds (ideal for sentinel-terminated input or unknown iteration counts).
-> - **`do...while`**: repeat *one or more* times, checking at the end whether another iteration is needed (ideal when an action must happen at least once, such as prompting and reading user input before validating it).
-> - **`for`**: group initialization, continuation condition, and update step in one header (ideal for counting loops over a known range).
-
-## 2. The `while` loop
-
-### 2.1 Syntax, execution order, and loop control
-
-(S5–S9)
-
-The `while` loop has two syntactic forms depending on whether its body has one statement or multiple statements (S5, S7):
+### 1.1 Syntax and meaning
 
 ```cpp
-// Single-statement body
 while (logical expression)
-    single statement;
+     single statement;
 
-// Compound-statement body
 while (logical expression) {
-    multiple statements;
+     multiple statements;
 }
 ```
 
-More compactly, `while (logical expression) <body>;` where `<body>` is either a single statement ending in `;` or a compound block `{ ... }` (S7).
+(S5) Meaning: **while** the expression is true, run the body; once it is false, skip the body and continue after the loop (S6).
 
 ```mermaid
-flowchart TD
-    entry(["Enter while"]) --> cond{"Logical Expr"}
-    cond -- "true" --> body["statements"]
-    body --> cond
-    cond -- "false" --> exitNode(["Exit while"])
+flowchart LR
+  C{"logical expression"} -- true --> B["body"]
+  B --> C
+  C -- false --> N["after the loop"]
 ```
 
-*Flowchart of the `while` loop (S5).*
+The order is the key point, and the slide insists on it: **the condition is checked first, before the body runs** (S6). After the body runs, the condition is **tested again** (S7). So if the condition is false at the start, the body runs **zero times**.
 
-Key execution rules (S6–S7):
+### 1.2 An example and a trace
 
-- While the logical expression evaluates to `true`, the body of the `while` loop is executed (S6–S7).
-- **The expression is checked first, before the `while` body is executed** — slide 6 stresses: *"THIS ORDER IS IMPORTANT TO REMEMBER!"* (S6).
-- Once the condition becomes `false`, the body is bypassed (S6).
-- After the body finishes executing, control returns to test the condition again (S7).
-
-**Example — print integers from `0` to `n` (S8):**
+Input n and print the numbers 0 to n (S8):
 
 ```cpp
 int n;
 cin >> n;
-int i = 0;
-while (i <= n) {
-    cout << i << endl;
-    ++i;
+int i=0;
+while (i<=n) {
+   cout << i << endl;
+   ++i;
 }
 ```
 
-To use a `while` loop safely, two rules must be observed (S9):
-
-1. **Initialize** the loop control variable before entering the `while` loop (e.g., `int i = 0;` before `while (i <= n)`).
-2. **Update** that variable inside the loop body (e.g., `++i;`) so the condition can transition from `true` to `false` at the intended time.
-
-If the update step is missing (or never drives the condition to `false`), the loop executes `"forever"` — this is an **infinite loop** (S9).
-
-> [!note] Supplementary — trace of Slide 8 and accidental infinite loops
-> - **When `n = 3`:** `i` starts at `0`; `0 <= 3` is `true` (prints `0`, `i` becomes `1`), ..., `3 <= 3` is `true` (prints `3`, `i` becomes `4`), `4 <= 3` is `false` (loop exits). Total iterations: $4$.
-> - **When `n = -1`:** `i = 0`, `0 <= -1` is immediately `false`, so the body executes $0$ times.
-> - **Common semicolon trap:** writing `while (i <= n);` places an empty null statement `;` as the loop body. Because `++i;` is no longer inside the loop, `i` stays `0`, creating an infinite loop whenever `0 <= n`.
-
-### 2.2 Exercises on `while` loops
-
-Slide 10 asks you to implement C++ programs for three problems (S10):
-
-- **a.** Input a positive integer $N$, print out the **sum** of all the odd numbers from $0$ to $N$.
-- **b.** Allow users to input integer numbers, one by one, until he/she inputs `0` to finish (`0` is not counted). Print out the **smallest** and the **biggest** number from those inputted ones.
-- **c.** Input a positive integer number, print out the **reversed-digit number** of the original one. Example: input `75286` produces output `68257`.
-
-> [!example]- Supplementary — worked C++ solutions for Slide 10 (a, b, c)
-> All three solutions below were compiled and tested with `g++ -std=c++17 -Wall -Wextra`.
+> [!example] Supplementary — Trace with n = 2
+> | Check `i <= n` | Printed | `i` after `++i` |
+> | --- | --- | --- |
+> | 0 <= 2 true | 0 | 1 |
+> | 1 <= 2 true | 1 | 2 |
+> | 2 <= 2 true | 2 | 3 |
+> | 3 <= 2 **false** → stop | | |
 >
-> **Exercise 10a — Sum of odd numbers from $0$ to $N$:**
-> Start `i` at `1` and step by `2` while `i <= n`. Notice that if $k = \lfloor (N + 1) / 2 \rfloor$ is the count of odd integers in $[0, N]$, their sum equals $k^2$ (for $N = 10$, $1 + 3 + 5 + 7 + 9 = 25 = 5^2$).
+> The body ran **3 times** (for 0, 1, 2), and the condition was checked **4 times**. With n = −1, the first check is false and nothing is printed.
+
+### 1.3 The three parts of every loop
+
+To work correctly, a loop needs (S9):
+
+1. **initialize** the loop control variable **before** the loop (`int i=0;`);
+2. **test** it in the condition (`i<=n`);
+3. **update** it inside the body (`++i;`) so the condition eventually becomes false.
+
+If the update is missing, the loop runs "forever": an **infinite loop** (S9).
+
+> [!warning] Supplementary — Two classic infinite loops
+> ```text
+> int i = 0;
+> while (i <= n)          // forgot ++i: i stays 0 forever
+>     cout << i << endl;
 >
-> ```cpp
-> #include <iostream>
-> using namespace std;
->
-> int main() {
->     int n;
->     cin >> n;
->     long long sum = 0;
->     int i = 1;
->     while (i <= n) {
->         sum += i;
->         i += 2;
->     }
->     cout << sum << '\n';
->     return 0;
+> while (i <= n);         // the ; is an empty body: the loop does nothing, forever
+> {
+>     cout << i << endl;
+>     ++i;
 > }
 > ```
->
-> **Exercise 10b — Smallest and biggest in a `0`-terminated sequence:**
-> Do **not** initialize `smallest = 0` or `biggest = 0`! If all entered numbers are negative (e.g., `-5 -2 -9 0`), initializing `biggest` to `0` would falsely report `0` as the biggest. Instead, read the first value before the loop to initialize both `smallest` and `biggest`, and handle the empty case where the very first input is `0`.
->
+
+### 1.4 Exercises (S10)
+
+a. Input a positive integer N; print the **sum of all odd numbers** from 0 to N.
+b. Let the user enter integers one by one **until 0** (0 is not counted); print the **smallest and the biggest**.
+c. Input a positive integer; print its **digits reversed**. Example: 75286 → 68257.
+
+> [!example]- Supplementary — Solutions (try first!)
 > ```cpp
 > #include <iostream>
 > using namespace std;
 >
 > int main() {
+>     // a. sum of the odd numbers from 0 to N
+>     int N;
+>     cin >> N;
+>     int sum = 0;
+>     int i = 1;
+>     while (i <= N) {
+>         sum += i;
+>         i += 2;                 // 1, 3, 5, ...
+>     }
+>     cout << "Sum of odd numbers: " << sum << endl;
+>
+>     // b. smallest and biggest of numbers entered until 0
 >     int x;
 >     cin >> x;
 >     if (x == 0) {
->         cout << "No numbers entered.\n";
->         return 0;
+>         cout << "No numbers entered" << endl;
+>     } else {
+>         int smallest = x, biggest = x;     // the first number is both, so far
+>         cin >> x;
+>         while (x != 0) {
+>             if (x < smallest) smallest = x;
+>             if (x > biggest) biggest = x;
+>             cin >> x;
+>         }
+>         cout << "Smallest: " << smallest << ", biggest: " << biggest << endl;
 >     }
->     int smallest = x;
->     int biggest = x;
->     while (cin >> x && x != 0) {
->         if (x < smallest) smallest = x;
->         if (x > biggest) biggest = x;
+>
+>     // c. reverse the digits
+>     int number;
+>     cin >> number;
+>     int reversed = 0;
+>     while (number > 0) {
+>         int lastDigit = number % 10;       // 75286 % 10 = 6
+>         reversed = reversed * 10 + lastDigit;
+>         number = number / 10;              // 75286 / 10 = 7528
 >     }
->     cout << "Smallest: " << smallest << ", Biggest: " << biggest << '\n';
+>     cout << "Reversed: " << reversed << endl;
 >     return 0;
 > }
 > ```
 >
-> **Exercise 10c — Reversed-digit number:**
-> Repeatedly extract the last digit with `n % 10`, append it to `reversed` via `reversed = reversed * 10 + n % 10`, and drop the last digit with `n /= 10`. Tracing `75286`: `0 -> 6 -> 68 -> 682 -> 6825 -> 68257`. Note that for inputs with trailing zeros (e.g., `1200`), integer reversal drops leading zeros of the reversed value and prints `21`. Using `long long` helps avoid 32-bit `int` overflow on large 10-digit inputs.
+> Run with input `10`, then `5 -3 8 12 0`, then `75286`:
 >
-> ```cpp
-> #include <iostream>
-> using namespace std;
->
-> int main() {
->     long long n;
->     cin >> n;
->     long long reversed = 0;
->     while (n > 0) {
->         reversed = reversed * 10 + n % 10;
->         n /= 10;
->     }
->     cout << reversed << '\n';
->     return 0;
-> }
+> ```text
+> Sum of odd numbers: 25
+> Smallest: -3, biggest: 12
+> Reversed: 68257
 > ```
+>
+> **Trace of (c)** for 75286:
+>
+> | `number` | `lastDigit` | `reversed` |
+> | --- | --- | --- |
+> | 75286 | 6 | 6 |
+> | 7528 | 8 | 68 |
+> | 752 | 2 | 682 |
+> | 75 | 5 | 6825 |
+> | 7 | 7 | 68257 |
+> | 0 → stop | | |
+>
+> Two points worth knowing for an exam: in (b), start `smallest` and `biggest` at the **first number**, not at 0 (with inputs 4 1 8 3, starting at 0 would wrongly give smallest 0); in (c), reversing 1200 gives **21**, because an `int` cannot keep leading zeros.
 
-## 3. The `do...while` loop
+## 2. The `do … while` loop
 
-### 3.1 Syntax and post-test execution
-
-(S11–S12)
-
-The `do...while` loop syntax (S11–S12):
+### 2.1 Syntax: the body comes first
 
 ```cpp
-// Single-statement body
 do
-    single statement;
-while (logical expression); // notice ;
+   single statement;
+while (logical expression); //notice ;
 
-// Compound-statement body
 do {
-    multiple statements;
+   multiple statements;
 } while (logical expression);
 ```
 
+(S11) Two things to notice (S11–S12):
+
+- the **semicolon after `while (…)`** is required here (unlike a `while` loop, where it would be a bug);
+- the body **always runs at least once**, even if the condition is false the first time, because the condition is checked **after** the body.
+
 ```mermaid
-flowchart TD
-    entry(["Enter do...while"]) --> body["Statement"]
-    body --> cond{"Logical expr"}
-    cond -- "true" --> body
-    cond -- "false" --> exitNode(["Exit do...while"])
+flowchart LR
+  B["body"] --> C{"logical expression"}
+  C -- true --> B
+  C -- false --> N["after the loop"]
 ```
 
-*Flowchart of the `do...while` loop (S11).*
+### 2.2 When to use it
 
-Important details to notice (S11–S12):
-
-- **The trailing semicolon:** `while (logical expression);` **must** end with a semicolon `;` (S11).
-- The body can be one statement or a compound statement in `{}` (S12), with each statement inside the body separated by a semicolon (S12).
-- **Post-test behavior:** the body is **always executed at least once** before the logical expression is checked — even if the logical expression is already `false` the first time (S11–S12).
-
-### 3.2 Input confirmation example
-
-(S13)
-
-Slide 13 demonstrates `do...while` for prompting a user, echoing what was read, and repeating until the user confirms with `'y'` or `'Y'` (S13):
+The typical use is input that must be asked at least once and repeated until confirmed (S13). The slide's example, with straight quotes and a declared `data`:
 
 ```cpp
-char response;
-do {
-    cout << "Please enter ... ";
-    cin >> data;
-    cout << "We received: " << data
-         << "\nIs this correct? (y/n)";
-    cin >> response;
-} while ('y' != response && 'Y' != response);
+#include <iostream>
+using namespace std;
+
+int main() {
+    int data;
+    char response;
+    do {
+        cout << "Please enter a number: ";
+        cin >> data;
+        cout << "We received: " << data
+             << "\nIs this correct? (y/n) ";
+        cin >> response;
+    } while ('y' != response && 'Y' != response);
+    cout << "\nUsing " << data << endl;
+    return 0;
+}
 ```
 
-Slide 13 ends with an explicit rule of thumb: **do not use a `do...while` loop unless you are sure that the body of the loop should be executed at least once!** (S13).
+With input `5 n 7 y`, the body runs twice:
 
-> [!note] Supplementary — completing the Slide 13 snippet and Yoda conditions
-> - To compile the Slide 13 snippet in C++, declare `data` before the loop (for example `int data = 0;` or `string data;`) and use standard straight ASCII quotes `"` and `'` rather than typographic quotes.
-> - Notice `'y' != response` puts the literal on the left. In C++, if a programmer accidentally types `=` instead of `==` (or forgets `!`), `'y' = response` fails to compile immediately instead of silently assigning to `response`.
-> - Notice why `&&` (not `||`) is required in `'y' != response && 'Y' != response`: by De Morgan's law, $\neg(\text{response} = \text{'y'} \lor \text{response} = \text{'Y'})$ is $(\text{response} \ne \text{'y'}) \land (\text{response} \ne \text{'Y'})$. Using `||` here would be true for *every* character, creating an infinite loop!
+```text
+Please enter a number: We received: 5
+Is this correct? (y/n) Please enter a number: We received: 7
+Is this correct? (y/n) 
+Using 7
+```
 
-## 4. The `for` loop
+The condition reads: "repeat while the answer is **not** `y` **and not** `Y`". **Don't use `do … while` unless you are sure the body should run at least once** (S13).
 
-### 4.1 Syntax, flowchart, and equivalence to `while`
+> [!question]- Check yourself
+> How many times does each body run?
+> ```cpp
+> int k = 10;
+> while (k < 5) k++;        // (1)
+> int m = 10;
+> do m++; while (m < 5);    // (2)
+> ```
+>
+> **Answer.** (1) zero times: `10 < 5` is false at the first check. (2) once: the body runs, `m` becomes 11, then `11 < 5` is false.
 
-(S14–S15)
+## 3. The `for` loop
 
-The `for` loop syntax (S14):
+### 3.1 Syntax
 
-```cpp
-for ([<init>]; [<Logical expression>]; [<loop steps>])
+```text
+for ([<init>]; [<logical expression>]; [<loop step>])
     <statement>;
 ```
 
-As noted on slide 14, any of `<init>`, `<Logical expression>`, or `<loop steps>` may be omitted (while keeping the two semicolons `;`) (S14).
+(S14) The order of execution: **init** once; then **check** the condition; if true, run the **statement**, then the **loop step**, and check again. Any of the three parts may be omitted (S14); `for (;;)` with no condition loops forever.
 
-```mermaid
-flowchart TD
-    entry(["Enter for"]) --> init["Init"]
-    init --> cond{"Logical expr"}
-    cond -- "true" --> body["Statement"]
-    body --> step["Loop step"]
-    step --> cond
-    cond -- "false" --> exitNode(["Exit for"])
-```
-
-*Flowchart of the `for` loop (S14).*
-
-Slide 15 shows the direct correspondence between a `for` loop and a `while` loop (S15):
+### 3.2 `for` is a compact `while`
 
 ```cpp
-// Using a for loop
-for (int i = 0; i < 10; ++i)
+for (int i=0; i < 10; ++i)
     j += i;
+```
 
-// Equivalent while-loop structure
+is the same as (S15):
+
+```cpp
 int i = 0;
 while (i < 10) {
     j += i;
@@ -308,336 +282,194 @@ while (i < 10) {
 }
 ```
 
-In both versions (assuming `j` was initialized to `0`), `i` takes values `0, 1, ..., 9`, accumulating $j = 0 + 1 + \dots + 9 = 45$ (S15).
+Use `for` when you **count** (you know how many times), `while` when you repeat **until something happens**, and `do … while` when the body must run **at least once**.
 
-> [!note] Supplementary — subtle C++ differences between `for` and `while`
-> Even though Slide 15's two snippets compute the same sum, two C++ details differ:
-> 1. **Variable scope:** in `for (int i = 0; i < 10; ++i)`, `i` is scoped to the `for` loop and cannot be accessed after the loop ends. In the `while` rewrite, `int i = 0;` is declared in the enclosing block and remains in scope after the loop.
-> 2. **Omitted header parts:** omitting `<Logical expression>` (e.g., `for (;;)`) creates an unconditional loop equivalent to `while (true)`, because an empty condition is treated as `true`.
-> 3. **Interaction with `continue`:** in a `for` loop, executing `continue` still runs `<loop steps>` (`++i`) before re-testing `<Logical expression>`. In a `while` loop, jumping over `++i` with `continue` causes an infinite loop (demonstrated in Section 5).
-
-### 4.2 Exercises on `for` and combined loops
-
-Slides 16 and 17 present four exercises (S16–S17):
-
-- **a.** Given a positive integer number $N$, check if it is a **prime number** or not (S16).
-- **b.** Given an $N$, print out the first $N$ **Fibonacci numbers** (S16). Example series: `0 1 1 2 3 5 8 13...`, defined by:
-
-$$
-f_0 = 0, \quad f_1 = 1, \quad f_n = f_{n-1} + f_{n-2} \quad (n > 1)
-$$
-
-- **c.** Given a positive integer number $N$, print out the **closest prime number** to $N$ (S16).
-- **d.** Allow users to input integer numbers, one by one, until he/she inputs `0` to finish (`0` is not counted). Print out the length of the **longest non-decreasing or non-increasing series of continuous numbers** (S17).
-
-Slide 17 illustrates **d** with the input `15 37 46 46 46 25 14 8 -16 -16 32 98 84 11 0` and highlights the four maximal monotone contiguous segments (S17):
-
-1. `15 37 46 46 46` — non-decreasing, length **5**
-2. `46 46 46 25 14 8 -16 -16` — non-increasing, length **8**
-3. `-16 -16 32 98` — non-decreasing, length **4**
-4. `98 84 11` — non-increasing, length **3**
-
-Notice from the slide's highlighted breakdown that **adjacent equal values (`46 46 46` and `-16 -16`) and turning points (`98`) can belong to both adjacent runs**, making the longest length **8** (S17).
-
-> [!example]- Supplementary — worked C++ solutions for Slides 16–17 (a, b, c, d)
-> All four solutions below were compiled and tested with `g++ -std=c++17 -Wall -Wextra`.
+> [!question]- Check yourself
+> How many times does `for (int i = 1; i <= 10; i += 3)` run, and with which values of `i`?
 >
-> **Exercise 16a — Primality test:**
-> Remember that $1$ is **not** prime and $2$ **is** prime. Testing divisors `d` up to `d * d <= n` (using `long long` so `d * d` does not overflow 32-bit `int` near $46341^2$) takes $O(\sqrt{N})$ time.
+> **Answer.** 4 times: i = 1, 4, 7, 10. Then i becomes 13 and `13 <= 10` is false.
+
+## 4. Exercises with loops (S16–S17)
+
+a. Given a positive integer N, check whether it is a **prime** number.
+b. Given N, print the **first N Fibonacci numbers**: 0 1 1 2 3 5 8 13 …, where $f_0 = 0$, $f_1 = 1$ and $f_n = f_{n-1} + f_{n-2}$ for $n > 1$.
+c. Given a positive integer N, print the **prime closest to N**.
+d. Let the user enter integers until 0 (not counted); print the **length of the longest non-decreasing or non-increasing run** of consecutive numbers. Example: in `15 37 46 46 46 25 14 8 -16 -16 32 98 84 11 0`, the runs are `15 37 46 46 46` (non-decreasing, 5), `46 46 46 25 14 8 -16 -16` (non-increasing, 8), `-16 -16 32 98` (4) and `98 84 11` (3); the answer is **8** (S17).
+
+> [!example]- Supplementary — Solutions to (a) and (b) (try first!)
+> **Prime.** N is prime if N ≥ 2 and no number d from 2 up to √N divides it. (If N = a × b, one of a, b is at most √N, so checking up to √N is enough; `d * d <= N` avoids computing a square root.)
 >
 > ```cpp
 > #include <iostream>
 > using namespace std;
 >
 > int main() {
->     long long n;
->     cin >> n;
->     bool isPrime = (n >= 2);
->     for (long long d = 2; d * d <= n; ++d) {
->         if (n % d == 0) {
->             isPrime = false;
->             break;
->         }
+>     // a. is N prime?
+>     int N;
+>     cin >> N;
+>     bool prime = (N >= 2);
+>     for (int d = 2; d * d <= N; d++)
+>         if (N % d == 0) prime = false;
+>     cout << N << (prime ? " is prime" : " is not prime") << endl;
+>
+>     // b. the first N Fibonacci numbers
+>     int count;
+>     cin >> count;
+>     long long f0 = 0, f1 = 1;
+>     for (int k = 0; k < count; k++) {
+>         cout << f0 << ' ';
+>         long long next = f0 + f1;
+>         f0 = f1;
+>         f1 = next;
 >     }
->     cout << (isPrime ? "Prime" : "Not prime") << '\n';
+>     cout << endl;
 >     return 0;
 > }
 > ```
 >
-> **Exercise 16b — First $N$ Fibonacci numbers:**
-> Maintain the current term `a` ($f_i$) and next term `b` ($f_{i+1}$). On each of the $N$ iterations, print `a`, compute `next = a + b`, and shift `(a, b) <- (b, next)`. This handles $N = 0$, $N = 1$ (`0`), and $N = 2$ (`0 1`) cleanly without special-case indexing.
+> Run with input `97 10`:
 >
-> ```cpp
-> #include <iostream>
-> using namespace std;
->
-> int main() {
->     int n;
->     cin >> n;
->     long long a = 0, b = 1;
->     for (int i = 0; i < n; ++i) {
->         if (i > 0) cout << ' ';
->         cout << a;
->         long long next = a + b;
->         a = b;
->         b = next;
->     }
->     cout << '\n';
->     return 0;
-> }
+> ```text
+> 97 is prime
+> 0 1 1 2 3 5 8 13 21 34 
 > ```
 >
-> **Exercise 16c — Closest prime to $N$:**
-> If $N \le 2$, the closest prime is `2`. Otherwise, search outward by distance `d = 0, 1, 2, ...`, testing `n - d` (if `>= 2`) and `n + d` using nested `for` loops. Note on ties (e.g., $N = 4$ is distance $1$ from both `3` and `5`): checking `n - d` first returns the smaller prime (`3`).
+> Also checked: 1 is not prime (the `N >= 2` start handles it), 91 = 7 × 13 is not prime.
+
+> [!example]- Supplementary — Solution to (c) (try first!)
+> Look at N, then N − 1 and N + 1, then N − 2 and N + 2, … and stop at the first prime. On a tie, this version prefers the smaller prime.
 >
 > ```cpp
 > #include <iostream>
 > using namespace std;
 >
 > int main() {
->     long long n;
->     cin >> n;
->     if (n <= 2) {
->         cout << 2 << '\n';
->         return 0;
->     }
->     for (long long d = 0; ; ++d) {
->         if (n - d >= 2) {
->             long long cand = n - d;
->             bool ok = true;
->             for (long long k = 2; k * k <= cand; ++k) {
->                 if (cand % k == 0) {
->                     ok = false;
->                     break;
->                 }
->             }
->             if (ok) {
->                 cout << cand << '\n';
->                 break;
+>     int N;
+>     cin >> N;
+>     // look at N, N-1, N+1, N-2, N+2, ... and stop at the first prime
+>     for (int dist = 0; ; dist++) {
+>         bool found = false;
+>         int candidates[2] = {N - dist, N + dist};
+>         for (int c : candidates) {
+>             bool prime = (c >= 2);
+>             for (int d = 2; d * d <= c; d++)
+>                 if (c % d == 0) prime = false;
+>             if (prime) {
+>                 cout << "Closest prime: " << c << endl;
+>                 found = true;
+>                 break;                       // prefer the smaller one on a tie
 >             }
 >         }
->         if (d > 0) {
->             long long cand = n + d;
->             bool ok = true;
->             for (long long k = 2; k * k <= cand; ++k) {
->                 if (cand % k == 0) {
->                     ok = false;
->                     break;
->                 }
->             }
->             if (ok) {
->                 cout << cand << '\n';
->                 break;
->             }
->         }
+>         if (found) break;
 >     }
 >     return 0;
 > }
 > ```
 >
-> **Exercise 17d — Longest non-decreasing or non-increasing run:**
-> Track two running lengths ending at the current element `curr`: `nonDec` (extends when `curr >= prev`, otherwise resets to `1`) and `nonInc` (extends when `curr <= prev`, otherwise resets to `1`). Because equal elements satisfy *both* `>=` and `<=`, a plateau like `46 46 46` grows `nonInc` from `1` to `3` while also extending `nonDec` to `5`, so when `25` arrives, `nonInc` immediately becomes `4` (`46 46 46 25`) — matching Slide 17's colored runs without storing the sequence in an array.
+> Results: 1 → 2, 10 → 11, 14 → 13, 24 → 23, 25 → 23 (24 and 26 are not prime; at distance 2, 23 is). (The two-element array is from Lecture 5; `break` leaves the innermost loop.)
+
+> [!example]- Supplementary — Solution to (d) (try first!)
+> Keep the length of the non-decreasing run and of the non-increasing run that **end at the previous number**. Each new number either extends a run (+1) or restarts it at 1. Equal numbers extend both.
 >
 > ```cpp
 > #include <iostream>
 > using namespace std;
 >
 > int main() {
->     int prev;
->     if (!(cin >> prev) || prev == 0) {
->         cout << 0 << '\n';
->         return 0;
+>     int prev, x;
+>     cin >> prev;
+>     if (prev == 0) { cout << 0 << endl; return 0; }
+>     int up = 1, down = 1, best = 1;   // lengths of the runs ending at prev
+>     cin >> x;
+>     while (x != 0) {
+>         if (x >= prev) up = up + 1;   else up = 1;     // non-decreasing run
+>         if (x <= prev) down = down + 1; else down = 1; // non-increasing run
+>         if (up > best) best = up;
+>         if (down > best) best = down;
+>         prev = x;
+>         cin >> x;
 >     }
->     int nonDec = 1, nonInc = 1, best = 1;
->     int curr;
->     while (cin >> curr && curr != 0) {
->         if (curr >= prev) ++nonDec;
->         else nonDec = 1;
->
->         if (curr <= prev) ++nonInc;
->         else nonInc = 1;
->
->         if (nonDec > best) best = nonDec;
->         if (nonInc > best) best = nonInc;
->         prev = curr;
->     }
->     cout << best << '\n';
+>     cout << "Longest run: " << best << endl;
 >     return 0;
 > }
 > ```
 >
-> On Slide 17's sample input `15 37 46 46 46 25 14 8 -16 -16 32 98 84 11 0`, this program outputs `8`.
+> With the slide's input:
+>
+> ```text
+> Longest run: 8
+> ```
 
-## 5. Supplementary — `break`, `continue`, and Python execution traces
+## Exam focus
 
-Two loop-jump statements frequently used alongside `while`, `do...while`, and `for` in C++ (not shown on the slides, covered in Savitch Ch. 2 and Prata Ch. 5) are `break` and `continue`:
-
-- **`break`**: immediately exits the **innermost** enclosing loop (or `switch`), skipping any remaining statements in the current iteration and without re-testing the loop condition.
-- **`continue`**: skips the rest of the current iteration and jumps to the next iteration:
-  - in `while` and `do...while`, control jumps directly to evaluating the loop condition;
-  - in `for`, control jumps to `<loop steps>` **first**, and then evaluates `<Logical expression>`.
-
-```cpp
-// Verified with g++ -std=c++17: prints 1 3 5 7
-int i = 0;
-while (i < 10) {
-    ++i;                  // must happen BEFORE continue to avoid an infinite loop
-    if (i % 2 == 0) continue;
-    if (i > 7) break;
-    cout << i << " ";
-}
-```
-
-The Python script below uses only the standard library to trace the lecture's `while` example (S8), a `do...while`-equivalent pattern (`while True:` with a bottom exit test, since Python has no native `do...while`) (S11–S13), `for` summation (S15), `break`/`continue` behavior, and the Slide 17d longest monotone run (S17).
-
-```python
-def trace_while(n):
-    out = []
-    i = 0
-    while i <= n:
-        out.append(i)
-        i += 1
-    return out
-
-
-def trace_do_while_equiv(responses):
-    # Python has no do...while; simulate with while True + bottom exit check
-    it = iter(responses)
-    attempts = []
-    while True:
-        resp = next(it)
-        attempts.append(resp)
-        if not (resp != "y" and resp != "Y"):
-            break
-    return attempts
-
-
-def trace_do_while_false_first():
-    # Even when initial condition (x < 5) is false, body executes once
-    x = 10
-    runs = 0
-    while True:
-        runs += 1
-        if not (x < 5):
-            break
-    return runs
-
-
-def trace_for_sum(limit):
-    # Equivalent to: for (int i = 0; i < limit; ++i) j += i;
-    j = 0
-    for i in range(limit):
-        j += i
-    return j
-
-
-def trace_break_continue_for():
-    kept = []
-    for i in range(1, 10):
-        if i % 2 == 0:
-            continue  # for-loop step still advances i
-        if i > 7:
-            break
-        kept.append(i)
-    return kept
-
-
-def trace_break_continue_while():
-    kept = []
-    i = 0
-    while i < 10:
-        i += 1  # update before continue to avoid an infinite loop
-        if i % 2 == 0:
-            continue
-        if i > 7:
-            break
-        kept.append(i)
-    return kept
-
-
-def longest_monotone_run(seq):
-    values = []
-    for x in seq:
-        if x == 0:
-            break
-        values.append(x)
-    if not values:
-        return 0
-    non_dec = non_inc = best = 1
-    for idx in range(1, len(values)):
-        prev, curr = values[idx - 1], values[idx]
-        non_dec = non_dec + 1 if curr >= prev else 1
-        non_inc = non_inc + 1 if curr <= prev else 1
-        best = max(best, non_dec, non_inc)
-    return best
-
-
-print("while(n=3):", trace_while(3))
-print("while(n=-1):", trace_while(-1))
-print("do-while false-first runs:", trace_do_while_false_first())
-print("do-while confirmation:", trace_do_while_equiv(["n", "x", "Y"]))
-print("for sum 0..9:", trace_for_sum(10))
-print("for break/continue:", trace_break_continue_for())
-print("while break/continue:", trace_break_continue_while())
-sample = [15, 37, 46, 46, 46, 25, 14, 8, -16, -16, 32, 98, 84, 11, 0]
-print("slide 17d longest run:", longest_monotone_run(sample))
-# while(n=3): [0, 1, 2, 3]
-# while(n=-1): []
-# do-while false-first runs: 1
-# do-while confirmation: ['n', 'x', 'Y']
-# for sum 0..9: 45
-# for break/continue: [1, 3, 5, 7]
-# while break/continue: [1, 3, 5, 7]
-# slide 17d longest run: 8
-```
+> [!tip] What a paper exam is likely to ask
+> - **Trace a loop by hand**: write a table with one row per check of the condition (variables, condition, output). Count both how many times the **body** runs and how many times the **condition** is checked.
+> - **`while` vs `do … while`**: `while` checks first (0 or more runs); `do … while` checks after (**at least one** run) and needs `;` after `while (…)`.
+> - **Convert** a `for` loop into a `while` loop and back (S15): init before, condition in the `while`, step at the end of the body.
+> - **Infinite loops**: missing update, an update in the wrong direction, a `;` right after `while (…)`.
+> - **Off-by-one**: `i < n` runs n times from 0; `i <= n` runs n + 1 times.
+> - **Classic digit loops**: `% 10` takes the last digit, `/ 10` removes it (reverse a number, sum of digits, count digits).
+> - **Initializing min/max** with the first value, not 0.
 
 ## Common misconceptions and important distinctions
 
-- **Pre-test vs. post-test execution.** `while` and `for` test their condition *before* entering the body (so they can run $0$ times); `do...while` executes its body *at least once* before testing the condition (S6, S11–S12).
-- **Missing semicolon on `do...while` vs. stray semicolon on `while`/`for`.** `do { ... } while (cond);` *requires* a trailing semicolon (S11). Conversely, placing a stray `;` right after `while (cond);` or `for (...);` makes the loop body an empty statement, often causing an infinite loop or a body that runs only once after the loop.
-- **Forgetting to initialize or update the control variable.** Omitting initialization leaves an indeterminate value (undefined behavior in C++ for local variables); omitting the update causes an infinite loop (S9).
-- **Using `||` instead of `&&` in negative exit conditions.** In `while ('y' != response && 'Y' != response)` (S13), writing `||` is always `true` because no single `char` can equal both `'y'` and `'Y'` simultaneously.
-- **Sentinel values and `min`/`max` initialization.** Initializing `smallest = 0` or `biggest = 0` fails when all inputs before the sentinel `0` are negative (or all positive). Always seed `smallest` and `biggest` from the first non-sentinel input.
-- **Equal elements in monotone runs (S17d).** Non-decreasing (`>=`) and non-increasing (`<=`) both accept equal neighbors (`46 46 46`), so a flat plateau can finish one run and simultaneously start the opposite-direction run.
+- **"The `while` body runs at least once."** No: that is `do … while` (S6, S11).
+- **A `;` after `while (…)`** is an empty body in a `while` loop, but is **required** after a `do … while` (S11).
+- **Forgetting to update the control variable** gives an infinite loop (S9).
+- **`for` is not more powerful than `while`**: all three loops can do the same work (S4, S15).
+- **Numbers do not keep leading zeros**: reversing 1200 gives 21.
 
 ## Summary
 
-- Loops repeat code for tasks such as input validation and processing $N$ or sentinel-terminated items; C++ offers `while`, `do...while`, and `for`, which have equal expressive power (S3–S4).
-- `while (expr) <body>;` checks `expr` first; always initialize the control variable before the loop and update it inside the body to avoid infinite loops (S5–S9).
-- `do <body> while (expr);` requires the trailing `;` and always executes `<body>` at least once; use it only when at-least-once execution is desired (S11–S13).
-- `for ([init]; [expr]; [step]) <stmt>;` initializes once, checks `expr` before each iteration, and runs `step` after each body execution; any of the three header parts may be omitted (S14–S15).
-- In-lecture exercises practice odd-number summation, sentinel min/max, digit reversal, primality testing, Fibonacci generation, closest prime, and longest monotone contiguous runs (S10, S16–S17).
+| Idea | Code | Slides |
+| --- | --- | --- |
+| Why loops | repeat input, sum N numbers | S3 |
+| `while` | `while (cond) { body }`: check first, 0+ runs | S5–S7 |
+| Loop control | initialize, test, update; otherwise infinite loop | S9 |
+| `do … while` | `do { body } while (cond);`: body first, 1+ runs | S11–S13 |
+| `for` | `for (init; cond; step) body` | S14 |
+| `for` = `while` | init before, step at the end of the body | S15 |
+| Exercises | odd sum, min/max, reverse digits, prime, Fibonacci, closest prime, longest run | S10, S16–S17 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **loop** | a statement that repeats a block of code |
+| **iteration** | one run of the loop body |
+| **loop control variable** | the variable whose value decides when the loop stops |
+| **infinite loop** | a loop whose condition never becomes false |
+| **pre-test loop** | checks the condition before the body (`while`, `for`) |
+| **post-test loop** | checks the condition after the body (`do … while`) |
+| **off-by-one error** | a loop that runs one time too many or too few |
+| **sentinel value** | a special input that means "stop", like 0 in exercise (b) |
 
 ## Review questions
 
-1. What is the key difference in execution order between `while` and `do...while` when the condition is `false` on entry?
-2. Which two responsibilities must the programmer satisfy to prevent a `while` loop from becoming an infinite loop?
-3. Why is the trailing semicolon mandatory in `do ... while (expr);`, and what happens if you accidentally put a semicolon right after `while (expr);`?
-4. In Slide 13's `while ('y' != response && 'Y' != response)`, what happens if `&&` is replaced by `||`?
-5. Show how `for (int i = 0; i < 10; ++i) j += i;` translates into an equivalent `while` loop, and state one subtle difference in C++ variable scope.
-6. What happens if you omit all three expressions in a `for` header (`for (;;)`)?
-7. In Exercise 10b (sentinel `0` min/max), why is `int smallest = 0, biggest = 0;` buggy?
-8. In Exercise 16a, why must `1` be rejected as non-prime and why is `d * d <= n` sufficient as the loop bound?
-9. In Exercise 17d (`15 37 46 46 46 25 14 8 -16 -16 32 98 84 11 0`), why is the answer `8` rather than `7` or `5`?
-10. How does `continue` behave differently in a `for` loop versus a `while` loop?
+1. In a `while` loop, what happens first: the body or the condition check? What follows from that?
+2. Name the three things a loop control variable needs.
+3. Trace the slide 8 example for n = 3. How many lines are printed?
+4. What is the difference between `while` and `do … while`? Where is the `;` required?
+5. Rewrite `for (int i = 0; i < 10; ++i) j += i;` as a `while` loop.
+6. Trace the digit-reversal loop for 305. What is printed?
+7. Why should the smallest/biggest values start at the first number entered?
+8. Why is it enough to test divisors up to √N when checking for a prime?
 
 > [!question]- Short answers
-> 1. `while` evaluates the condition first and executes the body $0$ times; `do...while` executes the body once before evaluating the condition.
-> 2. Initialize the loop control variable before entering the loop, and update it inside the loop body so the condition eventually becomes `false`.
-> 3. The `;` terminates the `do...while` statement syntactically. Putting `;` immediately after a standalone `while (expr);` header turns the loop body into an empty statement, usually creating an infinite loop.
-> 4. The condition becomes `true` for every possible character (since `response` cannot simultaneously equal `'y'` and `'Y'`), causing an infinite loop.
-> 5. Initialize `int i = 0;` before `while (i < 10)`, put `j += i;` and `++i;` inside the body. In the `for` form, `i` is scoped strictly to the loop; in the `while` form, `i` remains in scope in the enclosing block.
-> 6. An omitted condition defaults to `true`, so `for (;;)` is an unconditional (infinite) loop unless exited with `break` or `return`.
-> 7. If all inputs are negative (e.g., `-5 -2 -9 0`), `biggest` remains `0`, which was never entered; if all are positive, `smallest` remains `0`.
-> 8. By definition, primes are integers $\ge 2$. If $N$ is composite, $N = a \cdot b$ with $2 \le a \le b$, so the smaller factor satisfies $a^2 \le N$.
-> 9. Because equal values (`46 46 46` and `-16 -16`) satisfy $\le$, the non-increasing segment `46 46 46 25 14 8 -16 -16` starts at the first `46` and includes both `-16` values, giving length $8$.
-> 10. In `for`, `continue` jumps to `<loop steps>` before re-testing the condition; in `while`, `continue` jumps straight to the condition test, skipping any update placed after `continue` in the body.
+> 1. The condition check, so the body may run zero times (S6).
+> 2. Initialization before the loop, a test in the condition, an update in the body (S9).
+> 3. It prints 0, 1, 2, 3: four lines (S8).
+> 4. `while` checks first and may run zero times; `do … while` runs the body first, at least once, and needs `;` after `while (…)` (S11–S12).
+> 5. `int i = 0; while (i < 10) { j += i; ++i; }` (S15).
+> 6. 305 → 5, 0 → 50, 3 → 503: it prints 503.
+> 7. Starting at 0 gives a wrong answer when all numbers are positive (smallest) or all negative (biggest).
+> 8. If N = a × b with both factors greater than √N, then a × b > N; so a composite N always has a factor at most √N.
 
 ## References
 
-- Lecture slides: `CS160_Week3b.pdf` (*Week 3b: Repetition*, 10/2025, slides 1–17, private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan (private).
-- Stephen Prata, *C++ Primer Plus*, SAMS — Chapter 5, "Loops and Relational Expressions" (reading alignment noted in syllabus §7).
-- Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley — Chapter 2, "Flow of Control" (covers `while`, `do-while`, `for`, `break`, and `continue`; observation from syllabus §7 textbook list).
+- Lecture slides: `CS160_Week3b.pdf` (*Week 3b: Repetition*, slides 1–17), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan.
+- Stephen Prata, *C++ Primer Plus*, chapter 5.
+- Walter Savitch, *Absolute C++*, 6th ed., chapter 2.
 
-Previous: [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Topic-2-Decisions-and-Boolean-Logic|Topic 2]] · Next: [[Courses/CS160/Topic-3-Repeated-Computation-and-Invariants|Topic 3]] · Course: [[Courses/CS160/index|CS160]]

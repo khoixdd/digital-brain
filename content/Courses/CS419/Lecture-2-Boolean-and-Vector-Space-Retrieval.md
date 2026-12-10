@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapters 1 and 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, boolean-retrieval, vector-space-model, tf-idf, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, worked examples and code for study; they are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS419/Lecture-1-Introduction|Lecture 1]]: scope of information retrieval and core IR tasks.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+A search engine cannot read every document each time someone asks a question: with millions of documents, that would take far too long. This lecture builds the first two real answers to the question "which documents match this query?". The **Boolean model** treats a query as a logical condition (`Brutus AND Caesar AND NOT Calpurnia`) and returns exactly the documents that satisfy it, using an **inverted index** so that it never scans the whole collection. The **vector space model** goes further: it gives every document a **score** with **TF-IDF** weights and **cosine similarity**, so the results come out ranked, best first. Almost every later lecture (evaluation, image retrieval with "visual words", lexical vs vector search) reuses these two ideas.
 
 In the CS419 syllabus teaching plan (§5, Sessions S03–S04, mapped by deck title), this lecture moves from what an information retrieval (IR) system is trying to solve to the two foundational retrieval models for text: **Boolean retrieval** (S1–S27) and the **Vector Space Model** (S28–S52).
 
@@ -39,6 +42,18 @@ The first half formalizes the gap between a user's *information need* and a *que
 - explain why ranked retrieval is generally preferred over Boolean document selection in modern IR;
 - formulate TF normalization (sublinear and maximum TF scaling), IDF weighting, and TF-IDF vectors;
 - explain why cosine similarity is preferred over Euclidean distance and compute ranked scores using inverted-index accumulators.
+
+**Roadmap.**
+
+1. Information need, query, precision and recall (§1).
+2. From scanning every document to the Boolean model with an incidence matrix (§2).
+3. The inverted index and how to intersect postings lists (§3).
+4. Why Boolean selection is not enough: ranking (§4).
+5. The vector space model: documents and queries as vectors (§5).
+6. TF-IDF weights and cosine similarity, computed fast with the index (§6).
+7. Python code for both models (§7, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-1-Introduction|Lecture 1]] (query, document, relevance). From school maths: logarithms, vectors, the dot product and the length of a vector.
 
 ## 1. Information need, query, relevance, and evaluation
 
@@ -95,6 +110,9 @@ Slide 5 poses two discussion questions: for **web search**, which is more import
 > - **Web search:** typical web users inspect only the first page of results, so **precision at the top ranks** matters far more than retrieving every relevant page among billions of web pages.
 > - **When 100% recall is required:** *patent prior-art search*, *legal e-discovery*, or *medical/safety literature screening*, where missing a single relevant document is costly and human reviewers are willing to filter out non-relevant hits.
 > - **When high precision is prioritized over recall:** *question answering* or *navigational web queries* (e.g., finding a university's homepage), where one right answer suffices and extra noise hurts usability.
+
+> [!question]- Check yourself — precision and recall
+> A system returns 10 documents, 6 of them relevant; the collection holds 20 relevant documents. What are precision and recall? *Precision = 6/10 = 0.6; recall = 6/20 = 0.3 (S3–S4).* What happens to recall if the system returns every document? *It becomes 1, while precision falls (S5).*
 
 ## 2. From linear scan to the Boolean retrieval model
 
@@ -247,6 +265,11 @@ INTERSECT(<t1, ..., tn>)
 > - `(16, 13)` $\to$ `(16, 21)` $\to$ `(32, 21)` $\to$ `(32, 34)` $\to$ `(64, 34)` $\to$ `p2 = NIL`, terminate.
 >
 > The intersection is `[2, 8]`, verified in the Python code in Section 7.
+
+> [!question]- Check yourself — inverted index
+> - Why store an inverted index instead of the term–document matrix? *The matrix is almost all zeros (S12); the index stores only the documents that contain each term.*
+> - Intersect the postings lists `[1, 2, 4, 11, 31, 45]` and `[2, 31, 54, 101]`. *Walk both lists with two pointers, advancing the smaller value: result `[2, 31]`, in time proportional to the total length of the lists (S17–S19).*
+> - For `A AND B AND C`, which pair do you intersect first? *The two terms with the smallest document frequencies, so the intermediate result stays small (S20).*
 
 ## 4. Evaluating Boolean retrieval: selection vs. ranking
 
@@ -477,6 +500,11 @@ For **top-$K$ retrieval**, an engine can keep only the most promising accumulato
 
 Slide 52 summarizes the key takeaways: document ranking vs. selection, the basic idea of VSM, TF and IDF heuristics, and similarity measures in VSM (S52).
 
+> [!question]- Check yourself — TF-IDF and cosine
+> - With $\log_{10}$, $N = 1000$ documents and $df(t) = 10$, what is $\text{IDF}(t) = 1 + \log(N/df(t))$? *1 + log(100) = 3 (S41).*
+> - A term occurs 10 times in a document. What is its sublinear TF, $1 + \log_{10} 10$? *2 (S38).*
+> - Why cosine similarity rather than Euclidean distance? *Euclidean distance punishes long documents, whose vectors are longer; cosine compares only the direction (S44–S47).*
+
 ## 7. Supplementary — Boolean intersection and TF-IDF cosine ranking in Python
 
 The script below implements: (1) two-pointer postings intersection verified against slide 19, (2) a Boolean inverted index with frequency-ordered conjunctive queries (S20), and (3) sublinear TF-IDF cosine similarity scoring via inverted-index accumulators (S38, S41, S47–S49) on a four-document mini-corpus.
@@ -567,6 +595,18 @@ for doc_id, score in cosine_search("info security"):
 # doc 1: cosine=0.2591
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Information need vs query**; compute **precision and recall** and explain the trade-off (S2–S5).
+> - **Answer a Boolean query** with a term–document incidence matrix (bit vectors and AND / OR / NOT) (S7–S10).
+> - **Build an inverted index** (dictionary + sorted postings) from a few short documents; explain why the matrix is too sparse to store (S12–S16).
+> - **Trace the postings intersection** and say its cost; order a multi-term AND query by document frequency (S17–S20).
+> - **Strengths and weaknesses of Boolean retrieval**; selection vs ranking (S21–S25).
+> - **Compute TF (raw, sublinear, max-normalized), IDF and TF-IDF** for a small example (S35–S43).
+> - **Cosine similarity**: compute it, and explain why it beats Euclidean distance (S44–S47).
+> - **Advantages and disadvantages of the vector space model**, including the independence assumption (S50–S52).
+
 ## Common misconceptions and important distinctions
 
 - **Information need $\ne$ query.** An information need is the user's underlying mental goal; a query is only the keyword/Boolean expression sent to the engine. Relevance is judged against the *information need*, not merely keyword matching.
@@ -581,6 +621,23 @@ for doc_id, score in cosine_search("info security"):
 - Because term-document incidence matrices are overwhelmingly sparse (e.g., 99.8% zeros), IR systems store **inverted indexes** (dictionary + sorted postings lists) and answer Boolean `AND` queries in $O(|L_1| + |L_2|)$ time, ordering multi-term joins from lowest to highest document frequency.
 - Pure Boolean retrieval suffers from over-/under-constrained queries and lack of ranking; modern IR uses Boolean filtering for candidates followed by **document ranking**.
 - The **Vector Space Model** embeds queries and documents into a shared concept space using **TF-IDF** weights ($w(t, d) = TF(t, d) \times IDF(t)$ with sublinear or max-TF scaling and $\text{IDF}(t) = 1 + \log(N/df(t))$) and ranks results by **cosine similarity**, computed fast with pre-normalized document weights and inverted-index **score accumulators**.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **precision** | of the documents returned, the fraction that are relevant |
+| **recall** | of the relevant documents, the fraction that were returned |
+| **incidence matrix** | a table with one row per term and one column per document; 1 if the term appears |
+| **Boolean model** | a query is a logical condition; a document either matches or not |
+| **inverted index** | for each term, the sorted list of documents that contain it |
+| **postings list** | that sorted list of document IDs for one term |
+| **document frequency (df)** | the number of documents that contain a term |
+| **term frequency (TF)** | how many times a term occurs in one document |
+| **IDF** | inverse document frequency: rare terms get a high weight |
+| **TF-IDF** | weight = TF × IDF: frequent in this document, rare in the collection |
+| **vector space model (VSM)** | documents and queries as vectors of term weights |
+| **cosine similarity** | the cosine of the angle between two vectors; 1 = same direction |
 
 ## Review questions
 

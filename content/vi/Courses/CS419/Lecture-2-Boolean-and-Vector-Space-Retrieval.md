@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapters 1 and 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "a6fff74001ae"
+source_revision: "277dc06a67f3"
 tags: [cs419, boolean-retrieval, vector-space-model, tf-idf, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, ví dụ minh họa và code được thêm vào để hỗ trợ việc học; chúng không có trong slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức tiên quyết.** [[vi/Courses/CS419/Lecture-1-Introduction|Bài 1]]: phạm vi của truy xuất thông tin (information retrieval) và các bài toán IR cốt lõi.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Một công cụ tìm kiếm không thể đọc lại mọi tài liệu mỗi khi có người hỏi: với hàng triệu tài liệu, việc đó quá chậm. Bài này xây dựng hai câu trả lời thực sự đầu tiên cho câu hỏi "tài liệu nào khớp với truy vấn này?". **Mô hình Boolean (Boolean model)** xem truy vấn là một điều kiện logic (`Brutus AND Caesar AND NOT Calpurnia`) và trả về đúng những tài liệu thỏa điều kiện, nhờ một **chỉ mục ngược (inverted index)** nên không bao giờ phải quét cả bộ sưu tập. **Mô hình không gian vectơ (vector space model)** đi xa hơn: nó cho mỗi tài liệu một **điểm số** bằng trọng số **TF-IDF** và **độ tương tự cosine**, nên kết quả được xếp hạng, tốt nhất lên đầu. Hầu hết các bài sau (đánh giá, truy xuất ảnh bằng "từ thị giác", tìm kiếm từ vựng và tìm kiếm vectơ) dùng lại hai ý này.
 
 Theo kế hoạch giảng dạy trong đề cương CS419 (§5, Buổi S03–S04, ánh xạ suy luận từ tên tệp slide), bài giảng này đi từ bài toán cốt lõi của một hệ thống truy xuất thông tin (IR) sang hai mô hình truy xuất văn bản nền tảng: **truy xuất Boolean (Boolean retrieval)** (S1–S27) và **Mô hình Không gian Vector (Vector Space Model — VSM)** (S28–S52).
 
@@ -41,6 +44,18 @@ Nửa đầu bài giảng làm rõ khoảng cách giữa *nhu cầu thông tin (
 - giải thích vì sao xếp hạng tài liệu thường được ưa chuộng hơn chọn lọc Boolean trong IR hiện đại;
 - phát biểu các công thức chuẩn hóa TF (sublinear scaling và maximum TF scaling), trọng số IDF, và vector TF-IDF;
 - giải thích vì sao cosine similarity tốt hơn khoảng cách Euclid và tính điểm xếp hạng nhanh bằng score accumulators trên chỉ mục đảo.
+
+**Lộ trình.**
+
+1. Nhu cầu thông tin, truy vấn, precision và recall (§1).
+2. Từ việc quét mọi tài liệu tới mô hình Boolean với ma trận xuất hiện (§2).
+3. Chỉ mục ngược và cách giao các danh sách postings (§3).
+4. Vì sao chọn lọc Boolean là chưa đủ: xếp hạng (§4).
+5. Mô hình không gian vectơ: tài liệu và truy vấn là các vectơ (§5).
+6. Trọng số TF-IDF và độ tương tự cosine, tính nhanh nhờ chỉ mục (§6).
+7. Code Python cho cả hai mô hình (§7, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-1-Introduction|Bài 1]] (truy vấn, tài liệu, độ liên quan). Kiến thức toán phổ thông: logarit, vectơ, tích vô hướng và độ dài vectơ.
 
 ## 1. Nhu cầu thông tin, truy vấn, độ liên quan và đánh giá
 
@@ -97,6 +112,9 @@ Slide 5 đặt hai câu hỏi thảo luận: với **tìm kiếm web (web search
 > - **Tìm kiếm web:** người dùng web thông thường chỉ xem trang kết quả đầu tiên, nên **precision ở các hạng đầu** quan trọng hơn nhiều so với việc vét cạn mọi trang liên quan trên hàng tỷ trang web.
 > - **Khi cần 100% recall:** *tra cứu tình trạng kỹ thuật trước đây cho bằng sáng chế (patent search)*, *tìm chứng cứ pháp lý (legal e-discovery)*, hoặc *rà soát tài liệu y khoa*, nơi bỏ sót dù một tài liệu liên quan cũng gây hậu quả lớn và chuyên gia sẵn sàng lọc thủ công các kết quả dư.
 > - **Khi ưu tiên precision cao hơn recall:** *hệ thống hỏi đáp (question answering)* hoặc *truy vấn điều hướng web* (ví dụ tìm trang chủ của một trường đại học), nơi chỉ cần một đáp án đúng và kết quả thừa gây phiền toái.
+
+> [!question]- Tự kiểm tra — precision và recall
+> Một hệ thống trả về 10 tài liệu, trong đó 6 tài liệu liên quan; bộ sưu tập có 20 tài liệu liên quan. Precision và recall bằng bao nhiêu? *Precision = 6/10 = 0.6; recall = 6/20 = 0.3 (S3–S4).* Recall thay đổi thế nào nếu hệ thống trả về mọi tài liệu? *Recall thành 1, còn precision giảm (S5).*
 
 ## 2. Từ quét tuyến tính đến mô hình truy xuất Boolean
 
@@ -249,6 +267,11 @@ INTERSECT(<t1, ..., tn>)
 > - `(16, 13)` $\to$ `(16, 21)` $\to$ `(32, 21)` $\to$ `(32, 34)` $\to$ `(64, 34)` $\to$ `p2 = NIL`, dừng.
 >
 > Kết quả giao là `[2, 8]`, được kiểm chứng trong đoạn code Python ở Mục 7.
+
+> [!question]- Tự kiểm tra — chỉ mục ngược
+> - Vì sao lưu chỉ mục ngược thay vì ma trận term–tài liệu? *Ma trận gần như toàn số 0 (S12); chỉ mục chỉ lưu những tài liệu chứa mỗi term.*
+> - Giao hai danh sách postings `[1, 2, 4, 11, 31, 45]` và `[2, 31, 54, 101]`. *Duyệt cả hai danh sách bằng hai con trỏ, tiến con trỏ đang ở giá trị nhỏ hơn: kết quả `[2, 31]`, thời gian tỉ lệ với tổng độ dài hai danh sách (S17–S19).*
+> - Với `A AND B AND C`, nên giao cặp nào trước? *Hai term có document frequency nhỏ nhất, để kết quả trung gian nhỏ (S20).*
 
 ## 4. Đánh giá truy xuất Boolean: chọn lọc vs. xếp hạng
 
@@ -479,6 +502,11 @@ Slide 49 minh họa mẫu bộ tích lũy cho truy vấn `"info security"` dùng
 
 Slide 52 tổng kết các ý cần nắm: xếp hạng vs. chọn lọc tài liệu, ý tưởng cơ bản của VSM, hai heuristic TF và IDF, và độ đo tương đồng trong VSM (S52).
 
+> [!question]- Tự kiểm tra — TF-IDF và cosine
+> - Với $\log_{10}$, $N = 1000$ tài liệu và $df(t) = 10$, $\text{IDF}(t) = 1 + \log(N/df(t))$ bằng bao nhiêu? *1 + log(100) = 3 (S41).*
+> - Một term xuất hiện 10 lần trong một tài liệu. TF dạng dưới tuyến tính $1 + \log_{10} 10$ bằng bao nhiêu? *2 (S38).*
+> - Vì sao dùng độ tương tự cosine thay vì khoảng cách Euclid? *Khoảng cách Euclid phạt các tài liệu dài, vốn có vectơ dài hơn; cosine chỉ so hướng (S44–S47).*
+
 ## 7. Bổ sung (Supplementary) — Giao chỉ mục Boolean và xếp hạng cosine TF-IDF bằng Python
 
 Đoạn mã dưới đây cài đặt: (1) giao hai danh sách postings bằng hai con trỏ kiểm chứng theo slide 19, (2) chỉ mục đảo Boolean xử lý truy vấn `AND` sắp xếp theo tần suất tài liệu tăng dần (S20), và (3) chấm điểm cosine similarity với TF-IDF co giãn dưới tuyến tính thông qua bộ tích lũy điểm trên chỉ mục đảo (S38, S41, S47–S49) trên một bộ sưu tập nhỏ 4 tài liệu.
@@ -569,6 +597,18 @@ for doc_id, score in cosine_search("info security"):
 # doc 1: cosine=0.2591
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Nhu cầu thông tin và truy vấn**; tính **precision và recall** và giải thích sự đánh đổi (S2–S5).
+> - **Trả lời một truy vấn Boolean** bằng ma trận xuất hiện term–tài liệu (vectơ bit và AND / OR / NOT) (S7–S10).
+> - **Xây chỉ mục ngược** (từ điển + postings đã sắp xếp) từ vài tài liệu ngắn; giải thích vì sao ma trận quá thưa để lưu (S12–S16).
+> - **Lần vết phép giao postings** và nêu chi phí; sắp thứ tự một truy vấn AND nhiều term theo document frequency (S17–S20).
+> - **Ưu và nhược điểm của truy xuất Boolean**; chọn lọc và xếp hạng (S21–S25).
+> - **Tính TF (thô, dưới tuyến tính, chuẩn hóa theo max), IDF và TF-IDF** cho một ví dụ nhỏ (S35–S43).
+> - **Độ tương tự cosine**: tính được, và giải thích vì sao tốt hơn khoảng cách Euclid (S44–S47).
+> - **Ưu và nhược điểm của mô hình không gian vectơ**, kể cả giả định độc lập giữa các term (S50–S52).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Information need $\ne$ query.** Nhu cầu thông tin là mục tiêu thực sự trong đầu người dùng; truy vấn chỉ là chuỗi từ khóa hay biểu thức Boolean gửi cho máy tìm kiếm. Độ liên quan được đánh giá theo *nhu cầu thông tin*, không phải chỉ khớp từ khóa máy móc.
@@ -583,6 +623,23 @@ for doc_id, score in cosine_search("info security"):
 - Vì ma trận liên thuộc từ–tài liệu cực kỳ thưa (ví dụ 99,8% phần tử bằng 0), các hệ thống IR lưu **chỉ mục đảo** (từ điển + danh sách postings đã sắp xếp) và xử lý truy vấn `AND` trong thời gian $O(|L_1| + |L_2|)$, đồng thời sắp xếp phép giao nhiều từ theo thứ tự $df$ tăng dần.
 - Truy xuất Boolean thuần túy gặp vấn đề truy vấn quá chặt/quá lỏng và thiếu xếp hạng; IR hiện đại dùng lọc Boolean để lấy ứng viên rồi tiến hành **xếp hạng tài liệu**.
 - **Mô hình Không gian Vector** nhúng truy vấn và tài liệu vào chung một không gian khái niệm với trọng số **TF-IDF** ($w(t, d) = TF(t, d) \times IDF(t)$ kèm chuẩn hóa TF dưới tuyến tính hoặc TF cực đại và $\text{IDF}(t) = 1 + \log(N/df(t))$) rồi xếp hạng theo **độ tương đồng cosine**, được tính nhanh nhờ chuẩn hóa độ dài tài liệu lúc đánh chỉ mục và **bộ tích lũy điểm** trên chỉ mục đảo.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **precision** (độ chính xác) | trong các tài liệu trả về, tỉ lệ tài liệu liên quan |
+| **recall** (độ bao phủ) | trong các tài liệu liên quan, tỉ lệ đã được trả về |
+| **incidence matrix** (ma trận xuất hiện) | bảng mỗi hàng một term, mỗi cột một tài liệu; 1 nếu term có mặt |
+| **Boolean model** (mô hình Boolean) | truy vấn là một điều kiện logic; tài liệu hoặc khớp hoặc không |
+| **inverted index** (chỉ mục ngược) | với mỗi term, danh sách đã sắp xếp các tài liệu chứa nó |
+| **postings list** (danh sách postings) | danh sách ID tài liệu đã sắp xếp của một term |
+| **document frequency (df)** | số tài liệu chứa một term |
+| **term frequency (TF)** | số lần một term xuất hiện trong một tài liệu |
+| **IDF** | nghịch đảo document frequency: term hiếm được trọng số cao |
+| **TF-IDF** | trọng số = TF × IDF: xuất hiện nhiều trong tài liệu này, hiếm trong bộ sưu tập |
+| **vector space model (VSM)** (mô hình không gian vectơ) | tài liệu và truy vấn là các vectơ trọng số term |
+| **cosine similarity** (độ tương tự cosine) | cosine của góc giữa hai vectơ; 1 = cùng hướng |
 
 ## Câu hỏi ôn tập
 

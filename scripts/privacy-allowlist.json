@@ -36,6 +36,10 @@
     {
       "value": "28590733",
       "reason": "digits inside the translation hash source_revision \"fa28590733a8\" of vi/Courses/CS420/Lecture-4-3-Bayesian-Networks.md, not a student ID"
+    },
+    {
+      "value": "21474837",
+      "reason": "INT_MAX / 100 + 1: the smallest n for which n * 100 overflows a 32-bit int (CS160 Topic 1, slide 43 synthesis challenge), not a student ID"
     }
   ]
 }

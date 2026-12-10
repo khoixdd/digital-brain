@@ -28,6 +28,8 @@ Syllabus: `2025-CS420-Artificial Intelligence-24TT.pdf` (readable). Slides: `AI/
 | 5.2 | `2025-CS420-Lecture5-P2-ID3.pdf` | 42 | done |
 | 6.1 | `2025-CS420-Lecture6-P1-MLP.pdf` | 57 | done |
 
+**Beginner/exam pass (2026-12-10):** every CS420 lecture note (EN+VI) gained "Why this lecture matters", a roadmap, "Before you start", collapsed "Check yourself" questions with computed answers, an "Exam focus" box and a "Key terms" glossary; the original content (already detailed and checked against the current slide folder: all 14 page counts match) was kept. The exam page gained an "Easily confused pairs" table.
+
 Missing (in the syllabus, no deck available): CNN, GNN, reinforcement learning, recent advances.
 
 Projects (theory notes only, no solutions; `Courses/CS420/Projects/`):
@@ -60,34 +62,37 @@ Notes on sources:
 
 ## CS160 — Introduction to Computer Science
 
-Syllabus: `APCS_CS160_Course syllabus_2025.pdf` (readable). Two slide series under `slides/` (`CS160_Week*.pdf` + `week 3-float.pdf` and `CS160_Topic*_Updated.pdf` + `Week_7_Updated.pdf`); mapping to syllabus topics is inferred from titles. (`BN-Analysis and Examples.pdf` in `slides/` is an unrelated Bayesian networks exercise sheet and is excluded.)
+Syllabus: `APCS_CS160_Course syllabus_2025.pdf` (readable). Two slide series under `slides/`: `CS160_Week*.pdf` and `CS160_Topic*_Updated.pdf`; mapping to syllabus topics is inferred from titles.
 
-| # | Deck | Slides | Status |
-| --- | --- | --- | --- |
-| 1.1 | `CS160_Week1.pdf` | 32 | done |
-| 1.2 | `CS160_Week1b.pdf` | 29 | done |
-| 1.3 | `CS160_Week2.pdf` | 24 | done |
-| 1.4 | `week 3-float.pdf` | 18 | done |
-| 2.1 | `CS160_Week2b.pdf` | 41 | done |
-| 3.1 | `CS160_Week3a.pdf` | 23 | done |
-| 3.2 | `CS160_Week3b.pdf` | 17 | done |
-| 4 | `CS160_Week4.pdf` | 43 | done |
-| 5 | `CS160_Week5.pdf` | 35 | done |
-| 7.1 | `CS160_Week7a.pdf` | 32 | done |
-| 7.2 | `CS160_Week7b.pdf` | 39 | done |
-| 8 | `CS160_Week8.pdf` | 16 | done |
-| 9 | `CS160_Week9.pdf` | 14 | done |
-| 10 | `CS160_Week10a.pdf` | 12 | done |
-| T1 | `CS160_Topic1_Updated.pdf` | 44 | done |
-| T2 | `CS160_Topic2_Updated.pdf` | 43 | done |
-| T3 | `CS160_Topic3_Updated.pdf` | 43 | done |
-| T4 | `CS160_Topic4_Updated.pdf` | 43 | done |
-| T5 | `CS160_Topic5_Updated.pdf` | 43 | done |
-| T6 | `CS160_Topic6_Updated.pdf` | 43 | done |
-| T7 | `Week_7_Updated.pdf` | 43 | done |
-| T8 | `CS160_Topic8_Updated.pdf` | 42 | done |
-| T9 | `CS160_Topic9_Updated.pdf` | 42 | done |
-| T10 | `CS160_Topic10_Updated.pdf` | 43 | done |
+Checked against the slide folder on 2026-12-09: page counts match and every slide is cited. The owner removed `week 3-float.pdf`, so the Lecture 1.4 (IEEE 754) note was deleted. `Week_7_Updated.pdf` was renamed `CS160_Topic7_Updated.pdf` with the same content.
+
+**Beginner rewrite (owner's request, 2026-12-09):** every note is being rewritten so that a first-year student with no background can follow it (AGENTS.md, "Writing for beginners"). Column "Rewrite" tracks it. **Owner's priority (2026-12-10):** the weekly lecture decks (`CS160_Week*`) first; the Topic (updated) decks afterwards in a lighter form: theory and exercises, exam-oriented (paper exam), without running every lab or number. Every note gets an "Exam focus" section (likely questions and distinctions). After CS160: the same treatment for CS419, then CS300, then CS420 (all done 2026-12-10); then commit and push (owner approved).
+
+| # | Deck | Slides | Status | Rewrite |
+| --- | --- | --- | --- | --- |
+| 1.1 | `CS160_Week1.pdf` | 32 | done | done |
+| 1.2 | `CS160_Week1b.pdf` | 29 | done | done |
+| 1.3 | `CS160_Week2.pdf` | 24 | done | done |
+| 2.1 | `CS160_Week2b.pdf` | 41 | done | done |
+| 3.1 | `CS160_Week3a.pdf` | 23 | done | done |
+| 3.2 | `CS160_Week3b.pdf` | 17 | done | done |
+| 4 | `CS160_Week4.pdf` | 43 | done | done |
+| 5 | `CS160_Week5.pdf` | 35 | done | done |
+| 7.1 | `CS160_Week7a.pdf` | 32 | done | done |
+| 7.2 | `CS160_Week7b.pdf` | 39 | done | done |
+| 8 | `CS160_Week8.pdf` | 16 | done | done |
+| 9 | `CS160_Week9.pdf` | 14 | done | done |
+| 10 | `CS160_Week10a.pdf` | 12 | done | done |
+| T1 | `CS160_Topic1_Updated.pdf` | 44 | done | done |
+| T2 | `CS160_Topic2_Updated.pdf` | 43 | done | done |
+| T3 | `CS160_Topic3_Updated.pdf` | 43 | done | done |
+| T4 | `CS160_Topic4_Updated.pdf` | 43 | done | done |
+| T5 | `CS160_Topic5_Updated.pdf` | 43 | done | done |
+| T6 | `CS160_Topic6_Updated.pdf` | 43 | done | done |
+| T7 | `CS160_Topic7_Updated.pdf` | 43 | done | done |
+| T8 | `CS160_Topic8_Updated.pdf` | 42 | done | done |
+| T9 | `CS160_Topic9_Updated.pdf` | 42 | done | done |
+| T10 | `CS160_Topic10_Updated.pdf` | 43 | done | done |
 
 ## CS419 — Introduction to Information Retrieval
 
@@ -110,6 +115,8 @@ Syllabus: `APCS_CS419.pdf` (readable). Slides: `Slides/` under the IR course fol
 | 8.3 | `CS419 - 2026 - Knowledge Graphs  Retrieval-Augmented Generation.pdf` | 60 | done |
 | 9 | `CS419-Seminar-Lexical-vs-Vector-Search.pdf` | 44 | done |
 
+**Beginner/exam pass (2026-12-10):** every CS419 note (EN+VI) gained "Why this lecture matters", a roadmap, "Before you start", collapsed "Check yourself" questions, an "Exam focus" box and a "Key terms" glossary; the original content was kept (already comprehensive and checked against the current slide folder: all 14 page counts match). The exam page gained an "Easily confused pairs" table. VI additions use the course's existing term "truy xuất".
+
 Missing (in the syllabus, no dedicated deck available): S02 Web crawling, S07 Index construction, S09 Text retrieval systems, S12 Interface design, S15 Review (covered by `Exam-Preparation.md`).
 
 ## CS300 — Elements of Software Engineering
@@ -130,6 +137,8 @@ and inspected. Notes are paired EN/VI and remain `review_status: unreviewed`.
 | 7 | `LN07 - UML and C4 Introduction.pdf` | 52 | done |
 | 8 | `LN08 - Software Verification and Validation.pdf` | 28 | done |
 | 9 | `LN09 - Software Testing.pdf` | 109 | done |
+
+**Beginner rewrite (2026-12-10):** the nine CS300 notes (EN+VI) were rewritten from the current slide folder (all page counts match): "Why this lecture matters", roadmap, "Before you start", full lecture content in plain words with tables and Mermaid diagrams, collapsed "Check yourself" questions, "Exam focus", "Key terms" and review questions. Image-only slides were rendered and read. The old Python arithmetic blocks were replaced by verified worked numbers; LN08 has a clang-verified static-analysis example and LN09 a runnable mutation-score example. The exam page gained practice problems with answers and an "Easily confused pairs" table. Labs and project assignments are described, not solved.
 
 A bilingual `Exam-Preparation.md` provides supplementary study prompts and a formula sheet,
 without actual exam content or assessment logistics. Course and home navigation are updated.

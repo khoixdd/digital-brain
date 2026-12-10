@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 7"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "aa0e1624e4ab"
+source_revision: "c616212d9189"
 tags: [cs420, logic, knowledge-representation, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ký hiệu.** $\neg$ phủ định, $\land$ và, $\lor$ hoặc, $\Rightarrow$ kéo theo, $\Leftrightarrow$ khi và chỉ khi. Độ ưu tiên (cao nhất trước): $\neg, \land, \lor, \Rightarrow, \Leftrightarrow$.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Agent tìm kiếm chỉ biết những gì được mã hóa trong trạng thái và hành động của nó. Một **agent dựa trên tri thức (knowledge-based agent)** lưu các sự kiện về thế giới trong một **cơ sở tri thức (knowledge base)** và **suy luận** với chúng để rút ra những điều nó chưa từng quan sát trực tiếp: trong thế giới Wumpus, "ở đây có gió, vậy phải có một hố bên cạnh". Bài này giới thiệu ngôn ngữ đơn giản nhất cho kiểu suy luận đó, **logic mệnh đề**: cú pháp và ngữ nghĩa (mô hình, **hệ quả logic (entailment)**), và nhiều cách quyết định một kết luận có được suy ra không: kiểm tra mọi mô hình bằng bảng chân trị, áp dụng luật suy diễn, **hợp giải (resolution)** trên các mệnh đề ở dạng **CNF**, **suy diễn tiến và lùi** cho mệnh đề Horn, và các bộ giải SAT **DPLL** và **WalkSAT**. Đề thi thường yêu cầu đổi sang CNF, chứng minh hệ quả bằng hợp giải, kiểm tra tính hằng đúng hay thỏa được bằng bảng chân trị, và chạy suy diễn tiến hay lùi.
 
 Bài này mở đầu **Phần II — Knowledge reasoning** (suy luận tri thức) của CS420: các thuật toán như forward/backward chaining và resolution cho phép agent suy luận trên một knowledge base dạng logic, tách tri thức khỏi suy luận (đề cương §2; §5 tuần 5, "Logical inference with propositional logic"). Nội dung (S2): agent dựa trên tri thức; thế giới Wumpus; suy luận bằng logic mệnh đề; chứng minh định lý mệnh đề (resolution, forward và backward chaining); kiểm tra mô hình mệnh đề hiệu quả (DPLL, WalkSAT).
 
@@ -39,6 +42,20 @@ Bài này mở đầu **Phần II — Knowledge reasoning** (suy luận tri th�
 - quyết định entailment bằng model checking (bảng chân trị) và bằng luật suy diễn;
 - chuyển câu sang CNF và chứng minh entailment bằng resolution refutation;
 - chạy forward và backward chaining trên definite clause, và DPLL/WalkSAT trên CNF.
+
+**Lộ trình.**
+
+1. Agent dựa trên tri thức (§1).
+2. Thế giới Wumpus (§2).
+3. Logic mệnh đề: cú pháp, ngữ nghĩa, mô hình, hệ quả logic (§3).
+4. Kiểm tra mô hình bằng bảng chân trị (§4).
+5. Chứng minh định lý: luật suy diễn, hằng đúng và thỏa được, hợp giải, CNF, bác bỏ (§5).
+6. Mệnh đề Horn: suy diễn tiến và lùi (§6).
+7. Kiểm tra mô hình hiệu quả: DPLL và WalkSAT (§7).
+8. Chọn phương pháp suy diễn (§8).
+9. Code Python (§9, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-0-Introduction-to-AI|Bài 0]] (agent). Bạn cần các phép nối Boolean AND, OR, NOT và bảng chân trị.
 
 ## 1. Knowledge-based agent (agent dựa trên tri thức)
 
@@ -102,6 +119,10 @@ R_5 &: B_{2,1}
 $$
 
 Ba cách trả lời $KB \models \alpha$? (S24): **model checking** (suy luận bằng liệt kê), **luật suy diễn** (chứng minh định lý), và **resolution refutation** (chuyển thành bài toán không thỏa được).
+
+> [!question]- Tự kiểm tra — hệ quả logic
+> - $KB \models \alpha$ nghĩa là gì? *α đúng trong mọi mô hình mà KB đúng: $M(KB) \subseteq M(\alpha)$ (S17–S22).*
+> - Khi nào $\alpha \Rightarrow \beta$ đúng? *Khi α sai hoặc β đúng; nó chỉ sai khi α đúng, β sai.*
 
 ## 4. Model checking (kiểm tra mô hình)
 
@@ -293,6 +314,12 @@ function PL-RESOLUTION(KB, α) returns true or false
 
 (S50) Mệnh đề rỗng cho thấy $KB \land W$ unsatisfiable, nên $KB \models \neg W$.
 
+> [!question]- Tự kiểm tra — chứng minh định lý
+> - Hằng đúng và thỏa được khác nhau thế nào? *Hằng đúng: đúng trong mọi mô hình; thỏa được: đúng trong ít nhất một mô hình. $\alpha \models \beta$ khi và chỉ khi $\alpha \Rightarrow \beta$ hằng đúng khi và chỉ khi $\alpha \land \neg\beta$ không thỏa được (S32–S33).*
+> - Đổi $A \Leftrightarrow B$ sang CNF. *$(\neg A \lor B) \land (A \lor \neg B)$ (S44–S46).*
+> - Chứng minh Q từ KB = {P ⇒ Q, P} bằng hợp giải bác bỏ. *Các mệnh đề: ¬P ∨ Q, P, và truy vấn phủ định ¬Q. Hợp giải P với ¬P ∨ Q → Q; hợp giải Q với ¬Q → mệnh đề rỗng; vậy KB ⊨ Q (S47–S50).*
+> - Tính đúng đắn và tính đầy đủ khác nhau thế nào? *Đúng đắn: chỉ suy ra các câu là hệ quả; đầy đủ: suy ra được mọi câu là hệ quả.*
+
 ## 6. Horn clause, forward và backward chaining
 
 ### 6.1 Horn clause và definite clause
@@ -355,6 +382,11 @@ Ví dụ thứ hai (S77): $E?$ cần $C, D$ ($C \land D \Rightarrow E$); $C?$ c�
 > Definite clause: $H \land S \Rightarrow F$, $A \Rightarrow S$, $F \Rightarrow R$; sự kiện $A$, $H$.
 > - **Tiến:** agenda $[A, H]$. Lấy $A$: $A \Rightarrow S$ có count 0 → thêm $S$. Lấy $H$: count của $H \land S \Rightarrow F$ giảm còn 1. Lấy $S$: count 0 → thêm $F$. Lấy $F$: $F \Rightarrow R$ → thêm $R$. Lấy $R$ = truy vấn → **true**. Đã suy ra: A, H, S, F, R.
 > - **Lùi:** $R?$ ← $F \Rightarrow R$: cần $F$. $F?$ ← $H \land S \Rightarrow F$: cần $H$ (sự kiện ✓) và $S$. $S?$ ← $A \Rightarrow S$: cần $A$ (sự kiện ✓), vậy $S$ ✓, $F$ ✓, $R$ ✓ — **true**.
+
+> [!question]- Tự kiểm tra — suy diễn tiến và lùi
+> - Mệnh đề Horn là gì, mệnh đề xác định là gì? *Một phép tuyển có nhiều nhất một literal dương / đúng một literal dương (ví dụ A ∧ B ⇒ C) (S51–S54).*
+> - Suy diễn tiến và lùi khác nhau thế nào? *Tiến: theo dữ liệu, kích hoạt các luật có tiền đề đã biết tới khi truy vấn xuất hiện; lùi: theo mục tiêu, đi ngược từ truy vấn về các sự kiện đã biết (S55–S79).*
+> - Chúng có đầy đủ với mọi cơ sở tri thức không? *Chỉ với mệnh đề xác định (Horn); KB tổng quát cần hợp giải hoặc kiểm tra mô hình.*
 
 ## 7. Kiểm tra mô hình mệnh đề hiệu quả
 
@@ -432,6 +464,10 @@ KB: $A \Rightarrow B \lor C$, $A \Rightarrow D$, $C \land D \Rightarrow \neg F$,
 > | Forward / backward chaining | có | có với definite clause | KB dạng Horn (definite) | tuyến tính (BC thường ít hơn) |
 > | DPLL | có | có | CNF (tính thỏa được) | hàm mũ trong trường hợp xấu nhất, nhanh trong thực tế |
 > | WalkSAT | có (khi tìm được model) | không | CNF | nhanh khi có lời giải |
+
+> [!question]- Tự kiểm tra — bộ giải SAT
+> - Nêu ba cải tiến của DPLL so với liệt kê bảng chân trị. *Kết thúc sớm, heuristic ký hiệu thuần, lan truyền đơn vị (mệnh đề đơn vị) (S82–S86).*
+> - WalkSAT không tìm được mô hình. Câu đó có chắc là không thỏa được không? *Không chắc: WalkSAT không đầy đủ; chỉ các phương pháp đầy đủ (bảng chân trị, hợp giải, DPLL) mới chứng minh được không thỏa được (S87–S88).*
 
 ## 9. Bổ sung — model checking, resolution, DPLL và forward chaining bằng Python
 
@@ -559,6 +595,19 @@ print("FC quiz 05:", pl_fc_entails([({"H", "S"}, "F"), ({"A"}, "S"), ({"F"}, "R"
 # FC quiz 05: (True, ['A', 'H', 'S', 'F', 'R'])
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Agent dựa trên tri thức**: TELL và ASK (S4–S7); tri giác và luật của **thế giới Wumpus** (S9–S14).
+> - **Cú pháp và ngữ nghĩa** của logic mệnh đề; bảng chân trị các phép nối; **mô hình và hệ quả logic** (S16–S22).
+> - **Kiểm tra mô hình** bằng bảng chân trị để quyết định hệ quả (S25–S27).
+> - **Hằng đúng / thỏa được / không thỏa được**; định lý suy diễn và phép bác bỏ (S32–S34).
+> - **Luật suy diễn và tương đương** (Modus Ponens, And-Elimination, De Morgan…); một chứng minh ngắn (S29–S39).
+> - **Đổi sang CNF** và **chứng minh bằng hợp giải bác bỏ** (S40–S50).
+> - **Mệnh đề Horn và xác định**; lần vết **suy diễn tiến và lùi** (S51–S79).
+> - **DPLL** (kết thúc sớm, ký hiệu thuần, mệnh đề đơn vị) và **WalkSAT** (S82–S89).
+> - **Đúng đắn và đầy đủ**; chọn phương pháp nào (§8).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Entailment ($\models$) và suy ra ($\vdash$).** Entailment mang tính ngữ nghĩa (đúng trong các model); suy ra là thứ một thủ tục tạo ra. Soundness và completeness liên hệ hai khái niệm này.
@@ -577,6 +626,23 @@ print("FC quiz 05:", pl_fc_entails([({"H", "S"}, "F"), ({"A"}, "S"), ({"F"}, "R"
 - $\alpha \models \beta$ khi và chỉ khi $\alpha \Rightarrow \beta$ valid khi và chỉ khi $\alpha \land \neg\beta$ không thỏa được; resolution refutation trên CNF là phương pháp complete.
 - Với Horn/definite clause, forward chaining (hướng dữ liệu) và backward chaining (hướng mục tiêu) quyết định entailment trong thời gian tuyến tính.
 - DPLL (kết thúc sớm, ký hiệu thuần, lan truyền đơn vị) là bộ giải SAT complete; WalkSAT là local search nhanh nhưng không complete.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **knowledge base (KB)** (cơ sở tri thức) | tập các câu mà agent tin là đúng |
+| **TELL / ASK** | thêm một câu vào KB / hỏi điều gì suy ra được từ nó |
+| **model** (mô hình) | một phép gán đúng/sai cho mọi ký hiệu |
+| **entailment ⊨** (hệ quả logic) | kết luận đúng trong mọi mô hình của các tiền đề |
+| **valid / satisfiable** (hằng đúng / thỏa được) | đúng trong mọi mô hình / đúng trong ít nhất một mô hình |
+| **sound / complete** (đúng đắn / đầy đủ) | chỉ suy ra kết luận đúng / suy ra được mọi kết luận đúng |
+| **CNF** (dạng chuẩn hội) | hội của các mệnh đề, mỗi mệnh đề là tuyển của các literal |
+| **resolution** (hợp giải) | từ (A ∨ B) và (¬B ∨ C) suy ra (A ∨ C) |
+| **refutation** (bác bỏ) | chứng minh KB ⊨ α bằng cách cho thấy KB ∧ ¬α dẫn tới mệnh đề rỗng |
+| **Horn / definite clause** (mệnh đề Horn / xác định) | nhiều nhất một / đúng một literal dương |
+| **forward / backward chaining** (suy diễn tiến / lùi) | suy diễn theo dữ liệu / theo mục tiêu trên mệnh đề xác định |
+| **DPLL / WalkSAT** | bộ giải SAT quay lui đầy đủ / bộ giải SAT tìm kiếm cục bộ không đầy đủ |
 
 ## Câu hỏi ôn tập
 

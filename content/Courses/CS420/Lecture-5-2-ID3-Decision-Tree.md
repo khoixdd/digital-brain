@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.2–19.3"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, machine-learning, decision-tree, id3, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, recomputed values and code that are not on the slides.
 > **Errata.** Recomputing the slides found three slips: the Patrons values on S28 and S32 are swapped, S29 uses Price counts that do not match the data table, and S35 has a typo in one formula. Each is flagged where it occurs. None changes which attribute is chosen.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+A **decision tree** is the most readable kind of learned model: a flowchart of questions ("Are there patrons? Is the wait long?") that ends in a decision ("wait" or "leave"). This lecture makes supervised learning precise (find a hypothesis h that approximates the unknown function f from examples, and prefer the simplest one that generalizes) and shows how the **ID3** algorithm builds a tree from data: at each node it asks the question that best separates the classes, measured by **entropy** and **information gain**. Building a small ID3 tree by hand, with all the entropy arithmetic, is one of the most common exam questions in the machine-learning part of the course.
 
 This lecture is the first learning algorithm of **Part III — Machine learning**. The syllabus outcome G2.5 asks students to "illustrate ID3 decision trees and multi-layer perceptrons on prepared datasets" (syllabus §4, §5). This lecture covers the ID3 half; Lecture 6.1 covers multi-layer perceptrons.
 
@@ -42,6 +45,19 @@ The lecture runs in three steps:
 - trace LEARN-DECISION-TREE, including its four cases;
 - compute entropy, average entropy and information gain, and use them to choose the attribute to split on;
 - build an ID3 tree by hand for a small dataset (restaurant, weather, quiz).
+
+**Roadmap.**
+
+1. Supervised learning made precise: hypotheses, consistency, Ockham's razor, generalization (§1).
+2. Decision trees and the restaurant problem (§2).
+3. The LEARN-DECISION-TREE algorithm and its four cases (§3).
+4. The induced tree and what it tells us (§4).
+5. Entropy and information gain (§5).
+6. Choosing the root for the restaurant problem (§6).
+7. A second example: weather data, and a quiz (§7).
+8. ID3 in Python, and the limits of plain ID3 (§8–§9, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Lecture 5.1]] (supervised learning, classification). You need $\log_2$ and fractions.
 
 ## 1. Supervised learning, made precise
 
@@ -158,6 +174,10 @@ flowchart TD
   A -->|yes| C4["case 4: PLURALITY-VALUE(examples)"]
   A -->|no| C1["case 1: pick A by IMPORTANCE, recurse on each value"]
 ```
+
+> [!question]- Check yourself — the algorithm
+> - Name the four cases of LEARN-DECISION-TREE. *(1) Mixed examples and attributes left: split on the most important attribute; (2) all examples have the same class: return it; (3) no examples left: return the parent's plurality class; (4) no attributes left: return the current plurality class (S12–S16).*
+> - Why prefer the simplest consistent tree? *Ockham's razor: simpler hypotheses tend to generalize better to unseen examples (S2–S7).*
 
 ## 4. The induced tree and what it tells us
 
@@ -279,6 +299,11 @@ $$AE_{Patrons} = \tfrac{2}{12}\cdot 0 + \tfrac{4}{12}\cdot 0 + \tfrac{6}{12}\Big
 > **Type = Thai** has $\{x_2, x_4\}$. Fri/Sat, Raining and WaitEstimate each separate the two examples perfectly. Fri/Sat comes first in the attribute order.
 >
 > **Patrons = Full, Hungry = No** has $\{x_5, x_9\}$. Both are negative, so this is case 2 and the leaf is No.
+
+> [!question]- Check yourself — entropy and information gain
+> - What is the entropy of a set with 6 positive and 6 negative examples? With 4 positive and 0 negative? With 9 positive and 5 negative? *1; 0; about 0.940 (S20–S21).*
+> - The restaurant set (6+, 6−) is split by Patrons into None (0+, 2−), Some (4+, 0−), Full (2+, 4−). Compute the average entropy and the information gain. *AE = 2/12·0 + 4/12·0 + 6/12·H(2, 4) = 0.5 × 0.918 = 0.459; IG = 1 − 0.459 = 0.541 (S22–S32).*
+> - Does the largest IG always come from the smallest average entropy? *Yes, at the same node: H(S) is the same for every attribute, so IG = H(S) − AE ranks them identically.*
 
 ## 7. A second numerical example: weather data
 
@@ -546,6 +571,16 @@ These points go beyond the slides. They follow Russell & Norvig §19.3.4–19.3.
 - **Overfitting.** Growing the tree until every leaf is pure can fit noise (case 4 shows that noise exists). **Pruning** removes tests whose gain is not statistically significant.
 - **History.** ID3 is due to Quinlan (1979, 1986). Its successor **C4.5** (Quinlan, 1993) adds gain ratio, numeric attributes, missing values and pruning.
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Supervised learning terms**: hypothesis space, consistency, Ockham's razor, generalization, test set (S2–S7).
+> - **Read a decision tree** and give its decision for an example (S8–S11).
+> - **The four cases** of LEARN-DECISION-TREE, especially case 3 (parent plurality) vs case 4 (current plurality) (S12–S16).
+> - **Compute entropy, average entropy and information gain** for each attribute and **choose the split** (S20–S32).
+> - **Build a full ID3 tree by hand** on a small dataset (weather, quiz S41) (S33–S41).
+> - Why the **induced tree** differs from the "true" tree, and how it may fail on unseen cases (S17–S19).
+
 ## Common misconceptions and important distinctions
 
 - **Largest IG = smallest AE**, at the same node: both rank the attributes the same way, because $H(S)$ is common to all of them. The slides use one or the other (the restaurant example reports both, the weather example only AE).
@@ -567,6 +602,21 @@ These points go beyond the slides. They follow Russell & Norvig §19.3.4–19.3.
   4. use the current plurality if no attributes remain.
 - ID3 measures importance by information gain: $IG(A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$, where entropy $H = -\sum_k P(v_k)\log_2 P(v_k)$ is 0 for a pure node and maximal for an even mix.
 - The restaurant root is Patrons (IG 0.541). The weather root is outlook (AE 0.694), followed by humidity on sunny days and windy on rainy days.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **hypothesis h** | the learned function that should approximate the true function f |
+| **consistent hypothesis** | agrees with every training example |
+| **Ockham's razor** | prefer the simplest hypothesis consistent with the data |
+| **generalization** | performing well on examples not seen during training |
+| **decision tree** | a tree of attribute tests ending in decisions at the leaves |
+| **plurality value** | the most common class among a set of examples |
+| **entropy H** | uncertainty of the class labels: 0 when pure, 1 for an even two-class mix |
+| **average (remaining) entropy** | weighted entropy of the branches after a split |
+| **information gain** | entropy before the split minus average entropy after it |
+| **ID3** | the decision-tree algorithm that splits on the highest information gain |
 
 ## Review questions
 

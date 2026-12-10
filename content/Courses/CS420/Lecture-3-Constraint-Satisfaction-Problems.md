@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, csp, search, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisites.** [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (DFS, backtracking) and [[Courses/CS420/Lecture-1-3-Local-Search|Lecture 1.3]] (local search, min-conflicts-style moves).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Many real problems are about **assigning values under rules**: colour a map so that neighbours differ, put exams into time slots so that no student has two at once, fill a Sudoku. Treating each full configuration as an opaque state (as in [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]]) wastes the structure of the rules. A **constraint satisfaction problem (CSP)** describes the problem by its **variables**, their **domains** and the **constraints** between them, which lets general algorithms prune huge parts of the search: **arc consistency (AC-3)** removes impossible values before searching, and **backtracking search** with smart ordering heuristics (MRV, degree, LCV) and inference (forward checking, MAC) finds solutions quickly. Exams typically ask you to formulate a CSP, run AC-3 or forward checking by hand, and apply MRV/LCV on the Australia map.
 
 Week 4 of the syllabus (§5) covers constraint satisfaction problems (CSPs). So far, a state was a **black box** to the search algorithm. A CSP opens the box: a state is a set of **variables with values**, and the goal is described by **constraints**. This lets general-purpose algorithms prune huge parts of the search space (S3–S4, S13). Contents (S2): CSP formulation; constraint propagation (inference); backtracking search; local search for CSPs (self-study); the structure of problems (self-study).
 
@@ -36,6 +39,18 @@ Week 4 of the syllabus (§5) covers constraint satisfaction problems (CSPs). So 
 - enforce node and arc consistency and run AC-3 by hand;
 - run backtracking search with MRV, degree, LCV, forward checking and MAC;
 - apply min-conflicts local search and exploit problem structure (independent subproblems, trees, symmetry).
+
+**Roadmap.**
+
+1. Factored representations: formulation, map colouring, job-shop scheduling, kinds of constraints, cryptarithmetic (§1).
+2. Constraint propagation: node and arc consistency, AC-3 (§2).
+3. Backtracking search: ordering heuristics and inference (§3).
+4. How strong each kind of inference is (§4).
+5. Local search for CSPs: min-conflicts (§5, self-study).
+6. Problem structure: independent subproblems, trees, cutsets (§6, self-study).
+7. Python code (§7, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (DFS, backtracking idea) and [[Courses/CS420/Lecture-1-3-Local-Search|Lecture 1.3]] (local search, for §5).
 
 ## 1. From atomic states to factored representations
 
@@ -128,6 +143,11 @@ The **constraint hypergraph** shows the Alldiff constraint and the four column c
 
 > [!example] Supplementary — one solution
 > $734 + 734 = 1468$: $T = 7$, $W = 3$, $O = 4$, $F = 1$, $U = 6$, $R = 8$. Check: $O + O = 8 = R$, $C_1 = 0$; $W + W = 6 = U$, $C_2 = 0$; $T + T = 14$, so $O = 4$, $C_3 = 1 = F$.
+
+> [!question]- Check yourself — formulation
+> - What are the three parts of a CSP, and what is a solution? *Variables X, domains D, constraints C; a solution is a complete and consistent assignment (S6–S7).*
+> - Formulate Australia map colouring. *Variables WA, NT, Q, NSW, V, SA, T; domains {red, green, blue}; constraints: neighbouring regions differ, e.g. WA ≠ NT (S8–S9).*
+> - Name the kinds of constraints. *Unary, binary, higher-order (global, e.g. Alldiff), and preference constraints (which give a constraint optimization problem) (S14–S19).*
 
 ## 2. Constraint propagation: inference in CSPs
 
@@ -222,6 +242,11 @@ forms a magic square with constant $3(p + q)$ provided $0 < q < z < p$ and $z \n
 >
 > Every row, column and diagonal sums to 15 (unique solution, checked by enumeration).
 
+> [!question]- Check yourself — arc consistency
+> - When is X → Y arc-consistent? *For every value of X there is some value of Y that satisfies the constraint between them (S21–S27).*
+> - Is arc consistency symmetric? *No: SA → NSW can be consistent while NSW → SA is not (S25).*
+> - If AC-3 leaves every domain non-empty, is there a solution? *Not necessarily; arc consistency only prunes. An empty domain does prove there is none.*
+
 ## 3. Backtracking search for CSPs
 
 ### 3.1 CSP as a search problem
@@ -309,6 +334,11 @@ After $Q = green$, NT and SA are both $\{blue\}$ and adjacent — already a dead
 > 2. FC for B (A already assigned): B's unassigned neighbors **C, E**.
 > 3. Arc consistency propagates beyond neighbors: **B, C, D, E, F** (E through B, F through C).
 > 4. After the assignment to B: **C, E, F** (F through C). D is connected only to the already-assigned A, so it cannot change.
+
+> [!question]- Check yourself — backtracking
+> - What do MRV, the degree heuristic and LCV choose? *MRV: the variable with the fewest legal values; degree: break MRV ties by the variable in most constraints with unassigned variables; LCV: try first the value that rules out the fewest values for neighbours (S36–S38).*
+> - In Australia map colouring with nothing assigned, which variable does degree choose first? *SA, which has 5 neighbours (S36–S38).*
+> - Forward checking vs MAC? *FC removes inconsistent values only from the neighbours of the just-assigned variable; MAC runs full arc consistency after each assignment and detects failure earlier (S39–S42).*
 
 ## 4. Summary of inference strength
 
@@ -462,6 +492,17 @@ print("assignments:", 3 ** 5, "->", 2 ** 5, f"({1 - 2 ** 5 / 3 ** 5:.0%} fewer)"
 # assignments: 243 -> 32 (87% fewer)
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Formulate a CSP** (X, D, C) and draw its constraint graph: map colouring, scheduling, cryptarithmetic, Sudoku-like puzzles (S6–S19, quizzes S28–S30).
+> - **Classify constraints**: unary, binary, higher-order, global (Alldiff), preference (S14–S19).
+> - **Node and arc consistency**; **run AC-3 by hand**; complexity $O(cd^3)$ (S21–S27).
+> - **Backtracking search** with **MRV, degree, LCV**; **forward checking** and **MAC**; trace on the Australia map (S32–S45).
+> - **Why $d^n$ leaves, not $n! d^n$** (commutativity) (S32–S35).
+> - **Min-conflicts** local search (S47–S52).
+> - **Structure**: independent subproblems, tree-structured CSPs in $O(nd^2)$, cutset conditioning (S54–S59).
+
 ## Common misconceptions and important distinctions
 
 - **Consistent ≠ complete.** A solution needs both.
@@ -479,6 +520,22 @@ print("assignments:", 3 ** 5, "->", 2 ** 5, f"({1 - 2 ** 5 / 3 ** 5:.0%} fewer)"
 - Backtracking search assigns one variable per level ($d^n$ leaves), guided by MRV, degree and LCV, and interleaved with forward checking or MAC.
 - Min-conflicts local search, with plateau/tabu search and constraint weighting, solves huge CSPs and repairs schedules online.
 - Structure helps: independent subproblems (linear in $n$), tree-structured CSPs ($O(nd^2)$), cutset conditioning, tree decomposition and symmetry breaking.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **CSP (X, D, C)** | variables, their domains, and constraints between them |
+| **assignment** | values given to some or all variables |
+| **consistent / complete assignment** | breaks no constraint / gives every variable a value |
+| **constraint graph** | variables as nodes, binary constraints as edges |
+| **global constraint** | a constraint on many variables, e.g. Alldiff |
+| **node / arc consistency** | every value satisfies the unary constraints / every value has a support in each neighbour |
+| **AC-3** | the standard algorithm that makes all arcs consistent |
+| **backtracking search** | DFS that assigns one variable at a time and backs up on failure |
+| **MRV / degree / LCV** | fewest values left / most constraints / least constraining value |
+| **forward checking / MAC** | prune neighbours of the assigned variable / maintain full arc consistency |
+| **min-conflicts** | local search that changes a conflicted variable to its least-conflict value |
 
 ## Review questions
 

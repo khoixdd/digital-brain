@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 5 (§5.1–5.3, §5.5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, adversarial-search, games, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisites.** [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]] (problem formulation, search trees) and [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (DFS, evaluation functions, $b$ and $m$).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+In the search problems so far, the agent was alone: the world changed only when the agent acted. In a game such as chess or tic-tac-toe, an **opponent** moves too, and tries to make you lose. The agent cannot plan a fixed path; it must plan a strategy that works whatever the opponent does. This lecture formulates games as search problems, computes the best move with **minimax** (assume the opponent plays perfectly), speeds it up with **alpha-beta pruning** without changing the answer, handles real time limits with **evaluation functions** and cutoffs, and extends the idea to games with dice using **expectimax**. Hand-computing minimax values and alpha-beta prunes on a small tree is a classic exam question.
 
 Part I so far had a single agent. In week 3 the syllabus turns to **adversarial search** — environments with an opponent whose moves we do not control (syllabus §5, outcomes G2.1–G2.2). The lecture covers (S2): two-player zero-sum games, optimal decisions with **minimax**, **alpha-beta pruning**, heuristic (depth-limited) search with **evaluation functions**, and **stochastic games** with **expectimax**. Monte-Carlo tree search follows in Lecture 2.2.
 
@@ -36,6 +39,17 @@ Part I so far had a single agent. In week 3 the syllabus turns to **adversarial 
 - run alpha-beta pruning by hand, tracking $\alpha$ and $\beta$, and identify pruned branches;
 - explain move ordering, evaluation functions, cutoff tests, quiescence search and the horizon effect;
 - compute expectimax values and explain when pruning is possible in expectimax.
+
+**Roadmap.**
+
+1. Two-player zero-sum games and their formulation (§1).
+2. Minimax (§2).
+3. Alpha-beta pruning and move ordering (§3).
+4. Imperfect real-time decisions: evaluation functions, cutoffs, quiescence, horizon effect (§4).
+5. Stochastic games: expectimax (§5).
+6. Python code (§6, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (search trees, DFS). You need expected value (probability-weighted average) for §5.
 
 ## 1. Two-player zero-sum games
 
@@ -173,6 +187,11 @@ Compute all minimax values. Which node should MAX and MIN choose?
 >
 > MAX chooses the **left** MIN node; MIN there chooses **M2** (value 2), whose only reply leads to the MIN node with leaves 4, 2, 3, where MIN picks the leaf **2**. Checked with the Python code in Section 6.
 
+> [!question]- Check yourself — minimax
+> - Name the six components of a game formulation. *$S_0$, TO-MOVE, ACTIONS, RESULT, IS-TERMINAL, UTILITY (S7–S9).*
+> - A MAX root has three MIN children with leaves (3, 12, 8), (2, 4, 6) and (14, 5, 2). What is the minimax value, and which move does MAX choose? *MIN values 3, 2, 2; root value 3; MAX chooses the first move (S16–S22).*
+> - What are minimax's time and space complexities? *$O(b^m)$ time, $O(bm)$ space (depth-first).*
+
 ## 3. Alpha-beta pruning
 
 ### 3.1 Idea
@@ -250,6 +269,11 @@ Same tree as Quiz 01. Run alpha-beta from left to right; which leaves are never 
 > 4. Right MIN, M4: its MIN sees leaf 1 ≤ $\alpha = 2$ → **prune leaves 4, 0**; M4 = 1, so the right MIN is ≤ 1 ≤ $\alpha$ → **prune M5 and M6 entirely**.
 >
 > Root value **2**, same decision as minimax. Only 10 of the 27 leaves are evaluated: 4, 3, 5, 2, 4, 2, 3, 5, 4, 1 (checked by program).
+
+> [!question]- Check yourself — alpha-beta
+> - In the same tree, which leaves does alpha-beta prune? *After the first MIN node, α = 3. In the second MIN node the first leaf is 2 ≤ α, so leaves 4 and 6 are pruned; the third MIN node must look at all its leaves (14, 5, 2) (S26–S30).*
+> - Does alpha-beta ever change the root's value? *No; it only saves work (S26).*
+> - What is the best-case time with perfect move ordering? *$O(b^{m/2})$, which roughly doubles the searchable depth (S31–S32).*
 
 ## 4. Imperfect real-time decisions
 
@@ -351,6 +375,11 @@ Slide 50's tree: MAX root A; two chance nodes B (each child with probability 1/2
 
 **Depth-limited expectimax** (S51): as with minimax, cut off the search and use an evaluation function; the values at the cutoff (e.g. 400, 300) are **estimates** of the true expectimax values (e.g. 492, 362), which would require a lot of work to compute. Slide 51 illustrates this with Pac-Man and two ghosts as chance layers.
 
+> [!question]- Check yourself — real-time and chance
+> - What is the horizon effect, and what does quiescence search do? *A cutoff can hide an unavoidable loss just beyond the search depth; quiescence search keeps expanding "noisy" positions (e.g. pending captures) until they are quiet (S39–S42).*
+> - A chance node has outcomes 10 and −2, each with probability 0.5. What is its expectimax value? *0.5 × 10 + 0.5 × (−2) = 4 (S44–S48).*
+> - Why does expectimax need meaningful magnitudes while minimax needs only the order? *Expectations average the values, so rescaling them non-linearly can change the decision; min and max only compare (S49–S51).*
+
 ## 6. Supplementary — minimax, alpha-beta and expectimax in Python
 
 ```python
@@ -424,6 +453,17 @@ print("expectimax:", [sum(p * v for p, v in c) for c in quiz3], "root:", expecti
 # expectimax: [6.75, 3.5, 9.0] root: 9.0
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Formulate a game** with the six components; zero-sum and perfect information (S7–S9).
+> - **Compute minimax values** on a tree and state the best move (S16–S22, quiz S25).
+> - **Run alpha-beta by hand**: track α and β, mark the pruned branches, give the root value (S26–S30, quiz S33).
+> - **Move ordering** and its effect on complexity: $O(b^m)$ worst, $O(b^{m/2})$ best (S31–S32).
+> - **Evaluation functions** (weighted feature sums), **cutoff tests**, **quiescence search**, **horizon effect** (S35–S42).
+> - **Expectimax** values with chance nodes; when pruning is possible (bounded values) (S44–S51, quiz S47).
+> - **Minimax vs expectimax**: worst case vs average case.
+
 ## Common misconceptions and important distinctions
 
 - **Minimax values are from MAX's viewpoint** at every node, including MIN nodes.
@@ -441,6 +481,22 @@ print("expectimax:", [sum(p * v for p, v in c) for c in quiz3], "root:", expecti
 - Alpha-beta prunes branches that cannot affect the decision, reaching $O(b^{m/2})$ with perfect ordering; killer moves and transposition tables approach that in practice.
 - Real games cut off search and use evaluation functions (weighted feature sums), refined by quiescence search, singular extensions, forward pruning and opening/endgame tables; the horizon effect is a known failure mode.
 - With chance, expectimax replaces MIN by expectation; magnitudes matter, and pruning needs bounded values.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **zero-sum game** | one player's gain is the other's loss |
+| **MAX / MIN** | the player who maximizes / minimizes the utility |
+| **utility** | the final score of a terminal state, from MAX's point of view |
+| **minimax value** | the utility reached if both players play optimally |
+| **alpha (α) / beta (β)** | best value found so far for MAX / for MIN along the path |
+| **pruning** | skipping branches that cannot change the decision |
+| **evaluation function** | an estimate of a non-terminal position's value |
+| **cutoff test** | decides when to stop searching and evaluate |
+| **quiescence search** | keep searching unstable positions until they are quiet |
+| **horizon effect** | a bad event pushed just beyond the search depth goes unseen |
+| **expectimax** | minimax with chance nodes that average over outcomes |
 
 ## Review questions
 

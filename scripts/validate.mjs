@@ -17,7 +17,7 @@ import {
 } from "./lib/notes.mjs"
 import { scan } from "./lib/privacy.mjs"
 
-const TYPES = ["home", "index", "page", "course", "lecture", "exam-prep"]
+const TYPES = ["home", "index", "page", "course", "lecture", "exam-prep", "post"]
 const CONTENT_STATUS = ["complete", "draft", "stub"]
 const REVIEW_STATUS = ["unreviewed", "reviewed"]
 const TRANSLATION_STATUS = ["current", "outdated"]
@@ -60,6 +60,16 @@ for (const [rel, { data, body }] of notes) {
   if (["lecture", "course", "exam-prep"].includes(data.type) && !data.course) error(rel, `missing "course"`)
   if (data.type === "lecture" && (!Array.isArray(data.sources) || data.sources.length === 0))
     error(rel, "a lecture note must list its source files in `sources`")
+
+  // Blog posts live in Blog/ (and vi/Blog/), dated and described.
+  const inBlog = /^(vi\/)?Blog\//.test(rel)
+  if (data.type === "post") {
+    if (!inBlog) error(rel, "a post must live in content/Blog/ (or content/vi/Blog/)")
+    if (!data.created) error(rel, 'a post needs "created" (its publication date)')
+    if (!data.description) error(rel, 'a post needs a one-sentence "description"')
+  } else if (inBlog && data.type !== "index") {
+    error(rel, `pages in Blog/ must have type "post" (found "${data.type}")`)
+  }
 
   // Incomplete pages must say so visibly.
   if (data.content_status === "stub" && !/^> \[!warning\]/m.test(body))

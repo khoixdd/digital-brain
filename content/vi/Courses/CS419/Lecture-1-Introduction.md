@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §2–§5, §7)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 1"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "c80732f4fd02"
+source_revision: "457b4e78ff95"
 tags: [cs419, information-retrieval, introduction, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nguồn.** Slide bài giảng `CS419-w1-Introduction.pdf` (slide 1–37; slide 5 ghi nhận nguồn các slide 5–37 từ Hongning W. @UVa). Ký hiệu **(S12)** nghĩa là slide số 12.
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn và danh sách thường trình bày lại nội dung bài giảng, kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, ngữ cảnh giáo trình, ví dụ minh họa và code chạy được thêm vào để hỗ trợ việc học; chúng không có trong slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Mỗi ngày bạn gõ vài từ vào ô tìm kiếm và, chưa tới một giây, nhận được một danh sách ngắn các trang lấy ra từ hàng tỉ trang. **Truy xuất thông tin (information retrieval, IR)** là lĩnh vực làm được điều đó: cho một bộ sưu tập tài liệu lớn và một truy vấn ngắn, tìm những tài liệu đáp ứng tốt nhất điều người dùng muốn, và đặt tài liệu tốt nhất lên đầu. Bài đầu tiên này giải thích vì sao bài toán tồn tại (thông tin quá nhiều, và phần lớn là văn bản tự do chứ không phải bảng), lĩnh vực ra đời từ đâu, một hệ thống IR nhận vào và trả ra gì, và IR khác cơ sở dữ liệu cũng như xử lý ngôn ngữ tự nhiên ra sao. Mỗi bài sau của môn học lấp đầy một phần của bức tranh được vẽ ở đây.
 
 Trong kế hoạch giảng dạy của đề cương môn CS419 (§5), bài giảng này tương ứng với buổi **S01: Course Introduction** (suy ra từ tên tệp `CS419-w1-Introduction.pdf`) và phục vụ các chuẩn đầu ra G1.1, G1.3, G4.1 và G4.2 (đề cương §3–§4). Bài học giới thiệu **truy xuất thông tin (information retrieval — IR)** là gì, vì sao IR thiết yếu để xử lý tình trạng quá tải thông tin và dữ liệu phi cấu trúc, lịch sử phát triển của lĩnh vực từ khoa học thư viện và hệ thống *memex* năm 1945 của Vannevar Bush đến các công cụ tìm kiếm web hiện đại, những khái niệm cốt lõi tạo nên một hệ thống IR, và vị trí của IR trong tương quan với cơ sở dữ liệu (DBs), xử lý ngôn ngữ tự nhiên (NLP), học máy (ML) cùng các ngành liên quan.
 
@@ -37,6 +40,18 @@ Trong kế hoạch giảng dạy của đề cương môn CS419 (§5), bài gi�
 - phát biểu bài toán IR điển hình (tập tài liệu, chuỗi truy vấn, danh sách tài liệu được xếp hạng), phân biệt lexical gap với semantic gap, và giải thích vì sao tính liên quan (relevance) mang tính chủ quan;
 - nhận diện năm đòi hỏi đối với công cụ tìm kiếm hiện đại và các ứng dụng IR ngoài tìm kiếm web;
 - so sánh IR với hệ cơ sở dữ liệu (DBs) và xử lý ngôn ngữ tự nhiên (NLP), đồng thời giải thích xu hướng hội tụ giữa các lĩnh vực này.
+
+**Lộ trình.**
+
+1. Phạm vi môn học và giáo trình (§1).
+2. IR là gì và vì sao cần nó: quá tải thông tin và dữ liệu phi cấu trúc (§2).
+3. Lịch sử ngắn gọn, từ mục lục thư viện và memex của Bush tới công cụ tìm kiếm web (§3).
+4. Các khái niệm cốt lõi: truy vấn, tài liệu, độ liên quan, và bài toán IR điển hình (§4).
+5. Công cụ tìm kiếm hiện đại phải làm được gì, và IR ngoài tìm kiếm web (§5).
+6. IR liên hệ với cơ sở dữ liệu, NLP và các lĩnh vực khác thế nào (§6).
+7. Một công cụ tìm kiếm tí hon bằng Python (§7, bổ sung).
+
+**Trước khi bắt đầu:** không cần bài nào trước. Biết danh sách, từ điển (map) và vòng lặp là gì sẽ giúp ích cho ví dụ Python tùy chọn ở §7.
 
 ## 1. Phạm vi môn học và giáo trình
 
@@ -105,6 +120,10 @@ Thứ hai, IR cần thiết để xử lý **dữ liệu phi cấu trúc (unstru
   - Tiếng nói & video
   - Bản đồ & ảnh vệ tinh
   - Thông tin doanh nghiệp địa phương, danh bạ vàng (yellow pages), …
+
+> [!question]- Tự kiểm tra — vì sao cần IR?
+> - Trong một câu, truy xuất thông tin là gì? *Tìm, trong một bộ sưu tập lớn gồm chủ yếu dữ liệu phi cấu trúc (thường là văn bản), những mục đáp ứng một nhu cầu thông tin (S5).*
+> - Nêu hai lý do trong bài giảng vì sao cần IR. *Quá tải thông tin, và phần lớn dữ liệu là phi cấu trúc, tăng nhanh hơn dữ liệu có cấu trúc (S6–S12).*
 
 ## 3. Lịch sử truy xuất thông tin và tìm kiếm web
 
@@ -187,6 +206,11 @@ Khác với việc khớp bản ghi chính xác, **tính liên quan (relevance)*
 
 > [!note] Bổ sung (Supplementary) — nhu cầu thông tin và chuỗi truy vấn
 > Như Manning et al. (Chương 1) nhấn mạnh, **nhu cầu thông tin (information need)** là chủ đề hay bài toán thực sự mà người dùng muốn giải quyết, còn **truy vấn (query)** chỉ là chuỗi từ khóa không hoàn hảo mà người dùng gõ vào ô tìm kiếm để diễn đạt nhu cầu đó. Vì tính liên quan được đánh giá theo *nhu cầu thông tin* chứ không phải chỉ theo *chuỗi truy vấn*, một hệ thống có thể khớp đúng mọi từ khóa trong truy vấn mà vẫn trả về tài liệu không liên quan (chẳng hạn sai nghĩa từ, thông tin lỗi thời hoặc nguồn kém tin cậy).
+
+> [!question]- Tự kiểm tra — bài toán IR
+> - Đầu vào và đầu ra của bài toán IR điển hình là gì? *Đầu vào: một bộ sưu tập tài liệu và một chuỗi truy vấn. Đầu ra: danh sách tài liệu liên quan đã xếp hạng (S21).*
+> - *say* và *said*, *ranking model* và *retrieval method*: cặp nào là khoảng cách từ vựng, cặp nào là khoảng cách ngữ nghĩa? *Cặp đầu là từ vựng (dạng từ khác nhau); cặp sau là ngữ nghĩa (từ khác nhau, nghĩa liên quan) (S20).*
+> - Vì sao nói độ liên quan mang tính chủ quan? *Nó phụ thuộc vào chủ đề, tính thời sự, độ uy tín và mục đích riêng của người dùng (nhu cầu thông tin), vốn khác nhau giữa các người dùng (S23).*
 
 ## 5. Công cụ tìm kiếm hiện đại và IR ngoài tìm kiếm web
 
@@ -293,6 +317,10 @@ Slide 37 tóm tắt bài học qua ba ý chính (S37):
 - IR có nhiều **lĩnh vực ứng dụng** quan trọng, ví dụ tìm kiếm web, hệ gợi ý và hỏi đáp.
 - IR là một **lĩnh vực liên ngành sâu rộng**, gắn kết chặt chẽ với DBs, NLP, ML và HCI.
 
+> [!question]- Tự kiểm tra — IR và các lĩnh vực lân cận
+> - Một ngân hàng tra tài khoản 12345 bằng SQL; một sinh viên tìm "laptop rẻ để lập trình". Đâu là bài toán cơ sở dữ liệu, đâu là bài toán IR? *Cái đầu là cơ sở dữ liệu (dữ liệu có cấu trúc, câu trả lời chính xác); cái sau là IR (văn bản tự do, xếp hạng, dựa trên độ liên quan) (S32–S33).*
+> - Nêu năm yêu cầu đối với một công cụ tìm kiếm hiện đại. *Hiểu, hiệu quả, chính xác, đa dạng, tiện lợi (S25).*
+
 ## 7. Bổ sung (Supplementary) — quy trình IR tối giản bằng Python
 
 > [!example] Bổ sung (Supplementary) — minh họa chỉ mục đảo và xếp hạng tài liệu
@@ -356,6 +384,17 @@ for rank, (doc_id, score) in enumerate(search_ranked(query, len(DOCS)), start=1)
 # 3. Doc3 (score=1.693)
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Định nghĩa IR** và hai động lực: quá tải thông tin và dữ liệu phi cấu trúc (S6–S12).
+> - **Bài toán IR điển hình**: đầu vào (bộ sưu tập, truy vấn), đầu ra (tài liệu đã xếp hạng), và ba khái niệm cốt lõi (biểu diễn truy vấn, biểu diễn tài liệu, mô hình truy xuất) (S20–S21).
+> - **Khoảng cách từ vựng và khoảng cách ngữ nghĩa**, mỗi loại một ví dụ (S20).
+> - **Bốn yếu tố của độ liên quan** và vì sao độ liên quan mang tính chủ quan (S23).
+> - **Năm yêu cầu** đối với công cụ tìm kiếm hiện đại (S25) và **các ứng dụng IR ngoài tìm kiếm web** (S26–S30).
+> - **IR và cơ sở dữ liệu** theo dữ liệu, ngữ nghĩa, ngôn ngữ truy vấn, cách truy xuất và mối quan tâm chính; **IR và NLP** (S32–S35).
+> - **Các mốc lịch sử**: memex của Bush (1945), Luhn, Cranfield, SMART, TREC, công cụ tìm kiếm web (S13–S18).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Truy xuất thông tin ≠ truy vấn cơ sở dữ liệu.** Cơ sở dữ liệu làm việc trên dữ liệu có cấu trúc với lược đồ xác định rõ và trả về kết quả khớp chính xác cho các truy vấn hình thức (như SQL); IR chủ yếu xử lý dữ liệu phi cấu trúc với tính liên quan mang tính chủ quan và trả về danh sách xếp hạng cho truy vấn từ khóa hoặc ngôn ngữ tự nhiên (S9, S32).
@@ -371,6 +410,22 @@ for rank, (doc_id, score) in enumerate(search_ranked(query, len(DOCS)), start=1)
 - Một hệ thống IR điển hình nhận đầu vào là **kho tài liệu** và **chuỗi truy vấn**, trả về **danh sách tài liệu được xếp hạng** nhờ kết hợp biểu diễn truy vấn, biểu diễn tài liệu (cấu trúc dữ liệu truy cập nhanh) và mô hình truy xuất — thu hẹp cả **lexical gap** lẫn **semantic gap** để đáp ứng **tính liên quan** mang tính chủ quan (S20–S23).
 - Công cụ tìm kiếm hiện đại phải đồng thời đáp ứng năm đòi hỏi (**understanding, efficiency, accuracy, diversity, convenience**), và IR mở rộng sang gợi ý, hỏi đáp, khai phá văn bản, quảng cáo trực tuyến và tìm kiếm doanh nghiệp (S25–S30).
 - IR mang tính liên ngành mạnh mẽ, nối kết **toán học/thuật toán** (ML, NLP, thống kê, khai phá dữ liệu) với **ứng dụng/hệ thống** (cơ sở dữ liệu, khoa học thư viện, ứng dụng web), đồng thời ngày càng hội tụ với cả DBs và NLP (S31–S37).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **information retrieval (IR)** (truy xuất thông tin) | tìm những mục trong một bộ sưu tập lớn đáp ứng một nhu cầu thông tin |
+| **unstructured data** (dữ liệu phi cấu trúc) | dữ liệu không có dạng bảng cố định, như văn bản tự do, ảnh, âm thanh |
+| **corpus / collection** (bộ sưu tập) | tập tài liệu mà hệ thống tìm trong đó |
+| **query** (truy vấn) | những từ người dùng gõ để diễn đạt điều họ muốn |
+| **information need** (nhu cầu thông tin) | điều người dùng thực sự muốn biết; truy vấn chỉ xấp xỉ nó |
+| **relevance** (độ liên quan) | mức độ một tài liệu đáp ứng nhu cầu thông tin |
+| **ranking** (xếp hạng) | sắp kết quả từ liên quan nhất tới ít liên quan nhất |
+| **lexical gap** (khoảng cách từ vựng) | cùng một nghĩa viết bằng các dạng từ khác nhau (*say* / *said*) |
+| **semantic gap** (khoảng cách ngữ nghĩa) | các nghĩa liên quan được diễn đạt bằng những từ khác nhau |
+| **retrieval model** (mô hình truy xuất) | quy tắc chấm điểm mức khớp giữa tài liệu và truy vấn |
+| **inverted index** (chỉ mục ngược) | bảng ánh xạ mỗi từ tới các tài liệu chứa nó (§7) |
 
 ## Câu hỏi ôn tập
 

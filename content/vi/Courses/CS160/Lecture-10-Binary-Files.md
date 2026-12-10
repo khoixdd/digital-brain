@@ -12,174 +12,132 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus (chapter on Input, Output, and Files); Walter Savitch, Absolute C++ (chapter on File I/O)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "8900a4712873"
+source_revision: "ad02566e95f7"
 tags: [cs160, binary-files, fstream, serialization, file-io, lecture]
 publish: true
 ---
 
 > [!info] Cách đọc ghi chú này
-> **Nguồn.** Slide bài giảng `CS160_Week10a.pdf` (slide 1–12). Ký hiệu **(S12)** nghĩa là slide số 12.
-> **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide. Các khối và mục có tiêu đề **Bổ sung** (Supplementary) là phần giải thích, sơ đồ bộ nhớ/byte, lời giải mẫu và code C++17 / Python đã kiểm chứng được thêm vào để hỗ trợ việc học; chúng không có trong slide.
-> **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
-> **Kiến thức nền.** [[vi/Courses/CS160/Lecture-9-Stack-and-Queue|Bài 9]]: ngăn xếp (stack), hàng đợi (queue), cấu trúc dữ liệu động và bản ghi `struct`.
+> - **Nguồn.** Slide bài giảng `CS160_Week10a.pdf`. **(S12)** nghĩa là "slide 12". (Nhiều slide mang nhãn "CS162", còn sót lại từ một môn khác; nội dung vẫn là của bài này.)
+> - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối **Bổ sung (Supplementary)** là phần hỗ trợ không có trên slide. **Trọng tâm thi (Exam focus)** liệt kê những gì dễ ra trong đề thi giấy.
+> - **Mọi chương trình ở đây đều đã được biên dịch và chạy** bằng `g++ -std=c++17 -fsanitize=address,undefined`; kết quả in ra là kết quả thật.
+> - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-## Tổng quan
+## Vì sao bài này quan trọng
 
-Trong đề cương môn CS160 (§5), Chủ đề 10 bao gồm **Tệp nhị phân; Ôn tập** (*"Binary File; Review"*, việc ghép với `CS160_Week10a.pdf` được suy ra từ tiêu đề *Week 10a: Binary File*, **S1**). Theo lộ trình bài giảng (**S2**), bộ slide trước hết **ôn tập luồng tệp văn bản trong C++** — các lớp luồng, chế độ mở tệp, cờ trạng thái và con trỏ tệp get/put — rồi giới thiệu **tệp nhị phân (binary file)** với `ios::binary`, truyền dữ liệu byte thô qua `write()` và `read()`, ví dụ tuần tự hóa mảng số nguyên, bài tập lưu trữ danh sách cửa hàng và nhiệm vụ đọc hiểu định dạng ảnh BMP.
+Một tệp văn bản lưu số dưới dạng **ký tự**: 1057 chiếm bốn ký tự `1`, `0`, `5`, `7`, và phải được chuyển đổi mỗi lần đọc hay ghi. Một **tệp nhị phân (binary file)** lưu **các byte y như chúng nằm trong bộ nhớ**: một `int` luôn là 4 byte, nên chương trình có thể nhảy thẳng tới bản ghi thứ 100 mà không cần đọc 99 bản ghi trước đó. Bài này ôn lại luồng tệp, rồi giới thiệu các chế độ mở tệp, trạng thái của luồng, việc dời vị trí đọc/ghi, và cách đọc ghi các byte thô. Bài tập kết nối cả môn học: lưu cửa hàng ở các bài trước vào một tệp và nạp lại.
 
-**Mục tiêu học tập.** Sau bài này, bạn có thể:
+Bài giảng gồm ba phần:
 
-- lựa chọn giữa `ifstream`, `ofstream` và `fstream`, đồng thời kết hợp các chế độ mở tệp (`ios::in`, `ios::out`, `ios::binary`, `ios::ate`, `ios::app`, `ios::trunc`);
-- chẩn đoán trạng thái luồng qua `good()`, `bad()`, `fail()` và `eof()`, tránh các lỗi phổ biến khi kiểm tra cuối tệp (EOF);
-- truy vấn và di chuyển con trỏ đọc (`get`) và con trỏ ghi (`put`) bằng `tellg()`, `tellp()`, `seekg()` và `seekp()` theo mốc `ios::beg`, `ios::cur` hoặc `ios::end`;
-- đọc và ghi khối nhớ thô ở chế độ nhị phân bằng `read()` và `write()`, đồng thời giải thích vì sao trường con trỏ `char*` trong `struct` không thể lưu đúng nếu chỉ ghi nguyên `sizeof(Item)`;
-- thiết kế bố cục bản ghi nhị phân kích thước cố định (fixed-size) hoặc tiền tố độ dài (length-prefixed) cho tập hợp `struct` bền vững và các phần đầu (header) nhị phân như BMP.
+1. ôn lại tệp văn bản, luồng và chế độ mở (S3–S6);
+2. con trỏ đọc và con trỏ ghi: `tellg`, `seekg`, `tellp`, `seekp` (S7–S8);
+3. tệp nhị phân: `ios::binary`, `write`, `read`, và bài tập (S9–S12).
 
-## 1. Ôn tập về tệp văn bản và luồng tệp
+**Trước khi bắt đầu:** [[vi/Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files|Bài 2.1]] (tệp văn bản, `ifstream`, `ofstream`) và [[vi/Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Bài 7.2]] (struct có tên kiểu `char*`).
 
-### 1.1 Mở và đóng một tệp văn bản
+## 1. Luồng tệp và chế độ mở
 
-Để làm việc với tệp trong C++, ta khai báo `<fstream>` cùng với `<iostream>` (**S3**). Slide 3 (có tiêu đề *CS162 – Text file*, dùng lại từ CS162) minh họa mẫu cơ bản để mở, thao tác và đóng một tệp văn bản đầu ra (**S3**):
+### 1.1 Ôn tập: mở một tệp văn bản
 
 ```cpp
 #include <iostream>
 #include <fstream>
 using namespace std;
-
 int main () {
     ofstream fout;
-    fout.open("FileToWrite.txt");
+    fout.open ("FileToWrite.txt");
     // do something on the file
     fout.close();
     return 0;
 }
 ```
 
-*(Lưu ý: trên slide dấu ngoặc kép quanh tên tệp là ngoặc kép cong của trình soạn thảo; trong mã nguồn C++ hợp lệ bắt buộc dùng dấu ngoặc kép thẳng ASCII `"FileToWrite.txt"`.)*
+(S3, dùng dấu nháy thẳng.)
 
-C++ cung cấp ba lớp luồng tệp (**S4**):
+C++ có ba kiểu luồng tệp (S4):
 
-- **`fstream`**: mở tệp để vừa đọc vừa ghi (**S4**).
-- **`ifstream`**: luồng tệp nhập; chế độ mặc định là đọc (`ios::in`) (**S4**).
-- **`ofstream`**: luồng tệp xuất; chế độ mặc định là ghi (`ios::out`) (**S4**).
+| Kiểu | Chế độ mặc định |
+| --- | --- |
+| `fstream` | đọc **và** ghi |
+| `ifstream` | đọc (`ios::in`) |
+| `ofstream` | ghi (`ios::out`) |
 
-Cú pháp tổng quát để gắn đối tượng luồng `f` với một tệp trên đĩa là (**S4**):
-
-```cpp
-f.open(filename, mode);
-```
-
-> [!note] Bổ sung — vì sao tệp nhị phân khác tệp văn bản
-> Trong tệp văn bản (text file), các con số và giá trị được định dạng thành chuỗi ký tự ASCII để người đọc được: ghi số nguyên `123456` bằng `fout << 123456;` sẽ ghi **6 byte** (`'1' '2' '3' '4' '5' '6'`). Trong tệp nhị phân (binary file), `fout.write(...)` chép thẳng mẫu bit trong bộ nhớ: một số `int` 32-bit luôn chiếm **4 byte** bất kể có bao nhiêu chữ số thập phân (với `123456`, kích thước kiểm chứng là `6` byte ở chế độ văn bản so với `4` byte ở chế độ nhị phân). Chế độ nhị phân cũng tắt việc chuyển đổi ký tự xuống dòng theo hệ điều hành (như `\n` $\leftrightarrow$ `\r\n` trên Windows), bảo đảm mọi byte ghi ra đều đọc lại y nguyên.
+Cách mở tổng quát: `f.open(filename, mode);` (S4).
 
 ### 1.2 Các chế độ mở tệp
 
-Slide 5 liệt kê sáu cờ chế độ mở tệp và lệnh đóng `close()` (**S5**):
-
-| Cờ chế độ | Ý nghĩa trên slide (S5) |
+| Chế độ | Ý nghĩa |
 | --- | --- |
-| `ios::in` | Mở để đọc |
-| `ios::out` | Mở để ghi |
-| `ios::binary` | Mở tệp nhị phân (mặc định: tệp văn bản) |
-| `ios::ate` | Bắt đầu từ cuối tệp ("at end") |
-| `ios::app` | Mở để ghi nối tiếp vào cuối (chỉ chế độ ghi) |
-| `ios::trunc` | Xóa nội dung tệp cũ và ghi đè |
+| `ios::in` | mở để đọc |
+| `ios::out` | mở để ghi |
+| `ios::binary` | mở dưới dạng tệp **nhị phân** (mặc định là văn bản) |
+| `ios::ate` | bắt đầu ở cuối tệp |
+| `ios::app` | ghi nối: mọi lần ghi đều vào cuối tệp (chỉ ở chế độ ghi) |
+| `ios::trunc` | xóa nội dung cũ và ghi đè |
 
-Khi xử lý xong tệp, đóng luồng bằng `f.close();` (**S5**).
+(S5) Các chế độ được kết hợp bằng `|`, ví dụ `ios::out | ios::binary`. Đóng tệp khi xong: `f.close();` (S5).
 
-> [!tip] Bổ sung — kết hợp cờ chế độ và phân biệt `ios::ate` vs. `ios::app`
-> - **Phép OR từng bit (`|`)**: các cờ là mặt nạ bit nên kết hợp được bằng `|`, ví dụ `fout.open("data.bin", ios::out | ios::binary);` hoặc `fstream fs("data.bin", ios::in | ios::out | ios::binary);`.
-> - **`ios::ate` vs. `ios::app`**: `ios::ate` đặt con trỏ tại cuối tệp *ngay lúc mở*, nhưng sau đó bạn vẫn có thể gọi `seekp`/`seekg` để di chuyển sang chỗ khác. Ngược lại, `ios::app` ép **mọi** thao tác ghi đều nối vào cuối tệp hiện tại, bất chấp các lệnh `seekp` trước đó.
-> - **Ghi đè mặc định**: mở `ofstream` với `ios::out` (mặc định) tự động bật `ios::trunc` nếu không có `ios::in` và `ios::app` — tệp cũ sẽ bị xóa sạch trừ khi bạn truyền `ios::app` hoặc `ios::in | ios::out`.
+### 1.3 Kiểm tra trạng thái của luồng
 
-### 1.3 Các cờ trạng thái của luồng tệp
+(S6)
 
-Slide 6 tóm tắt bốn hàm thành viên dùng để kiểm tra trạng thái của một luồng tệp (**S6**):
+- `good()`: luồng sẵn sàng để đọc hay ghi;
+- `bad()`: một lần đọc hay ghi đã **thất bại** ở mức thiết bị;
+- `fail()`: giống `bad()`, nhưng **còn** báo cả lỗi **định dạng**, ví dụ đang cần đọc một số nguyên mà gặp một chữ cái;
+- `eof()`: con trỏ tệp đang ở **cuối** tệp (chính xác hơn, một lần đọc đã cố vượt quá cuối tệp, Bài 2.1).
 
-- **`good()`**: kiểm tra luồng có sẵn sàng để đọc hoặc ghi hay không (chưa bật cờ lỗi/EOF nào) (**S6**).
-- **`bad()`**: được bật lên nếu quá trình đọc hoặc ghi gặp lỗi phần cứng/I/O cấp thấp (**S6**).
-- **`fail()`**: tương tự `bad()`, nhưng còn kiểm tra cả lỗi định dạng — ví dụ chương trình cần đọc một số nguyên nhưng lại gặp ký tự chữ cái (**S6**).
-- **`eof()`**: bật lên khi con trỏ tệp đã chạm/vượt quá cuối tệp (**S6**).
+> [!note] Bổ sung — Trong thực tế
+> Phép kiểm tra hằng ngày chỉ đơn giản là `if (f)` hay `if (!f)`, tức kiểm tra "có gì thất bại chưa?" (nó chính là `!f.fail()`). `bad()` hiếm gặp: nó nghĩa là lỗi kiểu như hỏng đĩa, không phải dữ liệu sai.
 
-> [!example] Bổ sung — kiểm chứng `good()`, `fail()`, `bad()` và `eof()` trong C++17
-> Kết quả chạy thử nghiệm C++17 minh họa hai hành vi quan trọng:
->
-> 1. Đọc `"abc"` từ tệp văn bản vào biến `int v` bằng `fin >> v;` cho kết quả:
->    `good=0 fail=1 bad=0 eof=0` — `fail()` bật do sai định dạng, trong khi `bad()` và `eof()` vẫn là `0`.
-> 2. Sau khi đọc đúng 4 byte của một tệp nhị phân 4 byte vào `int a`, `tellg()` bằng `4`, `good()` bằng `1`, và `eof()` vẫn bằng `0`. Chỉ khi gọi `fin.read(...)` **lần thứ hai** và cố đọc vượt qua byte thứ 4 thì `fail()` và `eof()` mới chuyển thành `1` (`good=0 fail=1 eof=1`).
->
-> Vì `eof()` chỉ bật *sau* một lần đọc thất bại ở cuối luồng, hãy luôn kiểm tra trực tiếp thao tác đọc (như `while (fin.read(...))`) thay vì `while (!fin.eof())`.
+## 2. Di chuyển bên trong tệp
 
-### 1.4 Con trỏ get và put của luồng
+### 2.1 Con trỏ đọc và con trỏ ghi
 
-Mỗi luồng tệp theo dõi vị trí byte hiện tại bằng các con trỏ nội bộ (**S7**):
+Một luồng luôn giữ một **vị trí**, giống con trỏ soạn thảo trong trình soạn văn bản (S7):
 
-- Trong `ifstream`, con trỏ **get** nằm ở vị trí phần tử/byte tiếp theo sẽ được đọc (**S7**).
-- Trong `ofstream`, con trỏ **put** nằm ở vị trí sẽ ghi phần tử/byte tiếp theo (**S7**).
+- trong `ifstream`, **con trỏ đọc (get cursor)** nằm ở byte tiếp theo sẽ được **đọc**;
+- trong `ofstream`, **con trỏ ghi (put cursor)** nằm ở chỗ byte tiếp theo sẽ được **ghi** vào.
 
-Bốn thao tác cơ bản trên hai con trỏ này (**S7**):
+Các thao tác (S7):
 
-- **`tellg()`**: trả về vị trí hiện tại của con trỏ **get** (**S7**).
-- **`tellp()`**: trả về vị trí hiện tại của con trỏ **put** (**S7**).
-- **`seekg(position)`**: di chuyển con trỏ **get** tới vị trí tuyệt đối `position` (**S7**).
-- **`seekp(position)`**: di chuyển con trỏ **put** tới vị trí tuyệt đối `position` (**S7**).
+| Hàm | Làm gì |
+| --- | --- |
+| `tellg()` | cho biết vị trí hiện tại của con trỏ đọc |
+| `tellp()` | cho biết vị trí hiện tại của con trỏ ghi |
+| `seekg(position)` | dời con trỏ đọc tới một vị trí |
+| `seekp(position)` | dời con trỏ ghi tới một vị trí |
 
-Để di chuyển tương đối, `seekg` và `seekp` nhận tham số `offset` và `direction` (**S8**):
+Các chữ cái rất dễ nhớ: **g** là **g**et (đọc), **p** là **p**ut (ghi).
+
+### 2.2 Dời tương đối so với một điểm mốc
+
+`seekg(offset, direction)` và `seekp(offset, direction)` dời con trỏ đi `offset` byte tính từ một điểm mốc (S8):
+
+- `ios::beg`: từ **đầu** luồng;
+- `ios::cur`: từ vị trí **hiện tại**;
+- `ios::end`: từ **cuối** luồng.
+
+Vì vậy `f.seekg(0, ios::end); f.tellg();` cho ra **kích thước tệp** tính bằng byte.
+
+## 3. Tệp nhị phân
+
+### 3.1 Đọc và ghi các byte thô
+
+Tệp nhị phân được mở giống tệp văn bản, thêm chế độ **`ios::binary`** (S9). Việc đọc và ghi dùng (S9):
 
 ```cpp
-seekg(offset, direction);
-seekp(offset, direction);
+write(mem_block, size)
+read(mem_block, size)
 ```
 
-Lệnh này dời con trỏ đi `offset` bước (byte) dựa trên `direction`, với ba mốc định hướng (**S8**):
+- `mem_block`: một con trỏ tới mảng byte (một `char*`);
+- `size`: **số byte** cần đọc hay ghi.
 
-- **`ios::beg`**: tính từ đầu luồng (**S8**).
-- **`ios::cur`**: tính từ vị trí hiện tại (**S8**).
-- **`ios::end`**: tính từ cuối luồng (**S8**).
-
-```mermaid
-flowchart LR
-    B["ios::beg (byte 0)"] -->|"seekg(+k, ios::beg)"| C["Current position (ios::cur)"]
-    C -->|"seekg(+d, ios::cur)"| D["Further forward"]
-    E["ios::end (file size N)"] -->|"seekg(-m, ios::end)"| D
-```
-
-> [!note] Bổ sung — đo kích thước tệp và tính độ lệch bản ghi $O(1)$
-> Hai kỹ thuật ghép từ `seekg` và `tellg` xuất hiện thường xuyên khi lập trình tệp nhị phân:
->
-> 1. **Đo tổng kích thước tệp theo byte**: mở tệp với `ios::binary | ios::ate` (hoặc gọi `fin.seekg(0, ios::end);`) rồi đọc `streampos size = fin.tellg();`, sau đó tua về đầu bằng `fin.seekg(0, ios::beg);`.
-> 2. **Truy cập ngẫu nhiên các bản ghi kích thước cố định**: nếu tệp nhị phân gồm phần đầu $H$ byte theo sau bởi các bản ghi cùng kích thước $R$ byte (đánh chỉ số $k = 0, 1, \dots$), bản ghi thứ $k$ bắt đầu tại độ lệch byte:
->
-> $$
-> \text{offset}(k) = H + k \cdot R
-> $$
->
-> Nhảy thẳng tới bản ghi $k$ bằng `fin.seekg(H + k * R, ios::beg)` chỉ tốn $O(1)$ thao tác dời con trỏ mà không cần đọc lướt các bản ghi đứng trước.
-
-## 2. Tệp nhị phân trong C++
-
-### 2.1 Mở, đọc và ghi các byte thô
-
-Mở tệp nhị phân sử dụng cùng các lớp luồng như tệp văn bản, nhưng bổ sung cờ chế độ `ios::binary` (**S9**). Thay vì dùng toán tử định dạng `<<` và `>>`, luồng nhị phân truyền trực tiếp các khối bộ nhớ thô qua hai phương thức (**S9**):
-
-- **`write(mem_block, size)`**
-- **`read(mem_block, size)`**
-
-Trong đó `mem_block` là con trỏ trỏ tới mảng byte (`const char*` đối với `write`, `char*` đối với `read`), còn `size` là số byte cần ghi hoặc đọc (**S9**).
-
-> [!tip] Bổ sung — `reinterpret_cast` và `sizeof` so với ép kiểu kiểu C và hằng số `4`
-> Slide 10 dùng ép kiểu kiểu C `(char*)&n` và viết cứng `4` byte cho kiểu `int`. Trong C++17 hiện đại:
-> - Nên dùng `reinterpret_cast<const char*>(&n)` cho `write` và `reinterpret_cast<char*>(&n)` cho `read` để thể hiện rõ ý đồ chuyển góc nhìn vùng nhớ sang mảng byte thô.
-> - Nên dùng `sizeof(n)` (hoặc các kiểu cố định bề rộng như `int32_t` trong `<cstdint>`) thay vì viết cứng số `4` để mã nguồn không bị sai lệch nếu kích thước `int` thay đổi trên kiến trúc khác.
-> - Sau lệnh `fin.read(...)`, hàm `fin.gcount()` cho biết số byte thực tế đã đọc được ở lần đọc không định dạng vừa rồi.
-
-### 2.2 Ví dụ mẫu: ghi và đọc một mảng số nguyên
-
-Slide 10 ghi số lượng phần tử `n = 4` theo sau bởi `n` phần tử của `int a[]{1, 2, 3, 4}` vào tệp `"Output.bin"` (**S10**):
+Ví dụ trên slide (S10) ghi số lượng phần tử, rồi tới các phần tử:
 
 ```cpp
 int n=4;
@@ -187,66 +145,87 @@ int a[]{1, 2, 3, 4};
 ofstream fout;
 fout.open("Output.bin", ios::binary);
 if (fout.is_open()) {
-    fout.write((char*)&n, 4);
-    fout.write((char*)a, n*4);
+   fout.write((char*)&n, 4);
+   fout.write((char*)a, n*4);
 }
 fout.close();
 ```
 
-Lưu ý cấu trúc hai phần của tệp ở Slide 10: ghi **độ dài** `n` trước (4 byte), rồi mới ghi **`n` phần tử mảng** (`n * 4 = 16` byte), nhờ vậy chương trình đọc sau đó biết cần cấp phát bao nhiêu bộ nhớ trước khi nạp mảng (**S10**).
+- `(char*)&n` biến "địa chỉ của số `int` n" thành "địa chỉ của các byte của nó", đúng thứ mà `write` cần.
+- `4` là kích thước một `int` tính bằng byte. Viết `sizeof(int)` thay cho `4` thì chạy đúng trên mọi máy (Bài 1.3).
+- `(char*)a`: tên mảng vốn đã là địa chỉ phần tử đầu tiên (Bài 7.1); `n*4` byte bao trọn 4 số.
 
-> [!example] Bổ sung — bố cục byte của `Output.bin` và chương trình đọc C++17 đã kiểm chứng (S10)
-> Trên máy tính little-endian tiêu chuẩn với `int` 4 byte, tệp `Output.bin` dài đúng **20 byte**:
->
-> ```text
-> Byte offset:  00 01 02 03 | 04 05 06 07 | 08 09 0A 0B | 0C 0D 0E 0F | 10 11 12 13
-> Hex bytes:    04 00 00 00 | 01 00 00 00 | 02 00 00 00 | 03 00 00 00 | 04 00 00 00
-> Meaning:      n = 4       | a[0] = 1    | a[1] = 2    | a[2] = 3    | a[3] = 4
-> ```
->
-> Dưới đây là chương trình C++17 đọc lại `Output.bin`: kiểm tra kích thước bằng `ios::ate` + `tellg()`, tua về đầu bằng `seekg(0, ios::beg)`, đọc `m`, cấp phát động `new int[m]` và đọc đủ `m` phần tử:
->
+> [!example] Bổ sung — Ghi, đọc lại, và nhảy tới một phần tử
 > ```cpp
-> #include <iostream>
 > #include <fstream>
+> #include <iostream>
 > using namespace std;
 >
 > int main() {
->     ifstream fin("Output.bin", ios::binary | ios::ate);
->     if (fin.is_open()) {
->         streampos totalBytes = fin.tellg();
->         fin.seekg(0, ios::beg);
->
->         int m = 0;
->         fin.read(reinterpret_cast<char*>(&m), sizeof(m));
->         int* b = new int[m];
->         fin.read(reinterpret_cast<char*>(b), m * sizeof(int));
->
->         cout << "file bytes=" << totalBytes << ", m=" << m << ", elements:";
->         for (int i = 0; i < m; ++i) cout << " " << b[i];
->         cout << "\n";
->         delete[] b;
->         fin.close();
+>     // write: the slide's example (with sizeof instead of a literal 4)
+>     int n = 4;
+>     int a[]{1, 2, 3, 4};
+>     ofstream fout;
+>     fout.open("Output.bin", ios::binary);
+>     if (fout.is_open()) {
+>         fout.write((char*)&n, sizeof(int));     // 4 bytes: how many numbers follow
+>         fout.write((char*)a, n * sizeof(int));  // 16 bytes: the numbers themselves
 >     }
+>     fout.close();
+>
+>     // read everything back
+>     ifstream fin("Output.bin", ios::binary);
+>     int count;
+>     fin.read((char*)&count, sizeof(int));
+>     int b[100];
+>     fin.read((char*)b, count * sizeof(int));
+>     cout << "count = " << count << ", values:";
+>     for (int i = 0; i < count; i++) cout << " " << b[i];
+>     cout << endl;
+>
+>     // jump straight to the 3rd number: skip the count and 2 numbers
+>     fin.clear();
+>     fin.seekg(sizeof(int) + 2 * sizeof(int), ios::beg);
+>     int third;
+>     fin.read((char*)&third, sizeof(int));
+>     cout << "3rd value = " << third << endl;
+>
+>     // the size of the file: move to the end and ask for the position
+>     fin.seekg(0, ios::end);
+>     cout << "file size = " << fin.tellg() << " bytes" << endl;
+>     fin.close();
 >     return 0;
 > }
 > ```
 >
-> Kết quả kiểm chứng (`g++ -std=c++17`):
+> Kết quả:
 >
 > ```text
-> file bytes=20, m=4, elements: 1 2 3 4
+> count = 4, values: 1 2 3 4
+> 3rd value = 3
+> file size = 20 bytes
 > ```
+>
+> **Bố cục của tệp**, vị trí byte ở cột trái:
+>
+> | Byte | Nội dung |
+> | --- | --- |
+> | 0–3 | `n` = 4 |
+> | 4–7 | `a[0]` = 1 |
+> | 8–11 | `a[1]` = 2 |
+> | 12–15 | `a[2]` = 3 |
+> | 16–19 | `a[3]` = 4 |
+>
+> Số thứ 3 bắt đầu ở byte 4 + 2 × 4 = 12, nên `seekg(12)` nhảy thẳng tới đó. **Truy cập ngẫu nhiên (random access)** này là ưu điểm chính của các bản ghi nhị phân có kích thước cố định. (Mở `Output.bin` bằng trình soạn văn bản sẽ thấy các ký hiệu không đọc được: các byte là số, không phải ký tự.)
 
-## 3. Bài tập trên lớp và bài đọc ở nhà
+> [!question]- Tự kiểm tra
+> Một tệp nhị phân chứa một số đếm kiểu `int`, theo sau là đúng chừng đó giá trị `double` (mỗi giá trị 8 byte). Số `double` thứ 5 bắt đầu ở byte nào? Tệp lớn bao nhiêu nếu số đếm là 10?
+>
+> **Đáp án.** Số đếm chiếm byte 0–3; các số double bắt đầu từ byte 4, mỗi số 8 byte, nên số thứ 5 bắt đầu ở 4 + 4 × 8 = **36**. Kích thước tệp: 4 + 10 × 8 = **84** byte.
 
-### 3.1 Bài tập lưu trữ danh sách mặt hàng cửa hàng
+### 3.2 Bài tập: lưu cửa hàng (S11)
 
-Slide 11 đặt ra bài toán thiết kế sau (**S11**):
-
-> Tổ chức cấu trúc một tệp nhị phân để lưu trữ $N$ mặt hàng của cửa hàng sao cho mỗi lần ứng dụng khởi chạy sẽ nạp dữ liệu từ tệp lên, và lưu lại dữ liệu xuống tệp khi kết thúc chương trình.
-
-Định nghĩa bản ghi mặt hàng trên slide là (**S11**):
+Thiết kế **cấu trúc của một tệp nhị phân** lưu N món hàng của cửa hàng, sao cho mỗi lần ứng dụng khởi động nó **nạp** dữ liệu từ tệp, và **lưu** lại khi kết thúc (S11):
 
 ```cpp
 struct Item {
@@ -256,23 +235,15 @@ struct Item {
 };
 ```
 
-> [!warning] Bổ sung — vì sao `fout.write((char*)&item, sizeof(Item))` bị sai ở Slide 11
-> Hãy quan sát kỹ trường `char* sName;` trong `struct Item` (**S11**). `sName` là một **con trỏ** (chỉ chứa địa chỉ RAM, ví dụ `0x55a1...`), **không phải** bản thân các ký tự của tên mặt hàng. Nếu bạn chạy `fout.write(reinterpret_cast<char*>(&item), sizeof(Item))`:
-> 1. Chương trình chỉ ghi xuống đĩa địa chỉ bộ nhớ mà `sName` đang giữ (kèm các byte đệm căn lề của `struct`), chứ không hề ghi nội dung chuỗi ký tự.
-> 2. Khi chương trình kết thúc và chạy lại ở phiên sau, địa chỉ RAM cũ không còn hợp lệ — đọc lại vào `sName` sẽ tạo ra **con trỏ treo (dangling pointer)** và gây hành vi không xác định (treo máy hoặc in rác).
+> [!example]- Bổ sung — Một định dạng tệp và code của nó (hãy tự làm trước!)
+> **Cái bẫy.** `sName` là một **con trỏ**. Ghi nguyên các byte của struct sẽ lưu **địa chỉ** của cái tên, vô nghĩa ở lần chạy sau; còn bản thân các ký tự thì bị mất. Vì vậy mỗi cái tên phải được ghi dưới dạng **độ dài của nó, rồi tới các ký tự**.
 >
-> Vì vậy, bất cứ khi nào `struct` chứa con trỏ (`char*`, `int*`, `std::string`), bạn **bắt buộc phải tuần tự hóa dữ liệu được trỏ tới một cách tường minh**, hoặc thay `char*` bằng mảng ký tự kích thước cố định `char sName[MAX_LEN]`.
-
-> [!example]- Bổ sung — hai lời giải C++17 đã kiểm chứng cho Slide 11 (độ dài thay đổi vs. kích thước cố định)
-> **Cách A — Tuần tự hóa độ dài thay đổi (tiền tố độ dài) khớp trực tiếp với `char* sName`**
->
-> Bố cục tệp: `[int N]` theo sau bởi `N` bản ghi độ dài thay đổi `[int ID][int len][len byte ký tự][float price]`.
+> **Bố cục:** N, rồi với mỗi món hàng: ID (4 byte), độ dài tên L (4 byte), L ký tự của tên, giá (4 byte).
 >
 > ```cpp
-> #include <iostream>
-> #include <fstream>
 > #include <cstring>
-> #include <iomanip>
+> #include <fstream>
+> #include <iostream>
 > using namespace std;
 >
 > struct Item {
@@ -281,248 +252,154 @@ struct Item {
 >     float price;
 > };
 >
-> void freeShop(Item* items, int n) {
->     if (!items) return;
->     for (int i = 0; i < n; ++i) delete[] items[i].sName;
->     delete[] items;
-> }
->
-> bool saveShop(const char* filename, const Item items[], int n) {
->     ofstream fout(filename, ios::binary | ios::trunc);
->     if (!fout.is_open()) return false;
->     fout.write(reinterpret_cast<const char*>(&n), sizeof(n));
->     for (int i = 0; i < n; ++i) {
->         fout.write(reinterpret_cast<const char*>(&items[i].ID), sizeof(items[i].ID));
->         int len = items[i].sName ? static_cast<int>(strlen(items[i].sName)) : 0;
->         fout.write(reinterpret_cast<const char*>(&len), sizeof(len));
->         if (len > 0) fout.write(items[i].sName, len);
->         fout.write(reinterpret_cast<const char*>(&items[i].price), sizeof(items[i].price));
+> // File layout: N, then for each item: ID, name length L, L name characters, price.
+> bool save(const char* filename, Item shop[], int n) {
+>     ofstream f(filename, ios::binary);
+>     if (!f.is_open()) return false;
+>     f.write((char*)&n, sizeof(int));
+>     for (int i = 0; i < n; i++) {
+>         int len = strlen(shop[i].sName);
+>         f.write((char*)&shop[i].ID, sizeof(int));
+>         f.write((char*)&len, sizeof(int));          // the length first ...
+>         f.write(shop[i].sName, len);                // ... then the characters, not the pointer
+>         f.write((char*)&shop[i].price, sizeof(float));
 >     }
->     fout.close();
->     return fout.good();
-> }
->
-> bool loadShop(const char* filename, Item*& items, int& n) {
->     ifstream fin(filename, ios::binary);
->     if (!fin.is_open()) return false;
->     if (!fin.read(reinterpret_cast<char*>(&n), sizeof(n)) || n < 0) {
->         fin.close();
->         return false;
->     }
->     items = new Item[n];
->     for (int i = 0; i < n; ++i) {
->         items[i].sName = nullptr;
->         if (!fin.read(reinterpret_cast<char*>(&items[i].ID), sizeof(items[i].ID))) {
->             freeShop(items, i + 1); items = nullptr; return false;
->         }
->         int len = 0;
->         if (!fin.read(reinterpret_cast<char*>(&len), sizeof(len)) || len < 0) {
->             freeShop(items, i + 1); items = nullptr; return false;
->         }
->         items[i].sName = new char[len + 1];
->         if (len > 0 && !fin.read(items[i].sName, len)) {
->             freeShop(items, i + 1); items = nullptr; return false;
->         }
->         items[i].sName[len] = '\0';
->         if (!fin.read(reinterpret_cast<char*>(&items[i].price), sizeof(items[i].price))) {
->             freeShop(items, i + 1); items = nullptr; return false;
->         }
->     }
->     fin.close();
 >     return true;
 > }
+>
+> bool load(const char* filename, Item*& shop, int& n) {
+>     ifstream f(filename, ios::binary);
+>     if (!f.is_open()) return false;
+>     f.read((char*)&n, sizeof(int));
+>     shop = new Item[n];
+>     for (int i = 0; i < n; i++) {
+>         int len;
+>         f.read((char*)&shop[i].ID, sizeof(int));
+>         f.read((char*)&len, sizeof(int));
+>         shop[i].sName = new char[len + 1];
+>         f.read(shop[i].sName, len);
+>         shop[i].sName[len] = '\0';                  // the file has no '\0'; add it
+>         f.read((char*)&shop[i].price, sizeof(float));
+>     }
+>     return true;
+> }
+>
+> int main() {
+>     char n1[] = "Coffee", n2[] = "Green Tea";
+>     Item mine[2] = {{17, n1, 5.7f}, {21, n2, 4.0f}};
+>     save("shop.bin", mine, 2);
+>
+>     Item* shop = nullptr;
+>     int n = 0;
+>     if (load("shop.bin", shop, n))
+>         for (int i = 0; i < n; i++)
+>             cout << shop[i].ID << " " << shop[i].sName << " " << shop[i].price << endl;
+>
+>     for (int i = 0; i < n; i++) delete[] shop[i].sName;
+>     delete[] shop;
+>     return 0;
+> }
 > ```
 >
-> Kiểm chứng với 3 mặt hàng (`101 "Espresso" 2.50`, `102 "Matcha Latte" 4.25`, `103 "Croissant" 3.00`): tổng kích thước tệp nhị phân là **69 byte** ($4 + (4+4+8+4) + (4+4+12+4) + (4+4+9+4) = 69$), và `loadShop` khôi phục chính xác cả 3 mặt hàng.
+> Kết quả:
 >
-> **Cách B — Bản ghi kích thước cố định (`char sName[32]`) cho phép cập nhật ngẫu nhiên $O(1)$ qua `seekg`/`seekp`**
->
-> Nếu giới hạn tên tối đa 31 ký tự cộng `'\0'`, mỗi bản ghi có kích thước đồng nhất (`4 + 32 + 4 = 40` byte không có padding nội bộ):
->
-> ```cpp
-> struct FixedItem {
->     int32_t ID;
->     char sName[32];
->     float price;
-> };
->
-> // Jump directly to item k (0-indexed) after a 4-byte count header:
-> // streamoff offset = static_cast<streamoff>(sizeof(int32_t) + k * sizeof(FixedItem));
-> // fs.seekg(offset, ios::beg);  // read record k
-> // fs.seekp(offset, ios::beg);  // overwrite record k in place
+> ```text
+> 17 Coffee 5.7
+> 21 Green Tea 4
 > ```
 >
-> Kiểm chứng với `g++ -std=c++17`: `sizeof(FixedItem) = 40`; nhảy tới chỉ số `k = 1` sẽ đi thẳng đến độ lệch byte $4 + 1 \times 40 = 44$ và cập nhật giá của `"Gel Pen"` từ `0.90` lên `1.25` ngay tại chỗ mà không phải ghi lại phần còn lại của tệp.
+> Tệp có kích thước 4 + (4 + 4 + 6 + 4) + (4 + 4 + 9 + 4) = **43** byte, khớp với kích thước thật của nó. Vì các tên dài ngắn khác nhau, các bản ghi có **kích thước khác nhau**, nên không thể nhảy tới món hàng thứ k bằng một lệnh `seekg` nữa; dùng tên có kích thước cố định (`char sName[50]`) thì làm được điều đó, đổi lại tốn chỗ.
 
-### 3.2 Bài đọc ở nhà: định dạng tệp ảnh BMP
+### 3.3 Đọc thêm ở nhà: tệp BMP (S12)
 
-Slide 12 giao nhiệm vụ tự đọc và lập trình thực hành ở nhà (**S12**):
+Tìm hiểu định dạng của tệp ảnh **bitmap (BMP)** (có tài liệu trên Moodle, và nhiều nguồn trên mạng), rồi viết chương trình **đọc và hiển thị** một tệp BMP (S12).
 
-- Đọc và tìm hiểu định dạng tệp ảnh **bitmap (BMP)** thông qua tài liệu trên Moodle và các nguồn tham khảo trên Internet (**S12**).
-- Viết chương trình C++ để **đọc và hiển thị một tệp BMP** (**S12**).
-
-> [!note] Bổ sung — cấu trúc nhị phân của tệp BMP 24-bit không nén (S12)
-> Tệp Windows BMP 24-bit không nén là bài tập kinh điển về phân tích tệp nhị phân vì phần đầu (header) của nó dùng **các độ lệch byte chính xác** không khớp với quy tắc căn lề `struct` tự nhiên của C++:
+> [!example]- Tìm hiểu thêm — Phần đầu của một tệp BMP
+> Một tệp BMP bắt đầu bằng **phần đầu tệp (file header)** dài 14 byte và, ở định dạng phổ biến, một **phần thông tin (info header)** dài 40 byte. Vài trường đáng biết:
 >
-> | Độ lệch (byte) | Kích thước | Trường | Mô tả |
-> | --- | --- | --- | --- |
-> | `0` | 2 | `bfType` | Chữ ký nhận diện `'B'`, `'M'` (`0x42`, `0x4D`) |
-> | `2` | 4 | `bfSize` | Tổng kích thước tệp theo byte |
-> | `10` | 4 | `bfOffBits` | Độ lệch byte nơi mảng điểm ảnh bắt đầu (thường là `54`) |
-> | `14` | 4 | `biSize` | Kích thước phần đầu DIB (`40` với `BITMAPINFOHEADER`) |
-> | `18` | 4 | `biWidth` | Chiều rộng ảnh theo pixel (số nguyên có dấu 32-bit) |
-> | `22` | 4 | `biHeight` | Chiều cao ảnh theo pixel (dương = lưu từ hàng dưới lên) |
-> | `28` | 2 | `biBitCount` | Số bit trên mỗi pixel (ví dụ `24` cho BGR) |
+> | Vị trí (byte) | Kích thước | Trường |
+> | --- | --- | --- |
+> | 0 | 2 | hai chữ `BM` |
+> | 2 | 4 | kích thước tệp |
+> | 10 | 4 | vị trí bắt đầu dữ liệu điểm ảnh |
+> | 18 | 4 | chiều rộng ảnh tính bằng điểm ảnh |
+> | 22 | 4 | chiều cao ảnh tính bằng điểm ảnh |
+> | 28 | 2 | số bit mỗi điểm ảnh (ví dụ 24) |
 >
-> Vì `bfType` (2 byte tại offset `0`) đứng ngay trước `bfSize` (4 byte tại offset `2`), một `struct` C++ thông thường không đóng gói (unpacked) sẽ chèn thêm 2 byte đệm tại offset `2` và làm lệch toàn bộ các trường phía sau. Đọc từng trường bằng `seekg` + `read` (hoặc dùng `struct` nén) giúp tránh hoàn toàn lỗi căn lề này:
->
-> ```cpp
-> ifstream fin("tiny.bmp", ios::binary);
-> char sig[2]{};
-> uint32_t fileSize = 0, dataOffset = 0;
-> int32_t width = 0, height = 0;
-> uint16_t bpp = 0;
-> fin.read(sig, 2);
-> fin.read(reinterpret_cast<char*>(&fileSize), 4);
-> fin.seekg(10, ios::beg);
-> fin.read(reinterpret_cast<char*>(&dataOffset), 4);
-> fin.seekg(18, ios::beg);
-> fin.read(reinterpret_cast<char*>(&width), 4);
-> fin.read(reinterpret_cast<char*>(&height), 4);
-> fin.seekg(28, ios::beg);
-> fin.read(reinterpret_cast<char*>(&bpp), 2);
-> ```
->
-> Cũng cần lưu ý phần đệm cuối mỗi hàng pixel của BMP: mỗi hàng ảnh 24-bit gồm $3 \times \text{width}$ byte điểm ảnh, được đệm thêm $0$–$3$ byte `0` sao cho độ dài hàng tính theo byte chia hết cho 4:
->
-> $$
-> \text{row\_stride} = \left\lfloor \frac{24 \cdot \text{width} + 31}{32} \right\rfloor \times 4
-> $$
->
-> Kiểm chứng trên một ảnh BMP 24-bit $2 \times 2$ tự tạo: `row_stride = 8` byte (6 byte pixel + 2 byte đệm mỗi hàng), tổng kích thước $54 + 2 \times 8 = 70$ byte, và bộ đọc trích xuất được `sig=BM, size=70, offset=54, dims=2x2, bpp=24`.
+> Đọc chúng dùng đúng kỹ thuật của bài này: `seekg(18)` rồi `read((char*)&width, 4)`. Hãy đối chiếu với tài liệu được cung cấp trong môn học.
 
-## 4. Bổ sung — mô phỏng đóng gói bản ghi nhị phân và độ lệch byte bằng Python
+## Trọng tâm thi
 
-Đoạn script chỉ dùng thư viện chuẩn Python (`struct` và `io.BytesIO`) dưới đây kiểm chứng ba nội dung của bài giảng:
+> [!tip] Những gì đề thi giấy dễ hỏi
+> - **Tệp văn bản và tệp nhị phân**: ký tự và byte thô; tệp nhị phân cần `ios::binary`, và được đọc ghi bằng `read`/`write` thay vì `>>`/`<<`.
+> - **Các chế độ mở**: `in`, `out`, `binary`, `ate`, `app`, `trunc`, và mỗi chế độ làm gì.
+> - **`tellg`/`seekg` và `tellp`/`seekp`**: g = get = đọc, p = put = ghi; `ios::beg`, `ios::cur`, `ios::end`.
+> - **Tính vị trí byte** trong một tệp gồm các bản ghi có kích thước cố định (bản ghi thứ k bắt đầu ở đâu? tệp lớn bao nhiêu?).
+> - **Vì sao viết `(char*)&n`** và vì sao tham số kích thước tính bằng **byte** (`sizeof`).
+> - **Không bao giờ ghi một thành viên con trỏ vào tệp**: hãy lưu độ dài và các ký tự.
+> - **Các hàm trạng thái**: `good`, `bad`, `fail`, `eof`.
 
-1. bố cục little-endian đúng 20 byte của tệp `Output.bin` ở Slide 10;
-2. thao tác `seek` truy cập ngẫu nhiên $O(1)$ + cập nhật tại chỗ trên các bản ghi cửa hàng kích thước cố định 40 byte (`<i32sf`);
-3. phép tuần tự hóa tiền tố độ dài đúng 69 byte cho `Item` tên độ dài thay đổi ở Slide 11.
+## Những hiểu lầm thường gặp và các điểm cần phân biệt
 
-```python
-import io
-import struct
-
-# 1. Simulate Slide 10 Output.bin: [int n][n ints]
-n = 4
-a = [1, 2, 3, 4]
-buf_out = io.BytesIO()
-buf_out.write(struct.pack("<i", n))
-buf_out.write(struct.pack(f"<{n}i", *a))
-raw_out = buf_out.getvalue()
-print("Output.bin bytes:", len(raw_out), "| hex:", raw_out.hex(" "))
-
-# Read back using seekg / tellg logic
-buf_in = io.BytesIO(raw_out)
-buf_in.seek(0, io.SEEK_END)
-total_size = buf_in.tell()
-buf_in.seek(0, io.SEEK_SET)
-(m,) = struct.unpack("<i", buf_in.read(4))
-vals = list(struct.unpack(f"<{m}i", buf_in.read(4 * m)))
-print("Read Output.bin -> size:", total_size, "| m:", m, "| vals:", vals)
-
-# 2. Fixed-size record layout: <i32sf (4 + 32 + 4 = 40 bytes)
-REC_FMT = "<i32sf"
-REC_SIZE = struct.calcsize(REC_FMT)
-HEADER_SIZE = struct.calcsize("<i")
-items = [
-    (201, b"Notebook", 1.75),
-    (202, b"Gel Pen", 0.90),
-    (203, b"Backpack", 29.50),
-]
-
-store = io.BytesIO()
-store.write(struct.pack("<i", len(items)))
-for item_id, name_bytes, price in items:
-    store.write(struct.pack(REC_FMT, item_id, name_bytes, price))
-
-# Random-access seek to index 1 (offset = 4 + 1 * 40 = 44)
-target_idx = 1
-offset = HEADER_SIZE + target_idx * REC_SIZE
-store.seek(offset, io.SEEK_SET)
-rec_id, rec_name_raw, rec_price = struct.unpack(REC_FMT, store.read(REC_SIZE))
-rec_name = rec_name_raw.split(b"\x00", 1)[0].decode("ascii")
-print(f"Seek idx={target_idx} @ offset={offset}: ID={rec_id}, name={rec_name}, price={rec_price:.2f}")
-
-# In-place update at the same byte offset (seekp + write)
-store.seek(offset, io.SEEK_SET)
-store.write(struct.pack(REC_FMT, rec_id, rec_name.encode("ascii"), 1.25))
-store.seek(offset, io.SEEK_SET)
-u_id, u_name_raw, u_price = struct.unpack(REC_FMT, store.read(REC_SIZE))
-u_name = u_name_raw.split(b"\x00", 1)[0].decode("ascii")
-print(f"After in-place update @ offset={offset}: ID={u_id}, name={u_name}, price={u_price:.2f}")
-
-# 3. Variable-length length-prefixed serialization for char* sName (Slide 11)
-var_items = [(101, "Espresso", 2.50), (102, "Matcha Latte", 4.25), (103, "Croissant", 3.00)]
-vbuf = io.BytesIO()
-vbuf.write(struct.pack("<i", len(var_items)))
-for item_id, name, price in var_items:
-    nb = name.encode("utf-8")
-    vbuf.write(struct.pack("<ii", item_id, len(nb)))
-    vbuf.write(nb)
-    vbuf.write(struct.pack("<f", price))
-print("Var-length shop bytes:", len(vbuf.getvalue()))
-# Output.bin bytes: 20 | hex: 04 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00 04 00 00 00
-# Read Output.bin -> size: 20 | m: 4 | vals: [1, 2, 3, 4]
-# Seek idx=1 @ offset=44: ID=202, name=Gel Pen, price=0.90
-# After in-place update @ offset=44: ID=202, name=Gel Pen, price=1.25
-# Var-length shop bytes: 69
-```
-
-## Những hiểu lầm thường gặp và các phân biệt quan trọng
-
-- **`ios::binary` là một cờ chế độ, không phải một lớp luồng riêng.** Bạn vẫn dùng `ifstream`, `ofstream` hoặc `fstream`, truyền thêm `ios::binary` (ghép bằng `|` khi cần) và gọi `read()`/`write()` thay cho `>>`/`<<` (S4–S5, S9).
-- **Tuyệt đối không ghi nguyên `sizeof(Item)` khi `Item` chứa con trỏ (`char* sName`).** Ghi thô các byte của `struct` chỉ lưu một địa chỉ RAM chứ không lưu các ký tự của chuỗi, dẫn tới lỗi hoàn toàn khi khởi chạy lại chương trình; hãy tuần tự hóa theo tiền tố độ dài + ký tự hoặc dùng mảng `char` kích thước cố định (S11).
-- **`eof()` không bật thành `true` ngay khi chạm byte cuối — mà chỉ sau khi một lần đọc cố đọc vượt quá cuối tệp.** Hãy đặt điều kiện vòng lặp trực tiếp trên lệnh đọc (`while (fin.read(...))`) thay vì `while (!fin.eof())` để tránh xử lý lặp bản ghi cuối (S6).
-- **`ios::ate` vs. `ios::app`.** Cả hai đều bắt đầu ở cuối tệp lúc mở, nhưng `ios::ate` cho phép `seekp` tới vị trí khác về sau, còn `ios::app` ép mọi lần ghi luôn nối vào cuối tệp (S5).
-- **`bad()` vs. `fail()`.** `bad()` báo lỗi I/O phần cứng/luồng nghiêm trọng; `fail()` bao gồm cả `bad()` lẫn các lỗi định dạng/trích xuất như đọc chữ cái khi đang mong đợi số nguyên (S6).
-- **Tránh viết cứng số `4` cho `sizeof(int)` và tránh đổ nguyên `struct` có padding cho các định dạng nhị phân chuẩn.** Hãy ưu tiên `sizeof(...)` hoặc kiểu số nguyên bề rộng cố định trong `<cstdint>`, đồng thời lưu ý các định dạng như BMP có phần đầu nén không căn lề khiến padding mặc định của `struct` C++ làm sai độ lệch (S10, S12).
+- **"Tệp nhị phân đọc được bằng trình soạn văn bản."** Nó chỉ hiện ra rác: các byte là số thô (S9–S10).
+- **"`write(p, n)` ghi n phần tử."** Nó ghi n **byte** (S9).
+- **"Ghi một struct có `char*` là lưu được cái tên."** Nó lưu một địa chỉ vô dụng về sau (S11).
+- **"`ios::app` và `ios::ate` giống nhau."** `app` làm **mọi** lần ghi đều vào cuối tệp; `ate` chỉ **bắt đầu** ở cuối tệp (S5).
+- **"Một `int` luôn là 4 byte."** Thường là vậy, nhưng hãy viết `sizeof(int)` (S10; Bài 1.3).
 
 ## Tóm tắt
 
-- Xử lý tệp trong C++ dùng `ifstream` (mặc định `ios::in`), `ofstream` (mặc định `ios::out`) và `fstream` (đọc/ghi), mở bằng `open(filename, mode)` và đóng bằng `close()` (S3–S5).
-- Sáu cờ chế độ mở tệp điều khiển hành vi luồng gồm: `ios::in`, `ios::out`, `ios::binary`, `ios::ate`, `ios::app` và `ios::trunc` (S5).
-- Trạng thái luồng được kiểm tra qua `good()`, `bad()`, `fail()` và `eof()` (S6).
-- `tellg()`/`tellp()` truy vấn và `seekg()`/`seekp()` di chuyển con trỏ **get** và **put** theo vị trí tuyệt đối hoặc theo `(offset, direction)` tính từ `ios::beg`, `ios::cur`, hoặc `ios::end` (S7–S8).
-- Tệp nhị phân được mở với `ios::binary` và truyền từng byte bằng `write(mem_block, size)` và `read(mem_block, size)` (S9).
-- Tuần tự hóa mảng ghi số lượng `n` trước `n` phần tử (S10); các `struct` chứa con trỏ `char*` đòi hỏi tuần tự hóa chuỗi tường minh thay vì ghi thô `sizeof(struct)` (S11); và bài tập phân tích định dạng thực tế như BMP vận dụng trực tiếp các thao tác dời con trỏ và đọc byte này (S12).
+| Ý chính | Code | Slide |
+| --- | --- | --- |
+| Luồng tệp | `fstream`, `ifstream`, `ofstream`; `f.open(name, mode)` | S3–S4 |
+| Chế độ mở | `ios::in`, `out`, `binary`, `ate`, `app`, `trunc` | S5 |
+| Trạng thái | `good()`, `bad()`, `fail()`, `eof()` | S6 |
+| Con trỏ đọc/ghi | `tellg`/`seekg` (đọc), `tellp`/`seekp` (ghi) | S7 |
+| Dời tương đối | `seekg(offset, ios::beg / ios::cur / ios::end)` | S8 |
+| Đọc ghi nhị phân | `write((char*)&x, sizeof x)`, `read((char*)&x, sizeof x)` | S9–S10 |
+| Lưu struct | ghi độ dài và các ký tự, không bao giờ ghi con trỏ | S11 |
+| BMP | một định dạng nhị phân có phần đầu ở các vị trí cố định | S12 |
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **binary file** (tệp nhị phân) | tệp lưu các byte thô, y như chúng nằm trong bộ nhớ |
+| **file mode** (chế độ mở tệp) | một tùy chọn khi mở tệp, như `ios::binary` hay `ios::app` |
+| **get / put cursor** (con trỏ đọc / ghi) | vị trí diễn ra lần đọc / ghi tiếp theo |
+| **`seekg` / `seekp`** | dời con trỏ đọc / ghi |
+| **`tellg` / `tellp`** | cho biết vị trí của con trỏ đọc / ghi |
+| **random access** (truy cập ngẫu nhiên) | nhảy thẳng tới một vị trí bất kỳ mà không phải đọc phần phía trước |
+| **record** (bản ghi) | nhóm byte lưu một món dữ liệu trong tệp |
+| **serialization** (tuần tự hóa) | biến dữ liệu trong bộ nhớ thành một dãy byte để lưu hay gửi đi |
+| **header** (phần đầu tệp) | thông tin ở đầu tệp mô tả phần còn lại |
 
 ## Câu hỏi ôn tập
 
-1. Cần `#include` thư viện nào để dùng `ifstream`, `ofstream` và `fstream`, và chế độ mặc định của `ifstream` với `ofstream` là gì?
-2. Giải thích sự khác biệt giữa `ios::ate` và `ios::app`, cũng như giữa `ios::app` và `ios::trunc`.
-3. Giả sử một tệp văn bản chứa `"hello"` và chương trình chạy `int x; fin >> x;`. Trong bốn cờ `good()`, `bad()`, `fail()`, `eof()`, cờ nào mang giá trị `true` và cờ nào mang giá trị `false`?
-4. Viết một đoạn C++ ngắn dùng `seekg` và `tellg` để đo kích thước theo byte của một `ifstream fin` nhị phân đang mở, rồi tua con trỏ đọc về lại đầu tệp.
-5. Hai tham số của `write(mem_block, size)` và `read(mem_block, size)` có ý nghĩa gì?
-6. Trong ví dụ `Output.bin` ở Slide 10 (`int n = 4; int a[]{1, 2, 3, 4};`), vì sao chương trình ghi `n` trước khi ghi `a`, và tổng kích thước tệp `Output.bin` là bao nhiêu byte (giả sử `int` 4 byte)?
-7. Vì sao `fout.write((char*)&item, sizeof(Item))` sai đối với `struct Item { int ID; char* sName; float price; };` ở Slide 11? Nêu hai cách sửa thiết kế tệp nhị phân cho đúng.
-8. Nếu một tệp nhị phân bắt đầu bằng bộ đếm 4 byte theo sau là các bản ghi `FixedItem` cố định 40 byte, cần truyền độ lệch byte nào vào `seekg(..., ios::beg)` để đọc thẳng bản ghi chỉ số `k = 5`?
+1. Tệp văn bản và tệp nhị phân khác nhau thế nào?
+2. Kiểu luồng nào mặc định vừa đọc vừa ghi? Chế độ nào mở tệp nhị phân?
+3. `ios::app` và `ios::trunc` khác nhau thế nào?
+4. `tellg` và `seekp` làm gì?
+5. Làm sao biết kích thước của một tệp tính bằng byte?
+6. Trong ví dụ trên slide, `(char*)&n` nghĩa là gì, và vì sao kích thước thứ hai là `n*4`?
+7. Một tệp chứa một số đếm `int` theo sau là các giá trị `int`. Giá trị thứ 4 bắt đầu ở đâu?
+8. Vì sao không thể chỉ `write` một `Item` có tên kiểu `char*`? Lưu cái tên bằng cách nào?
 
 > [!question]- Đáp án ngắn
-> 1. `<fstream>`; `ifstream` mặc định `ios::in` (đọc) và `ofstream` mặc định `ios::out` (ghi) (S3–S4).
-> 2. `ios::ate` đặt con trỏ tại cuối tệp lúc mở nhưng sau đó vẫn seek sang vị trí khác được, còn `ios::app` ép mọi lần ghi luôn nối vào cuối tệp; `ios::trunc` xóa sạch tệp cũ để ghi đè từ byte 0 (S5).
-> 3. `fail()` là `true`; `good()`, `bad()` và `eof()` đều là `false` (S6).
-> 4. `fin.seekg(0, ios::end); streampos size = fin.tellg(); fin.seekg(0, ios::beg);` (S7–S8).
-> 5. `mem_block` là con trỏ tới vùng đệm byte (`const char*` cho `write`, `char*` cho `read`), còn `size` là số byte cần truyền (S9).
-> 6. Ghi `n` trước để bên đọc biết có bao nhiêu phần tử theo sau mà cấp phát mảng đủ lớn; tổng kích thước là $4 + 4 \times 4 = 20$ byte (S10).
-> 7. Vì `sName` là một con trỏ (địa chỉ RAM) chứ không phải mảng ký tự — lưu nó chỉ ghi lại một địa chỉ sẽ mất hiệu lực ở lần chạy sau. Có thể sửa bằng cách (a) tuần tự hóa tiền tố độ dài `[ID][len][chars][price]` hoặc (b) thay `char* sName` bằng mảng cố định `char sName[32]` (S11).
-> 8. $\text{offset}(5) = 4 + 5 \times 40 = 204$ byte tính từ `ios::beg` (S8, S11).
+> 1. Tệp văn bản lưu ký tự; tệp nhị phân lưu các byte thô của dữ liệu (S9).
+> 2. `fstream`; `ios::binary` (S4–S5).
+> 3. `app` giữ nội dung cũ và ghi vào cuối; `trunc` xóa nội dung cũ (S5).
+> 4. `tellg` cho biết vị trí con trỏ đọc; `seekp` dời con trỏ ghi (S7).
+> 5. `f.seekg(0, ios::end);` rồi `f.tellg()` (S8).
+> 6. Địa chỉ của `n`, nhìn dưới dạng các byte, đúng thứ `write` cần; 4 số int × 4 byte = 16 byte (S10).
+> 7. Ở byte 4 + 3 × 4 = 16.
+> 8. Struct chỉ chứa địa chỉ của cái tên; hãy lưu độ dài rồi tới các ký tự, và dựng lại cái tên bằng `new` khi nạp (S11).
 
 ## Tài liệu tham khảo
 
-- Slide bài giảng: `CS160_Week10a.pdf` (*Week 10a: Binary File*, slide 1–12), CS160 Nhập môn Khoa học Máy tính (tài liệu môn học riêng tư, không xuất bản).
-- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 Kế hoạch giảng dạy và §7 Giáo trình (tài liệu riêng tư).
-- Stephen Prata, *C++ Primer Plus*, SAMS — chương về Input, Output, and Files.
-- Walter Savitch, *Absolute C++*, ấn bản thứ 6, Addison-Wesley — chương về File I/O.
+- Slide bài giảng: `CS160_Week10a.pdf` (*Week 10a: Binary File*, slide 1–12), môn CS160 Nhập môn Khoa học máy tính (tài liệu môn học, không đăng lên trang).
+- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 kế hoạch giảng dạy.
+- Stephen Prata, *C++ Primer Plus*: chương về nhập, xuất và tệp.
+- Walter Savitch, *Absolute C++*: chương về nhập xuất tệp.
 
-Bài trước: [[vi/Courses/CS160/Lecture-9-Stack-and-Queue|Bài 9]] · Môn học: [[vi/Courses/CS160/index|CS160]]
+Bài trước: [[vi/Courses/CS160/Topic-9-Stacks-and-Queues|Chủ đề 9]] · Bài sau: [[vi/Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats|Chủ đề 10]] · Môn học: [[vi/Courses/CS160/index|CS160]]

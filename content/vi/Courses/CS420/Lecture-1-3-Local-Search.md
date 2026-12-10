@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 4 (§4.1)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "a58203e57c68"
+source_revision: "641717f138ff"
 tags: [cs420, search, local-search, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]] (các cách phát biểu 8-queens) và [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (tìm kiếm có hệ thống, heuristic, beam search).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Với một số bài toán, đường đi không quan trọng, chỉ trạng thái cuối mới quan trọng: đặt 8 quân hậu sao cho không con nào ăn nhau, xếp lịch thi, thiết kế bố cục mạch. Tìm kiếm có hệ thống của [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] sẽ cần quá nhiều bộ nhớ cho những không gian khổng lồ như vậy. **Tìm kiếm cục bộ (local search)** chỉ giữ một (hoặc vài) trạng thái hiện tại và lặp lại việc chuyển sang một láng giềng tốt hơn. Nó hầu như không tốn bộ nhớ và thường nhanh chóng tìm được lời giải tốt, nhưng có thể bị kẹt. Bài này nói về **leo đồi (hill climbing)** và vì sao nó bị kẹt (cực đại cục bộ, sống núi, cao nguyên), các cách khắc phục (bước ngang, khởi động lại ngẫu nhiên), **mô phỏng luyện kim (simulated annealing)**, **tìm kiếm chùm cục bộ (local beam search)** và **thuật toán di truyền**. Dạng bài thi thường gặp: tính h cho một bàn cờ hậu, làm một bước leo đồi, áp dụng công thức chấp nhận của luyện kim, và tính xác suất chọn lọc.
 
 Đề cương gộp bài này với global search trong chủ đề "Problem solving by Search: Global search and Local search" (đề cương §5). Các chiến lược toàn cục ở Bài 1.2 khám phá state space **một cách có hệ thống** và trả về một **đường đi**. Bài này bỏ cả hai yêu cầu đó: khi chỉ trạng thái cuối cùng là quan trọng, thuật toán có thể chỉ giữ một trạng thái hiện tại (hoặc vài trạng thái) và di chuyển sang các trạng thái lân cận (S2–S4). Nội dung (S2): local search và bài toán tối ưu; các thuật toán local search (hill climbing và các biến thể, simulated annealing, local beam search); evolutionary algorithm.
 
@@ -38,6 +41,17 @@ publish: true
 - giải thích local maximum, ridge và plateau, cùng các cách khắc phục: sideways move, stochastic, first-choice và random-restart hill climbing;
 - nêu quy tắc chấp nhận của simulated annealing $e^{\Delta E/T}$ và vai trò của schedule;
 - mô tả local beam search, stochastic beam search và các thành phần của genetic algorithm, và tính xác suất chọn tỉ lệ với fitness.
+
+**Lộ trình.**
+
+1. Tìm kiếm cục bộ và bài toán tối ưu (§1).
+2. Leo đồi, các kiểu thất bại và cách khắc phục (§2).
+3. Mô phỏng luyện kim (§3).
+4. Tìm kiếm chùm cục bộ (§4).
+5. Thuật toán tiến hóa (di truyền) (§5).
+6. Code Python (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]] (trạng thái, bài toán 8 quân hậu). Ở §3 bạn cần hàm mũ $e^x$.
 
 ## 1. Local search và bài toán tối ưu
 
@@ -120,6 +134,11 @@ Trạng thái đầu có cả bốn quân hậu ở hàng trên cùng. Áp dụn
 >
 > Xét mọi cách chọn khi hòa, steepest descent từ trạng thái đầu này luôn kết thúc ở một trong hai lời giải của 4-queens, $(3, 1, 4, 2)$ hoặc $(2, 4, 1, 3)$ (đã kiểm tra bằng chương trình). Quy tắc hòa khác cho cùng số bước hoặc một lời giải khác, nên hãy nêu rõ quy tắc của bạn khi làm bài thi.
 
+> [!question]- Tự kiểm tra — leo đồi
+> - Leo đồi dốc nhất làm gì, và khi nào dừng? *Chuyển sang láng giềng tốt nhất; dừng khi không láng giềng nào tốt hơn (một đỉnh, có thể chỉ là cục bộ) (S6).*
+> - Cao nguyên và cực đại cục bộ khác nhau thế nào? *Trên cao nguyên (vai đồi) vẫn có thể tiến bộ ở phía xa, nên bước ngang có ích; ở một cực đại cục bộ phẳng thì không có láng giềng nào tốt hơn ở gần (S8–S10).*
+> - Vì sao leo đồi khởi động lại ngẫu nhiên gần như chắc chắn thành công sau cùng? *Mỗi lần khởi động lại là một lần thử độc lập; nếu xác suất thành công mỗi lần là p thì số lần thử kỳ vọng là 1/p (S11–S12).*
+
 ## 3. Simulated annealing (mô phỏng luyện kim)
 
 **Ý tưởng** (S14): kết hợp hill climbing với một **bước đi ngẫu nhiên (random walk)** để vừa hiệu quả vừa complete. Tên gọi xuất phát từ quá trình ủ (annealing) trong luyện kim (sản xuất thép): kim loại được nung nóng rồi làm nguội từ từ để ổn định ở cấu trúc có năng lượng thấp.
@@ -162,6 +181,10 @@ Thuật toán nhanh chóng bỏ những hướng tìm kiếm không hiệu quả
 
 > [!note] Bổ sung — beam search và $k$ lần random restart
 > Với $k$ lần khởi động lại độc lập, một lượt chạy bị kẹt trên một ngọn đồi kém vẫn giữ phần công việc của nó. Trong beam search, nếu một trạng thái sinh ra nhiều successor rất tốt còn trạng thái khác chỉ sinh successor kém, thế hệ tiếp theo sẽ được lấp chủ yếu từ trạng thái thứ nhất — quá trình tìm kiếm tập trung vào vùng hứa hẹn.
+
+> [!question]- Tự kiểm tra — luyện kim và tìm kiếm chùm
+> - Một bước làm giá trị giảm ΔE = −2. Với xác suất chấp nhận $e^{\Delta E/T}$, xác suất bằng bao nhiêu khi T = 4 và khi T = 1? *$e^{-0.5} \approx 0.61$; $e^{-2} \approx 0.14$: bước xấu hiếm dần khi T giảm (S14–S15).*
+> - Tìm kiếm chùm cục bộ với k trạng thái có giống k lần khởi động lại ngẫu nhiên không? *Không: k trạng thái dùng chung một tập láng giềng, nên công sức dồn về các vùng hứa hẹn nhất (S17–S19).*
 
 ## 5. Evolutionary algorithm (thuật toán tiến hóa)
 
@@ -240,6 +263,11 @@ function REPRODUCE(parent1, parent2) returns an individual
 >
 > Tổng fitness $2 + 3 + 1 + 0 = 6$; mỗi xác suất là $Fit / 6$, nên S4 không bao giờ được chọn. Ví dụ kiểm tra với S1, cặp (1,4): hàng 2 và 1 chênh nhau 1 nhưng cột chênh nhau 3, nên chúng không tấn công nhau. Mọi giá trị đều đã được kiểm tra bằng chương trình.
 
+> [!question]- Tự kiểm tra — thuật toán di truyền
+> - Bốn cá thể có độ thích nghi 24, 23, 20 và 11. Xác suất được chọn theo tỉ lệ độ thích nghi là bao nhiêu? *Tổng 78: khoảng 31%, 29%, 26% và 14% (S22–S29).*
+> - Với 8 quân hậu, độ thích nghi GA liên hệ thế nào với chi phí leo đồi h? *Độ thích nghi = số cặp không ăn nhau = C(8, 2) − h = 28 − h.*
+> - Nêu các thành phần của một GA. *Quần thể cá thể, hàm thích nghi, chọn lọc, lai ghép (crossover), đột biến (S22–S29).*
+
 ## 6. Bổ sung — hill climbing và fitness bằng Python
 
 ```python
@@ -302,6 +330,17 @@ for max_sideways in (0, 100):
 # max_sideways=100: 94.4% solved
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Khi nào dùng tìm kiếm cục bộ**, và phải hy sinh gì (tính đầy đủ, đường đi) (S3–S5).
+> - **Tính h** (số cặp ăn nhau) cho một trạng thái n quân hậu và láng giềng tốt nhất; làm một bước leo đồi (S7, quiz S13).
+> - **Cực đại cục bộ, sống núi, cao nguyên**; cách khắc phục: bước ngang, ngẫu nhiên, chọn láng giềng đầu tiên, khởi động lại ngẫu nhiên (S8–S12).
+> - **Mô phỏng luyện kim**: quy tắc chấp nhận $e^{\Delta E/T}$, vai trò của lịch giảm nhiệt (S14–S15).
+> - **Tìm kiếm chùm cục bộ và tìm kiếm chùm ngẫu nhiên** (S17–S19).
+> - **Thuật toán di truyền**: biểu diễn, độ thích nghi, xác suất chọn lọc, điểm lai ghép, đột biến (S20–S30, quiz S28).
+> - Phân biệt **độ thích nghi (càng cao càng tốt)** với **chi phí h (càng thấp càng tốt)**.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Local search không phải "tìm kiếm kém".** Nó là công cụ đúng khi đường đi không quan trọng và không gian rất lớn; nó đánh đổi tính complete để lấy bộ nhớ và tốc độ.
@@ -319,6 +358,21 @@ for max_sideways in (0, 100):
 - Simulated annealing chấp nhận bước đi tệ hơn với xác suất $e^{\Delta E/T}$, với $T$ giảm dần theo thời gian.
 - Local beam search giữ $k$ successor tốt nhất; stochastic beam search lấy mẫu chúng để giữ đa dạng.
 - Genetic algorithm thêm quần thể, chọn lọc tỉ lệ với fitness, lai ghép và đột biến; nó cần ít tri thức chuyên ngành nhưng nhiều tham số, và chưa được chứng minh tốt hơn hill climbing với random restart nói chung.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **local search** (tìm kiếm cục bộ) | giữ một hoặc vài trạng thái hiện tại và chuyển sang láng giềng |
+| **objective function** (hàm mục tiêu) | giá trị cần cực đại (hoặc chi phí cần cực tiểu) |
+| **hill climbing** (leo đồi) | luôn chuyển sang láng giềng tốt nhất; dừng ở đỉnh |
+| **local maximum** (cực đại cục bộ) | trạng thái tốt hơn mọi láng giềng nhưng không tốt nhất toàn cục |
+| **plateau / shoulder / ridge** (cao nguyên / vai đồi / sống núi) | vùng phẳng / vùng phẳng có lối đi lên / vùng hẹp đi lên khó theo từng bước |
+| **random-restart hill climbing** (leo đồi khởi động lại ngẫu nhiên) | chạy leo đồi nhiều lần từ các điểm xuất phát ngẫu nhiên |
+| **simulated annealing** (mô phỏng luyện kim) | đôi khi chấp nhận bước xấu hơn, ít dần khi nhiệt độ giảm |
+| **local beam search** (tìm kiếm chùm cục bộ) | giữ k trạng thái tốt nhất trong mọi láng giềng |
+| **genetic algorithm** (thuật toán di truyền) | tiến hóa một quần thể bằng chọn lọc, lai ghép và đột biến |
+| **fitness** (độ thích nghi) | một cá thể tốt tới đâu (càng cao càng tốt) |
 
 ## Câu hỏi ôn tập
 

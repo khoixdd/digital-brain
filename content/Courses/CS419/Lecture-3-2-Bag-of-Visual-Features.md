@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, ir, image-retrieval, bag-of-features, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** contain explanations, worked calculations, and code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]]: local keypoints and feature descriptors (e.g., SIFT, SURF).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+[[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]] turned each image into hundreds of SIFT descriptors. Comparing every descriptor of the query with every descriptor of a million database images is far too slow. This lecture borrows the text-retrieval tools of [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]]: group similar descriptors into **visual words** with $k$-means, describe each image as a **histogram** of visual words (a "bag of features"), weight the words with **TF-IDF**, and find candidates with an **inverted file**. Then two improvements: a **vocabulary tree** makes a huge vocabulary fast, and **spatial pyramid matching** puts back some of the layout information that the bag throws away.
 
 In the syllabus teaching plan (§5), Session S06 ("Bag of visual features", mapped by deck title to `CS419-w3-Bag of Features.pdf`) builds directly on local image features from [[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]] to ask: **how do we turn thousands of local descriptors per image into a compact representation that scales to large image collections?**
 
@@ -38,6 +41,17 @@ The lecture progresses from content-based image retrieval architecture and the f
 - compute TF-IDF weights for visual words and explain how an inverted file exploits histogram sparsity to retrieve candidates without scanning the whole database;
 - explain how a Vocabulary Tree (hierarchical $k$-means) addresses vocabulary size and quantization cost, including entropy/IDF node weighting, $L_1$-normalized scoring, and embedded inverted files;
 - explain why standard BoF ignores spatial layout and how Spatial Pyramid Matching combines multi-resolution grid histograms with pyramid match kernel weights.
+
+**Roadmap.**
+
+1. From recognition to content-based image retrieval (CBIR): shortlist, then re-rank (§1).
+2. Bag of Features in four steps: extract, learn a vocabulary, quantize, count (§2).
+3. TF-IDF weights and the inverted file for images (§3).
+4. Vocabulary size and the vocabulary tree (§4).
+5. Spatial pyramid matching (§5).
+6. Python code for a bag-of-visual-words search (§6, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (TF-IDF, inverted index, cosine) and [[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]] (SIFT descriptors). It helps to know $k$-means: repeatedly assign points to the nearest centre and move each centre to the mean of its points.
 
 ## 1. Image recognition, retrieval, and CBIR architecture
 
@@ -97,6 +111,10 @@ flowchart LR
 > q(x) = \arg\min_{j \in \{1, \dots, K\}} \|x - c_j\|_2.
 > $$
 > Geometrically, each visual word $c_j$ owns a **Voronoi cell** in $\mathbb{R}^D$, and every descriptor falling inside that cell increments bin $j$ of the image's $K$-dimensional BoVW histogram. Because the histogram discards patch coordinates, all images—regardless of resolution or number of keypoints—are mapped to vectors of the same length $K$.
+
+> [!question]- Check yourself — Bag of Features
+> - List the four steps of Bag of Features. *Extract local features (e.g. SIFT); learn a visual vocabulary with $k$-means; assign each descriptor to its nearest visual word (vector quantization); count the words into a histogram (S12–S15).*
+> - What plays the role of a "word" and of a "document"? *A cluster centre in descriptor space is a word; an image is a document (S8–S11).*
 
 ## 3. TF-IDF weighting and inverted files
 
@@ -160,6 +178,10 @@ $$
   - *Pros*: works well for planar, textured objects such as **CD covers** and **movie posters**; real-time search is possible (e.g., a database of **40,000 CD covers** in Nistér et al., 2006).
 - **BoF retrieval example** (S24): querying a photo of three Roman temple columns retrieves matching views of the same columns across variations in crop, viewpoint, illumination, and sky background.
 
+> [!question]- Check yourself — TF-IDF and inverted file
+> - Why down-weight a visual word that appears in almost every image? *It does not help tell images apart, just like "the" in text; IDF $= 1 + \log(N/df)$ is small for it (S16).*
+> - Why is an inverted file fast for image histograms? *Each histogram has very few non-zero bins (about 1,000 of 100,000), so only images that share a word with the query are visited (S17–S21).*
+
 ## 4. Visual vocabulary issues and Vocabulary Trees
 
 ### 4.1 Vocabulary size and hierarchical k-means
@@ -208,6 +230,9 @@ $$
 > - **Quantization cost**: A flat codebook of $K = k^L$ words (e.g., $k = 10, L = 6 \implies K = 1{,}000{,}000$ visual words) requires $k^L = 10^6$ distance comparisons per descriptor. A vocabulary tree of branching factor $k$ and depth $L$ requires only $k \cdot L = 60$ comparisons per descriptor—a four-orders-of-magnitude speed-up.
 > - **Interpreting $s(q, d)$**: Because $s(q, d) = \|\hat{q} - \hat{d}\|_1$ with $\hat{q} = q/\|q\|_1$ and $\hat{d} = d/\|d\|_1$ measures *distance*, a **smaller** $s(q, d)$ indicates **higher** similarity. Using $\sum_i \hat{q}_i = \sum_i \hat{d}_i = 1$ for non-negative vectors, $\|\hat{q} - \hat{d}\|_1 = 2 - 2 \sum_i \min(\hat{q}_i, \hat{d}_i)$, so minimizing the $L_1$ difference is equivalent to maximizing the histogram intersection $\sum_i \min(\hat{q}_i, \hat{d}_i)$ over shared tree nodes—which is why scoring can be accumulated purely over overlapping inverted-file entries.
 
+> [!question]- Check yourself — vocabulary tree
+> A tree with branching factor $k = 10$ and depth $L = 6$ has $10^6$ leaves (visual words). How many distance computations does quantizing one descriptor take? *About $k \cdot L = 60$, instead of $10^6$ with a flat vocabulary (S25–S28).* What goes wrong if the vocabulary is too large? *Near-identical patches fall into different words (quantization errors) and the model overfits (S25).*
+
 ## 5. Spatial Pyramid Matching
 
 ### 5.1 Limitation of Bag of Features
@@ -241,6 +266,9 @@ Because BoF represents an image as an unordered bag of visual words, it **comple
 > \kappa^L(X, Y) = \frac{1}{2^L} \mathcal{I}(H_0^X, H_0^Y) + \sum_{\ell=1}^{L} \frac{1}{2^{L - \ell + 1}} \mathcal{I}(H_\ell^X, H_\ell^Y).
 > $$
 > Setting $L = 2$ gives weights $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$ for levels $0, 1, 2$ respectively—matching slide 37 directly. Notice that for a codebook of size $M$ and $L$ pyramid levels, the total descriptor dimension is $M \sum_{\ell=0}^L 4^\ell = M \frac{4^{L+1} - 1}{3}$.
+
+> [!question]- Check yourself — spatial pyramid
+> What information does a plain bag of features lose, and how does the spatial pyramid recover some of it? *The positions of the features; the pyramid also counts words inside 1 × 1, 2 × 2 and 4 × 4 grids (21 cells) and weights the finer levels more (1/4, 1/4, 1/2) (S35–S38).*
 
 ## 6. Supplementary — Bag of Visual Features and inverted-file retrieval in Python
 
@@ -340,6 +368,15 @@ print("SPM dimensions (L=2, M=3):", spm_dims)
 # SPM dimensions (L=2, M=3): 63
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **CBIR architecture**: index file, shortlist, re-ranking (S5–S7).
+> - **The four steps of Bag of Features** and the text analogy (visual word ↔ word, image ↔ document) (S8–S15).
+> - **TF-IDF for visual words** and **why the inverted file works** (sparsity) (S16–S21).
+> - **Vocabulary size trade-off**; **vocabulary tree**: hierarchical $k$-means, cost $k \cdot L$, node weights $w_i = \log(N/N_i)$, $L_1$-normalized scoring (smaller is closer) (S25–S34).
+> - **Limitation of BoF** (no spatial layout) and **spatial pyramid matching**: grids, level weights (S35–S38).
+
 ## Common misconceptions and important distinctions
 
 - **Visual words are learned clusters, not fixed semantic categories.** Although visual words are expected to capture meaningful recurring patches (S10), they are $k$-means cluster centroids in descriptor space (e.g., 128-D SIFT space), not hand-labeled object names like "eye" or "wheel".
@@ -355,6 +392,20 @@ print("SPM dimensions (L=2, M=3):", spm_dims)
 - **TF-IDF weighting** ($\mathrm{TF}(j,I) \cdot (1 + \log(N/\mathrm{df}_j))$) down-weights ubiquitous visual words, while an **inverted file** exploits ~99% histogram sparsity to retrieve overlapping database candidates quickly (S16–S24).
 - **Vocabulary Trees** (Nistér et al., 2006) use hierarchical $k$-means to quantize descriptors in $O(kL)$ steps, weight nodes via entropy/IDF $w_i = \log(N/N_i)$, score via $L_1$-normalized difference, and embed inverted files in tree nodes (S25–S34).
 - **Spatial Pyramid Matching** (Lazebnik et al., 2006) overcomes BoF's spatial blindness by pooling visual-word histograms over $1\times 1$, $2\times 2$, and $4\times 4$ grids weighted by $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$ (S35–S38).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **CBIR** | content-based image retrieval: search images by their pixels, not by captions |
+| **visual word** | a cluster centre of local descriptors; plays the role of a word |
+| **visual vocabulary / codebook** | the set of all visual words, learned with $k$-means |
+| **vector quantization** | replacing a descriptor by its nearest visual word |
+| **Bag of Features (BoF / BoVW)** | an image as a histogram of visual-word counts, ignoring positions |
+| **inverted file** | for each visual word, the list of images that contain it |
+| **shortlist / re-ranking** | a fast first pass for candidates, then a slower, more accurate ordering |
+| **vocabulary tree** | visual words organised by hierarchical $k$-means for fast lookup |
+| **spatial pyramid** | histograms over finer and finer grids, combined with weights |
 
 ## Review questions
 

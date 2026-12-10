@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, search, heuristics, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisite.** [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]]: A*, admissible and consistent heuristics, $h_1$ (misplaced tiles) and $h_2$ (Manhattan distance) for the 8-puzzle.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+[[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] showed that A\* is only as good as its heuristic: a weak heuristic makes it expand almost as many nodes as blind search, a strong one makes it fast. This short lecture answers three practical questions using the 8-puzzle. How do we **measure** a heuristic's quality (the effective branching factor $b^*$)? When is one heuristic **better** than another (dominance)? And how do we **invent** good admissible heuristics (relaxed problems, combining heuristics with max, pattern databases, and learning)? Exams usually ask for $h_1$ and $h_2$ on a given 8-puzzle board, an explanation of dominance, and the relaxed problems behind each heuristic.
 
 Lecture 1.2 showed that A* is only as good as its heuristic. This lecture, the last part of "Problem solving by Search" in the syllabus teaching plan (§5), asks **how to measure** the quality of a heuristic and **how to invent** good ones. It uses the 8-puzzle throughout and covers: the effective branching factor, dominance, relaxed problems, composite heuristics, pattern databases, and learning to search.
 
@@ -36,6 +39,17 @@ Lecture 1.2 showed that A* is only as good as its heuristic. This lecture, the l
 - derive admissible heuristics from relaxed problems, and explain why they are consistent;
 - build composite heuristics with $\max$, and explain traditional vs. disjoint pattern databases;
 - describe how a search agent can learn heuristics or better search strategies from experience.
+
+**Roadmap.**
+
+1. The 8-puzzle as a test bed: misplaced tiles $h_1$ and Manhattan distance $h_2$ (§1).
+2. Measuring quality: the effective branching factor (§2).
+3. Dominance (§3).
+4. Inventing heuristics: relaxed problems, composite heuristics, pattern databases (§4).
+5. Learning to search better and learning heuristics (§5).
+6. Python code (§6, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (A\*, admissible and consistent heuristics).
 
 ## 1. The 8-puzzle as a test bed
 
@@ -97,6 +111,11 @@ $h_2$ **dominates** $h_1$ if $h_2(n) \ge h_1(n)$ for all $n$ (S7). Then **A\* us
 
 So a heuristic with **higher values is more useful**, provided it is **consistent** (or at least admissible) and **not too slow to compute** (S7). For the 8-puzzle, $h_2$ dominates $h_1$: a misplaced tile is at Manhattan distance at least 1.
 
+> [!question]- Check yourself — quality and dominance
+> - A\* finds a depth-5 solution after generating 52 nodes. What does $b^* \approx 1.92$ mean? *A uniform tree of depth 5 with branching factor 1.92 would have 53 nodes; the closer $b^*$ is to 1, the better the heuristic (S4).*
+> - When does $h_2$ dominate $h_1$, and why does it help? *When $h_2(n) \ge h_1(n)$ for every n (both admissible); with consistent heuristics A\* using $h_2$ never expands more nodes (S7).*
+> - Why is a perfect heuristic $h = h^*$ not always worth using? *Computing it can be as hard as solving the problem itself.*
+
 ## 4. Inventing heuristics
 
 ### 4.1 Relaxed problems
@@ -156,6 +175,11 @@ The slide lists the original publications (S14): Culberson and Schaeffer, "Patte
 > A traditional PDB value counts *all* moves, including moves of tiles from other patterns, so two values can count the same move twice; adding them may overestimate, and only the maximum is safe. A disjoint PDB counts each move for exactly one pattern (the pattern of the tile that moves), so the sum never counts a move twice.
 
 **Scale** (S18): two disjoint PDBs for the 15-puzzle hold 58 million and 519 million entries. With IDA*, they give about a **2,000×** speed-up over Manhattan distance and solve 15-puzzles optimally in **30 ms**. For the 24-puzzle, 4 databases of 128 million entries each give about a **12 million×** speed-up; IDA* solves random instances in about **2 days**, versus an estimated **65,000 years** with Manhattan distance alone.
+
+> [!question]- Check yourself — inventing heuristics
+> - Which relaxations of the 8-puzzle give $h_1$ and $h_2$? *A tile can move anywhere → number of misplaced tiles ($h_1$); a tile can move to any adjacent square, even occupied → Manhattan distance ($h_2$) (S8–S10).*
+> - Why is the cost of a relaxed problem admissible? *The relaxed problem keeps the states and adds actions, so its optimal cost cannot exceed the real optimal cost.*
+> - How do you combine several admissible heuristics? *Take their max; only disjoint pattern databases may be added (S11–S18).*
 
 ## 5. Learning to search better and learning heuristics
 
@@ -231,6 +255,16 @@ print("patterns:", len(pdb), "| PDB value:", pdb[abstract(START)], "| Manhattan 
 # patterns: 15120 | PDB value: 18 | Manhattan of tiles 1-4: 8
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Compute $h_1$ (misplaced tiles) and $h_2$ (Manhattan distance)** for an 8-puzzle board (S2–S3).
+> - **Effective branching factor**: the equation $N + 1 = \sum_{i=0}^{d} (b^*)^i$ and its meaning (S4–S6).
+> - **Dominance**: definition, and why the dominating consistent heuristic expands no more nodes (S7).
+> - **Relaxed problems**: which relaxation gives which heuristic; why relaxed costs are admissible and consistent (S8–S10).
+> - **Composite heuristics** with max; **traditional vs disjoint pattern databases** (max vs sum) (S11–S18).
+> - **Learning heuristics** from experience, and why learned heuristics are usually not admissible (S19–S21).
+
 ## Common misconceptions and important distinctions
 
 - **A bigger heuristic is not automatically better.** It must stay admissible (for optimality), and it must be cheap enough to compute; a perfect $h = h^*$ is useless if computing it is as hard as solving the problem.
@@ -247,6 +281,19 @@ print("patterns:", len(pdb), "| PDB value:", pdb[abstract(START)], "| Manhattan 
 - Admissible, consistent heuristics come from optimal costs of **relaxed problems** (8-puzzle: misplaced tiles, Manhattan distance) and from **subproblems** stored in **pattern databases**.
 - Combine admissible heuristics with $\max$; disjoint PDBs can be summed. PDBs give speed-ups of thousands to millions on the 15- and 24-puzzles.
 - Agents can learn better search strategies (metalevel reinforcement learning) and learn $h$ from solved instances.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **misplaced tiles h₁** | number of tiles not in their goal position |
+| **Manhattan distance h₂** | sum of horizontal plus vertical distances of tiles from their goals |
+| **effective branching factor b\*** | branching factor of a uniform tree with the same number of nodes as A\* generated |
+| **dominance** | h₂ ≥ h₁ at every node |
+| **relaxed problem** | the same problem with fewer restrictions on actions |
+| **composite heuristic** | max of several admissible heuristics |
+| **pattern database (PDB)** | a stored table of exact costs for a subproblem (some tiles only) |
+| **disjoint PDBs** | PDBs on separate tile sets whose costs can be added |
 
 ## Review questions
 

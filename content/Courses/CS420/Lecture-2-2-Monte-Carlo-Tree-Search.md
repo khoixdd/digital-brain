@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 5 (§5.4); Browne et al. (2012), listed on slide 40"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, adversarial-search, games, mcts, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, checks, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner. **Note:** the slides' worked example (iterations 4–5) contains arithmetic that does not follow its own UCB1 definition; see Section 3.3.
 > **Prerequisite.** [[Courses/CS420/Lecture-2-1-Adversarial-Search|Lecture 2.1]]: game trees, minimax, expectimax, evaluation functions.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Minimax with alpha-beta ([[Courses/CS420/Lecture-2-1-Adversarial-Search|Lecture 2.1]]) needs a good evaluation function and a modest branching factor. Go has about 250 moves per position and no simple way to score a position, so minimax fails. **Monte Carlo tree search (MCTS)** takes a different route: instead of examining every move to a fixed depth, it plays many quick **random games** (playouts) from promising positions and keeps statistics of how often each move led to a win. A formula called **UCB1 / UCT** decides which move to explore next, balancing moves that look good (exploitation) against moves tried too rarely (exploration). MCTS was the core of AlphaGo. Exams ask you to run a few MCTS iterations by hand and compute UCB1 values.
 
 Monte-Carlo tree search (MCTS) completes the adversarial-search part of the syllabus (§5, week 3). Minimax needs the whole game tree or a good evaluation function; MCTS instead **estimates** the value of moves from **random simulations** and grows the tree only where it looks promising. Contents (S2): an introduction to MCTS, a complete walkthrough with an example, and a deeper look at its components.
 
@@ -36,6 +39,16 @@ Monte-Carlo tree search (MCTS) completes the adversarial-search part of the syll
 - compute UCB1/UCT values and explain the exploration–exploitation trade-off;
 - run a few MCTS iterations by hand, updating $t$ (total reward) and $n$ (visits);
 - name the criteria for choosing the final move (max, robust, max-robust, secure child).
+
+**Roadmap.**
+
+1. Why MCTS: limitations of minimax (§1).
+2. The MCTS algorithm: selection, expansion, simulation, backpropagation; choosing the final move; UCT (§2).
+3. A complete walkthrough with UCB1, iterations 1–5, and exercises (§3).
+4. Strengths and weaknesses (§4).
+5. Python code (§5, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-2-1-Adversarial-Search|Lecture 2.1]] (game trees, minimax). You need logarithms and square roots.
 
 ## 1. Why Monte Carlo tree search
 
@@ -227,6 +240,11 @@ def best_child(node):
     pick child with highest number of visits
 ```
 
+> [!question]- Check yourself — the algorithm
+> - Name the four steps of one MCTS iteration. *Selection (descend the tree with the tree policy), expansion (add a child), simulation (random playout with the default policy), backpropagation (update Q and N up to the root) (S9–S14).*
+> - Tree policy vs default policy? *The tree policy (UCT) chooses moves inside the stored tree; the default policy plays the rollout beyond it, and those moves are not stored (S9–S19).*
+> - Which child is usually chosen as the final move? *The most visited one (robust child), with exploration switched off (S15–S16).*
+
 ## 3. A complete walkthrough
 
 ### 3.1 UCB1 and rollouts
@@ -298,6 +316,11 @@ Each node stores $t$ (total reward) and $n$ (visits). Rollout values are invente
 >
 > (In a two-player game the reward would be flipped for alternate levels; the slide's example, like the walkthrough, adds the same value at every level.)
 
+> [!question]- Check yourself — UCB1 by hand
+> - With $\text{UCB1} = Q/N + C\sqrt{\ln N_{parent}/N}$, $C = 2$ and a parent visited 4 times: child A has total reward 20 in 2 visits, child B total 6 in 1 visit. Which is selected? *A: 10 + 2√(ln 4 / 2) ≈ 11.67; B: 6 + 2√(ln 4 / 1) ≈ 8.35; select A (S23–S31).*
+> - What is the UCB1 value of an unvisited child, and why? *Infinity: every child is tried once before any is tried twice.*
+> - Why must Q/N (the average) be used, not Q? *Otherwise often-visited children look better just because they were visited more (S28).*
+
 ## 4. Strengths and weaknesses
 
 > [!note] Supplementary — when MCTS is a good choice
@@ -368,6 +391,16 @@ print("Nim with 10 stones: MCTS takes", best.move, "| visits:", sorted((ch.move,
 # Nim with 10 stones: MCTS takes 2 | visits: [(1, 139), (2, 2812), (3, 49)]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Why MCTS**: the limitations of minimax (branching factor, evaluation function) (S5).
+> - **The four steps** of an iteration and the **tree vs default policy** (S9–S22).
+> - **UCB1 / UCT**: the formula, the role of C, exploration vs exploitation; compute values (S23–S31).
+> - **Run MCTS iterations by hand**, updating total reward and visits along the path (S30–S39).
+> - **Final move criteria**: max, robust, max-robust, secure child (S15–S16).
+> - **Strengths and weaknesses** of MCTS vs minimax.
+
 ## Common misconceptions and important distinctions
 
 - **MCTS does not search the whole tree**; it samples. Its estimates improve with more iterations and are exact only in the limit.
@@ -384,6 +417,19 @@ print("Nim with 10 stones: MCTS takes", best.move, "| visits:", sorted((ch.move,
 - The default policy plays random (or learned, fast) rollouts to terminal states; AlphaGo mixed rollouts with a value network, AlphaZero uses only the network.
 - The final move is chosen by max, robust, max-robust or secure child.
 - MCTS needs no evaluation function, is anytime, and scales to huge games such as Go.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **Monte Carlo tree search (MCTS)** | build a partial game tree guided by random playouts |
+| **selection / expansion / simulation / backpropagation** | the four steps of one MCTS iteration |
+| **playout (rollout)** | a quick game played to the end with a simple (often random) policy |
+| **tree policy** | how moves are chosen inside the stored tree (e.g. UCT) |
+| **default policy** | how moves are chosen during the playout |
+| **UCB1 / UCT** | average reward plus an exploration bonus that shrinks with visits |
+| **exploration vs exploitation** | trying rarely tested moves vs using the best-looking ones |
+| **robust child** | the most visited child, the usual final choice |
 
 ## Review questions
 

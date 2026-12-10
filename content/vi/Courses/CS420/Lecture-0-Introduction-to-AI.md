@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2–5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 1"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "c3961f3f60cf"
+source_revision: "644c9d81177a"
 tags: [cs420, introduction, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nguồn.** Slide bài giảng `2025-CS420-Lecture0-IntroductionToAI.pdf`. **(S12)** = slide 12. Một số slide là video minh họa (S4, S9, S30–S33); ở đây chỉ nêu tên.
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+"Trí tuệ nhân tạo" có nghĩa khác nhau với mỗi người: một chatbot nói chuyện như người, một chương trình chứng minh định lý, một robot lái xe. Trước khi học bất kỳ thuật toán nào, bài này xác định môn học hiểu AI là gì. Nó so sánh bốn cách nhìn về AI (suy nghĩ hay hành động, giống người hay hợp lý), giải thích phép thử Turing và vì sao đó không phải mục tiêu của môn học, và chọn cách nhìn xuyên suốt CS420: AI là ngành nghiên cứu các **agent hợp lý (rational agent)**, những chương trình quan sát môi trường và chọn hành động có kết quả kỳ vọng tốt nhất. Bài cũng cho thấy AI dựa trên những ngành nào có từ trước, lĩnh vực đã phát triển ra sao, và ba phần của môn học: tìm kiếm, tri thức và suy luận, và học máy.
 
 Tuần đầu của CS420 (đề cương §5, "Introduction to AI", chuẩn đầu ra G1.1–G1.2) trả lời bốn câu hỏi (S2): AI là gì, AI dựa trên những lĩnh vực nào, AI đã phát triển ra sao, và môn học sẽ học những gì. Ý tưởng trung tâm — **AI là ngành nghiên cứu các rational agent** — định hướng toàn bộ môn học (đề cương §2).
 
@@ -37,6 +40,15 @@ Tuần đầu của CS420 (đề cương §5, "Introduction to AI", chuẩn đ�
 - định nghĩa agent và rational agent, và phân biệt hành động phản xạ với hành động thông minh;
 - kể tên các ngành đã đóng góp cho AI và các giai đoạn chính trong lịch sử của nó;
 - nêu khái quát ba phần của CS420.
+
+**Lộ trình.**
+
+1. AI là gì: động lực, bốn cách nhìn, phép thử Turing, mô hình hóa nhận thức, các quy luật tư duy, agent hợp lý, ưu và nhược điểm (§1).
+2. Các ngành làm nền cho AI (§2).
+3. Lịch sử ngắn của AI (§3).
+4. CS420 học những gì (§4).
+
+**Trước khi bắt đầu:** không cần bài nào trước. Lập trình cơ bản và một chút xác suất sẽ có ích ở phần sau của môn.
 
 ## 1. AI là gì?
 
@@ -127,6 +139,12 @@ Vì sao môn học chọn cách nhìn này (S20):
 | Xử lý thông tin tốt hơn; giảm quá tải thông tin | |
 | Chuyển thông tin thành tri thức | |
 
+> [!question]- Tự kiểm tra — bốn cách nhìn và agent hợp lý
+> - Điền bảng 2 × 2 các cách nhìn. *Suy nghĩ như người (mô hình hóa nhận thức), suy nghĩ hợp lý (quy luật tư duy), hành động như người (phép thử Turing), hành động hợp lý (agent hợp lý) (S10–S11).*
+> - Vì sao vượt qua phép thử Turing không đồng nghĩa với thông minh? *Nó đo mức giống người, kể cả những sai lầm của con người; có những hành vi thông minh không giống người (S12–S14).*
+> - Agent hợp lý là gì? *Một agent hành động để đạt kết quả tốt nhất hoặc, khi không chắc chắn, kết quả kỳ vọng tốt nhất (S18).*
+> - Một phản xạ có thể hợp lý không? *Có: rụt tay khỏi bếp nóng là một phản xạ hợp lý, không cần suy luận (S19).*
+
 ## 2. Nền tảng của AI
 
 AI dựa trên nhiều ngành (S23–S25):
@@ -162,6 +180,10 @@ AI dựa trên nhiều ngành (S23–S25):
 > [!note] Bổ sung — lịch sử cho ta bài học gì
 > Các giai đoạn luân phiên giữa lạc quan và thất vọng. Hệ chuyên gia dựa trên tri thức không mở rộng được vì luật viết tay dễ gãy và tốn kém để bảo trì; bước ngoặt thống kê thay tri thức thủ công bằng xác suất và học từ dữ liệu. CS420 đi theo cùng mạch đó: tìm kiếm, rồi tri thức dựa trên logic, rồi học máy.
 
+> [!question]- Tự kiểm tra — nền tảng và lịch sử
+> - Nêu bốn ngành làm nền cho AI. *Ví dụ triết học, toán học, kinh tế học, thần kinh học (cũng như tâm lý học, kỹ thuật máy tính, lý thuyết điều khiển, ngôn ngữ học) (S24).*
+> - Thuật ngữ "AI" ra đời khi nào, ở đâu? *Tại hội nghị Dartmouth năm 1956 (S7).*
+
 ## 4. CS420 học những gì
 
 (S35–S38, nhất quán với đề cương §2 và §5)
@@ -169,6 +191,17 @@ AI dựa trên nhiều ngành (S23–S25):
 1. **Giải quyết vấn đề bằng tìm kiếm** (S36): các chiến lược tìm kiếm cho môi trường một agent, adversarial search, constraint satisfaction problem — [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]]–1.4, 2.x và 3.
 2. **Tri thức và suy luận** (S37): logic mệnh đề và logic vị từ (bậc một); suy luận bằng forward chaining, backward chaining và resolution; tri thức và suy luận bất định — Bài 4.x.
 3. **Học máy** (S38): supervised, unsupervised và reinforcement learning; decision tree và mạng nơ-ron kết nối đầy đủ — Bài 5.x–6.x.
+
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Bốn cách nhìn về AI** trong bảng 2 × 2, mỗi cách một ý tưởng tiêu biểu (S10–S20).
+> - **Phép thử Turing**: cách hoạt động và hạn chế (S12–S14).
+> - **Agent và agent hợp lý**; kết quả tốt nhất và kết quả **kỳ vọng** tốt nhất; hành động phản xạ và hành động thông minh (S18–S20).
+> - **CS420 chọn cách nhìn nào** (hành động hợp lý) và vì sao.
+> - **Ưu và nhược điểm của AI** (S21).
+> - **Nền tảng** của AI và **các giai đoạn chính** trong lịch sử (S23–S34).
+> - **Ba phần** của môn học (S36–S38).
 
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
@@ -186,6 +219,19 @@ AI dựa trên nhiều ngành (S23–S25):
 - AI dựa trên triết học, toán học, kinh tế học, khoa học thần kinh, tâm lý học, kỹ thuật máy tính, lý thuyết điều khiển và ngôn ngữ học.
 - Lịch sử: buổi đầu (1940s), hào hứng (1950–70), hệ dựa trên tri thức và mùa đông AI (1970–90s), cách tiếp cận thống kê (1990–), các hệ thống học ngày nay.
 - CS420 có ba phần: tìm kiếm, tri thức và suy luận, học máy.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **artificial intelligence (AI)** (trí tuệ nhân tạo) | nghiên cứu và xây dựng các thực thể thông minh |
+| **Turing test** (phép thử Turing) | thử xem câu trả lời của máy có phân biệt được với của người không |
+| **cognitive modelling** (mô hình hóa nhận thức) | xây chương trình suy nghĩ theo cách con người suy nghĩ |
+| **laws of thought** (quy luật tư duy) | các quy tắc suy luận đúng dựa trên logic (ví dụ tam đoạn luận) |
+| **agent** | thứ quan sát môi trường và hành động lên nó |
+| **percept** (tri giác) | những gì agent cảm nhận được tại một thời điểm |
+| **rational agent** (agent hợp lý) | agent chọn hành động có kết quả kỳ vọng tốt nhất |
+| **reflex action** (hành động phản xạ) | phản ứng tức thì không cần suy luận |
 
 ## Câu hỏi ôn tập
 

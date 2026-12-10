@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, 6th ed., Chapter 6 (\"Branching Statements and Logical Operators\"); Walter Savitch, Absolute C++, 6th ed., Chapter 2"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, boolean-logic, conditionals, testing, cpp, lecture]
@@ -20,68 +20,59 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Topic2_Updated.pdf` (slides 1–43). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** (and Section 6) add worked answers to in-class prompts, formal reasoning, verified C++ programs, and runnable Python checks that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]]: values, types, integers, floating-point representation, and expressions.
+> - **Source.** The topic slides `CS160_Topic2_Updated.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides (answers to the in-class questions, traces, programs). Boxes titled **Going further** are optional.
+> - **Every program here was compiled and run** with `g++ -std=c++17`; every truth table was produced by a program.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this topic matters
 
-In the CS160 syllabus teaching plan (§5), Topic 3 introduces **selective execution** (conditional branching and operator precedence). This deck (`CS160_Topic2_Updated.pdf`, inferred from its title to correspond to the selective-execution portion of Topic 3 in the updated modern C++ series) approaches conditional logic through two tracks — **Core** (implement a complete decision) and **Explore** (prove coverage and equivalence) **(S1)**.
+[[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] taught the syntax of `if`, `else` and `switch`. This topic is about getting the **condition** right. Real rules ("a scholarship for good conduct and either a high GPA or an award") are written in words, and words are often ambiguous. A program that runs every line in your tests can still be wrong.
 
-Rather than treating `if`/`else` as isolated syntax, the lecture connects Boolean algebra, operator precedence, short-circuit evaluation, input validation, decision tables, independent-influence testing, and monotonicity properties into one engineering workflow **(S2–S4)**. It opens with a motivating puzzle where 100% line execution still fails to catch a broken Boolean expression **(S3)**, and closes by preparing for Topic 3 on loops and invariants **(S43)**.
-
-**Learning objectives.** After this lecture you should be able to **(S2)**:
-
-- translate natural-language policy rules into explicit, unambiguous Boolean conditions;
-- trace `if`/`else` branches, operator precedence (`!` vs. `&&` vs. `||`), and short-circuit evaluation;
-- build decision tables and boundary/independent-influence test suites that expose defects beyond line coverage;
-- determine whether two Boolean implementations agree for all inputs, or construct a minimal counterexample and prove branch completeness.
-
-## 1. Conditions, branches, and short-circuit evaluation
-
-### 1.1 Decisions as specifications and comparison expressions
-
-The lecture opens with a provocation **(S3)**: consider the function
+The slides open with exactly that (S3). This function should grant when A is true and either B or C is true:
 
 ```cpp
-bool grant(bool A, bool B, bool C) {
-  if (A && (B || C)) return true;
+bool grant(bool A,bool B,bool C){
+  if(A && (B || C)) return true;
   return false;
 }
 ```
 
-Two tests, `(1, 1, 0)` and `(0, 0, 0)`, execute **both** `return` statements (100% line coverage). Yet if `B || C` is mutated to `B` (giving `A && B`), both tests still pass **(S3)**. Finding a third test that exposes the defect — resolved in Section 3 — motivates why decisions must be treated as formal specifications tested systematically **(S3–S4)**.
+Two tests, (A, B, C) = (1, 1, 0) and (0, 0, 0), run **both** `return` lines. Yet a mistaken version that checks `A && B` instead also passes both tests. Which third test exposes it? You will be able to answer by the end of section 3.
 
-> [!example] Supplementary — quick answer to the Slide 3 provocation
-> To distinguish `A && (B || C)` from the mutant `A && B`, we need `A == true`, `B == false`, and `C == true`, i.e., **`(1, 0, 1)`**: the specification returns `true` (`1`), while the mutant returns `false` (`0`).
+Each part has a **Core** depth (implement a complete decision) and an **Explore** depth (prove coverage and equivalence) (S1). The learning targets (S2): translate requirements into explicit conditions; trace branches, precedence and short-circuit behaviour; build a decision table that covers edge cases; explain whether two implementations agree for all inputs.
 
-Before writing any code, a **decision is a specification** **(S5)**:
+The topic follows the agenda (S4):
 
-- Natural-language rules are frequently incomplete or contradictory.
-- Valid input domains and desired outcomes must be defined before coding.
-- Automated tests check code against a specification, but **a test cannot decide an unstated policy for you** **(S5)**.
+1. conditions and branch tracing (S5–S13);
+2. a policy and the core lab (S14–S19);
+3. decision tables and testing (S20–S25);
+4. equivalence and robust implementation (S26–S38);
+5. review and exit ticket (S39–S43).
 
-> [!note] Supplementary — inclusive vs. exclusive "or" (Slide 5)
-> The in-class prompt asks what `"high GPA or an award"` means when both are present **(S5)**. In English, "or" can be **exclusive** (one or the other, not both) or **inclusive** (at least one, including both). In C++, `||` is always **inclusive OR**, so if a scholarship policy intends "either route qualifies, and having both still qualifies", `highGPA || award` matches; if having both were somehow disallowed, the code would have to state `(highGPA != award)` or `(highGPA || award) && !(highGPA && award)`.
+**Before you start:** [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] (`if`, `else if`) and [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]] (types, input checking).
 
-In C++, **comparison expressions** produce a `bool` value **(S6)**:
+## 1. Conditions and branch tracing
 
-- `==` compares two values for equality, whereas `=` assigns a new value;
-- `<`, `<=`, `>`, `>=` define relational boundaries;
-- a comparison expression evaluates to `bool` (`true` prints as `1` and `false` prints as `0` by default on `std::cout` unless `std::boolalpha` is set) **(S6)**.
+### 1.1 A decision is a specification
+
+Rules written in natural language can be **incomplete or contradictory** (S5). Before coding, define **which inputs are valid** and **what result each should give**. A test cannot decide an unstated policy for you (S5).
+
+> [!question]- Check yourself (in-class discussion, S5)
+> A rule says "high GPA **or** an award". What should happen if a student has **both**?
+>
+> **Answer.** In everyday speech, "or" sometimes means "one or the other but not both". In a program, `||` means **at least one**, so a student with both qualifies. If the policy meant something else, it must say so: the programmer should ask, not guess.
+
+### 1.2 Comparisons and branches
+
+`==` **compares** values; `=` **assigns** a new value. `<`, `<=`, `>` and `>=` define **boundaries**. A comparison produces a `bool` (S6):
 
 ```cpp
 int age = 18;
-std::cout << (age >= 18);
+std::cout << (age >= 18);   // prints 1 (true); with age = 17 it prints 0 (false)
 ```
 
-> [!example] Supplementary — predicting Slide 6 output
-> When `age = 18`, `age >= 18` is `true`, so `std::cout << (age >= 18);` prints `1`. Changing `age` to `17` makes `age >= 18` `false`, printing `0`. Notice the parentheses around `(age >= 18)`: without them, `std::cout << age >= 18;` would fail to compile or misparse because `<<` has higher precedence than `>=`!
-
-### 1.2 Branch structure and boundary prediction
-
-The `if` statement selects a branch when its condition is `true`, while `else` handles the remaining cases **(S7)**. Wrapping branch bodies in braces `{ }` clarifies scope and prevents accidental mis-grouping (such as a second statement running unconditionally after an unbraced `if`, or an `else` binding to the wrong `if`) **(S7)**.
+`if` selects a branch when its condition is true; `else` handles the remaining cases; **braces** make the scope clear (S7):
 
 ```cpp
 if (score >= 50) {
@@ -91,47 +82,50 @@ if (score >= 50) {
 }
 ```
 
-Off-by-one boundary defects are among the most common branching bugs **(S8)**:
+### 1.3 Test the boundary
 
-- Policy rule: pass if $\text{score} \ge 50$.
-- Test values around the boundary: **`49`**, **`50`**, and **`51`** (just below, on, and just above the threshold).
-- Writing `score > 50` instead of `score >= 50` produces the exact same output on `49` (`retry`) and `51` (`pass`), but silently fails at the boundary **`50`** (`retry` instead of `pass`) **(S8)**.
+Rule: pass if score ≥ 50. Test **49, 50 and 51** (S8).
 
-### 1.3 Logical operators, precedence, and short-circuit evaluation
+> [!question]- Check yourself (in-class, S8)
+> What goes wrong if a programmer writes `> 50`?
+>
+> **Answer.** Expected: 49 → retry, 50 → pass, 51 → pass. With `> 50`, the score **50** gives "retry". Only a test **exactly at the boundary** catches this; 49 and 51 behave the same with both versions.
 
-C++ provides three core logical operators **(S9)**:
+### 1.4 Logical operators and precedence
 
-- `&&` (logical AND): requires **both** conditions to be `true`;
-- `||` (logical OR): requires **at least one** condition to be `true`;
-- `!` (logical NOT): negates a Boolean value.
+- `&&` (and) requires **both** conditions; `||` (or) requires **at least one**; `!` (not) **negates** (S9).
 
 ```cpp
 bool eligible = gpa >= 8.5 && conductGood;
 ```
 
-> [!note] Supplementary — two-input truth table (Slide 9)
-> | $P$ | $Q$ | `!P` | `P && Q` | `P || Q` |
-> | :---: | :---: | :---: | :---: | :---: |
-> | `false` | `false` | `true` | `false` | `false` |
-> | `false` | `true` | `true` | `false` | `true` |
-> | `true` | `false` | `false` | `false` | `true` |
-> | `true` | `true` | `false` | `true` | `true` |
+> [!question]- Check yourself (in-class, S9): truth table for two inputs
+> | a | b | `a && b` | `a \|\| b` | `!a` |
+> | --- | --- | --- | --- | --- |
+> | false | false | false | false | true |
+> | false | true | false | true | true |
+> | true | false | false | true | false |
+> | true | true | true | true | false |
 
-**Precedence can obscure intent** **(S10)**. In C++, relational operators (`>=`, `<`, `==`) bind tighter than `&&`, and **`&&` binds more tightly than `||`** (`!` binds tightest among the three logical operators). Because relying on readers to memorize precedence tables invites policy bugs, **parentheses should explicitly show the policy grouping** **(S10)**:
+`&&` **binds more tightly** than `||`, just as `*` binds more tightly than `+` (S10). Parentheses should **show the policy's grouping**; never rely on the reader remembering precedence rules (S10).
 
 ```cpp
 bool ok = award || gpa >= 9 && conductGood;
 ```
 
-> [!example] Supplementary — comparing groupings on Slide 10
-> Without extra parentheses, `award || gpa >= 9 && conductGood` is parsed by C++ as `award || ((gpa >= 9) && conductGood)`. Compare that with `(award || gpa >= 9) && conductGood`:
-> - If `award == true`, `gpa == 6.0`, and `conductGood == false`: the unparenthesized expression evaluates to `true || false` = **`true`**, letting an award holder with bad conduct qualify! The parenthesized version evaluates to `(true || false) && false` = **`false`**, enforcing good conduct for everyone.
+> [!question]- Check yourself (in-class, S10)
+> Compare with `(award || gpa >= 9) && conductGood`.
+>
+> **Answer.** The first means `award || (gpa >= 9 && conductGood)`. The two differ when **award is true and conduct is not good**: the first says true, the second false. (Checked over all 8 combinations: these are the only two that differ.) Which one is right depends on the policy, which is why the parentheses must be written out.
 
-**Short-circuit evaluation** defines left-to-right operand skipping **(S11)**:
+### 1.5 Short-circuit evaluation
 
-- For `lhs && rhs`: if `lhs` is `false`, the whole `&&` must be `false`, so `rhs` is **not evaluated**.
-- For `lhs || rhs`: if `lhs` is `true`, the whole `||` must be `true`, so `rhs` is **not evaluated**.
-- Use short-circuit evaluation to **guard an operation that requires a precondition** **(S11)**:
+C++ evaluates `&&` and `||` **from left to right and stops as soon as the answer is known** (S11):
+
+- for `&&`, the right side is **skipped if the left side is false**;
+- for `||`, the right side is **skipped if the left side is true**.
+
+Use this to **guard** an operation that needs a precondition (S11):
 
 ```cpp
 if (denominator != 0 && numerator / denominator > 2) {
@@ -139,93 +133,68 @@ if (denominator != 0 && numerator / denominator > 2) {
 }
 ```
 
-**Boolean reordering can break a precondition** **(S12)**. Although $P \land Q \equiv Q \land P$ in pure mathematical logic, C++ evaluation is sequential and short-circuiting:
+**Order matters** (S12). The two expressions below look equivalent when n ≠ 0, but for n = 0 only the first protects the division:
 
 ```cpp
-bool safe = (n != 0 && total / n > 2);
-// Do not evaluate this for n == 0:
-bool unsafe = (total / n > 2 && n != 0);
+bool safe=(n!=0 && total/n>2);
+// Do not evaluate this for n==0:
+bool unsafe=(total/n>2 && n!=0);
 ```
 
-When $n \neq 0$, both expressions yield the same `bool`. When $n = 0$, `safe` short-circuits to `false` without dividing, whereas `unsafe` evaluates `total / n` first and triggers **integer division by zero** (undefined behavior in C++ — typically crashing with `SIGFPE` or producing garbage) **(S12)**. Always place the validity check **before** the operation it guards **(S12)**.
+> [!question]- Check yourself (in-class, S12)
+> What is the second expression when `n` is 0?
+>
+> **Answer.** It divides by zero **before** checking `n != 0`. Integer division by zero is undefined behaviour (Topic 1); typically the program crashes. Always put the validity check **before** the operation it guards.
 
-```mermaid
-flowchart LR
-    Start["Evaluate: n != 0 && total / n > 2"] --> Check{"n != 0?"}
-    Check -- "false (n == 0)" --> ShortCircuit["Short-circuit: result = false (division skipped)"]
-    Check -- "true (n != 0)" --> Divide["Evaluate: total / n > 2"]
-```
+### 1.6 Assignment inside a condition
 
-Finally, **avoid assignment in a condition** **(S13)**. Because C++ treats `0` as `false` and any non-zero integer as `true`, an assignment expression `x = 0` is syntactically valid inside `if (...)` **(S13)**:
+An assignment can appear where a `bool` is expected (S13):
 
 ```cpp
 int x = 1;
 if (x = 0) { /* ... */ }
 ```
 
-> [!example] Supplementary — tracing Slide 13 and compiler diagnostics
-> In `if (x = 0)`, `0` is assigned to `x`, and the assignment expression evaluates to the assigned value `0` (`false`). Thus the `if` branch is **skipped** (an `else` branch, if present, runs), and after evaluation **`x` is `0`**, not `1`! Compiling with `-Wall` (e.g. `g++ -std=c++17 -Wall`) triggers `-Wparentheses` (`suggest parentheses around assignment used as truth value`). Use `==` for equality; only if an assignment inside a condition is genuinely intentional (such as reading a stream) should it be wrapped in extra parentheses `if ((x = ...))` **(S13)**.
+> [!question]- Check yourself (in-class, S13)
+> Which branch runs, and what is `x` afterwards?
+>
+> **Answer.** `x = 0` stores 0 in `x`, and the value of the assignment, 0, means false: the `if` body is **skipped** (the `else`, if any, runs), and `x` is now **0**. Compilers warn ("suggest parentheses around assignment used as truth value"). Use `==` to compare (S13).
 
-## 2. Policy design, the core lab, and branch ordering
+## 2. A policy and the core lab
 
-### 2.1 Translating the scholarship policy into Boolean logic
+### 2.1 The scholarship policy
 
-The lecture uses a concrete **scholarship policy** as a running case study **(S14)**:
+Award a grant when **conduct is good AND either** GPA ≥ 9.0, **OR** a national award with GPA ≥ 8.0. An applicant with a **discipline flag is ineligible** (S14).
 
-> Award a grant when conduct is good **AND** either $\text{GPA} \ge 9.0$, **OR** a national award with $\text{GPA} \ge 8.0$. An applicant with a discipline flag is ineligible.
-
-To formalize this rule without ambiguity **(S15)**:
-
-- Let $C$ = good conduct, $D$ = discipline flag,
-- $G$ = $(\text{GPA} \ge 9.0)$,
-- $A$ = $(\text{award} \land \text{GPA} \ge 8.0)$.
-
-Then:
+Give each part a name (S15): C = good conduct; D = discipline flag; G = GPA ≥ 9; A = award and GPA ≥ 8. Then
 
 $$
-\text{Eligible} = C \land \neg D \land (G \lor A)
+\text{Eligible} = C \land \lnot D \land (G \lor A)
 $$
-
-In C++ **(S15)**:
 
 ```cpp
 bool eligible = conductGood && !discipline &&
                 (gpa >= 9.0 || (nationalAward && gpa >= 8.0));
 ```
 
-> [!example] Supplementary — checking Slide 15 cases
-> Assuming `conductGood == true` and `discipline == false`:
-> - GPA `8.0` with `nationalAward == true`: `gpa >= 9.0` is `false`, `nationalAward && gpa >= 8.0` is `true`, so `eligible == true`.
-> - GPA `9.0` with `nationalAward == false`: `gpa >= 9.0` is `true`, so `(true || false)` is `true`, and `eligible == true`.
+> [!question]- Check yourself (in-class, S15)
+> Check GPA 8.0 **with** an award, and GPA 9.0 **without** one (both with good conduct and no discipline).
+>
+> **Answer.** Both are eligible. 8.0 with award: `gpa >= 9.0` is false, but `nationalAward && gpa >= 8.0` is true. 9.0 without award: `gpa >= 9.0` is true. Both boundary values are included because the rule says **≥**.
 
-### 2.2 Core lab: validation, boundary review, and branch architecture
+### 2.2 Core lab: implement the policy
 
-The **Core lab** specifies a complete CLI decision program **(S16)**:
+Input GPA, a conduct flag, a discipline flag and an award flag. **Validate GPA in [0, 10]**. Print `Eligible`, `Ineligible` or `Invalid input` (S16). Write four tests **before** writing the condition. The review cases (S17):
 
-- Inputs: GPA, conduct flag, discipline flag, award flag.
-- Domain validation: $\text{GPA} \in [0, 10]$.
-- Outputs: `Eligible`, `Ineligible`, or `Invalid input`.
-- Practice: write **four tests before writing the condition** **(S16)**.
+- GPA 7.99 with award → ineligible;
+- GPA 8.00 with award → can qualify;
+- GPA 9.00 without award → can qualify;
+- discipline excludes **every** applicant.
 
-Slide 17 reviews four essential test cases and the requirement each verifies **(S17)**:
+Two design rules for the code (S18–S19):
 
-1. GPA `7.99` with award $\to$ `Ineligible` (just below the `8.00` award-route threshold).
-2. GPA `8.00` with award $\to$ `Eligible` (inclusive `>= 8.0` boundary on the award route).
-3. GPA `9.00` without award $\to$ `Eligible` (inclusive `>= 9.0` boundary on the high-GPA route).
-4. Any qualifying applicant with discipline flag set $\to$ `Ineligible` (discipline overrides both academic routes).
-
-**Branch ordering matters** **(S18)**. A broad condition placed too early can hide a narrower condition. Always place invalid-input checks **before** eligibility checks, and use an `if / else if / else` chain when categories are mutually exclusive **(S18)**:
-
-```cpp
-if (gpa < 0 || gpa > 10) { /* invalid */ }
-else if (eligible) { /* grant */ }
-else { /* no grant */ }
-```
-
-> [!tip] Supplementary — why order matters on Slide 18
-> Notice that a GPA of `12.0` satisfies `gpa >= 9.0`! If `if (eligible)` were checked before `gpa < 0 || gpa > 10`, an out-of-range GPA of `12.0` would wrongly receive a scholarship instead of `"Invalid input"`.
-
-For **nested decisions and readability**, deeply nested `if` blocks can mirror a policy tree, yet repeated conditions obscure intent **(S19)**. Instead, **name important intermediate decisions** and keep one final decision clearly visible **(S19)**:
+- **Branch order matters**: a broad branch can hide a narrower one. Put **invalid-input checks before** eligibility checks, and use an `else if` chain when the categories are mutually exclusive (S18).
+- **Name important intermediate decisions** and keep one final decision visible (S19):
 
 ```cpp
 bool hasAcademicRoute = gpa >= 9.0 ||
@@ -234,156 +203,151 @@ bool eligible = valid && conductGood &&
                 !discipline && hasAcademicRoute;
 ```
 
-## 3. Decision tables, coverage, and independent influence
+Input validity is a **separate decision** (S29): parsing may fail before any rule applies; reject impossible GPAs and flags that are not 0 or 1; never let a default-initialized value silently count as the user's answer.
 
-### 3.1 Decision tables and beyond line coverage
+> [!example]- Supplementary — One solution, with its tests (try first!)
+> ```cpp
+> #include <iostream>
+>
+> int main() {
+>     double gpa{};
+>     int c{}, d{}, a{};               // conduct good? discipline? national award? (1 or 0)
+>     std::cout << "GPA, conduct(1/0), discipline(1/0), award(1/0): ";
+>     if (!(std::cin >> gpa >> c >> d >> a)) {
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>     bool flagsOk = (c == 0 || c == 1) && (d == 0 || d == 1) && (a == 0 || a == 1);
+>     if (gpa < 0 || gpa > 10 || !flagsOk) {          // invalid input first
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>     bool conductGood = (c == 1), discipline = (d == 1), nationalAward = (a == 1);
+>
+>     bool hasAcademicRoute = gpa >= 9.0 || (nationalAward && gpa >= 8.0);
+>     bool eligible = conductGood && !discipline && hasAcademicRoute;
+>
+>     if (eligible) std::cout << "Eligible\n";
+>     else          std::cout << "Ineligible\n";
+>     return 0;
+> }
+> ```
+>
+> | Input (GPA C D A) | What it tests | Output |
+> | --- | --- | --- |
+> | `9.0 1 0 0` | GPA route at its boundary | Eligible |
+> | `8.0 1 0 1` | award route at its boundary | Eligible |
+> | `7.99 1 0 1` | just below the award route | Ineligible |
+> | `9.5 1 1 1` | discipline excludes even a strong applicant | Ineligible |
+> | `9.5 0 0 0` | conduct is required | Ineligible |
+> | `10.5 1 0 0` | GPA out of range | Invalid input |
+> | `8.5 1 2 0` | a flag that is not 0/1 | Invalid input |
+> | `abc` | parsing failure | Invalid input |
+>
+> All outputs are from running the program.
 
-A **decision table** turns a Boolean policy into a structured matrix **(S20)**:
+## 3. Decision tables and testing
 
-- Columns represent independent conditions (plus the expected Result).
-- Rows represent selected combinations and their expected outcomes.
-- Building the table exposes missing combinations and overlapping rules **(S20)**.
+### 3.1 Decision tables
 
-Partial example from **(S20)**:
+In a **decision table**, columns are the independent conditions and rows are chosen combinations with their expected results (S20). A table reveals **missing and overlapping** cases (S20):
 
 | GPA route | Award route | Conduct | Discipline | Result |
-| :---: | :---: | :---: | :---: | :---: |
-| `true` | `false` | `true` | `false` | `yes` |
-| `false` | `true` | `true` | `false` | `yes` |
-| `true` | `true` | `true` | `true` | `no` |
+| --- | --- | --- | --- | --- |
+| true | false | true | false | yes |
+| false | true | true | false | yes |
+| true | true | true | true | no |
 
-Crucially, **coverage is more than line execution** **(S21)**:
+(S20)
 
-- A test suite can execute every line of a function without exposing a wrong relational or Boolean operator (as seen in Slide 3).
-- For **each condition**, seek a pair of tests where changing that condition alone flips the decision.
-- Numeric **boundaries need values on both sides** (and on the boundary itself) **(S21)**.
+### 3.2 Coverage is more than running every line
 
-> [!example] Supplementary — distinguishing `>= 8` from `> 8` (Slide 21)
-> Test with GPA `8.0` (with `nationalAward == true, conductGood == true, discipline == false`) and GPA `7.99` (or `8.1`). Specifically, **GPA `8.0`** yields `Eligible` under `>= 8.0` and `Ineligible` under `> 8.0`, distinguishing the two operators immediately. Testing `7.9` and `8.1` alone would miss the bug!
+A test suite may **execute every line** without exposing a **wrong operator** (S21). For each condition, look for a case where **changing that condition changes the result**, and test boundaries **on both sides** (S21).
 
-### 3.2 Modified condition thinking and independent influence
-
-**Modified condition thinking** (corresponding in software engineering to **MC/DC — Modified Condition/Decision Coverage**, though the slide calls it "modified condition thinking") works by isolating each Boolean factor **(S22)**:
-
-- Choose test pairs where **only one Boolean factor changes**.
-- Observe whether the overall decision changes.
-- Watch out for **masking**: other `true` factors (in `||`) or `false` factors (in `&&`) can hide the factor you are trying to test **(S22)**.
-
-> [!example] Supplementary — isolating the discipline flag (Slide 22)
-> To show that the `discipline` flag independently controls eligibility, hold `conductGood == true` and `hasAcademicRoute == true` (e.g., GPA `9.0` with `award == false`) fixed, and test:
-> - `(C=1, D=0, G=1, A=0) -> Eligible`
-> - `(C=1, D=1, G=1, A=0) -> Ineligible`
-> Only `D` changed, and the final decision flipped. If `C` had been `false`, `D` would have been masked (`Ineligible` in both cases).
-
-Slides 23–24 return to the opening puzzle **$D = A \land (B \lor C)$** as a test-design challenge **(S23–S24)**: build pairs of tests for each of $A$, $B$, and $C$ such that changing only that condition flips $D$, using only **four tests** total.
-
-One valid four-test solution **(S24)**:
-
-| Test # | $A$ | $B$ | $C$ | $D = A \land (B \lor C)$ |
-| :---: | :---: | :---: | :---: | :---: |
-| 1 | `1` | `1` | `0` | `1` |
-| 2 | `0` | `1` | `0` | `0` |
-| 3 | `1` | `0` | `0` | `0` |
-| 4 | `1` | `0` | `1` | `1` |
-
-How the pairs prove independent influence **(S24)**:
-
-- **$A$ changes** between rows **1 and 2** (`110 -> 1` vs. `010 -> 0`, holding $B=1, C=0$).
-- **$B$ changes** between rows **1 and 3** (`110 -> 1` vs. `100 -> 0`, holding $A=1, C=0$).
-- **$C$ changes** between rows **3 and 4** (`100 -> 0` vs. `101 -> 1`, holding $A=1, B=0$).
-
-Ordinary line coverage (`(1,1,0)` and `(0,0,0)`) never isolated $C$ — so the Slide 3 mutation `B || C -> B` slipped past it. Row 4 (`1, 0, 1`) in this four-test suite exposes and kills that mutation immediately **(S3, S24)**.
-
-### 3.3 Truth table lab for the scholarship policy
-
-The **Truth table lab** applies this method to the 4-factor scholarship decision `Eligible = C && !D && (G || A)` **(S25)**:
-
-- **Core:** cover each acceptance route ($G$ alone, $A$ alone, both) and each exclusion ($!C$, $D$, neither academic route).
-- **Explore:** minimize the test set while retaining **independent condition influence** for every variable $C, D, G, A$ **(S25)**.
-
-> [!example] Supplementary — full 16-row table and minimal 5-test suite (Slide 25)
-> Note first that all $2^4 = 16$ Boolean combinations of `(C, D, G, A)` are physically realizable with real inputs (for instance, `G=1, A=0` occurs at GPA `9.5` with `nationalAward == false`, whereas `G=0, A=1` occurs at GPA `8.5` with `nationalAward == true`). Only **3 of the 16** combinations evaluate to `Eligible = 1`: `(1, 0, 1, 0)`, `(1, 0, 0, 1)`, and `(1, 0, 1, 1)`.
+> [!question]- Check yourself (in-class, S21)
+> Find two tests that distinguish `>= 8` from `> 8`.
 >
-> For $n = 4$ independent conditions, the theoretical minimum number of tests for independent influence is $n + 1 = 5$. One minimal 5-test set is:
+> **Answer.** GPA **8.0** (eligible with `>=`, not with `>`) and, to show the code is otherwise right, a value just below such as **7.99** (ineligible with both). The value exactly at the threshold is the one that tells the operators apart.
+
+### 3.3 Modified condition thinking
+
+Choose **pairs of tests where only one Boolean factor changes**, and see whether the overall decision changes (S22). Some factors are **masked**: if conduct is bad, changing the GPA changes nothing (S22).
+
+> [!question]- Check yourself (in-class, S22)
+> Choose a pair showing that the discipline flag controls eligibility.
 >
-> | Test # | $C$ | $D$ | $G$ | $A$ | `Eligible` | Independent-influence pairs |
-> | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-> | T1 | `1` | `0` | `1` | `0` | `1` | Baseline |
-> | T2 | `0` | `0` | `1` | `0` | `0` | T1 vs. T2 isolates $C$ |
-> | T3 | `1` | `1` | `1` | `0` | `0` | T1 vs. T3 isolates $D$ |
-> | T4 | `1` | `0` | `0` | `0` | `0` | T1 vs. T4 isolates $G$ |
-> | T5 | `1` | `0` | `0` | `1` | `1` | T4 vs. T5 isolates $A$ |
+> **Answer.** GPA 9.5, good conduct, no award: discipline 0 → Eligible; discipline 1 → Ineligible. Everything else is held fixed, and the result flips.
+
+**Challenge** (S23): for D = A && (B || C), build a pair of tests for each of A, B and C, where only that condition changes and D flips. One four-test set (S24):
+
+| A | B | C | D | |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 0 | 1 | |
+| 0 | 1 | 0 | 0 | rows 1–2: only A changes |
+| 1 | 0 | 0 | 0 | rows 1–3: only B changes |
+| 1 | 0 | 1 | 1 | rows 3–4: only C changes |
+
+(S24) Ordinary line coverage cannot show these distinctions (S24).
+
+> [!question]- Check yourself: back to the opening puzzle (S3)
+> The tests (1, 1, 0) and (0, 0, 0) cannot tell `A && (B || C)` from the mistaken `A && B`. Which third test can?
 >
-> Notice how T4 (`1, 0, 0, 0 -> 0`) serves as the bridge for both $G$ (paired with T1) and $A$ (paired with T5). The Python script in Section 6 verifies both the 16-row table and this 5-test suite.
+> **Answer.** **(1, 0, 1)**: the correct rule gives true (C is true), the mistaken one gives false. A program that printed both versions for all 8 inputs confirms this is the **only** input where they differ. It is the "C changes" pair from slide 24.
 
-## 4. Equivalence, robust implementation, and completeness proofs
+**Truth-table lab** (S25): for Boolean A (award), C (conduct), D (discipline) and a high-GPA route G, enumerate useful cases. Core: cover each route and each exclusion. Explore: use as few cases as possible while still showing each condition's influence.
 
-### 4.1 Equivalence challenges and De Morgan's law
+## 4. Equivalence and robust implementation
 
-Two Boolean expressions are **equivalent** only if they produce the same output for **every** possible input combination **(S26)**. Consider:
+### 4.1 Are two rules the same?
+
+Are these equivalent for **all** inputs (S26)?
 
 ```cpp
 bool p = good && (highGPA || award);
 bool q = (good && highGPA) || award;
 ```
 
-Are `p` and `q` equivalent? **No** **(S26)**: `&&` does not distribute over `||` in the sense of moving parentheses across different operators (`(A && B) || C` is not `A && (B || C)`).
+> [!question]- Check yourself (in-class, S26)
+> **Answer.** No. Counterexample: good = false, highGPA = false, award = true. Then p = false (conduct fails) but q = true (the award alone qualifies). A program checking all 8 combinations finds two counterexamples, both with good = false and award = true.
 
-> [!example] Supplementary — counterexample for Slide 26
-> Let `good = false`, `highGPA = false`, `award = true`. Then:
-> - `p = false && (false || true) = false`
-> - `q = (false && false) || true = true`
-> Thus `p != q` on `(false, false, true)` (and also on `(false, true, true)`).
-
-**De Morgan's laws** provide systematic, sound rewrites between negated conjunctions and disjunctions **(S27)**:
-
-$$
-\neg (P \land Q) \equiv \neg P \lor \neg Q, \qquad \neg (P \lor Q) \equiv \neg P \land \neg Q
-$$
-
-Applied to conduct and discipline **(S27)**:
+**De Morgan's law** gives a systematic rewrite (S27): `!(a || b)` is `!a && !b`, and `!(a && b)` is `!a || !b`.
 
 ```cpp
 bool reject = !conductGood || discipline;
 bool accept = conductGood && !discipline;
 ```
 
-Truth-table proof that `accept == !reject` for all 4 input pairs **(S27)**:
+> [!question]- Check yourself (in-class, S27): prove `accept == !reject`
+> | conductGood | discipline | reject | accept | !reject |
+> | --- | --- | --- | --- | --- |
+> | 0 | 0 | 1 | 0 | 0 |
+> | 0 | 1 | 1 | 0 | 0 |
+> | 1 | 0 | 0 | 1 | 1 |
+> | 1 | 1 | 1 | 0 | 0 |
+>
+> The `accept` and `!reject` columns are equal in every row, so they are equivalent for all inputs. That is a **proof**: the table lists every possible input.
 
-| `conductGood` | `discipline` | `reject = !conductGood \|\| discipline` | `!reject` | `accept = conductGood && !discipline` | `accept == !reject` |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `false` | `false` | `true` | `false` | `false` | `true` |
-| `false` | `true` | `true` | `false` | `false` | `true` |
-| `true` | `false` | `false` | `true` | `true` | `true` |
-| `true` | `true` | `true` | `false` | `false` | `true` |
+### 4.2 Floating-point thresholds need a policy
 
-### 4.2 Floating-point thresholds, input validation, and side effects
+A GPA comparison assumes a defined scale and **rounding rule** (S28). A displayed "8.00" might come from a stored value just below 8. The policy must say whether it uses the **stored** or the **rounded** GPA (S28).
 
-Three practical hazards arise when Boolean conditions meet real C++ I/O and floating-point data **(S28–S30)**:
+> [!question]- Check yourself (in-class, S28)
+> The raw GPA is 7.995 and it is displayed as 8.00. Is the award route (GPA ≥ 8.0) satisfied?
+>
+> **Answer.** Not with the stored value: 7.995 < 8.0. It is if the policy says "GPA rounded to two decimals". Neither answer is wrong; the point is that the policy must choose, and the code must follow that choice explicitly (for example by rounding before comparing).
 
-1. **Floating-point thresholds need an explicit rounding policy (S28).** GPA rules assume a defined scale and rounding rule. A displayed `8.00` (for example, via `std::fixed << std::setprecision(2)`) can come from a raw stored value just below `8`, such as `7.995`. The policy specification must state whether comparisons use the **raw stored value** (`gpa >= 8.0`, which is `false` for `7.995`) or the **rounded display value** (`std::round(gpa * 100.0) / 100.0 >= 8.0`, which is `true` for `7.995`). (Recall from [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]] that binary IEEE 754 representation can also introduce tiny representation differences for decimal fractions.)
-2. **Input validity is a separate decision (S29).** Stream extraction (`std::cin >> ...`) may fail before any business rule applies (e.g., non-numeric input). Reject impossible GPA values or invalid `0`/`1` flags, and **never let a default-initialized variable silently count as a user response** if extraction failed **(S29)**:
+### 4.3 Costly conditions and side effects
 
-```cpp
-if (!(std::cin >> gpa >> c >> d >> a)) {
-  std::cout << "Invalid input\n";
-  return 1;
-}
-```
+Short-circuit logic can **skip work**: in `isValid(input) && expensiveCheck(input)`, the expensive check is skipped for invalid input (S30). But if a function used in a condition **changes something** (a side effect, such as a counter or a global variable), then the evaluation order becomes part of the program's behaviour (S30).
 
-3. **Condition evaluation can be costly or have side effects (S30).** Short-circuit evaluation skips expensive right-hand checks when the left-hand check already determines the result:
+> [!question]- Check yourself (Explore, S30)
+> Should a policy predicate (a function that answers yes/no) modify global state?
+>
+> **Answer.** Generally no. If it does, whether the change happens depends on short-circuiting and on the order of the conditions, which makes the code hard to reason about and to test. Keep yes/no functions free of side effects.
 
-```cpp
-if (isValid(input) && expensiveCheck(input)) {
-  // expensiveCheck is skipped for invalid input
-}
-```
+### 4.4 Bug Court: policy code
 
-However, if functions called inside a Boolean expression modify global state (or perform I/O), **evaluation order becomes part of observable behavior** **(S30)**. Policy predicates should be pure (no side effects) so reordering or refactoring conditions cannot silently alter program state.
-
-### 4.3 Bug Court, evidence vs. proof, and policy properties
-
-**Bug Court** examines a faulty policy implementation **(S31)**:
+This code **allows a disciplined applicant with an award** (S31):
 
 ```cpp
 #include <iostream>
@@ -392,37 +356,33 @@ bool ok(bool good, bool award, bool disciplined) {
 }
 ```
 
-The bug report: *"The code allows a disciplined applicant with an award"* **(S31)**. Because `&&` binds tighter than `||`, C++ parses the return expression as `(good && !disciplined) || award`. Whenever `award == true`, the function returns `true` regardless of `disciplined` (and even regardless of `good`)!
+> [!question]- Check yourself (in-class, S31)
+> Find the smallest counterexample and fix it according to the policy.
+>
+> **Answer.** Because `&&` binds tighter, this is `(good && !disciplined) || award`: an award overrides everything. `ok(false, true, true)` returns true for a disciplined applicant with bad conduct, but the policy of slide 14 rejects every disciplined applicant and requires good conduct. A counterexample with only one true input: `ok(false, true, false)` also returns true although conduct is not good. Fix, with `award` standing for the academic route: `return good && !disciplined && award;`, so conduct and discipline gate every route.
 
-> [!example] Supplementary — smallest counterexample and fix (Slide 31)
-> - **Counterexample:** `good = false, award = true, disciplined = true` (or `good = true, award = true, disciplined = true`, if considering an otherwise-qualified applicant who is disciplined): `ok` returns `true` even though `disciplined == true`.
-> - **Fix:** Add explicit parentheses matching the intended policy — for instance, `(good || award) && !disciplined` if an award can substitute for `good` conduct while discipline always disqualifies, or `good && award && !disciplined` if all three conditions are required. As noted in Section 1.3, compiling with `-Wall` flags `good && !disciplined || award` with `-Wparentheses`.
+### 4.5 Tests, counterexamples and proofs
 
-This motivates a sharp distinction between **testing** and **proving** **(S32)**:
+A **failing test** establishes a defect for one case; a **passing suite** supports confidence **within its coverage**; a **proof** needs an argument over **all** allowed inputs (S32).
 
-- A **failing test** is a concrete counterexample that establishes a defect for at least one case.
-- A **passing test suite** provides evidence and confidence *within its coverage*, but cannot prove absence of bugs across unexercised inputs.
-- A **proof** requires a logical argument covering **all** allowed inputs **(S32)**.
-
-One powerful bridge between single-input tests and general proofs is testing **policy properties** (domain invariants) **(S33)**. Suppose a policy obeys **monotonicity**: *"higher GPA must never remove eligibility"* (holding all other applicant attributes fixed). Check:
+A **policy property** can catch a boundary bug (S33). Suppose "a higher GPA must never remove eligibility". Does this implementation respect it?
 
 ```cpp
-bool eligible(double gpa) {
-  return gpa >= 8.0 && gpa < 9.0;
+bool eligible(double gpa){
+  return gpa>=8.0 && gpa<9.0;
 }
 ```
 
-Testing GPA `8.5` gives `true`, while raising GPA to `9.0` gives `false` — immediately violating monotonicity and catching the upper-bound bug `< 9.0` **(S33)**.
+> [!question]- Check yourself (in-class, S33)
+> **Answer.** No. `eligible(8.5)` is true but `eligible(9.0)` is false: raising the GPA removed eligibility. The extra condition `gpa < 9.0` violates the property; the intended rule is just `gpa >= 8.0`.
 
-### 4.4 Lab 2: two-offer admissions decision and branch completeness
+### 4.6 Lab 2: admissions decision
 
-**Lab 2** extends single-eligibility decisions to a **multi-offer admissions policy** **(S34)**:
+- **Offer A**: GPA ≥ 9 **or** national award.
+- **Offer B**: GPA ≥ 8 **and** English score ≥ 7.
+- An applicant may receive A, B, **both**, or neither; invalid ranges must be rejected (S34).
 
-- **Offer A:** $\text{GPA} \ge 9$ **or** national award.
-- **Offer B:** $\text{GPA} \ge 8$ **and** English score $\ge 7$.
-- Outcomes: applicant may receive **`A`**, **`B`**, **`both`**, or **`neither`**; invalid input ranges must be rejected **(S34)**.
-
-**Branching architecture** **(S35)**: validate inputs first, compute `hasA` and `hasB` once, and branch over the four combinations so the first true branch never hides `"both"`:
+Architecture (S35): **validate input first**; compute `hasA` and `hasB` **once**; choose among the four combinations, and **do not let the first true branch hide "both"**:
 
 ```cpp
 if (hasA && hasB) { /* both */ }
@@ -431,311 +391,190 @@ else if (hasB) { /* B */ }
 else { /* neither */ }
 ```
 
-In **Lab 2 adversarial review**, one team writes five test cases and another team runs them against the implementation; every reported bug must record **input**, **expected output**, **actual output**, and the policy rule under test **(S36)**.
+Then an adversarial review (S36): one team writes five test cases, another runs them; each reported bug needs the **input, expected output and actual output**, and the review must stay respectful.
 
-This structure yields a **compact proof of branch completeness** **(S37)**:
+**Why the chain is complete** (S37): for any pair (hasA, hasB), exactly one of the four combinations holds, and the chain selects exactly that one; input validation must come first. If you put `if (hasA)` **before** `if (hasA && hasB)`, an applicant with both offers would match `hasA` first and be told "A only": the order is part of the proof (S37).
 
-1. Input validation runs first, rejecting out-of-range inputs before reaching the offer branches.
-2. For any valid pair `(hasA, hasB)`, **exactly one** of the four Boolean combinations `(T, T)`, `(T, F)`, `(F, T)`, `(F, F)` holds.
-3. The `if / else if / else` chain checks `(hasA && hasB)` first, then `(hasA)` (which now guarantees `!hasB`), then `(hasB)` (guaranteeing `!hasA`), and `else` (guaranteeing `!hasA && !hasB`) — selecting the unique matching category **(S37)**.
+> [!example]- Supplementary — One solution (try first!)
+> ```cpp
+> #include <iostream>
+>
+> int main() {
+>     double gpa{}, english{};
+>     int award{};
+>     std::cout << "GPA (0-10), English score (0-10), national award (1/0): ";
+>     if (!(std::cin >> gpa >> english >> award) ||
+>         gpa < 0 || gpa > 10 || english < 0 || english > 10 || (award != 0 && award != 1)) {
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>
+>     bool hasA = gpa >= 9 || award == 1;        // Offer A
+>     bool hasB = gpa >= 8 && english >= 7;      // Offer B
+>
+>     if (hasA && hasB)  std::cout << "Offers A and B\n";
+>     else if (hasA)     std::cout << "Offer A only\n";
+>     else if (hasB)     std::cout << "Offer B only\n";
+>     else               std::cout << "No offer\n";
+>     return 0;
+> }
+> ```
+>
+> | Input (GPA English award) | Output |
+> | --- | --- |
+> | `9.2 6 0` | Offer A only |
+> | `8.5 7 0` | Offer B only |
+> | `9.0 8 0` | Offers A and B |
+> | `7.5 9 1` | Offer A only |
+> | `7.5 9 0` | No offer |
+> | `8 11 0` | Invalid input |
+>
+> The scale "0–10" for the English score is our assumption; the slide only says invalid ranges must be rejected.
 
-> [!warning] Supplementary — why changing branch order breaks the proof (Slide 37)
-> If `if (hasA)` is placed before `if (hasA && hasB)`, then any applicant with `(hasA = true, hasB = true)` enters the `hasA` branch and receives only Offer A, making the `"both"` branch unreachable dead code!
+**Readability is part of correctness** (S38): descriptive predicate names expose the policy's assumptions, parentheses make grouping reviewable, and a one-line expression is not automatically clearer. Refactor long conditions into named `bool` variables, as with `hasAcademicRoute` above.
 
-Finally, **readability is part of correctness** **(S38)**: descriptive predicates (`hasA`, `hasAcademicRoute`) expose policy assumptions, explicit parentheses make grouping reviewable by peers, and compressing logic into a clever one-liner does not make it clearer or safer **(S38)**.
+## 5. Review
 
-## 5. Synthesis, ambiguity, minimal counterexamples, and next steps
-
-### 5.1 Exit ticket and ambiguous policy workshop
-
-Slide 39 poses a 4-item **Exit ticket** synthesizing the core skills of the topic **(S39)**:
+### 5.1 Exit ticket
 
 1. Give a test that distinguishes `>=` from `>`.
-2. Explain short-circuit behavior for `&&`.
-3. Find a counterexample to `A && (B || C) == (A && B) || C`.
+2. Explain short-circuit behaviour for `&&`.
+3. Find a counterexample to `A&&(B||C)` = `(A&&B)||C`.
 4. State one ambiguity in a real policy.
 
-*(Worked answers to all four items appear in the Review questions section below.)*
+(S39)
 
-Slide 40 runs an **Ambiguous policy workshop** on the natural-language rule **(S40)**:
+> [!question]- Check yourself
+> 1. The value exactly at the threshold, e.g. score 50 for "≥ 50".
+> 2. If the left side is false, the result is false, so the right side is not evaluated.
+> 3. A = 0, B = 0, C = 1: the left side is false, the right side is true.
+> 4. For example: "GPA above 9": does 9.0 count? Is the GPA rounded first?
 
-> *"Students with a medal or GPA above 9 and good conduct qualify"*
+### 5.2 Ambiguous policy workshop
 
-Two plausible Boolean groupings produce different decisions, so a stakeholder — not the programmer guessing — must choose the intended interpretation **(S40)**:
+"Students with a medal or GPA above 9 and good conduct qualify" (S40). Two groupings are plausible, and they give different decisions; a **stakeholder** (the person who owns the policy) must choose:
 
 ```cpp
 bool a = medal || (gpa > 9 && good);
 bool b = (medal || gpa > 9) && good;
 ```
 
-> [!example] Supplementary — disagreement case for Slide 40
-> Consider a student with `medal == true`, GPA `7.0`, and `good == false`:
-> - Under `a` (which also matches C++ default precedence without parentheses!), `a = true || (false && false) = true`.
-> - Under `b`, `b = (true || false) && false = false`.
-> The two interpretations disagree whenever `medal == true` and `good == false`.
+> [!question]- Check yourself (in-class, S40)
+> **Answer.** A student **with a medal and bad conduct**: `a` is true, `b` is false.
 
-### 5.2 Minimal counterexamples, synthesis challenge, and Topic 3 preview
+### 5.3 Minimal counterexamples
 
-When disproving universal equivalence between two Boolean expressions, present a **minimal counterexample** **(S41)**:
-
-- A single counterexample disproves universal equivalence.
-- Simplify inputs until only the deciding factor remains, and **report a complete assignment of all input variables** **(S41)**.
+A counterexample disproves universal equivalence. Simplify the inputs until only the deciding factor remains, and report a **complete** assignment of all inputs (S41):
 
 ```cpp
 bool p = x && (y || z);
 bool q = (x && y) || z;
 ```
 
-> [!example] Supplementary — minimal counterexample with fewest `true` variables (Slide 41)
-> Exhaustively testing all $2^3 = 8$ assignments of `(x, y, z)` reveals two disagreements: `(false, false, true)` and `(false, true, true)`. The minimal counterexample with the **fewest `true` variables** (only one `true`) is **`(x = false, y = false, z = true)`**, where `p = false && (false || true) = false` while `q = (false && false) || true = true`.
+> [!question]- Check yourself (in-class, S41)
+> **Answer.** x = false, y = false, z = true: p = false, q = true. Only one variable is true, which is as few as possible (with all false, both are false).
 
-The **Topic 2 synthesis challenge** asks you to design a three-outcome decision function returning an `enum class` **(S42)**:
+### 5.4 Synthesis challenge
+
+Build a three-outcome function, **invalid, accepted, rejected**; state the domain and all thresholds. Core: implement the branches. Explore: show each condition's influence with tests (S42).
 
 ```cpp
 enum class Result { Invalid, Accepted, Rejected };
 ```
 
-State the input domain and all policy thresholds clearly, implement clean branches (Core), and propose six purposeful tests showing condition influence and boundary coverage (Explore) **(S42)**.
+`enum class` defines a type whose only values are the three listed names, which is clearer than returning 0, 1 or 2.
 
-**Preparation for Topic 3** **(S43)**: review `for` and `while` loop syntax and bring an example of a process that repeats until a stopping condition; Topic 3 covers **loops, invariants, termination, and empirical tests** **(S43)**.
+> [!question]- Check yourself (in-class, S42): six tests and their purposes
+> For the scholarship policy as a `Result` function: (1) GPA 11 → Invalid (domain); (2) GPA 9.0, no award → Accepted (GPA route boundary); (3) GPA 8.0 with award → Accepted (award route boundary); (4) GPA 7.99 with award → Rejected (just below); (5) GPA 9.5 with discipline → Rejected (exclusion); (6) GPA 9.5 with bad conduct → Rejected (conduct required). Tests 2 and 5 differ only in discipline, showing its influence.
 
-## 6. Supplementary — Verified C++ implementation and Python decision-table verification
+### 5.5 Preparing for Topic 3
 
-> [!note] Supplementary — verified C++17 synthesis & Lab 2 program
-> The C++17 program below implements the three-outcome scholarship evaluator using `enum class Result` **(S14–S19, S42)**, the Lab 2 two-offer admissions evaluator **(S34–S37)**, the Bug Court precedence comparison **(S31)**, and a short-circuit division guard **(S11–S12)**. Compiled with `g++ -std=c++17 -Wall -Wextra -Werror`, all assertions pass and its exact stdout matches the trailing comment.
+Review `for` and `while` syntax and bring a process that repeats until a stopping condition. Next: loops, invariants, termination and empirical tests (S43).
 
-```cpp
-#include <cassert>
-#include <iostream>
-#include <string>
+## Exam focus
 
-enum class Result { Invalid, Accepted, Rejected };
-
-std::string to_string(Result r) {
-    switch (r) {
-        case Result::Invalid:  return "Invalid";
-        case Result::Accepted: return "Accepted";
-        case Result::Rejected: return "Rejected";
-    }
-    return "Unknown";
-}
-
-// Scholarship policy (Slides 14-19, 42)
-Result evaluateScholarship(double gpa, bool conductGood, bool discipline, bool nationalAward) {
-    if (gpa < 0.0 || gpa > 10.0) {
-        return Result::Invalid;
-    }
-    bool hasAcademicRoute = (gpa >= 9.0) || (nationalAward && gpa >= 8.0);
-    bool eligible = conductGood && !discipline && hasAcademicRoute;
-    return eligible ? Result::Accepted : Result::Rejected;
-}
-
-// Lab 2: Two-offer admissions decision (Slides 34-37)
-std::string evaluateAdmissions(double gpa, double english, bool nationalAward) {
-    if (gpa < 0.0 || gpa > 10.0 || english < 0.0 || english > 10.0) {
-        return "Invalid input";
-    }
-    bool hasA = (gpa >= 9.0) || nationalAward;
-    bool hasB = (gpa >= 8.0) && (english >= 7.0);
-    if (hasA && hasB) {
-        return "Both A and B";
-    } else if (hasA) {
-        return "Offer A";
-    } else if (hasB) {
-        return "Offer B";
-    } else {
-        return "Neither";
-    }
-}
-
-int main() {
-    // Six purposeful tests for the 3-outcome scholarship function (Slides 17, 42)
-    assert(evaluateScholarship(-0.1, true, false, true) == Result::Invalid);   // 1. invalid domain
-    assert(evaluateScholarship(7.99, true, false, true) == Result::Rejected);  // 2. below 8.00 boundary
-    assert(evaluateScholarship(8.00, true, false, true) == Result::Accepted);  // 3. on 8.00 award boundary
-    assert(evaluateScholarship(9.00, true, false, false) == Result::Accepted); // 4. on 9.00 GPA boundary
-    assert(evaluateScholarship(9.50, true, true, true) == Result::Rejected);   // 5. discipline exclusion
-    assert(evaluateScholarship(9.50, false, false, true) == Result::Rejected); // 6. bad conduct exclusion
-
-    std::cout << "Scholarship (8.00, award): "
-              << to_string(evaluateScholarship(8.00, true, false, true)) << "\n";
-    std::cout << "Admissions (9.2, 7.5, no award): "
-              << evaluateAdmissions(9.2, 7.5, false) << "\n";
-    std::cout << "Admissions (9.2, 6.5, no award): "
-              << evaluateAdmissions(9.2, 6.5, false) << "\n";
-
-    bool good = false, award = true, disciplined = true;
-    bool buggy = (good && !disciplined) || award; // exact precedence of: good && !disciplined || award
-    bool fixed = (good || award) && !disciplined;
-    std::cout << std::boolalpha
-              << "Bug Court (good=F, award=T, disc=T) -> buggy=" << buggy
-              << ", fixed=" << fixed << "\n";
-
-    int n = 0, total = 10;
-    bool safe = (n != 0 && total / n > 2);
-    std::cout << "Safe guard when n=0: " << safe << "\n";
-    return 0;
-}
-/* Verified stdout:
-Scholarship (8.00, award): Accepted
-Admissions (9.2, 7.5, no award): Both A and B
-Admissions (9.2, 6.5, no award): Offer A
-Bug Court (good=F, award=T, disc=T) -> buggy=true, fixed=false
-Safe guard when n=0: false
-*/
-```
-
-> [!note] Supplementary — Python exhaustive $2^n$ decision-table and mutation verifier
-> The standard-library Python script below checks four claims from the slides across every possible Boolean input: (1) Slide 3's mutant `A && B` passes `(1,1,0)` and `(0,0,0)` yet fails `(1,0,1)`, and Slide 24's 4-test suite achieves independent influence for all three variables; (2) Slide 25's 16-row scholarship table has 3 eligible combinations and admits a minimal 5-test independent-influence suite; (3) Slide 26/41's `x && (y || z)` vs. `(x && y) || z` disagrees on 2 of 8 inputs with minimal counterexample `(0, 0, 1)`, while Slide 27's De Morgan rewrite holds on all 4 inputs; and (4) Slide 35/37's Lab 2 chain hits all 4 outcomes whereas misordered `hasA` before `hasA && hasB` collapses to 3 outcomes.
-
-```python
-from itertools import product
-
-# 1. Mutation exposure and 4-test independent influence (Slides 3, 23-24)
-def spec_grant(a, b, c):
-    return a and (b or c)
-
-def mutant_grant(a, b, c):
-    return a and b
-
-initial_tests = [(True, True, False), (False, False, False)]
-initial_agree = all(spec_grant(*t) == mutant_grant(*t) for t in initial_tests)
-exposing = [
-    tuple(int(v) for v in bits)
-    for bits in product([False, True], repeat=3)
-    if spec_grant(*bits) != mutant_grant(*bits)
-]
-print("S3 initial 2 tests pass mutant:", initial_agree)
-print("S3 defect-exposing inputs:", exposing)
-
-mcdc_s24 = [(1, 1, 0), (0, 1, 0), (1, 0, 0), (1, 0, 1)]
-def has_independent_influence(suite, fn):
-    n = len(suite[0])
-    covered = []
-    for i in range(n):
-        found = any(
-            all(r1[j] == r2[j] for j in range(n) if j != i)
-            and r1[i] != r2[i]
-            and fn(*[bool(x) for x in r1]) != fn(*[bool(x) for x in r2])
-            for r1 in suite for r2 in suite
-        )
-        covered.append(found)
-    return all(covered)
-
-print("S24 4-test independent influence (A,B,C):", has_independent_influence(mcdc_s24, spec_grant))
-
-# 2. Scholarship policy 2^4 exhaustive table & minimal n+1=5 MC/DC suite (Slides 15, 25)
-def scholarship(c, d, g, a):
-    return c and (not d) and (g or a)
-
-eligible_rows = [
-    tuple(int(v) for v in bits)
-    for bits in product([False, True], repeat=4)
-    if scholarship(*bits)
-]
-suite_s25 = [
-    (1, 0, 1, 0),  # baseline: C=1, D=0, G=1, A=0 -> 1
-    (0, 0, 1, 0),  # flips C -> 0
-    (1, 1, 1, 0),  # flips D -> 0
-    (1, 0, 0, 0),  # flips G -> 0
-    (1, 0, 0, 1),  # pairs with (1,0,0,0) to flip A -> 1
-]
-print("S25 eligible rows (out of 16):", len(eligible_rows), eligible_rows)
-print("S25 5-test independent influence (C,D,G,A):", has_independent_influence(suite_s25, scholarship))
-
-# 3. Equivalence challenges & De Morgan's law (Slides 26, 27, 41)
-disagree = [
-    tuple(int(v) for v in (x, y, z))
-    for x, y, z in product([False, True], repeat=3)
-    if (x and (y or z)) != ((x and y) or z)
-]
-minimal_ce = min(disagree, key=sum)
-print("S41 disagreements:", disagree, "minimal (fewest 1s):", minimal_ce)
-
-demorgan_ok = all(
-    (c and not d) == (not ((not c) or d))
-    for c, d in product([False, True], repeat=2)
-)
-print("S27 De Morgan equivalence (all 4 rows):", demorgan_ok)
-
-# 4. Lab 2 branch completeness vs wrong order (Slides 35, 37)
-def lab2_correct(has_a, has_b):
-    if has_a and has_b:
-        return "Both"
-    elif has_a:
-        return "A"
-    elif has_b:
-        return "B"
-    return "Neither"
-
-def lab2_broken(has_a, has_b):
-    if has_a:
-        return "A"
-    elif has_a and has_b:
-        return "Both"
-    elif has_b:
-        return "B"
-    return "Neither"
-
-pairs = list(product([False, True], repeat=2))
-print("S37 correct distinct outcomes:", len({lab2_correct(a, b) for a, b in pairs}))
-print("S37 broken distinct outcomes:", len({lab2_broken(a, b) for a, b in pairs}))
-# S3 initial 2 tests pass mutant: True
-# S3 defect-exposing inputs: [(1, 0, 1)]
-# S24 4-test independent influence (A,B,C): True
-# S25 eligible rows (out of 16): 3 [(1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1)]
-# S25 5-test independent influence (C,D,G,A): True
-# S41 disagreements: [(0, 0, 1), (0, 1, 1)] minimal (fewest 1s): (0, 0, 1)
-# S27 De Morgan equivalence (all 4 rows): True
-# S37 correct distinct outcomes: 4
-# S37 broken distinct outcomes: 3
-```
+> [!tip] What a paper exam is likely to ask
+> - **Boundary tests**: the value exactly at a threshold distinguishes `>=` from `>` (S8, S21).
+> - **Precedence and parentheses**: `a || b && c` means `a || (b && c)`; find an input where two groupings disagree (S10, S31, S40).
+> - **Short-circuit**: why `n != 0 && total / n > 2` is safe and the reverse order is not (S11–S12).
+> - **`if (x = 0)`**: an assignment, which is false, and changes `x` (S13).
+> - **Write a policy as one Boolean expression**, with named intermediate conditions (S14–S15, S19).
+> - **Truth tables and De Morgan's law**: prove or disprove that two expressions are equivalent; give a minimal counterexample (S26–S27, S41).
+> - **Pairs of tests where only one condition changes** and the result flips (S22–S24).
+> - **Branch order**: invalid input first; "both" before "A only" (S18, S35, S37).
 
 ## Common misconceptions and important distinctions
 
-- **100% line coverage $\neq$ bug-free code:** executing every `return` or `if` branch can still miss operator mutations (`B || C` vs. `B`) or boundary errors (`>= 50` vs. `> 50`). You must test boundaries on both sides and check independent influence of every condition **(S3, S8, S21, S24)**.
-- **`&&` binds tighter than `||`, and `=` is not `==`:** omitting parentheses in mixed `&&` / `||` policies silently groups `&&` first (e.g., `good && !disciplined || award`), while writing `if (x = 0)` mutates `x` and evaluates to `false` **(S6, S10, S13, S31)**.
-- **Short-circuit reordering breaks preconditions:** `A && B` is not behaviorally commutative in C++ when `A` guards `B` against invalid operations such as division by zero (`n != 0 && total / n > 2`) or when conditions have side effects **(S11–S12, S30)**.
-- **Parentheses cannot be slid freely between `&&` and `||`:** `x && (y || z)` and `(x && y) || z` are *not* equivalent; `(false, false, true)` separates them **(S26, S41)**.
-- **Input validation must precede policy branches:** checking `gpa >= 9.0` before `gpa < 0 || gpa > 10` accepts out-of-range inputs like `12.0`; likewise, checking `hasA` before `hasA && hasB` hides the `"both"` outcome **(S18, S29, S35, S37)**.
-- **Passing tests are evidence, not a proof:** a test suite only establishes behavior on the tested inputs; universal correctness requires proving completeness/equivalence over the entire allowed input domain, while property checks (like GPA monotonicity) catch entire classes of defects **(S32–S33, S37)**.
+- **"Every line ran, so it is tested."** A wrong operator can survive full line coverage (S3, S21).
+- **`=` vs `==`.** `if (x = 0)` assigns and is false (S13).
+- **`&&` binds tighter than `||`.** Write the parentheses the policy needs (S10, S31).
+- **Order inside `&&` matters** when the left side guards the right (S12).
+- **Testing is not proving.** A counterexample disproves; a truth table over all inputs proves (S32, S27).
+- **Branch order matters.** Check invalid input first, and test "both" before "A only" (S18, S35).
+- **Natural-language rules are ambiguous.** Ask the policy owner rather than guessing (S5, S40).
 
 ## Summary
 
-- **Specifications and comparisons (S5–S8):** resolve natural-language ambiguities before coding; use `==`, relational bounds, and braces `{ }`, and test below, on, and above every boundary.
-- **Logical operators and short-circuiting (S9–S13):** parenthesize `&&` and `||` explicitly, place precondition guards on the left of `&&`, and keep assignments out of `if` conditions.
-- **Policy implementation (S14–S19, S28–S30):** validate stream parsing and numeric domains first, specify rounding rules for floating-point thresholds, avoid side effects in predicates, and name intermediate Boolean predicates (`hasAcademicRoute`) for readability.
-- **Decision tables and condition influence (S20–S25):** enumerate conditions in decision tables and pair tests where a single Boolean factor flips the outcome (`110`, `010`, `100`, `101` for $A \land (B \lor C)$).
-- **Equivalence, completeness, and synthesis (S26–S27, S31–S42):** use truth tables, De Morgan's laws, minimal counterexamples, monotonicity properties, and mutually exclusive `if / else if / else` chains (`enum class Result`) to build and justify correct multi-outcome decisions.
+| Idea | Code or rule | Slides |
+| --- | --- | --- |
+| Specify first | define valid input and the result for each case | S5 |
+| Boundaries | test just below, at and just above each threshold | S8, S21 |
+| Logic | `&&` both, `\|\|` at least one, `!` not; `&&` before `\|\|` | S9–S10 |
+| Short-circuit | `n != 0 && total / n > 2` guards the division | S11–S12 |
+| Policy as Boolean | `C && !D && (G \|\| A)` with named parts | S14–S15, S19 |
+| Validate first | invalid input before eligibility | S16, S18, S29 |
+| Decision table | conditions as columns, cases as rows | S20 |
+| Independent influence | test pairs that change one factor and flip the result | S22–S24 |
+| Equivalence | find a counterexample, or prove with a full truth table | S26–S27, S41 |
+| Properties | e.g. higher GPA never removes eligibility | S33 |
+| Complete branching | `both` → `A` → `B` → `neither` | S35, S37 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **specification** | a precise statement of which inputs are valid and what each should produce |
+| **boundary value** | a value exactly at, or right next to, a threshold |
+| **truth table** | a table listing every combination of Boolean inputs and the result |
+| **short-circuit evaluation** | stopping `&&`/`\|\|` as soon as the result is known |
+| **guard** | a condition checked first so that a later operation is safe |
+| **decision table** | a table of conditions and expected outcomes for chosen cases |
+| **coverage** | how much of the program's behaviour the tests exercise |
+| **masking** | when other conditions make one condition irrelevant to the result |
+| **equivalent** | giving the same result for every possible input |
+| **counterexample** | one input that shows a claim is false |
+| **De Morgan's law** | `!(a \|\| b)` = `!a && !b`, and `!(a && b)` = `!a \|\| !b` |
+| **side effect** | a change a function makes besides returning its result |
+| **property** | a rule the program must always respect, like "higher GPA never hurts" |
 
 ## Review questions
 
-1. For `bool grant(bool A, bool B, bool C)` returning `A && (B || C)`, why do `(1, 1, 0)` and `(0, 0, 0)` fail to detect the mutation `B || C -> B`, and which test exposes it **(S3, S24)**?
-2. Give a pair of test values that distinguishes `gpa >= 8.0` from `gpa > 8.0`, and explain why `7.9` and `8.1` alone are insufficient **(S8, S21)**.
-3. Compare `n != 0 && total / n > 2` with `total / n > 2 && n != 0` when `n == 0` **(S11–S12)**.
-4. In `int x = 1; if (x = 0) { ... } else { ... }`, which branch runs and what is `x` afterward **(S13)**?
-5. Find a minimal counterexample (with the fewest `true` variables) proving `x && (y || z)` is not equivalent to `(x && y) || z` **(S26, S41)**.
-6. Use De Morgan's law to show why `accept = conductGood && !discipline` equals `!reject` for `reject = !conductGood || discipline` **(S27)**.
-7. In `bool ok(bool good, bool award, bool disciplined) { return good && !disciplined || award; }`, why does a disciplined applicant with an award pass, and how do parentheses fix it **(S31)**?
-8. What policy property does `bool eligible(double gpa) { return gpa >= 8.0 && gpa < 9.0; }` violate, and which pair of GPA inputs witnesses the violation **(S33)**?
-9. In Lab 2's admissions decision (`hasA`, `hasB`), why must `if (hasA && hasB)` come before `else if (hasA)` in the completeness proof **(S35, S37)**?
+1. Why are 49, 50 and 51 good tests for "pass if score ≥ 50"?
+2. Explain the difference between `award || gpa >= 9 && good` and `(award || gpa >= 9) && good`.
+3. Why is `n != 0 && total / n > 2` safe but `total / n > 2 && n != 0` not?
+4. What happens in `int x = 1; if (x = 0) …`?
+5. Write the scholarship policy as one Boolean expression.
+6. Give four tests for D = A && (B || C) that show the independent influence of A, B and C.
+7. Prove that `conductGood && !discipline` equals `!(!conductGood || discipline)`.
+8. Why does `return gpa >= 8.0 && gpa < 9.0;` violate "higher GPA never removes eligibility"?
+9. In the admissions lab, why must `hasA && hasB` be tested before `hasA`?
 
 > [!question]- Short answers
-> 1. Both `(1, 1, 0)` and `(0, 0, 0)` evaluate identically under `A && (B || C)` and `A && B` (`true` and `false`, achieving 100% line coverage) because `C` is `0` in both tests. Test `(1, 0, 1)` returns `true` for the specification and `false` for the mutant, exposing the defect.
-> 2. Testing GPA `8.0` (with `award == true, conduct == true, discipline == false`) produces `Eligible` for `>= 8.0` and `Ineligible` for `> 8.0` (paired with `7.99` on the other side of the boundary). Testing `7.9` and `8.1` gives identical results under both operators.
-> 3. The first expression checks `n != 0` (`false`) and short-circuits, safely yielding `false` without dividing. The second evaluates `total / 0` first, causing undefined behavior (integer division by zero).
-> 4. The `else` branch runs because `x = 0` assigns `0` (`false`) to `x`; afterward `x == 0`.
-> 5. `(x = false, y = false, z = true)`: `x && (y || z)` evaluates to `false`, whereas `(x && y) || z` evaluates to `true`. Only one variable is `true`.
-> 6. By De Morgan's law, `!( !conductGood || discipline )` is `!!conductGood && !discipline`, which simplifies to `conductGood && !discipline == accept`.
-> 7. Operator precedence groups `&&` tighter than `||`: `(good && !disciplined) || award`, so `award == true` bypasses `!disciplined`. With explicit grouping (e.g., `(good || award) && !disciplined`, or `good && award && !disciplined` depending on policy), `disciplined == true` always returns `false`.
-> 8. It violates **monotonicity** ("higher GPA must never remove eligibility"): `eligible(8.5)` is `true`, whereas `eligible(9.0)` is `false`.
-> 9. Because `(T, T)` satisfies both `hasA && hasB` and `hasA`. Placing `if (hasA)` first intercepts `(T, T)` and prevents the `"both"` branch from ever executing, breaking branch completeness.
+> 1. 50 is the boundary, 49 and 51 are its neighbours; only 50 distinguishes `>=` from `>` (S8).
+> 2. The first is `award || (gpa >= 9 && good)`; they differ when award is true and conduct is not good (S10).
+> 3. Short-circuiting: in the first, the division is skipped when `n` is 0; the second divides first (S11–S12).
+> 4. `x` becomes 0, the condition is false, and the body is skipped (S13).
+> 5. `conductGood && !discipline && (gpa >= 9.0 || (nationalAward && gpa >= 8.0))` (S15).
+> 6. 110 → 1, 010 → 0, 100 → 0, 101 → 1 (S24).
+> 7. By a truth table over the four combinations, or by De Morgan's law (S27).
+> 8. 8.5 is eligible but 9.0 is not (S33).
+> 9. Otherwise an applicant with both offers matches `hasA` first and is reported as "A only" (S35, S37).
 
 ## References
 
-- Lecture slides: `CS160_Topic2_Updated.pdf` ("Decisions in C++: Boolean logic, branches, policy rules, and tests", slides 1–43, private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan (Topic 3: Selective execution) and §7 Textbooks (private).
-- Stephen Prata, *C++ Primer Plus*, 6th ed., SAMS, 2011 — Chapter 6, "Branching Statements and Logical Operators" (covering `if`, `if else`, logical operators `&&`, `||`, `!`, and operator precedence; observation matching syllabus §7).
-- Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley — Chapter 2, "Flow of Control" (boolean expressions, branching, and short-circuit evaluation; observation matching syllabus §7).
+- Topic slides: `CS160_Topic2_Updated.pdf` (*Topic 2 · Boolean logic, branches, policy rules, and tests*, slides 1–43), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan.
+- Stephen Prata, *C++ Primer Plus*, 6th ed., chapter 6.
+- Walter Savitch, *Absolute C++*, 6th ed., chapter 2.
 
-Previous: [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] · Next: [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2]] · Course: [[Courses/CS160/index|CS160]]

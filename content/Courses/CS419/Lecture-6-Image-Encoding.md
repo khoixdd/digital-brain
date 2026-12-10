@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, ir, image-encoding, deep-learning, contrastive-learning, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** contain explanations, worked calculations, and code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisites.** [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]] (Bag of Visual Words and Spatial Pyramid Matching) and [[Courses/CS419/Lecture-5-2-Landmark-Retrieval|Lecture 5.2]] (classical landmark retrieval).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+To search images quickly, each image must become **one vector** such that similar images get nearby vectors. Lecture 3.2 built that vector by hand (a bag of visual words). This lecture is about vectors that are **learned** by neural networks: a CNN trained for classification, an autoencoder, and especially **Siamese networks** trained with **contrastive** or **triplet** losses that pull matching images together and push different ones apart. It also introduces **CLIP**, which puts images and text in the same vector space (so a sentence can retrieve a picture), **FAISS** for searching millions of vectors, and self-supervised methods (SimCLR, Barlow Twins, BYOL, DINO) that learn without labels. The later lectures on composed and sketch-based retrieval build on these encoders.
 
 In the syllabus teaching plan (§5), Session S11 ("Image encoding", mapped by deck title to `Image_Encoding.pdf`) marks the transition from handcrafted local descriptors and Bag of Visual Words ([[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]]) to **deep image encoding** and **metric/contrastive representation learning** for content-based retrieval.
 
@@ -38,6 +41,17 @@ The lecture surveys the feature-encoding landscape, contrasts classification-bas
 - describe how CLIP performs contrastive language–image pre-training and zero-shot classification, and how it extends to image, 3D-object, and sketch-based retrieval;
 - formulate supervised Siamese contrastive loss and triplet loss, and compare them with self-supervised contrastive, redundancy-reduction (Barlow Twins, VICReg), and self-distillation (BYOL, DINO, SimSiam) methods;
 - explain how object-level embeddings (`OE-NET`) support spliced image retrieval via minimum pairwise $L_2^2$ object distance.
+
+**Roadmap.**
+
+1. Kinds of image encoding: hand-made vs deep (CNN, autoencoder) (§1).
+2. The content-based retrieval architecture: query and reference encoders, FAISS (§2).
+3. Cross-modal encoders: CLIP, 3D objects, sketches, copy detection (§3).
+4. Siamese networks: contrastive loss and triplet loss (§4).
+5. Self-supervised learning: SimCLR, Barlow Twins, VICReg, BYOL, DINO, SimSiam; object-level retrieval (§5).
+6. Worked code for spatial pyramids and the losses (§6, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]] (hand-made image vectors) and [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (cosine similarity). A neural network can be treated as a function with adjustable weights that is trained to make a loss small.
 
 ## 1. Taxonomy of feature encoding and early deep encoders
 
@@ -79,6 +93,9 @@ Slide 5 depicts an **Autoencoder** reconstructing an input image (a wooden chair
 
 > [!note] Supplementary — strengths and limits of autoencoders for retrieval
 > An autoencoder learns its bottleneck encoding without class labels by minimizing pixel-level reconstruction error (e.g., MSE between input and output). While this captures compact global structure, pixel reconstruction forces the bottleneck to retain nuisance details (background color, exact lighting, pose) rather than invariance to viewpoint or edits—motivating the metric and contrastive encoders introduced next.
+
+> [!question]- Check yourself — encoders
+> What is the difference between a classification CNN used as an encoder and an autoencoder? *The CNN is trained with labels to predict classes and its inner layer is reused as the feature; the autoencoder is trained without labels to reconstruct its input, and its bottleneck is the feature (S4–S5).*
 
 ## 2. Content-based retrieval architecture and similarity search
 
@@ -144,6 +161,10 @@ Slide 10 poses the central design question for Content-Based Image Retrieval —
 - **Data-driven** training (S10): learn general-purpose aligned representations directly from large collections of paired or augmented data (for example, large-scale image–text pairs or self-supervised image views).
 - **Task-driven** training (S10): optimize the Query Encoder ($f_Q$) and Reference Encoder ($f_R$) specifically for a target retrieval task (such as sketch-to-photo matching or manipulated copy detection) by minimizing $D(f_Q, f_R)$.
 
+> [!question]- Check yourself — retrieval architecture
+> - Why must the distance used in search match the one used in training? *The encoder learned to make that particular distance meaningful; another metric can rank results wrongly (S7).*
+> - Why normalize vectors before putting them in FAISS? *With unit-length vectors, the inner product equals the cosine similarity, so the index ranks by the trained similarity (S9).*
+
 ## 3. Cross-modal and specialized retrieval encoders
 
 ### 3.1 Contrastive Language-Image Pre-Training (CLIP)
@@ -196,6 +217,9 @@ Slides 17–19 cover **Image/Video Similarity Search (FAIR)** for provenance and
 - **Training** (S18): an input image produces multiple augmented **Views** (e.g., grayscale vs. cropped/brightened), which are passed through twin **Encoders** trained to **Match** embeddings of the same source image.
 - **AugLy** (`https://github.com/facebookresearch/AugLy/`, **S19**): FAIR's open-source augmentation library designed to simulate real-world social-media manipulations, including `SCREENSHOTS`, `OVERLAY TEXT`, `SATURATION`, `CROP`, `ROTATE`, `BRIGHTNESS`, and `BLUR`.
 
+> [!question]- Check yourself — CLIP
+> How is CLIP trained, and how does it classify without task-specific training? *An image encoder and a text encoder are trained so that matching image–caption pairs in a batch get high similarity and the other pairs low similarity. For zero-shot classification, each class name is written as a sentence ("a photo of a dog"), and the class whose text vector is closest to the image vector wins (S11–S12).*
+
 ## 4. Siamese networks and supervised metric learning
 
 ### 4.1 Pairwise architecture and contrastive loss
@@ -231,6 +255,10 @@ where $\alpha > 0$ is the margin enforcing that the anchor–positive squared di
 > 1. **Pairwise distances.** $\|f(A) - f(P)\|_2^2 \approx 0.0036$ ($D_{AP} \approx 0.060$), and $\|f(A) - f(N)\|_2^2 \approx 1.4681$ ($D_{AN} \approx 1.212$).
 > 2. **Contrastive loss (S20).** For the positive pair ($Y=0$), $L = \frac{1}{2}(0.0036) = 0.0018$. For the negative pair ($Y=1$) with $m = 1.5$, $\max(0, 1.5 - 1.212) = 0.288$, so $L = \frac{1}{2}(0.288)^2 \approx 0.0415$. (If $m = 1.0$, $1.0 - 1.212 < 0$, so the negative pair is already beyond the margin and $L = 0$.)
 > 3. **Triplet loss (S20).** With $\alpha = 0.3$: $\max(0.0036 - 1.4681 + 0.3, 0) = 0$ (satisfied). With a strict margin $\alpha = 1.5$: $\max(0.0036 - 1.4681 + 1.5, 0) = 0.0355 > 0$, generating gradients to pull $P$ closer to $A$ and push $N$ farther from $A$.
+
+> [!question]- Check yourself — the losses
+> - Contrastive loss on S20 with $Y = 1$ (a **dissimilar** pair), margin $m = 1$ and distance $D_w = 0.4$: $\frac{1}{2}\max(0, 1 - 0.4)^2 = 0.18$. With $D_w = 1.2$ the loss is 0: the pair is already far enough apart.
+> - Triplet loss $\max(\|f(A)-f(P)\|^2 - \|f(A)-f(N)\|^2 + \alpha, 0)$ with squared distances 0.5 and 0.6 and $\alpha = 0.3$: $\max(0.5 - 0.6 + 0.3, 0) = 0.2$. The negative is not yet far enough beyond the positive (S20).
 
 ## 5. Self-supervised Siamese and contrastive learning
 
@@ -357,6 +385,9 @@ $$
 D(I_q, I_d) = \min_{i, j} \|x_i^q - x_j^d\|_2^2
 $$
 
+> [!question]- Check yourself — self-supervised learning
+> How do SimCLR, Barlow Twins and BYOL each avoid "collapse" (every image mapped to the same vector)? *SimCLR uses the other images of the batch as negatives; Barlow Twins pushes the cross-correlation matrix of two views towards the identity (redundancy reduction); BYOL uses an asymmetric online/target network with stop-gradient and no negatives (S22–S25).*
+
 ## 6. Supplementary — Worked implementation: Spatial Pyramid Matching and metric losses
 
 The pure-Python script below (standard library only) implements five quantitative building blocks from the lecture:
@@ -466,6 +497,17 @@ print("Object-level D(Iq, Id):", round(d_obj, 4))
 # Object-level D(Iq, Id): 0.02
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Non-deep vs deep encoding**; CNN features vs autoencoder (S3–S5).
+> - **Dual-encoder retrieval**: train to minimize $D(f_Q, f_R)$, keep the same metric, normalize before FAISS (S6–S10).
+> - **CLIP**: contrastive image–text training, zero-shot classification, extensions to 3D objects, sketches and copy detection (S11–S19).
+> - **Contrastive and triplet loss**: write the formula, compute a value, explain the margin and the label convention ($Y = 0$ similar, $Y = 1$ dissimilar) (S20).
+> - **Self-supervised families**: with negatives (SimCLR), redundancy reduction (Barlow Twins, VICReg), self-distillation (BYOL, DINO, SimSiam) (S21–S27).
+> - **Object-level embeddings** for spliced images (S28–S29).
+> - Easy to confuse: the **projection head** is discarded after training; **not every contrastive method needs negatives**.
+
 ## Common misconceptions and important distinctions
 
 - **Training and retrieval distance metrics must match.** A dual encoder trained to minimize cosine distance can rank poorly if queried with unnormalized $L_2$ or $L_1$ distance—always keep the metric consistent and normalize embeddings before FAISS indexing (S7, S9).
@@ -481,6 +523,23 @@ print("Object-level D(Iq, Id):", round(d_obj, 4))
 - **CLIP** aligns image and text embeddings contrastively for zero-shot classification and cross-modal retrieval, and extends to **3D objects** (via 2D multi-view rendering), **sketches** (SBIR), and **manipulated-image copy detection** (FAIR + **AugLy**) (S11–S19).
 - **Supervised Siamese networks** use **Contrastive loss** and **Triplet loss** instead of binary cross-entropy to shape metric distances directly (S20).
 - **Self-supervised methods** learn invariant encoders from augmented views via batch negatives (**SimCLR**), redundancy reduction (**Barlow Twins**, **VICReg**), or asymmetric stop-gradient self-distillation (**BYOL**, **DINO**, **SimSiam**), while **OE-NET** enables object-level spliced image retrieval (S21–S29).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **encoder / embedding** | a network that turns an image into a vector; that vector |
+| **autoencoder** | a network trained to reproduce its input through a small middle layer |
+| **dual encoder** | separate encoders for the query and the database items, trained together |
+| **FAISS** | a library for fast similarity search over millions of vectors |
+| **CLIP** | a model that maps images and text into one shared vector space |
+| **zero-shot classification** | classifying into classes never trained on, using their text descriptions |
+| **Siamese network** | two copies of the same network with shared weights, comparing two inputs |
+| **contrastive loss** | small distance for similar pairs, at least a margin for dissimilar pairs |
+| **triplet loss** | anchor closer to the positive than to the negative by a margin |
+| **self-supervised learning** | learning from the data itself (e.g. two augmented views), without labels |
+| **collapse** | the failure where every input gets the same vector |
+| **projection head** | a small network used only during training and then discarded |
 
 ## Review questions
 

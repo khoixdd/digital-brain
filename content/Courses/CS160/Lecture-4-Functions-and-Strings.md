@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus; Walter Savitch, Absolute C++, 6th ed. (syllabus §7)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, functions, strings, c-strings, pass-by-reference, lecture]
@@ -20,68 +20,53 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week4.pdf` (43 slides). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks and sections titled **Supplementary** contain explanations, call-stack traces, memory layouts, worked solutions, and verified code added for study; they are not part of the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2]]: repetition structures (`while`, `do...while`, `for`) and loop control.
+> - **Source.** The lecture slides `CS160_Week4.pdf`. **(S12)** means "slide 12".
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. **Exam focus** lists what is most likely to be asked on a paper exam.
+> - **Every program here was compiled and run** with `g++ -std=c++17`; the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-In the CS160 course syllabus (§5), **Functions** (Topic 4: independent modules, functions with and without arguments) and **Character strings** (Topic 5: working with character strings) bridge basic control flow and composite data structures. Matching `CS160_Week4.pdf` to Topics 4–5 is inferred from the deck title (*Week 4: Functions & String*). After learning how to repeat computations with loops, this lecture asks two central questions: how do we package reusable tasks into **functions** that communicate safely with their callers, and how does C++ represent, read, and manipulate **character strings** in memory? **(S1–S2)**
+Suppose you must compute $S = a! + b! + c!$ (S3). With what you know so far, you would write the factorial loop **three times**, once for each number. That costs time, and every fix must be made in three places (S3). A **function** lets you write the loop **once**, give it a name, and use it whenever you need it (S4). The second half of the lecture introduces **strings**: how C++ stores text such as a name or a sentence, and how to read, compare and copy it safely.
 
-**Learning objectives.** After this lecture you should be able to:
+The lecture in four parts:
 
-- explain why complex programs are decomposed into functions and write function prototypes and definitions in C++;
-- distinguish between **formal arguments** (parameters) and **actual arguments**, and trace how **call by value** creates a local copy while **call by reference** (`&`) aliases the caller's variable;
-- predict the output of mixed value/reference function calls by tracing stack frames;
-- describe how **C-strings** are stored as contiguous `char` arrays terminated by `'\0'`, and explain why buffer overflow occurs when `cin >> str` exceeds `size - 1` characters;
-- read strings safely with `cin.get()`, handle leftover delimiter characters in the input buffer, and use `<cstring>` (`<string.h>`) and `<cctype>` (`<ctype.h>`) routines to inspect, compare, and copy strings.
+1. what a function is, and how to declare, define and call one (S3–S12);
+2. arguments: call by value vs. call by reference (S13–S23);
+3. C-strings: storing, reading, printing (S24–S37);
+4. operations on strings, character tests and exercises (S38–S43).
 
-## 1. Introduction to Functions
+**Before you start:** [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2]] (loops).
 
-### 1.1 Why decompose programs into functions?
+## 1. Functions
 
-In larger projects, the same block of statements often needs to be executed repeatedly in different places **(S3)**. Consider computing:
+### 1.1 What a function is
 
-$$
-S = a! + b! + c!
-$$
+A **function** is a **named block of statements** that performs one task (S5, S7). You **call** (invoke) it from `main` or from another function, so not all the code has to sit in `main` (S5). When designing an algorithm, divide the program into **major tasks**, each one a function called by the main program (S6).
 
-for three given integers $a$, $b$, and $c$ **(S3)**. Without functions, the program duplicates the same factorial loop three separate times — once for `a`, once for `b`, and once for `c` — before summing `S = S1 + S2 + S3` **(S4)**. Repeating code like this creates two problems **(S3)**:
+- **Data goes in** through **arguments**, written in parentheses after the name; with no arguments, write empty parentheses `()` (S7).
+- **Data comes out** through the **return type**, which can be any type; if the function returns nothing, its return type is `void` (S7).
 
-1. It takes more time and effort to write and maintain similar logic.
-2. Any update or bug fix must be applied in multiple places.
+> [!note] Supplementary — An analogy
+> A function is like a vending machine: you put something in (the arguments), it does its job inside, and something comes out (the return value). You do not need to know how it works inside to use it, as with `pow` or `sqrt`.
 
-Instead, we define a single common function `F(x)` that computes $x!$ and call it whenever needed (`S1 = F(a)`, `S2 = F(b)`, `S3 = F(c)`), eliminating code duplication **(S4)**.
+### 1.2 Declaring, defining and calling
 
-> [!note] Supplementary — side benefit of `F(x)` in the slide flowchart
-> Look closely at the left-hand flowchart on **(S4)**: each inline loop updates `a`, `b`, and `c` directly (`--a`, `--b`, `--c`), destroying their original values by the time `S = S1 + S2 + S3` is computed. On the right-hand side, `F(x)` operates on its own local parameter `x` (`--x`), leaving `a`, `b`, and `c` intact in the caller. Also remember in code that accumulators (`S1`, `S2`, `S3`, `T`) must be initialized to `1`, not `0`.
+A function has two parts (S8):
 
-### 1.2 What is a C++ function?
-
-A **function** in C++ is a named grouping of statements that performs a distinct task **(S5–S7)**:
-
-- Functions can be called (invoked) from `main()` or from other functions anywhere in the program, so `main()` does not have to contain every line of code **(S5, S7)**.
-- When designing algorithms, we divide a program into major tasks, where each major task is implemented as a function called by `main()` **(S6)**.
-- **Arguments** (placed in parentheses after the function name) pass input data from the caller into the function; if no arguments are needed, the name is followed by empty parentheses `()` **(S7)**.
-- **Return type** (`return_type`) specifies the type of data sent back by the function. If a function returns nothing, its return type is `void` **(S7)**.
-
-## 2. Defining, Declaring, and Calling Functions
-
-### 2.1 Function prototype vs. implementation
-
-The syntax of a function closely resembles `main()`, and separates into two parts **(S8)**:
+- the **prototype** (declaration): return type, name and arguments, ending with `;`;
+- the **implementation** (definition): the same header followed by the body.
 
 ```cpp
-// Function prototype / declaration
+//function prototype/declaration
 return_type func_name(<args>);
 
 int main() {
-    // Do something...
+    //do something...
     return 0;
 }
 
-// Function implementation (definition)
+//function implementation
 return_type func_name(<args>) {
     <variable definitions>
     <executable statements>
@@ -89,101 +74,82 @@ return_type func_name(<args>) {
 }
 ```
 
-Conceptually, a function acts as a modular block: **input arrives via arguments**, the function body executes, and **output leaves via `return`** **(S8)**.
+A function **must be declared before it is used**. So put one-line prototypes at the top of the program; the implementation can be anywhere (S9).
 
-A function must always be **declared before it can be used** **(S9)**. Placing a one-line **function prototype** (function declaration — specifying the return type, function name, and argument types) near the top of the program lets `main()` and every other function see it, while the full **function implementation** can be placed anywhere else in the program (typically after `main()`) **(S8–S9)**.
+A function you never call is never used (S10). You have already called functions from the math library: `some_variable = pow(x, 3);` (S10). During the call, `main` is **paused**, `pow` runs with the arguments `x` and `3`, and the result is **returned** to `main` (S11).
 
-### 2.2 Calling a function and suspending the caller
+### 1.3 The factorial example
 
-Defining a function does not run it: a function is executed only when **called** (invoked) from `main()` or another function **(S10)**. For example, calling the math library function `pow` **(S10)**:
-
-```cpp
-some_variable = pow(x, 3);
-```
-
-When `pow(x, 3)` runs, execution of `main()` (the **calling routine**) is **temporarily suspended**, control transfers to `pow` with the two **actual arguments** `x` and `3`, and once `pow` finishes, its floating-point result is returned to the calling routine where execution resumes **(S11)**.
-
-The lecture illustrates this structure with the $S = a! + b! + c!$ program **(S12)**:
+The slide's version (S12), with one correction: the slide writes `s = s*n;`, but no `n` exists in the function; it must be `s = s*x;`.
 
 ```cpp
-// Function declaration / prototype
-long long factorial(int x);
+#include <iostream>
+using namespace std;
+
+long long factorial(int x);              // function prototype
 
 int main() {
-    // Prepare & doSth
-    // Function calls
-    S1 = factorial(a);
-    S2 = factorial(b);
-    S3 = factorial(c);
-
-    S = S1 + S2 + S3;
-    // Print out & finish
+    int a, b, c;
+    cin >> a >> b >> c;
+    long long S = factorial(a) + factorial(b) + factorial(c);
+    cout << "S = " << S << endl;
     return 0;
 }
 
-// Function implementation
-long long factorial(int x) {
+long long factorial(int x) {             // function implementation
     long long s = 1;
     while (x > 0) {
-        s = s * x; // Note: slides S12 & S14 have typo `s = s*n;`
+        s = s * x;                       // the slide writes s*n; it must be x
         --x;
     }
     return s;
 }
 ```
 
-> [!note] Supplementary — fixing the slide typo and visualizing the call stack
-> On **(S12)** and **(S14)**, the slide body writes `s = s*n;` inside `while (x>0)`, which is a typo for `s = s*x;` because the parameter is named `x` (and in `main()`, `a, b, c, S1, S2, S3, S` must also be declared). Below is the flow of control on the **call stack** when `main()` calls `factorial(a)` with `a = 3`:
->
-> ```mermaid
-> sequenceDiagram
->     participant M as main() stack frame (a=3, b=4, c=5)
->     participant F as factorial(int x) stack frame
->     Note over M: main() suspends at S1 = factorial(a)
->     M->>F: Push frame, copy value 3 into x (x=3, s=1)
->     Note over F: Loop: s=1*3=3, x=2; s=3*2=6, x=1; s=6*1=6, x=0
->     F-->>M: Return 6, pop frame
->     Note over M: S1 becomes 6; main() resumes (a is still 3)
-> ```
->
-> **Verified C++ output** (`g++ -std=c++17` with `a=3, b=4, c=5`): `factorial(3) + factorial(4) + factorial(5)` prints `150` ($6 + 24 + 120 = 150$).
+With input `3 4 5`: 3! + 4! + 5! = 6 + 24 + 120.
 
-## 3. Arguments: Call by Value vs. Call by Reference
+```text
+S = 150
+```
 
-### 3.1 Formal arguments vs. actual arguments
+## 2. Arguments: by value and by reference
 
-To compute $x!$, `main()` sends the value of `x` into `factorial` via an argument and receives $x!$ back via `return` **(S13)**. Arguments must appear in the function header of **both** the prototype and the implementation **(S14)**.
+### 2.1 Formal and actual arguments
 
-- **Formal arguments** (parameters): the variables declared in the function header (such as `int x` in `long long factorial(int x)`). They behave like local variables inside the function, except that they receive their initial values from the caller **(S14–S15)**.
-- **Actual arguments**: the values or expressions supplied in the function call site (such as `a` in `factorial(a)`, or `x` and `3` in `pow(x, 3)`) **(S11, S15)**.
+- **Formal arguments** are the variables declared in the function **header**, like `int x` in `factorial` (S14–S15). They behave like local variables that receive their first value from the call (S15).
+- **Actual arguments** are the values written in the **call**, like `a` in `factorial(a)` (S15).
 
-When a **call by value** invocation executes **(S16–S18)**:
+C++ checks that the **number and types** of actual arguments match the formal ones, and that the return value is used correctly (S17).
 
-1. The compiler checks that the **number and type** of actual arguments match the formal arguments, and checks that the return type matches how the caller uses the result **(S17)**.
-2. Actual argument values are **copied into local storage** belonging to the called function **(S16)**.
-3. Modifying a formal argument changes **only the local copy**; the actual argument in the caller is never modified **(S16, S18)**.
-4. Because the caller's argument cannot be modified, callers can pass **literals, constants, and arbitrary expressions** (like `pow(x, 3)` or `factorial(a + 1)`) without conflict. **Call by value is the default in C++** **(S18)**.
+### 2.2 Call by value (the default)
 
-### 3.2 Call by value vs. call by reference
+When the function is called, the actual arguments are **copied** into the function's own local storage. If the function changes a formal argument, it changes only **its copy**; the actual argument in the caller **never changes** (S16, S18). That is why you can pass literals and constants, like `factorial(5)` (S18). This is the **default** in C++ (S18).
 
-C++ supports two parameter-passing modes **(S19–S21)**:
+### 2.3 Call by reference: `&`
 
-| Feature | Call by value (default) | Call by reference (`&`) |
+With a **reference argument**, written with `&`, the formal argument **is** the caller's variable, not a copy. The function can **permanently change** the actual argument (S19).
+
+| | Call by value | Call by reference |
 | --- | --- | --- |
-| Syntax in header | `type param` **(S14, S18)** | `type& param` (written `&<argument>` on **(S21)**) |
-| What is passed | A copy of the value into local storage **(S16, S19)** | Direct access (an alias) to the caller's variable **(S19, S21)** |
-| Can it permanently modify the caller's variable? | No — changes stay local **(S16, S20)** | Yes — changes persist in the caller **(S19, S21)** |
-| Allowed actual arguments | Variables, constants, literals, expressions **(S18, S20)** | **Variables only** (lvalues); constants and literals are forbidden **(S21)** |
-| Returning data | Only via a single `return` value **(S20)** | Can pass information both in and out; ideal for **multiple return values** **(S19, S21)** |
+| Syntax | `void f(int x)` | `void f(int& x)` |
+| What the function gets | a copy | the caller's variable itself |
+| Can it change the caller's variable? | no | **yes** |
+| Actual argument may be | any expression: `f(a + 1)`, `f(5)` | **a variable only**, not a literal or constant |
+| Typical use | pass information **in** | pass information **out**, e.g. several results |
 
-### 3.3 Call-by-value and call-by-reference quizzes
+(S20–S21)
 
-**Quiz 1 — What is printed?** **(S22)**
+> [!note] Supplementary — An analogy
+> Call by value is giving someone a **photocopy** of your notes: they can scribble on it, your original stays clean. Call by reference is handing over **your original notebook**: what they write stays.
+
+### 2.4 The two quizzes
+
+**Quiz 1** (S22): what is printed?
 
 ```cpp
 void exercise(int& x, int y);
 int main() {
-    int a = 4, b = 5;
+    int a=4, b=5;
     exercise(a, b);
     cout << a << " and " << b << endl;
     a = 4; b = 5;
@@ -193,29 +159,22 @@ int main() {
 }
 void exercise(int& x, int y) {
     ++x;
-    y = 2 * x;
+    y = 2*x;
 }
 ```
 
-Output on screen **(S22)**:
-
-```text
-5 and 5
-4 and 6
-```
-
-**Quiz 2 — What is printed?** **(S23)**
+**Quiz 2** (S23), with `int main` instead of the slide's `void main` (not valid C++) and straight quotes:
 
 ```cpp
 void numbers(int x, int & y);
-void main() {
-    int a = 10, b = 20;
-    numbers(a, b);
+int main() {
+    int a=10, b=20;
+    numbers(a,b);
     cout << a << " " << b << endl;
-    numbers(b, a);
+    numbers(b,a);
     cout << a << " " << b << endl;
 }
-void numbers(int x, int & y) {
+void numbers(int x, int & y){
     int b;
     x += 40;
     y += 55;
@@ -223,480 +182,366 @@ void numbers(int x, int & y) {
 }
 ```
 
-Output on screen **(S23)**:
-
-```text
-10 75
-65 75
-```
-
-> [!example] Supplementary — step-by-step trace of Quiz 1 and Quiz 2
-> **Quiz 1 trace (`exercise(int& x, int y)`):**
+> [!question]- Check yourself: trace both quizzes before reading the answer
+> **Quiz 1.** In `exercise(a, b)`, `x` **is** `a` (reference) and `y` is a copy of `b`. `++x` makes `a` = 5; `y = 2*x` changes only the copy. Prints `5 and 5`. Then `exercise(b, a)`: now `x` **is** `b`, so `b` = 6; `a` stays 4. Prints `4 and 6`.
 >
-> | Step | Call | `x` (reference) | `y` (value copy) | `main::a` | `main::b` | Printed |
-> | --- | --- | --- | --- | --- | --- | --- |
-> | Initial | — | — | — | `4` | `5` | — |
-> | Call 1 | `exercise(a, b)` | alias of `main::a` | copy `5` | `4` $\to$ `5` (`++x`) | `5` (`y = 10` is local) | `5 and 5` |
-> | Reset | `a = 4; b = 5;` | — | — | `4` | `5` | — |
-> | Call 2 | `exercise(b, a)` | alias of `main::b` | copy `4` | `4` (`y = 12` is local) | `5` $\to$ `6` (`++x`) | `4 and 6` |
+> **Quiz 2.** In `numbers(a, b)`, `x` is a copy of `a`, `y` **is** `b`. `x += 40` changes only the copy; `y += 55` makes `b` = 75; the local `b = 10` is a **different** variable inside the function and does not touch `main`'s `b`. Prints `10 75`. Then `numbers(b, a)`: `y` **is** `a`, so `a` = 10 + 55 = 65. Prints `65 75`.
 >
-> **Quiz 2 trace (`numbers(int x, int& y)`):**
->
-> | Step | Call | `x` (value copy) | `y` (reference) | Local `numbers::b` | `main::a` | `main::b` | Printed |
-> | --- | --- | --- | --- | --- | --- | --- | --- |
-> | Initial | — | — | — | — | `10` | `20` | — |
-> | Call 1 | `numbers(a, b)` | `10` $\to$ `50` | alias of `main::b` | `10` (unrelated to `main::b`) | `10` | `20` $\to$ `75` | `10 75` |
-> | Call 2 | `numbers(b, a)` | `75` $\to$ `115` | alias of `main::a` | `10` (local only) | `10` $\to$ `65` | `75` | `65 75` |
->
-> Notice two subtleties in Quiz 2:
-> 1. Inside `numbers`, `int b;` is a **local variable** in `numbers`'s stack frame — assigning `b = 10;` does **not** touch `main::b`.
-> 2. Slide **(S23)** writes `void main()`, which some legacy compilers accepted, but standard C++ (`g++ -std=c++17`) requires `int main()`. Both quizzes were compiled and verified under `g++ -std=c++17` (with `int main()`) and produce `5 and 5` / `4 and 6` and `10 75` / `65 75`.
-
-## 4. Character Strings (C-Strings)
-
-### 4.1 Representation and memory layout of C-strings
-
-There is **no built-in primitive `string` data type** in the core C++ language, although the C++ standard library provides a standardized `string` class (`std::string`) in `<string>` **(S24)**. In C and C++, a **string** (a sequence of characters such as a name or description) is fundamentally represented as an **array of characters** stored **sequentially in memory**, where each `char` occupies a single byte **(S24)**.
-
-A **C-string** (null-terminated string) is an array of `char` ending with the special **terminating null character `'\0'`** **(S25)**. Because `'\0'` needs one slot at the end, the declaration pattern is **(S25)**:
-
-```cpp
-char <string_name>[<string_length> + 1];
-```
-
-Examples from **(S25)**:
-
-```cpp
-char str1[5];
-char str2[]{"hello"};
-```
-
-Here `str1` reserves 5 bytes (holding up to 4 characters plus `'\0'`), while `str2` is automatically sized to 6 bytes (`'h'`, `'e'`, `'l'`, `'l'`, `'o'`, `'\0'`).
-
-> [!note] Supplementary — C-string vs. `std::string` memory layout
-> Comparing the raw C-string covered in detail in this lecture against the standard library `std::string` mentioned on **(S24)**:
+> Both programs were compiled and run; the output matches the slides:
 >
 > ```text
-> C-string:  char str[5] = "hi";
->   Stack:   [ 'h' | 'i' | '\0' |  ?  |  ?  ]   (fixed 5-byte array; no length field; stops at '\0')
->
-> std::string: std::string s = "hi";
->   Object:  [ data_ptr | size=2 | capacity=... ]  (manages buffer automatically; supports ==, =, +)
+> 5 and 5
+> 4 and 6
+> 10 75
+> 65 75
 > ```
->
-> With a raw `char[]` C-string, the programmer must manage capacity manually and never overwrite or omit `'\0'`. With `std::string`, resizing, assignment (`s1 = s2`), and comparison (`s1 == s2`) work safely out of the box.
 
-### 4.2 Reading strings: `cin >>` vs. buffer overflow
+## 3. C-strings
 
-For strings without whitespace (such as a single word or first name), you can use the extraction operator `>>` **(S26–S27)**:
+### 3.1 A string is an array of characters
+
+C++ has no built-in string type in the language itself; the `string` **class** comes from a library (S24). A **string** means a sequence of characters, such as a name or an address, and in C and C++ it is stored as an **array of characters**: characters placed one after another in memory (S24).
+
+A **C-string** (null-terminated string) is an array of `char` that ends with the special character `'\0'`, the **terminating null** (S25). So it needs **one extra place** (S25):
 
 ```cpp
+char <string name> [ <string length> + 1 ];
+
+char str1[5];          // room for at most 4 characters + '\0'
+char str2[]{"hello"};  // the compiler makes it 6 chars: h e l l o '\0'
+```
+
+### 3.2 Reading a string with `cin >>`
+
+For a string **without spaces**, such as a first name, `cin >> str;` works (S26). If you type `hi`, the array holds `'h' 'i' '\0'` (S26). `cin >>` **skips leading whitespace**, reads characters **until a whitespace** character, and then **adds `'\0'` automatically** (S27).
+
+**Danger** (S28–S30). An array of size 5 has 5 bytes, so it can hold **at most 4 characters** plus `'\0'` (S28). If the user types `hello`, `cin >> str` stores `'h' 'e' 'l' 'l' 'o' '\0'`: the `'\0'` lands in memory **outside the array**. That is extremely dangerous and can crash the program (segmentation fault) (S29). C++ **does not check array bounds**; it assumes you know what you are doing (S30).
+
+### 3.3 Reading safely with `cin.get`
+
+`cin.get` has three forms (S31–S33):
+
+```cpp
+char ch;
+ch = cin.get();      // or cin.get(ch); reads the next character, even a space or '\n'
+
 char str[5];
-cin >> str;
+cin.get(str, 5);           // reads at most 4 characters, stops at '\n'
+cin.get(str, 5, '\n');     // the same, with the stopping character written out
 ```
 
-When reading into a `char` array, `cin >> str` **(S27)**:
+The general form is `cin.get(string, max_size, delimiting_char);`. It reads until `max_size − 1` characters have been read **or** the delimiting character is met, so it never writes outside the array. Because the delimiter need not be a space, it can read **a whole name, a sentence or a paragraph** (S33).
 
-1. **Skips leading whitespace** (`' '`, `'\t'`, `'\n'`).
-2. Reads characters **until the next whitespace character** is encountered.
-3. **Automatically appends `'\0'`** after the last character read.
+**The gotcha** (S34): `cin.get` with a string **does not read the delimiting character**; it stays in the input. You must "eat" it before the next read, with `cin.get();` or `while (cin.get() != '\n');`.
 
-If the user enters `"hi"`, memory in `char str[5]` looks like **(S26)**:
-
-```text
-Index:   0     1     2     3     4
-Value: ['h'] ['i'] ['\0'] [   ] [   ]
-```
-
-Because 5 bytes are allocated sequentially and 1 byte is reserved for `'\0'`, `char str[5]` can store **at most 4 characters** **(S28)**. If the user enters `"hello"` (5 characters) with `cin >> str;`, `cin` writes **(S29)**:
-
-```text
-Index:   0     1     2     3     4   |  5 (OUT OF BOUNDS!)
-Value: ['h'] ['e'] ['l'] ['l'] ['o'] | ['\0']
-```
-
-Writing `'\0'` past index 4 places it into memory **not allocated for `str`** — a **buffer overflow** that can corrupt adjacent data or cause the program to crash (segmentation fault / core dump) **(S29)**. C++ does **not** perform automatic array bounds checking because it is designed as a low-level systems language that assumes the programmer manages bounds **(S30)**. Therefore, when input length is uncertain or may include spaces, we must use a safer input method **(S30)**.
-
-### 4.3 Safe input with `cin.get()`
-
-The `cin.get()` function has three forms **(S31–S33)**:
-
-1. **Single-character form** **(S31)**:
-   ```cpp
-   char ch;
-   ch = cin.get();
-   // OR:
-   cin.get(ch);
-   ```
-   Reads the very next character from the input buffer, **even if it is whitespace** **(S31)**.
-2. **Two-argument and three-argument C-string forms** **(S32–S33)**:
-   ```cpp
-   char str[5];
-   cin.get(str, 5);
-   // OR:
-   cin.get(str, 5, '\n');
-   ```
-   General form: `cin.get(string, max_size, delimiting_char);` **(S33)**. It reads at most **`max_size - 1` characters**, stopping early if `delimiting_char` (`'\n'` by default) is reached, and writes `'\0'` inside the array bounds **(S32)**. Because the delimiter does not have to be whitespace, this also lets us read sentences, full names, or multi-word lines **(S33)**.
-
-**The `cin.get()` delimiter gotcha** **(S34)**:
-
-Although `cin.get(str, max_size, delimiting_char)` never writes outside the array, **it leaves the delimiting character (and any unread characters on that line) in the input buffer** **(S34)**. If you do not remove it, the next `cin.get(...)` call will immediately stop on that leftover delimiter and read an empty string. Therefore, we must "eat" the delimiter using either **(S34)**:
-
-```cpp
-cin.get();                   // consumes one leftover delimiter (e.g. '\n')
-// OR, safer if the line exceeded max_size - 1 characters:
-while (cin.get() != '\n');   // consumes everything up to and including '\n'
-```
-
-> [!tip] Supplementary — `cin.get()` vs. `cin.getline()`
-> In standard C++, `cin.getline(str, max_size, delim)` behaves like `cin.get(str, max_size, delim)` except that it **automatically extracts and discards** the delimiting character when the delimiter is reached before `max_size - 1` characters. However, if the input line is longer than `max_size - 1`, `cin.getline` sets the stream's `failbit`, whereas `cin.get` does not — so understanding `while (cin.get() != '\n');` from **(S34)** remains essential.
-
-### 4.4 Accessing, iterating, displaying, and passing strings
-
-Once stored in a `char` array, individual characters are accessed by index **(S35)**:
-
-```cpp
-str[3] = 'a';
-```
-
-To iterate through every character of a C-string, either stop when `str[i] == '\0'` or use `strlen(str)` **(S35)**:
-
-```cpp
-for (int i = 0; str[i] != '\0'; ++i) {
-    // do something with str[i]
-}
-```
-
-Displaying a C-string uses `cout << str;`, which prints characters sequentially until `'\0'` is reached **(S36)**. Without `'\0'`, `cout` continues reading past the array and outputs garbage bytes from adjacent memory **(S36)**.
-
-To pass a C-string into a function, declare the parameter as a `char` array **(S37)**:
-
-```cpp
-void doSth(char str[]);
-```
-
-Unlike primitive scalar variables passed by value, **modifications to `str` inside `doSth` permanently alter the caller's array** **(S37)** (because an array argument passes the starting address of the array rather than copying all elements).
-
-### 4.5 String comparison, copying, and character classification
-
-Because an array name represents the **constant memory address of its first element**, two familiar operators fail for C-strings **(S38, S40)**:
-
-1. **Do NOT compare with `==` or `!=`** **(S38)**:
-   ```cpp
-   char str1[10], str2[10];
-   if (str1 == str2) // WRONG: compares two memory addresses, not string contents!
-   ```
-   Instead, include `<string.h>` (modern C++: `<cstring>`) and call `strcmp(first_array, second_array)` **(S39)**:
-   - returns `0` if `first_array` and `second_array` have identical contents;
-   - returns `< 0` if `first_array` is lexicographically less than `second_array`;
-   - returns `> 0` if `first_array` is lexicographically greater than `second_array`.
-2. **Do NOT copy with `=`** **(S40)**:
-   ```cpp
-   char str1[10], str2[10];
-   str1 = str2; // ILLEGAL: cannot reassign the fixed address of an array!
-   ```
-   Instead, call `strcpy(str1, str2);` from `<string.h>` (`<cstring>`), which copies characters from `str2` into `str1` up to and including `'\0'` **(S40)** (ensure `str1` is large enough to hold `str2` plus `'\0'`).
-
-**Character classification and case conversion (`<ctype.h>` / `<cctype>`)** **(S41)**:
-
-| Category / Action | Characters | Function in `<ctype.h>` / `<cctype>` |
-| --- | --- | --- |
-| Whitespace | `' '`, `'\t'`, `'\n'`, `'\r'`, ... | `isspace(ch)` |
-| Alphabet | `'A'–'Z'`, `'a'–'z'` | `isalpha(ch)` |
-| Punctuation | `'.'`, `','`, `'?'`, `'!'`, ... | `ispunct(ch)` |
-| Digit | `'0'–'9'` | `isdigit(ch)` |
-| Lowercase letter | `'a'–'z'` | `islower(ch)` |
-| Capitalize | `<char> - 32` (in ASCII for `'a'–'z'`) | `toupper(ch)` |
-
-> [!example] Supplementary — verified C++17 demo of safe input, passing C-strings, and `<cstring>`/`<cctype>`
+> [!example] Supplementary — `cin.get` in action
 > ```cpp
 > #include <iostream>
-> #include <cstring>
-> #include <cctype>
-> #include <string>
 > using namespace std;
 >
-> void to_upper_cstr(char str[]) {
->     for (int i = 0; str[i] != '\0'; ++i) {
->         str[i] = static_cast<char>(toupper(static_cast<unsigned char>(str[i])));
->     }
-> }
->
 > int main() {
->     char str[5];
->     cin.get(str, 5, '\n');
->     while (cin.get() != '\n'); // eat leftover characters and '\n'
+>     char name[20];
+>     char word[5];
 >
->     char next_line[20];
->     cin.get(next_line, 20);
->     cin.get();
->     cout << "first=" << str << " (len=" << strlen(str)
->          << "), second=" << next_line << "\n";
+>     cin.get(name, 20, '\n');   // reads a whole line, at most 19 characters
+>     cin.get();                 // "eat" the '\n' that cin.get left behind
+>     cin.get(word, 5);          // at most 4 characters, then '\0'
 >
->     char word[] = "hello";
->     to_upper_cstr(word);
->     cout << "upper: " << word << "\n";
->
->     string s1 = "apple", s2 = "banana";
->     cout << "s1 < s2: " << (s1 < s2)
->          << ", cstr strcmp < 0: " << (strcmp("apple", "banana") < 0) << "\n";
+>     cout << "[" << name << "]" << endl;
+>     cout << "[" << word << "]" << endl;
 >     return 0;
 > }
 > ```
-> Compiled with `g++ -std=c++17` and given input `"hello world\nsecond line\n"`, output:
-> ```text
-> first=hell (len=4), second=second line
-> upper: HELLO
-> s1 < s2: 1, cstr strcmp < 0: 1
-> ```
-
-## 5. In-Lecture String Exercises
-
-The lecture concludes with seven C-string programming exercises **(S42–S43)**:
-
-1. **Count vowels:** Given an input string, print the number of vowels in it **(S42)**.
-2. **Count words:** Count and print the number of words in the string, where two words are separated by at least one space `' '` **(S42)**.
-3. **Trim spaces:** Remove all redundant spaces at the beginning, at the end, and between words — e.g. `"  I  go   to  school  today.  "` $\to$ `"I go to school today."` **(S42)**.
-4. **Substring check:** Given `str` and `str2`, check if `str2` is a substring of `str` **(S43)**.
-5. **Palindrome check:** Check whether `str` is a palindrome **(S43)**.
-6. **Remove duplicate characters:** Find and remove all duplicated characters in `str` while keeping only the first occurrence of each character **(S43)**.
-7. **Find and replace:** Given `str`, `str1`, and `str2`, replace every occurrence of substring `str1` in `str` with `str2` **(S43)**.
-
-> [!example]- Supplementary — worked solutions to the string exercises (S42–S43)
-> All seven functions below were compiled and tested together with `g++ -std=c++17`:
 >
+> With the two input lines `Ho Chi Minh City` and `hello`:
+>
+> ```text
+> [Ho Chi Minh City]
+> [hell]
+> ```
+>
+> The spaces were kept (unlike `cin >>`), and `hello` was safely cut to 4 characters. Without the `cin.get();` line, the second read would stop immediately at the leftover `'\n'` and `word` would be empty.
+
+### 3.4 Using, printing and passing strings
+
+- Access one character by index: `str[3] = 'a';` (S35).
+- Go through a C-string until the `'\0'` (or up to `strlen(str)`) (S35):
+
+```cpp
+for (int i=0; str[i]!='\0'; ++i) {
+     //do something
+}
+```
+
+- Print with `cout << str;`: it prints characters **until the `'\0'`**. Without the `'\0'`, it would keep printing garbage from memory (S36).
+- Pass a string to a function as `void doSth(char str[]);`. The function can **change the string permanently**, because an array is passed by its address (S37).
+
+## 4. Operations on strings
+
+### 4.1 Comparing: `strcmp`, not `==`
+
+You **cannot** compare two C-strings with `==` (S38). An array name is the **address** of its first element, so `str1 == str2` compares two addresses, not the characters (S38). Instead, include `<string.h>` (in C++, `<cstring>`) and call `strcmp(first, second)`, which returns (S39):
+
+- **0** if the strings are equal;
+- **< 0** if the first comes before the second (alphabetical order);
+- **> 0** if the first comes after the second.
+
+### 4.2 Copying: `strcpy`, not `=`
+
+You also **cannot** copy with `=`: `str1 = str2;` is illegal, because an array name is a **constant** address, and assignment would try to move the array (S40). Use `strcpy(str1, str2);` which copies the characters of `str2` into `str1` (S40).
+
+> [!example] Supplementary — `==` vs `strcmp`, `=` vs `strcpy`
 > ```cpp
-> #include <iostream>
 > #include <cstring>
-> #include <cctype>
+> #include <iostream>
 > using namespace std;
 >
-> int count_vowels(const char str[]) {
+> int main() {
+>     char str1[10] = "apple", str2[10] = "apple";
+>     cout << (str1 == str2) << endl;            // compares addresses: 0
+>     cout << strcmp(str1, str2) << endl;        // compares characters: 0 means equal
+>     cout << (strcmp("apple", "banana") < 0) << endl;
+>     strcpy(str1, "kiwi");                      // instead of str1 = ...
+>     cout << str1 << endl;
+>     return 0;
+> }
+> ```
+>
+> Output:
+>
+> ```text
+> 0
+> 0
+> 1
+> kiwi
+> ```
+>
+> The two arrays hold the same text, but `==` says "not equal" (0) because they are two different arrays at two addresses; the compiler even warns "comparison between two arrays". `strcmp` returns 0: equal. Remember the trap: for `strcmp`, **0 means equal**.
+
+### 4.3 Character tests: `<ctype.h>`
+
+`<ctype.h>` (in C++, `<cctype>`) classifies single characters (S41):
+
+| Function | True for |
+| --- | --- |
+| `isspace(c)` | `' '`, `'\t'`, `'\n'`, `'\r'` |
+| `isalpha(c)` | letters `'A'–'Z'`, `'a'–'z'` |
+| `ispunct(c)` | punctuation: `.` `,` `?` `!` … |
+| `isdigit(c)` | digits `'0'–'9'` |
+| `islower(c)` | lowercase letters |
+| `toupper(c)` | converts to uppercase (for a lowercase letter, that is `c - 32` in ASCII) |
+
+### 4.4 Exercises (S42–S43)
+
+For an input string, write functions to:
+
+1. count the **vowels**;
+2. count the **words**, where words are separated by at least one space;
+3. **trim** redundant spaces at the beginning, at the end and between words: `"  I go   to school today.  "` → `"I go to school today."`;
+4. check whether `str2` is a **substring** of `str`;
+5. check whether `str` is a **palindrome** (reads the same backwards);
+6. **remove duplicated characters**, keeping the first one;
+7. find every occurrence of `str1` in `str` and **replace** it by `str2`.
+
+> [!example]- Supplementary — Solutions (try first!)
+> ```cpp
+> #include <cctype>
+> #include <cstring>
+> #include <iostream>
+> using namespace std;
+>
+> int countVowels(const char str[]) {
 >     int count = 0;
 >     for (int i = 0; str[i] != '\0'; ++i) {
->         char ch = static_cast<char>(tolower(static_cast<unsigned char>(str[i])));
->         if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') {
->             ++count;
->         }
+>         char c = tolower(str[i]);
+>         if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') count++;
 >     }
 >     return count;
 > }
 >
-> int count_words(const char str[]) {
+> int countWords(const char str[]) {
 >     int count = 0;
->     bool in_word = false;
->     for (int i = 0; str[i] != '\0'; ++i) {
->         if (str[i] != ' ') {
->             if (!in_word) {
->                 ++count;
->                 in_word = true;
->             }
->         } else {
->             in_word = false;
->         }
->     }
+>     for (int i = 0; str[i] != '\0'; ++i)
+>         if (str[i] != ' ' && (i == 0 || str[i - 1] == ' '))   // a word starts here
+>             count++;
 >     return count;
 > }
 >
-> void trim_spaces(char str[]) {
->     int write = 0;
->     bool need_space = false;
->     for (int read = 0; str[read] != '\0'; ++read) {
->         if (str[read] != ' ') {
->             if (need_space && write > 0) {
->                 str[write++] = ' ';
->             }
->             str[write++] = str[read];
->             need_space = false;
->         } else if (write > 0) {
->             need_space = true;
->         }
->     }
->     str[write] = '\0';
-> }
->
-> int find_substring(const char str[], const char sub[]) {
->     if (sub[0] == '\0') return 0;
+> void trim(char str[]) {
+>     int j = 0;                                   // where the next kept character goes
 >     for (int i = 0; str[i] != '\0'; ++i) {
->         int j = 0;
->         while (str[i + j] != '\0' && sub[j] != '\0' && str[i + j] == sub[j]) {
->             ++j;
->         }
->         if (sub[j] == '\0') return i;
+>         if (str[i] != ' ')
+>             str[j++] = str[i];
+>         else if (j > 0 && str[j - 1] != ' ')     // keep one space between words
+>             str[j++] = ' ';
 >     }
->     return -1;
+>     if (j > 0 && str[j - 1] == ' ') j--;         // remove a space at the end
+>     str[j] = '\0';
 > }
 >
-> bool is_palindrome(const char str[]) {
->     int left = 0;
->     int right = static_cast<int>(strlen(str)) - 1;
->     while (left < right) {
->         if (str[left] != str[right]) return false;
->         ++left;
->         --right;
+> bool isSubstring(const char str[], const char str2[]) {
+>     int n = strlen(str), m = strlen(str2);
+>     for (int start = 0; start + m <= n; ++start) {
+>         int k = 0;
+>         while (k < m && str[start + k] == str2[k]) k++;
+>         if (k == m) return true;
+>     }
+>     return false;
+> }
+>
+> bool isPalindrome(const char str[]) {
+>     int i = 0, j = strlen(str) - 1;
+>     while (i < j) {
+>         if (str[i] != str[j]) return false;
+>         i++; j--;
 >     }
 >     return true;
 > }
 >
-> void remove_duplicates(char str[]) {
->     bool seen[256] = {false};
->     int write = 0;
->     for (int read = 0; str[read] != '\0'; ++read) {
->         unsigned char ch = static_cast<unsigned char>(str[read]);
->         if (!seen[ch]) {
->             seen[ch] = true;
->             str[write++] = str[read];
->         }
+> void removeDuplicates(char str[]) {
+>     int j = 0;
+>     for (int i = 0; str[i] != '\0'; ++i) {
+>         bool seen = false;
+>         for (int k = 0; k < j; ++k)
+>             if (str[k] == str[i]) seen = true;
+>         if (!seen) str[j++] = str[i];
 >     }
->     str[write] = '\0';
+>     str[j] = '\0';
 > }
 >
-> void replace_all(const char src[], const char pat[], const char rep[], char out[]) {
->     int pat_len = static_cast<int>(strlen(pat));
->     int rep_len = static_cast<int>(strlen(rep));
->     int i = 0, out_i = 0;
->     if (pat_len == 0) {
->         strcpy(out, src);
->         return;
->     }
->     while (src[i] != '\0') {
->         int j = 0;
->         while (src[i + j] != '\0' && pat[j] != '\0' && src[i + j] == pat[j]) {
->             ++j;
->         }
->         if (j == pat_len) {
->             for (int k = 0; k < rep_len; ++k) {
->                 out[out_i++] = rep[k];
->             }
->             i += pat_len;
+> void replaceAll(const char str[], const char str1[], const char str2[], char result[]) {
+>     int n = strlen(str), m = strlen(str1), r = 0;
+>     int i = 0;
+>     while (i < n) {
+>         if (m > 0 && strncmp(str + i, str1, m) == 0) {   // str1 starts at position i
+>             strcpy(result + r, str2);
+>             r += strlen(str2);
+>             i += m;
 >         } else {
->             out[out_i++] = src[i++];
+>             result[r++] = str[i++];
 >         }
 >     }
->     out[out_i] = '\0';
+>     result[r] = '\0';
+> }
+>
+> int main() {
+>     char s[] = "  I go   to school today.  ";
+>     cout << countVowels(s) << " vowels, " << countWords(s) << " words" << endl;
+>     trim(s);
+>     cout << "[" << s << "]" << endl;
+>
+>     cout << isSubstring("hello world", "lo w") << isSubstring("hello", "hex") << endl;
+>     cout << isPalindrome("level") << isPalindrome("hello") << endl;
+>
+>     char d[] = "programming";
+>     removeDuplicates(d);
+>     cout << d << endl;
+>
+>     char result[100];
+>     replaceAll("the cat sat on the mat", "at", "og", result);
+>     cout << result << endl;
+>     return 0;
 > }
 > ```
 >
-> Verified test output on sample inputs (`"  I  go   to  school  today.  "`, `"racecar"`, `"hello"`, `"programming"`, and `replace_all("foo bar foo", "foo", "baz", out)`):
+> Output:
+>
 > ```text
-> vowels: 7, words: 5
-> trimmed: [I go to school today.]
-> substr: 8
-> pal racecar: 1, hello: 0
-> no dup: progamin
-> replaced: baz bar baz
+> 7 vowels, 5 words
+> [I go to school today.]
+> 10
+> 10
+> progamin
+> the cog sog on the mog
 > ```
+>
+> **Ideas to remember.** A word **starts** at a non-space character that is first or follows a space. Trimming and removing duplicates both use **two indexes**: `i` reads, `j` writes the characters we keep, and a `'\0'` is placed at `j` at the end. `const char str[]` promises the function will not change the string. (`strncmp(a, b, m)` compares only the first m characters.)
 
-## 6. Supplementary — Python Simulation of Call Stack and C-String Bounds
+## Exam focus
 
-The standard-library Python script below simulates two core mechanisms from this lecture:
-
-1. **Call-stack frames with value copies vs. mutable reference cells**, reproducing the exact behavior of Quiz 1 **(S22)** and Quiz 2 **(S23)**.
-2. **Fixed-size 5-byte C-string buffer layout**, showing why `"hi"` fits with `'\0'`, why `"hello"` overflows `char str[5]` under `cin >>`, and how `cin.get(str, 5, '\n')` stops at `4` characters plus `'\0'` while leaving the unread tail and `'\n'` in the input stream.
-
-```python
-# Simulate C++ call-by-value vs. call-by-reference and C-string null-terminated buffers
-
-class Cell:
-    """Mutable memory slot representing a C++ variable on the stack."""
-    def __init__(self, value):
-        self.value = value
-
-
-def exercise(x_ref, y_val):
-    # x_ref aliases caller's Cell; y_val is a local copy
-    x_ref.value += 1
-    y_val = 2 * x_ref.value
-
-
-def numbers(x_val, y_ref):
-    # x_val is a local copy; y_ref aliases caller's Cell; local b is isolated
-    x_val += 40
-    y_ref.value += 55
-    b = 10
-    _ = b
-
-
-def simulate_cstr_cin_get(stream, max_size, delim="\n"):
-    buf = ["?"] * max_size
-    limit = max_size - 1
-    i = 0
-    while i < len(stream) and i < limit and stream[i] != delim:
-        buf[i] = stream[i]
-        i += 1
-    buf[i] = "\\0"
-    remaining = stream[i:]
-    return buf, i, remaining
-
-
-a, b = Cell(4), Cell(5)
-exercise(a, b.value)
-print(f"quiz1_call1: {a.value} and {b.value}")
-a.value, b.value = 4, 5
-exercise(b, a.value)
-print(f"quiz1_call2: {a.value} and {b.value}")
-
-x, y = Cell(10), Cell(20)
-numbers(x.value, y)
-print(f"quiz2_call1: {x.value} {y.value}")
-numbers(y.value, x)
-print(f"quiz2_call2: {x.value} {y.value}")
-
-buf_ok, len_ok, rem_ok = simulate_cstr_cin_get("hi\n", 5)
-print(f"hi_buf={buf_ok} strlen={len_ok} rem={rem_ok!r}")
-
-buf_cut, len_cut, rem_cut = simulate_cstr_cin_get("hello\n", 5)
-print(f"hello_cin_get={buf_cut} strlen={len_cut} rem={rem_cut!r}")
-
-# quiz1_call1: 5 and 5
-# quiz1_call2: 4 and 6
-# quiz2_call1: 10 75
-# quiz2_call2: 65 75
-# hi_buf=['h', 'i', '\\0', '?', '?'] strlen=2 rem='\n'
-# hello_cin_get=['h', 'e', 'l', 'l', '\\0'] strlen=4 rem='o\n'
-```
+> [!tip] What a paper exam is likely to ask
+> - **Trace call by value vs. call by reference** (like the quizzes on S22–S23): mark which formal arguments are copies and which **are** the caller's variables; a local variable with the same name as a variable in `main` is a **different** variable.
+> - **Prototype vs. implementation**: the prototype ends with `;` and must come before the first call.
+> - **Why a reference argument needs a variable**: `f(5)` is not allowed for `void f(int& x)`.
+> - **C-string size**: `char s[N]` holds at most N − 1 characters; `"hello"` needs 6 bytes.
+> - **`cin >>` vs `cin.get`**: `>>` stops at whitespace and does not check the size; `cin.get(s, n)` reads spaces, stops at n − 1 characters, and **leaves the `'\n'`**.
+> - **`==` and `=` do not work on C-strings**: use `strcmp` (0 means equal) and `strcpy`.
+> - **Write a short string function** with a loop to `'\0'`: count, search, reverse, check a palindrome.
 
 ## Common misconceptions and important distinctions
 
-- **Function prototype vs. function call:** A prototype ends with a semicolon (`long long factorial(int x);`) and includes parameter types; a function call passes actual arguments without types (`factorial(a);`).
-- **Passing literals to `&` parameters:** You can pass `5` or `a + b` to a value parameter (`int y`), **never** to a non-`const` reference parameter (`int& x`), because a reference requires a modifiable variable **(S18, S21)**.
-- **Same variable name in different functions:** Declaring `int b;` inside `numbers` **(S23)** creates a new local variable in `numbers`'s stack frame; it has no connection to `b` in `main()`.
-- **Array size vs. maximum string length:** `char str[5]` holds **at most 4 characters**, because the 5th byte is required for `'\0'` **(S25, S28)**.
-- **Array parameters are mutable even without `&`:** Writing `void doSth(char str[])` passes the starting address of the array, so modifying `str[i]` inside `doSth` permanently alters the caller's string **(S37)** — unlike scalar `int` parameters.
-- **`str1 == str2` and `str1 = str2` on C-strings:** `==` compares memory addresses (usually `false` even for identical contents), and `=` fails to compile. Always use `strcmp` and `strcpy` (or `std::string`) **(S38–S40)**.
-- **Forgetting to eat `'\n'` after `cin.get(str, n)`:** `cin.get` leaves the delimiter in the input stream; a subsequent `cin.get` will read an empty string unless you consume the delimiter **(S34)**.
+- **"Changing a parameter changes the caller's variable."** Only for reference parameters `&` (S16, S19).
+- **"A local `b` inside a function is `main`'s `b`."** No: each function has its own variables (S23).
+- **"`char s[5]` holds 5 characters."** It holds 4 plus `'\0'` (S28).
+- **"`cin >> s` is safe."** It can write past the end of the array (S29–S30).
+- **"`str1 == str2` compares the text."** It compares addresses (S38).
+- **"`strcmp` returns true when equal."** It returns **0** when equal (S39).
+- **`void main()`** (slide 23) is not valid C++; use `int main()`.
 
 ## Summary
 
-- **Functions** decompose programs into named, reusable modules declared via prototypes (`return_type name(<args>);`) and invoked from `main()` or other functions **(S3–S12)**.
-- **Call by value** (default) copies actual arguments into local formal parameters, protecting the caller and allowing literals/expressions; **call by reference** (`type&`) binds directly to caller variables, enabling permanent updates and multiple return values **(S15–S23)**.
-- **C-strings** are contiguous `char` arrays terminated by `'\0'`, requiring `length + 1` bytes of storage **(S24–S25)**.
-- Because C++ performs no bounds checking, `cin >> str` risks buffer overflow on long inputs; `cin.get(str, max_size, delim)` enforces bounds safely but requires consuming the leftover delimiter **(S26–S34)**.
-- C-strings are passed by address (`char str[]`) and manipulated using `<cstring>` (`strlen`, `strcmp`, `strcpy`) and `<cctype>` (`isspace`, `isalpha`, `ispunct`, `isdigit`, `islower`, `toupper`) **(S35–S41)**.
+| Idea | Code | Slides |
+| --- | --- | --- |
+| Why functions | avoid repeating code; one fix in one place | S3–S4 |
+| Function | named block; arguments in, return value out; `void` if nothing | S5–S7 |
+| Prototype / implementation | `long long factorial(int x);` / header + body | S8–S9, S12 |
+| Call | `S1 = factorial(a);` pauses the caller | S10–S11 |
+| Formal / actual arguments | in the header / in the call | S14–S15 |
+| Call by value | copy; the caller's variable never changes | S16–S20 |
+| Call by reference | `int& x`; the function can change the caller's variable | S19, S21 |
+| C-string | `char s[len + 1]`, ends with `'\0'` | S24–S25 |
+| Reading | `cin >> s` (no spaces, unsafe size); `cin.get(s, n, '\n')` then eat `'\n'` | S26–S34 |
+| Printing, passing | `cout << s`; `void f(char s[])` can change `s` | S36–S37 |
+| Compare / copy | `strcmp` / `strcpy` from `<cstring>` | S38–S40 |
+| Character tests | `isspace`, `isalpha`, `ispunct`, `isdigit`, `islower`, `toupper` | S41 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **function** | a named block of code that does one task and can be called many times |
+| **call / invoke** | run a function from another place in the program |
+| **prototype (declaration)** | the function's header with a `;`, announcing it before use |
+| **implementation (definition)** | the function's header plus its body |
+| **return type** | the type of the value the function gives back; `void` if none |
+| **formal argument (parameter)** | a variable in the function header |
+| **actual argument** | the value or variable written in the call |
+| **call by value** | the function gets a copy |
+| **call by reference** | the function gets the caller's variable itself (`&`) |
+| **C-string** | an array of `char` ending with `'\0'` |
+| **terminating null `'\0'`** | the special character that marks the end of a C-string |
+| **delimiter** | the character at which reading stops, such as `'\n'` |
 
 ## Review questions
 
-1. Why do we place a function prototype above `main()` if the function body is written below `main()`?
-2. What is the difference between a **formal argument** and an **actual argument**, and why can `factorial(5)` compile while `exercise(5, a)` (where `exercise` takes `int& x, int y`) does not?
-3. If `char name[10];` is declared, what is the maximum number of visible characters it can safely store as a C-string, and why?
-4. Explain what happens in memory if you run `char s[5]; cin >> s;` and the user types `"hello"`.
-5. Suppose you read two lines in a row using `cin.get(line1, 20);` followed immediately by `cin.get(line2, 20);`. Why does `line2` end up empty, and how do you fix it?
-6. Why does `if (str1 == str2)` fail to compare the text of two `char` arrays, and which library function should you use instead?
+1. What problem do functions solve in $S = a! + b! + c!$?
+2. What is the difference between a function's prototype and its implementation? Where must the prototype be?
+3. What is wrong with `s = s*n;` on slide 12?
+4. Define formal and actual arguments.
+5. Compare call by value and call by reference: syntax, effect on the caller, allowed actual arguments.
+6. Trace quiz 2 (slide 23). Why does the local `b = 10` not change `main`'s `b`?
+7. How many characters can `char str[5]` hold? What happens with `cin >> str` and the input `hello`?
+8. What does `cin.get(str, 5, '\n')` do, and what must you do afterwards?
+9. Why can you not write `if (str1 == str2)` or `str1 = str2` for C-strings? What do you use instead?
+10. What does `strcmp` return when the strings are equal?
 
 > [!question]- Short answers
-> 1. C++ requires every function to be declared before it is called. A prototype at the top informs the compiler of the function's name, return type, and parameter types so calls inside `main()` can be type-checked even when the implementation appears later **(S8–S9)**.
-> 2. Formal arguments are the parameter variables declared in the function header; actual arguments are the expressions supplied at the call site **(S15)**. `factorial(5)` passes `5` by value (copied into local parameter `x`), whereas `exercise(5, a)` tries to bind a mutable reference `int& x` to the literal `5`, which has no modifiable variable storage **(S18, S21)**.
-> 3. **9 characters**, because one element must hold the terminating null character `'\0'` **(S25, S28)**.
-> 4. `cin >> s` writes `'h'`, `'e'`, `'l'`, `'l'`, `'o'` into indices `0..4` and then writes `'\0'` at index `5`, **outside** the 5-byte array — causing a buffer overflow that can corrupt memory or crash the program **(S29)**.
-> 5. `cin.get(line1, 20)` stops before `'\n'` and leaves `'\n'` in the input buffer; the second `cin.get` sees `'\n'` immediately and reads zero characters. Fix it by eating the newline with `cin.get();` or `while (cin.get() != '\n');` between the two calls **(S34)**.
-> 6. Array names decay to the memory address of their first element, so `str1 == str2` compares addresses rather than characters. Use `strcmp(str1, str2) == 0` from `<string.h>` / `<cstring>` **(S38–S39)**.
+> 1. It removes the repeated factorial loop: write it once as `factorial(x)` and call it three times (S3–S4).
+> 2. The prototype is the header with `;`; the implementation is the header with the body. The prototype must come before the first call, usually at the top (S8–S9).
+> 3. There is no variable `n` in the function; it should be `s = s*x;` (S12).
+> 4. Formal arguments are declared in the function header; actual arguments are the values in the call (S15).
+> 5. By value: `int x`, a copy, the caller is not changed, any expression allowed. By reference: `int& x`, the caller's variable, can be changed, must be a variable (S19–S21).
+> 6. It prints `10 75` then `65 75`. The function's `b` is a separate local variable (S23).
+> 7. 4 characters plus `'\0'`. With `hello`, the `'\0'` is written outside the array, which can crash the program (S28–S29).
+> 8. It reads at most 4 characters, or up to `'\n'`, and adds `'\0'`; it does not read the `'\n'`, so eat it with `cin.get();` (S32–S34).
+> 9. An array name is a constant address: `==` compares addresses and `=` cannot move an array. Use `strcmp` and `strcpy` (S38–S40).
+> 10. 0 (S39).
 
 ## References
 
-- Lecture slides: `CS160_Week4.pdf`, slides 1–43 (private course material, not published).
-- Course syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 and §7.
-- Textbooks (syllabus §7): Stephen Prata, *C++ Primer Plus*, SAMS; Walter Savitch, *Absolute C++*, 6th ed., Addison Wesley.
+- Lecture slides: `CS160_Week4.pdf` (*Week 4: Functions & String*, slides 1–43), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan and §7 textbooks.
+- Stephen Prata, *C++ Primer Plus*: chapters on functions and C-style strings.
+- Walter Savitch, *Absolute C++*, 6th ed.: chapters on functions and strings.
 
----
-
-Previous: [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2]] | Course index: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Topic-3-Repeated-Computation-and-Invariants|Topic 3]] · Next: [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] · Course: [[Courses/CS160/index|CS160]]

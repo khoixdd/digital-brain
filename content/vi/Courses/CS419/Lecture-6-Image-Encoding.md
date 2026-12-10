@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "114dc3eafba8"
+source_revision: "028877294d45"
 tags: [cs419, ir, image-encoding, deep-learning, contrastive-learning, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, tính toán minh họa và code được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]] (Bag of Visual Words và Spatial Pyramid Matching) và [[vi/Courses/CS419/Lecture-5-2-Landmark-Retrieval|Bài 5.2]] (truy vấn địa danh cổ điển).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Để tìm ảnh nhanh, mỗi ảnh phải trở thành **một vectơ** sao cho các ảnh giống nhau có vectơ gần nhau. Bài 3.2 tạo vectơ đó thủ công (túi từ thị giác). Bài này nói về các vectơ được **học** bởi mạng nơ-ron: một CNN huấn luyện để phân loại, một autoencoder, và đặc biệt là **mạng Siamese (Siamese network)** huấn luyện với hàm mất mát **contrastive** hay **triplet** để kéo các ảnh khớp lại gần và đẩy các ảnh khác ra xa. Bài cũng giới thiệu **CLIP**, đặt ảnh và văn bản vào cùng một không gian vectơ (để một câu có thể tìm ra một bức ảnh), **FAISS** để tìm trong hàng triệu vectơ, và các phương pháp tự giám sát (SimCLR, Barlow Twins, BYOL, DINO) học mà không cần nhãn. Các bài sau về truy xuất ảnh kết hợp và truy xuất bằng phác thảo xây dựng trên các bộ mã hóa này.
 
 Trong kế hoạch giảng dạy của đề cương (§5), Buổi S11 ("Image encoding", suy ra từ tên tệp `Image_Encoding.pdf`) đánh dấu bước chuyển từ các vector mô tả cục bộ thủ công và Bag of Visual Words ([[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]]) sang **mã hóa ảnh bằng học sâu (deep image encoding)** và **học biểu diễn theo độ đo / tương phản (metric/contrastive representation learning)** cho truy vấn dựa trên nội dung.
 
@@ -40,6 +43,17 @@ Bài giảng khảo sát bức tranh tổng thể về mã hóa đặc trưng, �
 - mô tả cách CLIP thực hiện tiền huấn luyện tương phản ngôn ngữ–ảnh và phân loại zero-shot, cũng như cách mở rộng sang truy vấn ảnh, vật thể 3D và phác thảo;
 - viết công thức contrastive loss và triplet loss cho mạng Siamese có giám sát, đồng thời so sánh với các phương pháp tự giám sát tương phản, giảm dư thừa (Barlow Twins, VICReg) và tự chưng cất (BYOL, DINO, SimSiam);
 - giải thích cách embedding mức đối tượng (`OE-NET`) hỗ trợ truy vấn ảnh cắt ghép thông qua khoảng cách $L_2^2$ nhỏ nhất theo từng cặp đối tượng.
+
+**Lộ trình.**
+
+1. Các kiểu mã hóa ảnh: thủ công và học sâu (CNN, autoencoder) (§1).
+2. Kiến trúc truy xuất dựa trên nội dung: bộ mã hóa truy vấn và tham chiếu, FAISS (§2).
+3. Bộ mã hóa đa phương thức: CLIP, vật thể 3D, phác thảo, phát hiện ảnh sao chép (§3).
+4. Mạng Siamese: hàm mất mát contrastive và triplet (§4).
+5. Học tự giám sát: SimCLR, Barlow Twins, VICReg, BYOL, DINO, SimSiam; truy xuất mức vật thể (§5).
+6. Code minh họa cho kim tự tháp không gian và các hàm mất mát (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]] (vectơ ảnh thủ công) và [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (độ tương tự cosine). Có thể xem mạng nơ-ron như một hàm với các trọng số điều chỉnh được, được huấn luyện để làm nhỏ một hàm mất mát.
 
 ## 1. Phân loại mã hóa đặc trưng và các bộ mã hóa học sâu ban đầu
 
@@ -81,6 +95,9 @@ Slide 5 mô tả kiến trúc **Autoencoder** tái tạo lại một ảnh đầ
 
 > [!note] Bổ sung (Supplementary) — ưu điểm và hạn chế của autoencoder cho truy vấn
 > Autoencoder học biểu diễn bottleneck mà không cần nhãn lớp bằng cách cực tiểu hóa sai số tái tạo mức pixel (ví dụ MSE giữa đầu vào và đầu ra). Dù nắm bắt được cấu trúc toàn cục gọn nhẹ, mục tiêu tái tạo pixel buộc bottleneck phải giữ lại cả các chi tiết nhiễu (màu nền, ánh sáng, góc chụp cụ thể) thay vì tạo tính bất biến theo góc nhìn hay chỉnh sửa—đây là động lực dẫn tới các bộ mã hóa học độ đo và học tương phản ở phần sau.
+
+> [!question]- Tự kiểm tra — bộ mã hóa
+> CNN phân loại dùng làm bộ mã hóa khác autoencoder ở đâu? *CNN được huấn luyện bằng nhãn để dự đoán lớp, và một lớp bên trong được dùng lại làm đặc trưng; autoencoder được huấn luyện không cần nhãn để tái tạo đầu vào, và tầng nút cổ chai là đặc trưng (S4–S5).*
 
 ## 2. Kiến trúc truy vấn dựa trên nội dung và tìm kiếm độ tương đồng
 
@@ -146,6 +163,10 @@ Slide 10 đặt câu hỏi trọng tâm cho Content-Based Image Retrieval — *"
 - **Data-driven (hướng dữ liệu)** (S10): học biểu diễn gióng hàng đa dụng trực tiếp từ các tập dữ liệu lớn gồm các cặp hoặc các góc nhìn tăng cường dữ liệu (ví dụ các cặp ảnh–văn bản quy mô lớn hoặc các góc nhìn tự giám sát của ảnh).
 - **Task-driven (hướng tác vụ)** (S10): tối ưu Query Encoder ($f_Q$) và Reference Encoder ($f_R$) chuyên biệt cho một tác vụ truy vấn đích (như khớp phác thảo với ảnh hoặc phát hiện ảnh chỉnh sửa) bằng cách cực tiểu hóa $D(f_Q, f_R)$.
 
+> [!question]- Tự kiểm tra — kiến trúc truy xuất
+> - Vì sao khoảng cách dùng khi tìm kiếm phải trùng với khoảng cách dùng khi huấn luyện? *Bộ mã hóa đã học để làm cho chính khoảng cách đó có ý nghĩa; một độ đo khác có thể xếp hạng sai (S7).*
+> - Vì sao chuẩn hóa vectơ trước khi đưa vào FAISS? *Với vectơ độ dài đơn vị, tích vô hướng bằng độ tương tự cosine, nên chỉ mục xếp hạng theo đúng độ tương tự đã huấn luyện (S9).*
+
 ## 3. Bộ mã hóa đa phương thức và bộ mã hóa truy vấn chuyên biệt
 
 ### 3.1 Contrastive Language-Image Pre-Training (CLIP)
@@ -198,6 +219,9 @@ Các slide 17–19 giới thiệu bài toán **Image/Video Similarity Search (FA
 - **Huấn luyện (Training)** (S18): từ một ảnh gốc tạo ra nhiều **Views** tăng cường khác nhau (ví dụ bản đen trắng và bản cắt/tăng sáng), đưa qua hai nhánh **Encoder** để **Match** (kéo gần) các embedding của cùng một ảnh nguồn.
 - **AugLy** (`https://github.com/facebookresearch/AugLy/`, **S19**): thư viện tăng cường dữ liệu mã nguồn mở của FAIR mô phỏng các thao tác chỉnh sửa phổ biến trên mạng xã hội, gồm `SCREENSHOTS`, `OVERLAY TEXT`, `SATURATION`, `CROP`, `ROTATE`, `BRIGHTNESS`, và `BLUR`.
 
+> [!question]- Tự kiểm tra — CLIP
+> CLIP được huấn luyện thế nào, và phân loại mà không cần huấn luyện riêng cho tác vụ ra sao? *Một bộ mã hóa ảnh và một bộ mã hóa văn bản được huấn luyện để các cặp ảnh–chú thích khớp nhau trong một batch có độ tương tự cao, các cặp còn lại thấp. Để phân loại zero-shot, mỗi tên lớp được viết thành một câu ("a photo of a dog"), và lớp có vectơ văn bản gần vectơ ảnh nhất thắng (S11–S12).*
+
 ## 4. Mạng Siamese và học độ đo có giám sát
 
 ### 4.1 Kiến trúc cặp và contrastive loss
@@ -233,6 +257,10 @@ trong đó $\alpha > 0$ là biên (margin) bắt buộc bình phương khoảng 
 > 1. **Khoảng cách theo cặp.** $\|f(A) - f(P)\|_2^2 \approx 0.0036$ ($D_{AP} \approx 0.060$), và $\|f(A) - f(N)\|_2^2 \approx 1.4681$ ($D_{AN} \approx 1.212$).
 > 2. **Contrastive loss (S20).** Với cặp dương ($Y=0$), $L = \frac{1}{2}(0.0036) = 0.0018$. Với cặp âm ($Y=1$) và $m = 1.5$, $\max(0, 1.5 - 1.212) = 0.288$, nên $L = \frac{1}{2}(0.288)^2 \approx 0.0415$. (Nếu $m = 1.0$, $1.0 - 1.212 < 0$, cặp âm đã vượt quá biên nên $L = 0$.)
 > 3. **Triplet loss (S20).** Với $\alpha = 0.3$: $\max(0.0036 - 1.4681 + 0.3, 0) = 0$ (đã thỏa mãn). Với biên chặt $\alpha = 1.5$: $\max(0.0036 - 1.4681 + 1.5, 0) = 0.0355 > 0$, sinh ra gradient kéo $P$ lại gần $A$ và đẩy $N$ ra xa $A$.
+
+> [!question]- Tự kiểm tra — các hàm mất mát
+> - Hàm mất mát contrastive ở S20 với $Y = 1$ (cặp **không giống nhau**), lề $m = 1$ và khoảng cách $D_w = 0.4$: $\frac{1}{2}\max(0, 1 - 0.4)^2 = 0.18$. Với $D_w = 1.2$ mất mát bằng 0: cặp đã đủ xa.
+> - Hàm mất mát triplet $\max(\|f(A)-f(P)\|^2 - \|f(A)-f(N)\|^2 + \alpha, 0)$ với khoảng cách bình phương 0.5 và 0.6 và $\alpha = 0.3$: $\max(0.5 - 0.6 + 0.3, 0) = 0.2$. Mẫu âm chưa đủ xa hơn mẫu dương (S20).
 
 ## 5. Mạng Siamese và học tương phản tự giám sát
 
@@ -359,6 +387,9 @@ $$
 D(I_q, I_d) = \min_{i, j} \|x_i^q - x_j^d\|_2^2
 $$
 
+> [!question]- Tự kiểm tra — học tự giám sát
+> SimCLR, Barlow Twins và BYOL tránh "sụp đổ" (mọi ảnh cùng một vectơ) bằng cách nào? *SimCLR dùng các ảnh khác trong batch làm mẫu âm; Barlow Twins đẩy ma trận tương quan chéo của hai góc nhìn về ma trận đơn vị (giảm dư thừa); BYOL dùng mạng online/target bất đối xứng với stop-gradient và không cần mẫu âm (S22–S25).*
+
 ## 6. Bổ sung (Supplementary) — Cài đặt minh họa: Spatial Pyramid Matching và các hàm mất mát độ đo
 
 Đoạn mã Python thuần túy (chỉ dùng thư viện chuẩn) dưới đây kiểm chứng năm thành phần định lượng cốt lõi của bài giảng:
@@ -468,6 +499,17 @@ print("Object-level D(Iq, Id):", round(d_obj, 4))
 # Object-level D(Iq, Id): 0.02
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Mã hóa không học sâu và học sâu**; đặc trưng CNN và autoencoder (S3–S5).
+> - **Truy xuất bằng bộ mã hóa kép**: huấn luyện để cực tiểu $D(f_Q, f_R)$, giữ cùng độ đo, chuẩn hóa trước FAISS (S6–S10).
+> - **CLIP**: huấn luyện contrastive ảnh–văn bản, phân loại zero-shot, mở rộng sang vật thể 3D, phác thảo và phát hiện ảnh sao chép (S11–S19).
+> - **Hàm mất mát contrastive và triplet**: viết công thức, tính một giá trị, giải thích lề và quy ước nhãn ($Y = 0$ giống, $Y = 1$ khác) (S20).
+> - **Các họ tự giám sát**: có mẫu âm (SimCLR), giảm dư thừa (Barlow Twins, VICReg), tự chưng cất (BYOL, DINO, SimSiam) (S21–S27).
+> - **Embedding mức vật thể** cho ảnh ghép (S28–S29).
+> - Dễ nhầm: **projection head** bị bỏ đi sau huấn luyện; **không phải phương pháp contrastive nào cũng cần mẫu âm**.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Độ đo khoảng cách khi huấn luyện và khi truy vấn phải khớp nhau.** Một dual-encoder được huấn luyện theo khoảng cách cosine có thể xếp hạng kém nếu truy vấn bằng $L_2$ hoặc $L_1$ chưa chuẩn hóa—luôn giữ nhất quán độ đo và chuẩn hóa embedding trước khi lập chỉ mục FAISS (S7, S9).
@@ -483,6 +525,23 @@ print("Object-level D(Iq, Id):", round(d_obj, 4))
 - **CLIP** gióng hàng embedding ảnh và văn bản theo cơ chế tương phản cho phân loại zero-shot và truy vấn đa phương thức, đồng thời mở rộng sang **vật thể 3D** (qua kết xuất đa góc nhìn 2D), **phác thảo** (SBIR), và **phát hiện bản sao ảnh chỉnh sửa** (FAIR + **AugLy**) (S11–S19).
 - **Mạng Siamese có giám sát** dùng **Contrastive loss** và **Triplet loss** thay cho binary cross-entropy để trực tiếp định hình khoảng cách trong không gian độ đo (S20).
 - **Các phương pháp tự giám sát** học bộ mã hóa bất biến từ các góc nhìn tăng cường nhờ mẫu âm trong batch (**SimCLR**), giảm dư thừa (**Barlow Twins**, **VICReg**), hoặc tự chưng cất bất đối xứng kèm stop-gradient (**BYOL**, **DINO**, **SimSiam**), trong khi **OE-NET** cho phép truy vấn ảnh cắt ghép ở mức đối tượng (S21–S29).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **encoder / embedding** (bộ mã hóa / vectơ nhúng) | mạng biến một ảnh thành vectơ; chính vectơ đó |
+| **autoencoder** | mạng được huấn luyện để tái tạo đầu vào qua một tầng giữa nhỏ |
+| **dual encoder** (bộ mã hóa kép) | hai bộ mã hóa riêng cho truy vấn và cho dữ liệu, huấn luyện cùng nhau |
+| **FAISS** | thư viện tìm kiếm tương tự nhanh trên hàng triệu vectơ |
+| **CLIP** | mô hình ánh xạ ảnh và văn bản vào một không gian vectơ chung |
+| **zero-shot classification** (phân loại zero-shot) | phân loại vào những lớp chưa từng huấn luyện, dùng mô tả văn bản của chúng |
+| **Siamese network** (mạng Siamese) | hai bản sao của cùng một mạng, chung trọng số, so sánh hai đầu vào |
+| **contrastive loss** | khoảng cách nhỏ cho cặp giống, ít nhất bằng lề cho cặp khác |
+| **triplet loss** | mẫu neo gần mẫu dương hơn mẫu âm ít nhất một lề |
+| **self-supervised learning** (học tự giám sát) | học từ chính dữ liệu (ví dụ hai góc nhìn tăng cường), không cần nhãn |
+| **collapse** (sụp đổ) | lỗi khi mọi đầu vào nhận cùng một vectơ |
+| **projection head** | một mạng nhỏ chỉ dùng khi huấn luyện rồi bỏ đi |
 
 ## Câu hỏi ôn tập
 

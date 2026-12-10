@@ -10,419 +10,348 @@ order: 11
 sources:
   - "CS160_Week1.pdf (slides 1–32)"
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
-reading: "Stephen Prata, C++ Primer Plus; Walter Savitch, Absolute C++ (listed in syllabus §7 and slide 6)"
+reading: "Stephen Prata, C++ Primer Plus; Walter Savitch, Absolute C++ (có trong đề cương §7 và slide 6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "5d4ee87bc426"
+source_revision: "6d131ee5ceef"
 tags: [cs160, introduction, hardware, software, memory, data-representation, lecture]
 publish: true
 ---
 
 > [!info] Cách đọc ghi chú này
-> **Nguồn.** Slide bài giảng `CS160_Week1.pdf` (slides 1–32). Ký hiệu **(S12)** nghĩa là slide số 12.
-> **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối và mục có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, sơ đồ và code đã chạy kiểm chứng được thêm vào để hỗ trợ việc học; chúng không nằm trên slide.
-> **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> - **Nguồn.** Slide bài giảng `CS160_Week1.pdf`. **(S12)** nghĩa là "slide 12".
+> - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần hỗ trợ không có trên slide. Các khối **Tìm hiểu thêm (Going further)** là tùy chọn; lần đọc đầu có thể bỏ qua.
+> - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-## Tổng quan
+## Vì sao bài này quan trọng
 
-Bài giảng mở đầu này (`Week 1: Introduction`, **S1**) tương ứng với phần đầu của **Chủ đề 1 (Topic 1)** trong đề cương môn học (§5: *"Introduction to computer science: problem solving, algorithms, programming with C++"*; ánh xạ được suy ra từ tiêu đề bộ slide). Trước khi viết chương trình C++, bộ slide nêu rõ những kỳ vọng của CS160 vượt ra ngoài cú pháp thuần túy và tổng quan toàn bộ ngăn xếp hệ thống máy tính — phần cứng, biểu diễn dữ liệu, bộ nhớ, phương tiện lưu trữ, mạng, bảo mật, các tầng phần mềm và công nghệ mới nổi — giúp người học hiểu cỗ máy sẽ thực thi thuật toán của mình.
+Trước khi viết chương trình, bạn cần hình dung được cỗ máy sẽ chạy chúng. Bài đầu tiên này giới thiệu môn học, rồi dẫn bạn đi một vòng quanh máy tính: nó gồm những bộ phận nào, lưu thông tin dưới dạng 0 và 1 ra sao, dữ liệu được giữ ở đâu, các máy tính nói chuyện với nhau thế nào, và có những loại phần mềm nào chạy trên đó. Chưa lập trình gì cả. Nhưng những từ bạn gặp ở đây (byte, RAM, hệ điều hành, tệp) sẽ quay lại trong mọi bài sau.
 
-**Mục tiêu học tập.** Sau bài này, bạn có thể:
+Bài gồm năm phần:
 
-- giải thích các mục tiêu giải quyết vấn đề, kỹ thuật phần mềm, cấu trúc môn học và lộ trình 10 chủ đề của CS160;
-- phân biệt hardware (phần cứng), software (phần mềm), architecture/configuration (kiến trúc/cấu hình), specifications (thông số kỹ thuật) và các thành phần nhập/xuất/xử lý chính;
-- chuyển đổi giữa bit, byte và các đơn vị dung lượng lớn hơn, đồng thời giải thích cách ký tự được mã hóa theo ASCII;
-- phân biệt RAM, cache, virtual memory (bộ nhớ ảo), ROM, CMOS và các công nghệ lưu trữ thứ cấp (từ tính, quang học, flash);
-- mô tả các khái niệm truyền thông dữ liệu cốt lõi, data bus, các loại mạng, dịch vụ Internet và các mối đe dọa bảo mật phổ biến;
-- đối chiếu system software (phần mềm hệ thống) với application software (phần mềm ứng dụng) và tóm tắt các hướng công nghệ mới nổi và AI được giới thiệu trên slide.
+1. môn học này nói về gì (S2–S7);
+2. máy tính là gì, và phần cứng của nó (S8–S15);
+3. dữ liệu được biểu diễn, ghi nhớ và lưu trữ ra sao (S16–S22);
+4. máy tính giao tiếp thế nào, và làm sao để an toàn (S23–S28);
+5. phần mềm, và các công nghệ đang nổi lên (S29–S32).
 
-## 1. Phạm vi môn học, mục tiêu và lộ trình đề cương
+**Trước khi bắt đầu:** không cần gì cả. Đây là bài đầu tiên của môn.
 
-### 1.1 Mô tả môn học và mục tiêu kỹ thuật
+## 1. Về môn học
 
-CS160 giới thiệu các khái niệm nền tảng của khoa học máy tính: **problem solving** (giải quyết vấn đề), **algorithm and program design** (thiết kế thuật toán và chương trình), **data types** (kiểu dữ liệu), **control structures** (cấu trúc điều khiển), **subprograms** (chương trình con), **dynamic memory management** (quản lý bộ nhớ động), **simple data structures** (cấu trúc dữ liệu đơn giản) và **files** (tệp tin) **(S2)**.
+### 1.1 CS160 dạy gì
 
-Thay vì xem lập trình chỉ là học thuộc cú pháp rời rạc, môn học nhấn mạnh **(S3–S4)**:
+Môn học giới thiệu **các khái niệm nền tảng của khoa học máy tính**: giải quyết vấn đề, thiết kế thuật toán và chương trình, kiểu dữ liệu, cấu trúc điều khiển, chương trình con (hàm), quản lý bộ nhớ động, cấu trúc dữ liệu đơn giản và tệp (S2).
 
-- giới thiệu các khái niệm nền tảng của tin học **(S3)**;
-- **giải quyết vấn đề**, thiết kế **thuật toán (algorithms)** cho lời giải và chuyển dịch các thuật toán đã kiểm thử sang ngữ pháp của một ngôn ngữ máy tính bậc cao **(S3)**;
-- rèn luyện phong cách lập trình nhất quán và phương pháp tài liệu hóa nội bộ chương trình một cách có hệ thống **(S3)**;
-- giới thiệu **vòng đời phần mềm (software life cycle)** cùng các mục tiêu thiết kế hệ thống — đặc biệt chú trọng phát triển chương trình **reliable** (tin cậy), **modifiable** (dễ sửa đổi), **understandable** (dễ hiểu) và **efficient** (hiệu quả) **(S4)**.
+Mục tiêu của môn (S3–S4):
 
-Như slide 3 nhấn mạnh trực tiếp: *"This course is not just a programming or C++ class!"* (Môn học này không chỉ là một lớp học lập trình hay học C++!) **(S3)**.
+- giới thiệu các khái niệm nền tảng của tính toán;
+- nhấn mạnh việc **giải quyết vấn đề**: thiết kế **thuật toán (algorithm)**, tức một cách làm từng bước, cho lời giải, kiểm thử nó, rồi chuyển nó sang một **ngôn ngữ lập trình bậc cao** (ở đây là C++);
+- xây dựng **phong cách lập trình nhất quán** và thói quen **ghi chú ngay trong code** (comment);
+- giới thiệu **vòng đời phần mềm (software life cycle)** và các mục tiêu của thiết kế hệ thống: chương trình **đáng tin cậy, dễ sửa đổi, dễ hiểu và hiệu quả**.
 
-### 1.2 Đánh giá, tài liệu tham khảo và các chủ đề môn học
+Slide nói thẳng: **"Môn này không chỉ là một lớp lập trình hay lớp C++!"** (S3). C++ là công cụ; kỹ năng thật sự là suy nghĩ thấu đáo một vấn đề.
 
-Bộ slide nêu tỷ trọng đánh giá của môn học **(S5)**:
+> [!note] Bổ sung — Bốn phẩm chất nghĩa là gì
+> - **Đáng tin cậy (reliable)**: lần nào cũng cho kết quả đúng, kể cả với dữ liệu bất thường.
+> - **Dễ sửa đổi (modifiable)**: dễ thay đổi khi yêu cầu thay đổi.
+> - **Dễ hiểu (understandable)**: người khác (hoặc chính bạn ba tháng sau) đọc được.
+> - **Hiệu quả (efficient)**: không phí thời gian hay bộ nhớ.
 
-- Project & Assignments (Đồ án & Bài tập): **35%**
-- Mid-term exam (Thi giữa kỳ): **25%**
-- Final exam (Thi cuối kỳ): **40%**
-- Mọi hành vi đạo văn (plagiarism) đều dẫn đến điểm **0 cho toàn bộ môn học** **(S5)**.
+### 1.2 Đánh giá, sách và các chủ đề
 
-> [!note] Bổ sung (Supplementary) — đối chiếu đề cương §6 và slide 5
-> Đề cương chính thức (§6) cho cùng tổng tỷ trọng 35% / 25% / 40% khi tách Đồ án (15%) + Bài tập hàng tuần (20%) = 35%, Giữa kỳ (20%) + phần thực hành/giữa kỳ và Cuối kỳ (Lab Final 15% + Final exam 30% = 45%). Luôn theo dõi thông báo đề cương của học kỳ hiện tại để nắm cơ cấu điểm chi tiết.
+Đánh giá (S5): đồ án và bài tập 35%, thi giữa kỳ 25%, thi cuối kỳ 40%. **Phát hiện đạo văn là 0 điểm cả môn.** (Hãy luôn xem thông báo của học kỳ hiện tại để biết chi tiết.)
 
-Các giáo trình và tài liệu tham khảo chính được liệt kê trên slide **(S6)**:
+Sách (S6): *C++ Primer Plus* (Stephen Prata) và *Absolute C++* (Walter Savitch); thêm *The C++ Programming Language* (Bjarne Stroustrup).
 
-- *C++ Primer Plus*, Stephen Prata, SAMS
-- *Absolute C++*, Walter Savitch, Addison-Wesley
-- Tài liệu tham khảo khác: *The C++ Programming Language*, Bjarne Stroustrup
+Mười chủ đề của học kỳ (S7):
 
-Bài giảng phác thảo 10 chủ đề xuyên suốt học kỳ **(S7)**:
+| # | Chủ đề | # | Chủ đề |
+| --- | --- | --- | --- |
+| 1 | Giới thiệu | 6 | Ôn tập & thi giữa kỳ |
+| 2 | Kiểu dữ liệu, nhập/xuất | 7 | Con trỏ & cấp phát bộ nhớ động |
+| 3 | Câu lệnh điều khiển luồng | 8 | Danh sách liên kết |
+| 4 | Hàm và struct | 9 | Ngăn xếp & hàng đợi |
+| 5 | Mảng & chuỗi | 10 | Tệp & ôn thi cuối kỳ |
 
-1. Introduction (Giới thiệu)
-2. Data types, Input/Output (Kiểu dữ liệu, Nhập/Xuất)
-3. Control flow statements (Câu lệnh điều khiển luồng)
-4. Function and struct (Hàm và cấu trúc)
-5. Array & string (Mảng & chuỗi ký tự)
-6. Review & Midterm exam (Ôn tập & Thi giữa kỳ)
-7. Pointers & Dynamic memory allocation (Con trỏ & Cấp phát bộ nhớ động)
-8. Linked lists (Danh sách liên kết)
-9. Stack & Queue (Ngăn xếp & Hàng đợi)
-10. Files & Review for the final exam (Tệp tin & Ôn tập cuối kỳ)
+## 2. Máy tính là gì?
 
-## 2. Hệ thống máy tính, phần cứng và thiết bị ngoại vi
+### 2.1 Định nghĩa và các loại máy tính
 
-### 2.1 Máy tính là gì và các loại máy tính
+**Máy tính** là một thiết bị điện tử (S8):
 
-**Computer** (máy tính) là một thiết bị điện tử thực hiện bốn chức năng **(S8)**:
+1. **nhận** thông tin và lệnh từ người dùng,
+2. **xử lý** thông tin theo các lệnh đó,
+3. **hiển thị** thông tin theo một cách nào đó, và
+4. **lưu trữ** thông tin để lấy lại sau.
 
-1. tiếp nhận thông tin và chỉ thị từ người dùng,
-2. thao tác/xử lý thông tin theo các chỉ thị đó,
-3. hiển thị thông tin theo một cách nào đó, và
-4. lưu trữ thông tin để truy xuất về sau.
-
-Slide 8 đưa ra một mẫu quảng cáo máy tính để bàn (*Figure 1: Computer ad*) minh họa các thông số phần cứng và phần mềm cụ thể — chẳng hạn bộ xử lý lõi kép 2.6 GHz, 1 GB DDR2 SDRAM (nâng cấp tối đa 4 GB), ổ cứng 250 GB, ổ DVD+/-RW 16x, hệ điều hành, màn hình phẳng 17 inch, card đồ họa 256 MB, bàn phím công thái học, chuột quang có con lăn, card mạng và các khe mở rộng **(S8)**.
-
-Các **loại máy tính** phổ biến trải dài từ thiết bị cá nhân đến hệ thống quy mô lớn **(S9, Figures 2–4)**:
-
-- Máy tính cá nhân (PCs): máy tính để bàn (desktop), máy tính xách tay (notebook/laptop), máy tính bảng (tablets)
-- Điện thoại thông minh (Smartphones)
-- Máy tính lớn (Mainframe computers)
-- Siêu máy tính (Supercomputers)
-
-### 2.2 Phần cứng, phần mềm, kiến trúc và phần cứng xử lý
-
-Một **computer system** (hệ thống máy tính) bao gồm cả phần cứng và phần mềm **(S10)**:
-
-- **Hardware** (phần cứng) chỉ các thành phần vật lý của máy tính **(S10)**.
-- **Software** (phần mềm) chỉ các thành phần phi vật lý của hệ thống máy tính — đặc biệt là các **programs** (chương trình), tức danh sách các chỉ thị mà máy tính cần để thực hiện một tác vụ cụ thể **(S10)**.
-- Thiết kế và cấu tạo phần cứng của một máy tính cụ thể được gọi là **architecture** (kiến trúc) hoặc **configuration** (cấu hình) **(S10)**.
-- Các chi tiết kỹ thuật của từng thành phần được gọi là **specifications** (thông số kỹ thuật) **(S10)**.
-
-Bên trong thùng máy, **processing hardware** (phần cứng xử lý) xoay quanh **(S11, Figures 5–6)**:
-
-- **Motherboard** (bo mạch chủ): bảng mạch điện tử chính của máy tính **(S11)**.
-- **Microprocessor** (bộ vi xử lý): một trong những thành phần xử lý quan trọng nhất trên bo mạch chủ, ngày nay phổ biến là **multi-core CPU** (CPU đa nhân) **(S11)**.
-- **Cards** (thẻ/bo mạch mở rộng): các bảng mạch có thể tháo lắp, chẳng hạn **graphics card** (card đồ họa) chứa **GPU** **(S11)**.
-
-### 2.3 Thiết bị nhập và xuất
-
-**Input** (dữ liệu vào) là dữ liệu hoặc chỉ thị người dùng nhập vào máy tính; **output** (kết quả ra) là kết quả của quá trình xử lý dữ liệu đầu vào đó **(S12)**. Các **peripheral devices** (thiết bị ngoại vi) đảm nhiệm chức năng nhập và xuất **(S12)**.
-
-- **Input devices** (thiết bị nhập) cho phép người dùng nhập dữ liệu và ra lệnh **(S13, Figures 7–9)**:
-  - **Keyboard** (bàn phím): gồm bố cục truyền thống với vùng phím chính, phím chức năng, phím soạn thảo và bàn phím số, cũng như thiết kế **ergonomic** (công thái học) trong *Figure 7*.
-  - **Pointing devices** (thiết bị trỏ): **mouse** (chuột, có con lăn scroll wheel), **trackball** (bi lăn), **touch pad** (bàn di chuột) và **pointing stick** (núm trỏ) (*Figures 8–9*).
-  - **Scanner** (máy quét).
-- **Output devices** (thiết bị xuất) hiển thị kết quả xử lý dữ liệu **(S14–S15, Figures 10–11)**:
-  - **Monitor** (màn hình): **LCD / flat panel** (màn hình phẳng) và **CRT** (*Figure 10*).
-  - **Printer** (máy in): **laser**, **inkjet** (in phun) và **dot matrix** (in kim) (*Figure 11*).
-
-> [!note] Bổ sung (Supplementary) — chu trình nhập–xử lý–xuất–lưu trữ
-> Kết hợp các slide 8, 11–12, 17 và 19 cho thấy luồng vận hành von Neumann kinh điển mà mọi chương trình C++ trên console đều tuân theo (`cin` để nhập, CPU + RAM để xử lý, `cout` để xuất và tệp trên đĩa để lưu trữ bền vững):
+> [!note] Bổ sung — Nhập, xử lý, xuất, lưu trữ
+> Bốn động từ này tạo thành một vòng mà bạn sẽ gặp trong mọi chương trình mình viết: đọc **đầu vào (input)**, **xử lý (process)** nó, hiển thị **đầu ra (output)**, và **lưu (store)** những gì cần giữ lại.
 >
 > ```mermaid
 > flowchart LR
->     In["Input Devices (Keyboard, Mouse, Scanner)"] -->|"Data & instructions"| CPU["Microprocessor (CPU) + RAM"]
->     CPU -->|"Store / retrieve"| Store["Storage Media (SSD, HDD, Optical, Flash)"]
->     Store -->|"Load program & data"| CPU
->     CPU -->|"Processed results"| Out["Output Devices (Monitor, Printer)"]
+>   I["Input<br/>(keyboard, file)"] --> P["Process<br/>(CPU follows instructions)"]
+>   P --> O["Output<br/>(screen, printer)"]
+>   P <--> S["Storage<br/>(memory, disk)"]
 > ```
 
-## 3. Biểu diễn dữ liệu: Bit, Byte và ASCII
+Các loại máy tính (S9–S10): máy tính cá nhân (PC), máy để bàn, máy xách tay (laptop), máy tính bảng, điện thoại thông minh, máy tính lớn (mainframe) và siêu máy tính.
 
-Máy tính biểu diễn dữ liệu dạng số bằng các **binary digits (bits)** (chữ số nhị phân) **(S16)**. Một chuỗi **tám bit** được gọi là một **byte**, và các dung lượng lớn hơn được đo bằng **(S16)**:
+### 2.2 Phần cứng và phần mềm
 
-- Kilobyte (**KB** hoặc **K**)
-- Megabyte (**MB**)
-- Gigabyte (**GB**)
-- Terabyte (**TB**)
+Một **hệ thống máy tính** có hai mặt (S11):
 
-Các ký tự văn bản được biểu diễn bằng số thông qua chuẩn **ASCII** (**American Standard Code for Information Interchange**) **(S16)**. *Figure 13* trên slide 16 đưa ra bảng ví dụ mã ký tự và biểu diễn nhị phân 8 bit tương ứng **(S16)**:
+- **Phần cứng (hardware)**: các bộ phận **vật lý**, sờ được.
+- **Phần mềm (software)**: các thành phần **vô hình**, đặc biệt là các **chương trình**, tức những danh sách lệnh cho máy biết cách làm một việc.
 
-| Ký tự | Mã (thập phân) | Số nhị phân (8 bit) |
+Hai từ nữa trên slide (S11): cách thiết kế và chế tạo phần cứng của một máy tính gọi là **kiến trúc (architecture)** hay **cấu hình (configuration)**, còn các chi tiết kỹ thuật của từng bộ phận gọi là **thông số kỹ thuật (specifications)**.
+
+> [!note] Bổ sung — Một hình ảnh so sánh
+> Trong một căn bếp, bếp lò, nồi chảo và dao là **phần cứng**; công thức nấu ăn là **phần mềm**. Cùng một căn bếp có thể nấu nhiều món nhờ làm theo các công thức khác nhau, cũng như một máy tính chạy được nhiều chương trình.
+
+### 2.3 Phần cứng xử lý
+
+Bên trong vỏ máy (S12):
+
+- **bo mạch chủ (motherboard)** là bảng mạch chính; mọi thứ đều nối vào nó;
+- **bộ vi xử lý (microprocessor)**, tức **CPU**, nằm trên bo mạch chủ và là một trong những bộ phận quan trọng nhất: nó thực hiện các lệnh. CPU hiện nay là **đa nhân (multi-core)**, nghĩa là có nhiều bộ xử lý trong một con chip;
+- **card** là các bảng mạch tháo rời được; **card đồ họa** chứa một **GPU**, bộ xử lý chuyên cho hình ảnh.
+
+### 2.4 Thiết bị nhập và xuất
+
+Dữ liệu và lệnh bạn đưa vào máy là **đầu vào (input)**; kết quả xử lý là **đầu ra (output)**. Các thiết bị làm việc nhập và xuất gọi là **thiết bị ngoại vi (peripheral devices)** (S13).
+
+- **Thiết bị nhập** (S14): bàn phím (kể cả bàn phím công thái học); các thiết bị trỏ như chuột (có con lăn), trackball, touch pad và pointing stick; máy quét (scanner).
+- **Thiết bị xuất** (S15): màn hình (LCD hay màn phẳng, và loại CRT cũ hơn); máy in (laser, phun mực và kim).
+
+> [!question]- Tự kiểm tra
+> Màn hình cảm ứng là thiết bị nhập hay thiết bị xuất?
+>
+> **Đáp án.** Cả hai: nó hiển thị đầu ra và nhận các lần chạm làm đầu vào.
+
+## 3. Dữ liệu, bộ nhớ và lưu trữ
+
+### 3.1 Bit, byte và ASCII
+
+Bên trong máy tính, mọi thứ được lưu bằng **chữ số nhị phân (binary digits)**, gọi là **bit**: mỗi bit là 0 hoặc 1 (S16). Một nhóm **8 bit là một byte** (S16). Lượng lớn hơn dùng các đơn vị kilobyte (KB hay K), megabyte (MB), gigabyte (GB) và terabyte (TB) (S16).
+
+Vậy 0 và 1 lưu **chữ** bằng cách nào? Mỗi ký tự được gán một con số, và con số đó được lưu ở dạng nhị phân. Bảng số chuẩn đó là **ASCII**, viết tắt của American Standard Code for Information Interchange (S16). Hình 13 trên slide cho các ví dụ:
+
+| Ký tự | Mã ASCII | Nhị phân (8 bit) |
 | --- | --- | --- |
-| `(space)` | 32 | `00100000` |
+| dấu cách | 32 | `00100000` |
 | `$` | 36 | `00100100` |
 | `A` | 65 | `01000001` |
 | `B` | 66 | `01000010` |
 | `a` | 97 | `01100001` |
 | `b` | 98 | `01100010` |
-| `?` | 129 | `10000001` |
-| `£` | 163 | `10100011` |
-| `®` | 217 | `11011001` |
-| `é` | 233 | `11101001` |
 
-> [!note] Bổ sung (Supplementary) — tiền tố nhị phân so với thập phân và ASCII 7-bit so với mã mở rộng
-> Hai điểm trong thực hành giáo trình giúp làm rõ slide 16:
-> 1. **Quy ước KB/MB/GB/TB.** Khi đo dung lượng bộ nhớ (RAM), các tiền tố theo truyền thống dùng lũy thừa của hai:
+(Hình 13 còn liệt kê các mã lớn hơn 127, như 163 và 233; các mã đó thuộc những bảng "mở rộng" cũ và khác nhau giữa các hệ thống.)
+
+> [!note] Bổ sung — Đọc số nhị phân
+> Mỗi vị trí trong số nhị phân có giá trị gấp đôi vị trí bên phải nó: từ phải sang trái là 1, 2, 4, 8, 16, 32, 64, 128. Với `01000001`, các chữ số 1 nằm ở vị trí có giá trị 64 và 1, nên giá trị là 64 + 1 = 65, chính là mã của `A`.
 >
-> $$
-> 1\text{ byte} = 8\text{ bits}, \qquad 1\text{ KiB} = 2^{10}\text{ bytes} = 1024\text{ bytes}
-> $$
+> Để ý hai quy luật tiện dụng: `B` là `A` + 1, và chữ thường bằng chữ hoa tương ứng + 32 (`a` = 65 + 32 = 97).
+
+> [!example]- Tìm hiểu thêm — Xem trực tiếp bằng C++ (cú pháp này bạn sẽ học ở Bài 1.3)
+> Trong C++, một `char` được lưu bằng mã của nó, nên ta có thể in con số và các bit của nó:
 >
-> Ngược lại, các hãng sản xuất ổ lưu trữ và chuẩn SI dùng lũy thừa của mười ($1\text{ KB} = 10^3 = 1000\text{ bytes}$, $1\text{ MB} = 10^6$, $1\text{ GB} = 10^9$, $1\text{ TB} = 10^{12}$), đó là lý do một ổ đĩa "1 TB" hiển thị số GiB nhỏ hơn trong hệ điều hành.
+> ```cpp
+> #include <bitset>
+> #include <iostream>
+> using namespace std;
 >
-> 2. **ASCII chuẩn so với ký tự mở rộng 8 bit.** ASCII chuẩn là bộ mã **7 bit** phủ các mã `0–127` (bao gồm khoảng trắng `32`, `$` `36`, `A` `65`, `B` `66`, `a` `97`, `b` `98`). Các mã `128–255` trong *Figure 13* (như `129`, `163`, `217`, `233`) bắt nguồn từ các bảng ký tự mở rộng 8 bit cũ (nơi ký hiệu cụ thể phụ thuộc vào code page — ví dụ `129` không được gán trong ISO-8859-1 nên thường hiện thành `?`). Các hệ thống hiện đại dùng **Unicode / UTF-8**, giữ nguyên ASCII 7-bit (`0–127`) dưới dạng 1 byte đồng thời mã hóa nhất quán các ngôn ngữ như tiếng Việt trên mọi nền tảng.
-
-## 4. Bộ nhớ và phương tiện lưu trữ
-
-### 4.1 Bộ nhớ chính, cache, bộ nhớ ảo, ROM và CMOS
-
-Slide 17 giới thiệu ba khái niệm bộ nhớ truy cập nhanh **(S17)**:
-
-- **Random access memory (RAM)**: **volatile memory** (bộ nhớ khả biến — dữ liệu bị mất khi ngắt nguồn), gồm các công nghệ như SDRAM, DDR RAM, DDR2, DDR3 và DDR4 **(S17)**.
-- **Cache memory** (bộ nhớ đệm): **RAM cache** hoặc **CPU cache** tốc độ cao **(S17)**.
-- **Virtual memory** (bộ nhớ ảo): không gian đĩa cứng do hệ điều hành quản lý để mở rộng dung lượng RAM khả dụng **(S17, Figure 14)**.
-
-*Figure 14* (*How virtual memory works*) minh họa chu trình hoán đổi 4 bước **(S17)**:
-
-1. Máy tính đang chạy một chương trình xử lý văn bản chiếm phần lớn vùng chương trình trong RAM, đồng thời bạn muốn chạy thêm một chương trình bảng tính.
-2. Hệ điều hành chuyển phân đoạn ít được sử dụng nhất (least-used segment) của chương trình xử lý văn bản sang bộ nhớ ảo trên đĩa.
-3. Chương trình bảng tính được nạp vào vùng RAM vừa được giải phóng đó.
-4. Nếu phân đoạn vừa chuyển của chương trình xử lý văn bản cần dùng lại về sau, nó được sao chép từ bộ nhớ ảo trở lại RAM, đồng thời một phân đoạn ít dùng khác sẽ phải được chuyển sang bộ nhớ ảo.
-
-> [!note] Bổ sung (Supplementary) — quy trình hoán đổi bộ nhớ ảo (Figure 14)
-> ```mermaid
-> flowchart TD
->     A["1. RAM mostly full (Word Processor); user launches Spreadsheet"] --> B["2. OS moves least-used Word Processor segment to virtual memory on disk"]
->     B --> C["3. OS loads Spreadsheet into freed RAM"]
->     C --> D{"4. Is moved segment needed again?"}
->     D -- "No" --> C
->     D -- "Yes" --> E["Copy segment from virtual memory back into RAM; evict another infrequent segment"]
->     E --> C
+> int main() {
+>     char letters[] = {' ', '$', 'A', 'B', 'a', 'b'};
+>     for (char c : letters) {
+>         int code = c;                      // the number stored for this character
+>         bitset<8> bits(code);              // the same number as 8 bits
+>         cout << "'" << c << "'  " << code << "  " << bits << '\n';
+>     }
+>     return 0;
+> }
 > ```
 >
-> Hệ quả thực tiễn khi lập trình: RAM nhanh hơn đĩa rất nhiều, nên giữ tập dữ liệu đang xử lý gọn trong RAM (và CPU cache) giúp tránh thao tác hoán đổi đĩa tốn kém.
+> Kết quả:
+>
+> ```text
+> ' '  32  00100000
+> '$'  36  00100100
+> 'A'  65  01000001
+> 'B'  66  01000010
+> 'a'  97  01100001
+> 'b'  98  01100010
+> ```
 
-Slide 18 trình bày bộ nhớ firmware và cấu hình **(S18)**:
+> [!example]- Tìm hiểu thêm — 1 KB là 1000 hay 1024 byte?
+> Cả hai đều được dùng. Kích thước bộ nhớ thường được tính theo lũy thừa của 2: 1 KB = $2^{10}$ = 1024 byte, 1 MB = $2^{20}$ byte, 1 GB = $2^{30}$ byte. Nhà sản xuất ổ đĩa dùng lũy thừa của 10: 1 TB = $10^{12}$ byte. Vì thế một ổ "1 TB" chỉ hiện khoảng 931 GB trong hệ điều hành tính theo lũy thừa của 2 ($10^{12} / 2^{30} \approx 931.3$).
 
-- **Read-only memory (ROM)**: **nonvolatile memory** (bộ nhớ bất biến — giữ dữ liệu ngay cả khi mất điện) và lưu trữ firmware như **BIOS** **(S18)**.
-- **CMOS** (**Complementary metal oxide semiconductor memory**): **semipermanent memory** (bộ nhớ bán vĩnh cửu) dùng để lưu thông tin cấu hình phần cứng (nhờ pin nhỏ trên bo mạch chủ) **(S18)**.
+### 3.2 Bộ nhớ
 
-### 4.2 Tệp tin và phương tiện lưu trữ thứ cấp
+**Bộ nhớ (memory)** là nơi máy tính giữ những gì nó đang làm ngay lúc này. Slide liệt kê (S17–S18):
 
-Một **computer file** (tệp máy tính) là một tập hợp dữ liệu được lưu trữ có đặt tên **(S19)**:
+- **RAM** (random access memory): bộ nhớ làm việc chính. Nó **khả biến (volatile)**: mọi thứ trong đó mất hết khi tắt nguồn. Các loại gồm SDRAM, DDR RAM, DDR2, DDR3, DDR4 (S17).
+- **Bộ nhớ đệm (cache)** (RAM cache hay CPU cache): một bộ nhớ nhỏ và rất nhanh, giữ dữ liệu vừa dùng ở gần CPU (S17).
+- **Bộ nhớ ảo (virtual memory)**: khi RAM đầy, hệ điều hành dùng một phần ổ đĩa như thể đó là RAM thêm (S17).
+- **ROM** (read-only memory, bộ nhớ chỉ đọc): chứa **BIOS**, các lệnh khởi động máy. Nó **bất biến (nonvolatile)**: giữ nội dung kể cả khi không có điện (S18).
+- Bộ nhớ **CMOS** (complementary metal oxide semiconductor): bộ nhớ **bán vĩnh viễn (semipermanent)** cho các thiết lập như ngày giờ và cấu hình phần cứng (S18).
 
-- **Executable file** (tệp thực thi) chứa các chỉ thị cho máy tính biết cách thực hiện một tác vụ cụ thể **(S19)**.
-- **Data file** (tệp dữ liệu) do người dùng tạo ra **(S19)**.
+Hình 14 trên slide cho thấy **bộ nhớ ảo hoạt động thế nào** (S17):
 
-Như minh họa ở *Figure 15* (*Storage devices and RAM*), thiết bị lưu trữ nhận thông tin từ RAM rồi ghi (**store**) lên phương tiện lưu trữ, và đọc (**retrieve**) dữ liệu đã lưu trở lại RAM **(S19)**.
+1. Bạn đang chạy một trình soạn thảo văn bản chiếm gần hết RAM, và bạn muốn chạy thêm một bảng tính.
+2. Hệ điều hành chuyển **phần ít dùng nhất** của trình soạn thảo sang bộ nhớ ảo trên ổ đĩa.
+3. Bảng tính được nạp vào phần RAM vừa được giải phóng.
+4. Nếu sau này cần lại phần đó của trình soạn thảo, nó được chép trở lại RAM, và một phần ít dùng khác bị chuyển ra bộ nhớ ảo.
 
-Bài giảng phân loại phương tiện lưu trữ thành ba nhóm vật lý **(S20–S22)**:
+> [!note] Bổ sung — Vì sao điều này quan trọng với lập trình viên
+> Ổ đĩa chậm hơn RAM rất nhiều. Khi máy liên tục chuyển các phần chương trình qua lại giữa RAM và ổ đĩa, nó sẽ chậm đi. Chương trình dùng bộ nhớ hợp lý sẽ chạy nhanh hơn.
 
-| Nhóm lưu trữ | Ví dụ trên slide | Cơ chế vật lý (*Figures 16–19*) | Slide |
-| --- | --- | --- | --- |
-| **Magnetic media** (lưu trữ từ) | Ổ đĩa cứng (hard disk), băng từ (tape), đĩa mềm (floppy disk) | Đầu đọc-ghi từ hóa các hạt trên bề mặt từ tính; đảo cực từ tạo ra các mẫu biểu diễn bit | **(S20)** |
-| **Optical storage** (lưu trữ quang) | CD, CD-ROM, CD-R, CD-RW, DVD, HD-DVD, Blu-ray (slide ghi *Blueray*) | Tia laser đọc các hố tối (không phản xạ) và vùng phản xạ trên mặt đĩa | **(S21)** |
-| **Flash memory** (bộ nhớ flash) | Thẻ nhớ (memory cards), USB flash, Ổ cứng thể rắn (SSD) | Bộ nhớ điện tử thể rắn bất biến (không có đĩa quay hay đầu đọc laser) | **(S22)** |
+### 3.3 Tệp và phương tiện lưu trữ
 
-## 5. Truyền thông dữ liệu, bus dữ liệu, mạng và Internet
+Bộ nhớ quên sạch khi mất điện; **lưu trữ (storage)** thì không. Dữ liệu trong lưu trữ được giữ dưới dạng **tệp (file)**. **Tệp** là một tập hợp dữ liệu được lưu và có tên (S19). **Tệp thực thi (executable file)** chứa các lệnh để làm một việc: đó là một chương trình bạn chạy được. **Tệp dữ liệu (data file)** do người dùng tạo ra, chẳng hạn một văn bản hay một bức ảnh (S19).
 
-### 5.1 Truyền thông dữ liệu và bus dữ liệu
+Phương tiện lưu trữ chia thành ba nhóm (S20–S22):
 
-**Data communications** (truyền thông dữ liệu) là việc truyền dữ liệu văn bản, số, âm thanh hoặc video từ máy tính này sang máy tính khác hoặc tới thiết bị ngoại vi **(S23)**. Các thành phần chính gồm **(S23)**:
+| Nhóm | Ví dụ | Slide |
+| --- | --- | --- |
+| **Từ tính (magnetic)** | ổ cứng, băng từ, đĩa mềm | S20 |
+| **Quang học (optical)** | CD (CD-ROM, CD-R, CD-RW), DVD, HD-DVD, Blu-ray | S21 |
+| **Bộ nhớ flash** | thẻ nhớ, USB flash, ổ thể rắn (SSD) | S22 |
 
-- **Sender and receiver** (bên gửi và bên nhận)
-- **Channel** (kênh truyền)
-- **Protocol** (giao thức)
-- **Device driver (driver)** (trình điều khiển thiết bị)
+> [!question]- Tự kiểm tra
+> Laptop của bạn mất điện khi bạn đang gõ một bài luận chưa hề lưu. Đoạn văn có bị mất không? Loại bộ nhớ nào giải thích điều đó?
+>
+> **Đáp án.** Có. Văn bản chưa lưu chỉ nằm trong RAM, mà RAM thì **khả biến**. Một tệp đã lưu nằm trong lưu trữ (SSD hay ổ cứng), nơi giữ được dữ liệu khi không có điện.
 
-Bên trong máy tính, **data bus** (bus dữ liệu) là đường truyền giữa **microprocessor**, **RAM** và các **peripherals** **(S24)**. *Figure 21* cùng sơ đồ cổng kết nối minh họa các cổng mở rộng và đầu nối ngoài như **USB**, nguồn điện, chuột/bàn phím, âm thanh, màn hình, loa/micro, IEEE 1394, cổng mạng và đường dây điện thoại **(S24)**.
+## 4. Giao tiếp và bảo mật
 
-### 5.2 Mạng máy tính, viễn thông và Internet
+### 4.1 Truyền dữ liệu và data bus
 
-Một **network** (mạng) kết nối một máy tính với các máy tính và thiết bị ngoại vi khác, cho phép chia sẻ dữ liệu và tài nguyên **(S25, Figure 22)**:
+**Truyền dữ liệu (data communications)** là việc truyền chữ, số, giọng nói hay video từ máy tính này sang máy tính khác, hoặc sang một thiết bị ngoại vi (S23). Nó gồm (S23):
 
-- Cần có **Network interface card (NIC)** (card giao diện mạng) **(S25)**.
-- Các loại mạng được liệt kê: **LAN** (Local Area Network), **WAN** (Wide Area Network), **WLAN** (Wireless LAN) và **WiMax** **(S25)**.
-- *Figure 22* mô tả một cấu hình mạng điển hình kết nối các máy trạm (gồm máy trạm cục bộ), một **server** (máy chủ) và một **printer** (máy in) dùng chung **(S25)**.
+- một **bên gửi (sender)** và một **bên nhận (receiver)**;
+- một **kênh (channel)**, đường đi của dữ liệu;
+- một **giao thức (protocol)**, các quy tắc mà hai bên cùng tuân theo để hiểu nhau;
+- một **trình điều khiển thiết bị (device driver)**, gọi tắt là **driver**: phần mềm giúp máy tính nói chuyện với một thiết bị cụ thể.
 
-**Telecommunications** (viễn thông) là việc truyền thông qua khoảng cách tương đối xa bằng đường dây điện thoại hoặc kênh dẫn dữ liệu khác **(S26)**, gồm:
+Bên trong máy tính, đường nối giữa bộ vi xử lý, RAM và các thiết bị ngoại vi gọi là **data bus** (bus dữ liệu) (S24).
 
-- **Modem** (chuyển đổi giữa **digital** [tín hiệu số] và **analog signals** [tín hiệu tương tự]) **(S26)**
-- **DSL** và **ADSL** **(S26)**
+### 4.2 Mạng, viễn thông và Internet
 
-**The Internet** là mạng lớn nhất thế giới, kết nối hàng triệu người **(S27)**, hỗ trợ các dịch vụ như:
+**Mạng (network)** nối các máy tính và thiết bị ngoại vi để mọi người chia sẻ dữ liệu và tài nguyên (S25). Mỗi máy cần một **card mạng (NIC, network interface card)**. Mạng có thể là **LAN** (mạng cục bộ, ví dụ trong một tòa nhà), **WLAN** (LAN không dây), hay **WAN** (mạng diện rộng, trải qua nhiều thành phố hay quốc gia); **WiMax** là một công nghệ không dây tầm xa (S25).
 
-- **Electronic mail** (thư điện tử / email) **(S27)**
-- **World Wide Web** (WWW): các **web pages** (trang web) tổ chức thành **web sites** (website) (*Figure 23*) **(S27)**
+**Viễn thông (telecommunications)** là giao tiếp ở khoảng cách xa qua đường điện thoại hoặc một kênh dữ liệu khác (S26). **Modem** chuyển đổi giữa tín hiệu **số (digital)** của máy tính và tín hiệu **tương tự (analog)** của đường điện thoại; **DSL** và **ADSL** là các công nghệ nhanh hơn dùng đường điện thoại (S26).
 
-## 6. Mối đe dọa bảo mật máy tính và biện pháp phòng vệ
+**Internet** là mạng lớn nhất thế giới, nối hàng triệu người (S27). Hai dịch vụ nổi tiếng nhất của nó là **thư điện tử (e-mail)** và **World Wide Web**, gồm các **trang web** được gom thành các **website** (S27).
 
-**Security** (bảo mật) chỉ các bước chủ sở hữu máy tính thực hiện để ngăn chặn việc sử dụng trái phép hoặc gây hư hại cho máy tính **(S28, Figure 24)**:
+### 4.3 Các mối đe dọa bảo mật
 
-- **Malware** (phần mềm độc hại): gồm **(S28)**:
-  - **Viruses** (vi-rút — được phát hiện và xử lý bằng **antivirus software**, minh họa qua ảnh quét hoàn tất ở *Figure 24*)
-  - **Spyware** (phần mềm gián điệp)
-  - **Adware** (phần mềm quảng cáo độc hại)
-- **Firewall** (tường lửa): rào cản mạng lọc lưu lượng trái phép **(S28)**.
-- **Phishing** và **pharming**: các hình thức lừa đảo xã hội và điều hướng truy cập nhằm đánh cắp thông tin nhạy cảm **(S28)**.
+**Bảo mật (security)** là những bước người dùng máy tính thực hiện để ngăn việc sử dụng trái phép hoặc gây hại cho máy (S28):
 
-## 7. Phần mềm hệ thống, phần mềm ứng dụng và công nghệ mới nổi
+- **Malware** là phần mềm độc hại: **virus** (chống lại bằng **phần mềm diệt virus**), **spyware** (lén thu thập thông tin) và **adware** (ép bạn xem quảng cáo).
+- **Tường lửa (firewall)** chặn lưu lượng mạng không mong muốn.
+- **Phishing** lừa bạn, chẳng hạn bằng một e-mail giả, để bạn tiết lộ mật khẩu hay số thẻ; **pharming** âm thầm chuyển hướng bạn tới một website giả.
 
-### 7.1 Phần mềm hệ thống so với phần mềm ứng dụng
+## 5. Phần mềm và các công nghệ mới nổi
 
-Phần mềm được chia thành hai tầng chính **(S29–S30)**:
+### 5.1 Phần mềm hệ thống và phần mềm ứng dụng
 
-- **System software** (phần mềm hệ thống) quản lý các hoạt động nền tảng của máy tính **(S29, Figure 26)**:
-  - **Operating system (OS)** (hệ điều hành): quản lý **system resources** (tài nguyên hệ thống) và hỗ trợ **multitasking** (đa nhiệm) **(S29)**.
-  - **Utilities** (tiện ích hệ thống) **(S29)**.
-  - **Programming languages** (ngôn ngữ lập trình) **(S29)**.
-- **Application software** (phần mềm ứng dụng) giúp người dùng thực hiện các tác vụ cụ thể như **soạn thảo văn bản** (document production), **tính toán bảng tính** (spreadsheet calculations) và **quản lý cơ sở dữ liệu** (database management) **(S30, Figure 27)**.
+- **Phần mềm hệ thống (system software)** quản lý các hoạt động nền tảng của máy tính (S29). Nó gồm **hệ điều hành** (quản lý **tài nguyên hệ thống** như bộ nhớ và CPU, và cho phép **đa nhiệm (multitasking)**, tức chạy nhiều chương trình cùng lúc), các **tiện ích (utilities)**, và các **ngôn ngữ lập trình**.
+- **Phần mềm ứng dụng (application software)** giúp bạn làm những việc cụ thể: soạn văn bản, tính toán bảng tính, quản lý cơ sở dữ liệu (S30).
 
-### 7.2 Công nghệ mới nổi và trí tuệ nhân tạo
+> [!question]- Tự kiểm tra
+> Theo slide 29, trình biên dịch C++ mà tuần sau bạn sẽ cài là phần mềm hệ thống hay phần mềm ứng dụng?
+>
+> **Đáp án.** Phần mềm hệ thống: slide 29 xếp **ngôn ngữ lập trình** vào phần mềm hệ thống.
 
-Hai slide cuối điểm qua các xu hướng điện toán hiện đại vượt ra ngoài hệ thống nhập môn **(S31–S32)**:
+### 5.2 Các công nghệ mới nổi
 
-- **Emerging technologies** (công nghệ mới nổi) **(S31)**: Artificial intelligence & machine learning, Quantum computing (máy tính lượng tử), Blockchain, Internet of Things (IoT), Augmented Reality & Virtual Reality (AR/VR), Edge computing (điện toán biên) và Web 3.0.
-- **Artificial intelligence** (trí tuệ nhân tạo) **(S32)**: Machine learning và Deep learning, Transformer và Large Language Models (LLM), Intelligent agents phát triển thành **Agentic AI**, Physical AI & robotics và Artificial General Intelligence (AGI).
+Bài giảng kết thúc bằng các công nghệ đang thay đổi ngành máy tính (S31): trí tuệ nhân tạo và học máy, điện toán lượng tử, blockchain, Internet vạn vật (IoT), thực tế tăng cường và thực tế ảo, điện toán biên (edge computing) và Web 3.0. Riêng về AI (S32): machine learning và deep learning, Transformer và các mô hình ngôn ngữ lớn (LLM), tác tử thông minh (intelligent agents) phát triển thành **agentic AI**, AI vật lý và robot, và AGI (trí tuệ nhân tạo tổng quát).
 
-## 8. Bổ sung — Kiểm chứng biểu diễn dữ liệu và bộ nhớ ảo bằng C++ và Python
+## Trọng tâm thi
 
-Vì CS160 hướng tới lập trình C++, chương trình C++17 đã biên dịch và chạy kiểm chứng dưới đây in ra kích thước theo byte và bit của `char` và `int` trên hệ thống Linux 64-bit, đồng thời xác minh các mẫu nhị phân ASCII 8-bit từ *Figure 13* **(S16)**:
+> [!tip] Những gì đề thi giấy dễ hỏi
+> - **Định nghĩa trong một câu**: máy tính, phần cứng, phần mềm, kiến trúc, thông số kỹ thuật (S8, S11).
+> - **Các loại bộ nhớ**: loại nào khả biến (RAM, cache) và loại nào không (ROM, CMOS); bộ nhớ ảo là gì và bốn bước của Hình 14 (S17–S18).
+> - **Đơn vị và mã**: bit, byte, KB/MB/GB/TB; mã ASCII của dấu cách, `A`, `a` và cách đọc số nhị phân 8 bit (S16).
+> - **Các nhóm phương tiện lưu trữ**: từ tính, quang học, flash, kèm ví dụ (S20–S22).
+> - **Phần mềm hệ thống và phần mềm ứng dụng**, kèm ví dụ (S29–S30).
+> - **Thuật ngữ truyền dữ liệu**: bên gửi, bên nhận, kênh, giao thức, driver, data bus; LAN và WAN (S23–S25).
 
-```cpp
-#include <bitset>
-#include <iostream>
+## Những hiểu lầm thường gặp và các điểm cần phân biệt
 
-int main() {
-    char samples[] = {' ', '$', 'A', 'B', 'a', 'b'};
-    std::cout << "sizeof(char) = " << sizeof(char) << " byte (" << sizeof(char) * 8 << " bits)\n";
-    std::cout << "sizeof(int)  = " << sizeof(int) << " bytes (" << sizeof(int) * 8 << " bits)\n";
-    for (char c : samples) {
-        unsigned int code = static_cast<unsigned char>(c);
-        std::cout << "'" << c << "' -> ASCII " << code
-                  << " -> binary " << std::bitset<8>(code) << "\n";
-    }
-    return 0;
-}
-```
-
-Khi biên dịch và chạy với `g++ -std=c++17`, kết quả thu được là:
-
-```text
-sizeof(char) = 1 byte (8 bits)
-sizeof(int)  = 4 bytes (32 bits)
-' ' -> ASCII 32 -> binary 00100000
-'$' -> ASCII 36 -> binary 00100100
-'A' -> ASCII 65 -> binary 01000001
-'B' -> ASCII 66 -> binary 01000010
-'a' -> ASCII 97 -> binary 01100001
-'b' -> ASCII 98 -> binary 01100010
-```
-
-Chú ý cách `'a'` (`01100001` = 97) chỉ khác `'A'` (`01000001` = 65) đúng một bit (giá trị $32 = 2^5$).
-
-Đoạn script Python dùng thư viện chuẩn có thể chạy trực tiếp này kiểm tra các hàng ASCII chuẩn trong *Figure 13* **(S16)**, in phép đổi đơn vị byte nhị phân và mô phỏng quy trình 4 bước hoán đổi phân đoạn ít dùng nhất trong bộ nhớ ảo từ *Figure 14* **(S17)**:
-
-```python
-from collections import OrderedDict
-
-# 1. Verify Figure 13 standard ASCII entries (decimal code and 8-bit binary)
-fig13_samples = [" ", "$", "A", "B", "a", "b"]
-for ch in fig13_samples:
-    code = ord(ch)
-    label = "(space)" if ch == " " else ch
-    print(f"{label:7s} -> {code:3d} -> {code:08b}")
-
-# 2. Byte unit conversions (binary 1024-based)
-print(f"1 KiB = {1024} bytes | 1 MiB = {1024 ** 2} bytes | 1 GiB = {1024 ** 3} bytes")
-
-# 3. Simulate Figure 14 virtual memory segment swapping (LRU replacement, RAM capacity = 2)
-def access_segment(ram, disk, segment, capacity=2):
-    if segment in ram:
-        ram.move_to_end(segment)
-        return f"hit {segment}"
-    action = f"load {segment}"
-    if segment in disk:
-        disk.remove(segment)
-        action = f"swap-in {segment}"
-    if len(ram) >= capacity:
-        evicted, _ = ram.popitem(last=False)  # least-used segment moves to virtual memory
-        disk.append(evicted)
-        action += f" (evict {evicted} -> disk)"
-    ram[segment] = True
-    return action
-
-ram, disk = OrderedDict(), []
-for seg in ["WordProc_Core", "WordProc_Spell", "Spreadsheet", "WordProc_Core"]:
-    event = access_segment(ram, disk, seg)
-    print(f"{event} | RAM={list(ram.keys())} | Disk={disk}")
-# (space) ->  32 -> 00100000
-# $       ->  36 -> 00100100
-# A       ->  65 -> 01000001
-# B       ->  66 -> 01000010
-# a       ->  97 -> 01100001
-# b       ->  98 -> 01100010
-# 1 KiB = 1024 bytes | 1 MiB = 1048576 bytes | 1 GiB = 1073741824 bytes
-# load WordProc_Core | RAM=['WordProc_Core'] | Disk=[]
-# load WordProc_Spell | RAM=['WordProc_Core', 'WordProc_Spell'] | Disk=[]
-# load Spreadsheet (evict WordProc_Core -> disk) | RAM=['WordProc_Spell', 'Spreadsheet'] | Disk=['WordProc_Core']
-# swap-in WordProc_Core (evict WordProc_Spell -> disk) | RAM=['Spreadsheet', 'WordProc_Core'] | Disk=['WordProc_Spell']
-```
-
-## Những hiểu lầm thường gặp và các phân biệt quan trọng
-
-- **CS160 không chỉ là học cú pháp C++.** Môn học chú trọng giải quyết vấn đề, thiết kế thuật toán, các phẩm chất kỹ thuật phần mềm (tin cậy, dễ sửa đổi, dễ hiểu, hiệu quả) và tài liệu hóa bên cạnh ngữ pháp C++ **(S3–S4)**.
-- **Memory (bộ nhớ) khác với storage (lưu trữ) — khả biến so với bất biến.** RAM là bộ nhớ chính **khả biến** nhanh, mất dữ liệu khi tắt nguồn; lưu trữ thứ cấp (HDD, SSD, quang học, flash) và ROM là **bất biến** **(S17–S22)**.
-- **Bộ nhớ ảo (virtual memory) không phải là RAM vật lý bổ sung.** Bộ nhớ ảo dùng không gian đĩa do hệ điều hành quản lý để hoán đổi các phân đoạn chương trình ít dùng khi RAM vật lý đầy **(S17)**.
-- **Executable file khác với data file.** Tệp thực thi chứa chỉ thị máy cho một tác vụ, còn tệp dữ liệu chứa dữ liệu do người dùng tạo; cả hai nằm trên bộ nhớ lưu trữ cho đến khi được nạp vào RAM để chạy hoặc chỉnh sửa **(S19)**.
-- **ASCII 7-bit khác với các bảng mã mở rộng 8-bit.** ASCII chuẩn định nghĩa các mã `0–127`; các mã `128–255` trong *Figure 13* thuộc về các phần mở rộng 8-bit cũ, trong khi hệ thống hiện đại chuẩn hóa theo Unicode / UTF-8 **(S16)**.
-- **Internet khác với World Wide Web.** Internet là hạ tầng mạng vật lý/logic toàn cầu; World Wide Web (web pages và web sites) cùng email là các dịch vụ chạy trên nền hạ tầng đó **(S27)**.
-- **System software khác với application software.** Phần mềm hệ thống (OS, tiện ích, ngôn ngữ lập trình) quản lý bản thân máy tính; phần mềm ứng dụng giúp người dùng thực hiện tác vụ đầu cuối như soạn thảo văn bản hay bảng tính **(S29–S30)**.
+- **"Khoa học máy tính = học C++."** Môn học nói về giải quyết vấn đề và thiết kế thuật toán; C++ là ngôn ngữ dùng để diễn đạt chúng (S3).
+- **Bộ nhớ khác lưu trữ.** RAM nhanh nhưng quên hết khi mất điện; lưu trữ (ổ đĩa, SSD, flash) giữ tệp lâu dài (S17, S19).
+- **Bộ nhớ ảo không phải RAM thêm.** Nó là không gian ổ đĩa được dùng tạm, chậm hơn, khi RAM đầy (S17).
+- **ROM khác RAM.** ROM giữ nội dung khi không có điện (bất biến) và chứa mã khởi động; RAM là bộ nhớ làm việc khả biến (S17–S18).
+- **Bit khác byte.** Bit là một số 0 hoặc 1; byte là 8 bit (S16).
 
 ## Tóm tắt
 
-- CS160 giới thiệu giải quyết vấn đề, thuật toán, thiết kế chương trình, các cấu trúc cơ bản/động trong C++ và tệp tin, gắn với vòng đời phần mềm và các mục tiêu thiết kế kỹ thuật **(S2–S7)**.
-- Máy tính tiếp nhận dữ liệu vào, xử lý dữ liệu theo chỉ thị trên phần cứng (bo mạch chủ, CPU đa nhân, GPU), xuất kết quả và lưu trữ dữ liệu **(S8–S15)**.
-- Dữ liệu được biểu diễn bằng bit và byte (`1 byte = 8 bits`), trong đó ký tự được mã hóa qua các chuẩn như ASCII **(S16)**.
-- Bộ nhớ chính gồm RAM khả biến, CPU/RAM cache, bộ nhớ ảo trên đĩa do hệ điều hành quản lý, ROM bất biến (BIOS) và CMOS bán vĩnh cửu; lưu trữ thứ cấp gồm đĩa từ, đĩa quang và bộ nhớ flash **(S17–S22)**.
-- Truyền thông dữ liệu dựa vào bên gửi, bên nhận, kênh truyền, giao thức và trình điều khiển thiết bị; các thành phần bên trong giao tiếp qua data bus, còn các máy tính kết nối qua LAN/WAN/WLAN/WiMax, viễn thông và Internet **(S23–S27)**.
-- Bảo mật máy tính chống lại malware (vi-rút, spyware, adware), phishing và pharming bằng các công cụ như phần mềm diệt vi-rút và tường lửa **(S28)**.
-- Phần mềm gồm phần mềm hệ thống và phần mềm ứng dụng, trong khi điện toán hiện đại mở rộng sang các lĩnh vực mới nổi như AI, LLM, agentic AI, điện toán lượng tử và IoT **(S29–S32)**.
+| Ý chính | Trong một câu | Slide |
+| --- | --- | --- |
+| Mục tiêu môn học | giải quyết vấn đề và thiết kế thuật toán, diễn đạt bằng C++ | S2–S4 |
+| Máy tính | nhận, xử lý, hiển thị và lưu trữ thông tin | S8 |
+| Phần cứng / phần mềm | bộ phận vật lý / chương trình (danh sách lệnh) | S11 |
+| CPU | bộ vi xử lý trên bo mạch chủ, thực hiện các lệnh | S12 |
+| Thiết bị ngoại vi | thiết bị nhập và xuất | S13–S15 |
+| Bit, byte, ASCII | 0/1; 8 bit; mỗi ký tự một con số | S16 |
+| Bộ nhớ | RAM (khả biến), cache, bộ nhớ ảo, ROM, CMOS | S17–S18 |
+| Lưu trữ | tệp trên phương tiện từ tính, quang học hay flash | S19–S22 |
+| Giao tiếp | bên gửi, bên nhận, kênh, giao thức, driver; data bus; mạng; Internet | S23–S27 |
+| Bảo mật | malware, tường lửa, phishing, pharming | S28 |
+| Phần mềm | phần mềm hệ thống và phần mềm ứng dụng | S29–S30 |
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **algorithm** (thuật toán) | một cách làm từng bước để giải một vấn đề |
+| **hardware** (phần cứng) | các bộ phận vật lý của máy tính |
+| **software** (phần mềm) | các chương trình: danh sách lệnh cho máy tính |
+| **CPU / microprocessor** (bộ vi xử lý) | con chip thực hiện các lệnh |
+| **peripheral device** (thiết bị ngoại vi) | thiết bị nhập hoặc xuất (bàn phím, màn hình, máy in, …) |
+| **bit** | một chữ số nhị phân, 0 hoặc 1 |
+| **byte** | 8 bit |
+| **ASCII** | bảng chuẩn gán cho mỗi ký tự một con số |
+| **RAM** | bộ nhớ làm việc chính; khả biến |
+| **volatile** (khả biến) | mất nội dung khi tắt nguồn |
+| **ROM** | bộ nhớ chỉ đọc, bất biến, chứa mã khởi động (BIOS) |
+| **virtual memory** (bộ nhớ ảo) | không gian ổ đĩa dùng làm bộ nhớ thêm khi RAM đầy |
+| **file** (tệp) | một tập hợp dữ liệu được lưu và có tên |
+| **protocol** (giao thức) | các quy tắc mà hai thiết bị giao tiếp cùng tuân theo |
+| **operating system** (hệ điều hành) | phần mềm hệ thống quản lý tài nguyên của máy tính |
 
 ## Câu hỏi ôn tập
 
-1. Vì sao slide 3 nói CS160 *"not just a programming or C++ class"*? Liệt kê bốn phẩm chất thiết kế hệ thống được nhấn mạnh ở slide 4.
-2. Phân biệt **hardware**, **software**, **architecture/configuration** và **specifications**.
-3. Dựa vào *Figure 13* **(S16)**, cho biết mã ASCII thập phân và số nhị phân 8 bit của `' '` (khoảng trắng), `'A'` và `'a'`. Một khối 4 byte có bao nhiêu bit?
-4. Giải thích sự khác nhau giữa **RAM**, **cache memory**, **virtual memory**, **ROM** và **CMOS**. Loại nào là bộ nhớ khả biến (volatile)?
-5. Trình bày bốn bước hoán đổi bộ nhớ ảo minh họa ở *Figure 14* **(S17)**.
-6. So sánh phương tiện lưu trữ **từ tính (magnetic)**, **quang học (optical)** và **flash** về cơ chế vật lý và ví dụ trên các slide 20–22.
-7. Liệt kê bốn thành phần/khái niệm của **truyền thông dữ liệu** trên slide 23, và định nghĩa **data bus** **(S24)**.
-8. Phân biệt **malware** (viruses, spyware, adware), **phishing** và **pharming**, đồng thời nêu hai biện pháp phòng vệ trên slide 28.
-9. **System software** và **application software** khác nhau như thế nào? Nêu hai ví dụ cho mỗi loại từ các slide 29–30.
+1. Vì sao slide 3 nhấn mạnh rằng CS160 "không chỉ là một lớp lập trình hay C++"? Kể bốn phẩm chất của chương trình tốt ở slide 4.
+2. Định nghĩa phần cứng, phần mềm, kiến trúc và thông số kỹ thuật (slide 11).
+3. Cho mã ASCII và dạng nhị phân 8 bit của dấu cách, `A` và `a`. 4 byte gồm bao nhiêu bit?
+4. Trong RAM, cache, bộ nhớ ảo, ROM và CMOS, loại nào khả biến? Mỗi loại dùng để làm gì?
+5. Giải thích bốn bước của Hình 14 (bộ nhớ ảo).
+6. Kể ba nhóm phương tiện lưu trữ, mỗi nhóm hai ví dụ.
+7. Truyền dữ liệu gồm bốn thành phần nào (slide 23)? Data bus là gì?
+8. Malware và phishing khác nhau thế nào? Slide nêu hai cách phòng vệ nào?
+9. Phần mềm hệ thống và phần mềm ứng dụng khác nhau thế nào? Cho ví dụ mỗi loại.
 
 > [!question]- Đáp án ngắn
-> 1. Vì CS160 tập trung vào giải quyết vấn đề, thiết kế thuật toán, tài liệu hóa và vòng đời phần mềm — không chỉ học cú pháp C++. Bốn phẩm chất là phát triển chương trình **reliable** (tin cậy), **modifiable** (dễ sửa đổi), **understandable** (dễ hiểu) và **efficient** (hiệu quả).
-> 2. **Hardware** = thành phần vật lý; **software** = chương trình/chỉ thị phi vật lý; **architecture/configuration** = thiết kế và cấu tạo phần cứng; **specifications** = chi tiết kỹ thuật của từng thành phần.
-> 3. `' '` = 32 (`00100000`), `'A'` = 65 (`01000001`), `'a'` = 97 (`01100001`). 4 byte = $4 \times 8 = 32$ bit.
-> 4. **RAM** là bộ nhớ làm việc chính khả biến; **cache** là bộ nhớ đệm siêu nhanh giữa CPU/RAM; **virtual memory** mở rộng RAM bằng không gian đĩa; **ROM** là bộ nhớ firmware bất biến (ví dụ BIOS); **CMOS** là bộ nhớ cấu hình bán vĩnh cửu. Chỉ RAM (và cache) là khả biến.
-> 5. (1) RAM gần đầy bởi một chương trình đang chạy (xử lý văn bản) khi mở thêm chương trình khác (bảng tính); (2) hệ điều hành chuyển phân đoạn ít dùng nhất sang bộ nhớ ảo trên đĩa; (3) chương trình mới được nạp vào phần RAM vừa trống; (4) khi cần lại phân đoạn đã chuyển, nó được chép về RAM và một phân đoạn ít dùng khác được đưa ra đĩa.
-> 6. **Từ tính** (HDD, băng từ, đĩa mềm): sắp xếp cực từ của các hạt từ tính; **Quang học** (CD, DVD, HD-DVD, Blu-ray): laser đọc hố tối so với bề mặt phản xạ; **Flash** (thẻ nhớ, USB flash, SSD): bộ nhớ điện tử thể rắn bất biến.
-> 7. **Sender and receiver** (bên gửi và bên nhận), **channel** (kênh truyền), **protocol** (giao thức) và **device driver** (trình điều khiển thiết bị). **Data bus** là đường truyền nội bộ nối bộ vi xử lý, RAM và các thiết bị ngoại vi.
-> 8. **Malware** là phần mềm gây hại chạy trên hệ thống (viruses, spyware, adware); **phishing** và **pharming** lừa hoặc điều hướng người dùng để đánh cắp thông tin. Biện pháp phòng vệ trên slide: **antivirus software** và **firewall**.
-> 9. **System software** quản lý hoạt động cốt lõi của máy tính (ví dụ: hệ điều hành, tiện ích, ngôn ngữ lập trình); **application software** thực hiện tác vụ cụ thể cho người dùng (ví dụ: soạn thảo văn bản, bảng tính, quản lý cơ sở dữ liệu).
+> 1. Môn học nói về giải quyết vấn đề, thiết kế thuật toán, phong cách lập trình, ghi chú code và vòng đời phần mềm; C++ chỉ là công cụ (S3). Chương trình phải **đáng tin cậy, dễ sửa đổi, dễ hiểu và hiệu quả** (S4).
+> 2. Phần cứng: các bộ phận vật lý. Phần mềm: các thành phần vô hình, đặc biệt là chương trình. Kiến trúc (cấu hình): cách thiết kế và chế tạo phần cứng. Thông số kỹ thuật: chi tiết kỹ thuật của từng bộ phận (S11).
+> 3. Dấu cách 32 `00100000`; `A` 65 `01000001`; `a` 97 `01100001` (S16). 4 byte = 4 × 8 = 32 bit.
+> 4. RAM khả biến (cache cũng vậy); ROM và CMOS giữ được nội dung. RAM là bộ nhớ làm việc, cache giúp CPU truy cập dữ liệu nhanh hơn, bộ nhớ ảo mở rộng RAM bằng ổ đĩa, ROM chứa BIOS, CMOS chứa các thiết lập (S17–S18).
+> 5. Trình soạn thảo chiếm đầy RAM và bạn mở bảng tính; hệ điều hành chuyển phần ít dùng nhất của trình soạn thảo ra ổ đĩa; bảng tính được nạp vào phần RAM trống; nếu cần lại phần đó, nó được chép về và một phần ít dùng khác bị chuyển ra (S17).
+> 6. Từ tính: ổ cứng, băng từ, đĩa mềm. Quang học: CD, DVD, HD-DVD, Blu-ray. Flash: thẻ nhớ, USB flash, SSD (S20–S22).
+> 7. Bên gửi và bên nhận, kênh, giao thức, trình điều khiển thiết bị (S23). Data bus là đường nối giữa bộ vi xử lý, RAM và thiết bị ngoại vi (S24).
+> 8. Malware là phần mềm độc hại chạy trên máy (virus, spyware, adware); phishing lừa con người tiết lộ thông tin. Phòng vệ: phần mềm diệt virus và tường lửa (S28).
+> 9. Phần mềm hệ thống vận hành chính chiếc máy (hệ điều hành, tiện ích, ngôn ngữ lập trình); phần mềm ứng dụng làm việc cho người dùng (văn bản, bảng tính, cơ sở dữ liệu) (S29–S30).
 
 ## Tài liệu tham khảo
 
-- Slide bài giảng: `CS160_Week1.pdf` (slides 1–32), CS160 Introduction to Computer Science (tài liệu môn học riêng tư, không xuất bản).
-- Đề cương môn học: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan & §7 Resources (riêng tư).
-- Giáo trình liệt kê ở đề cương §7 và slide 6: Stephen Prata, *C++ Primer Plus* (SAMS); Walter Savitch, *Absolute C++* (Addison-Wesley); Bjarne Stroustrup, *The C++ Programming Language*. (Ghi chú: các hình 1–27 trên slide xuất phát từ một giáo trình khái niệm máy tính nhập môn; nhận xét, slide không trích nguồn.)
+- Slide bài giảng: `CS160_Week1.pdf` (*Week 1: Introduction*, slide 1–32), môn CS160 Nhập môn Khoa học máy tính (tài liệu môn học, không đăng lên trang).
+- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 kế hoạch giảng dạy và §7 giáo trình.
+- Sách được nêu ở slide 6: Stephen Prata, *C++ Primer Plus* (SAMS); Walter Savitch, *Absolute C++* (Addison-Wesley); Bjarne Stroustrup, *The C++ Programming Language*.
 
-Môn học: [[vi/Courses/CS160/index|CS160]]
+Bài sau: [[vi/Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Bài 1.2]] · Môn học: [[vi/Courses/CS160/index|CS160]]

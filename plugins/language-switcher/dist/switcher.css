@@ -59,3 +59,9 @@
 .language-bar .lang-outdated {
   border-left-color: #c78a2c;
 }
+
+/* The Vietnamese home page is technically the index of the vi/ folder; hide the automatic
+   folder listing so it matches the English home page. */
+body[data-slug="vi/index"] .page-listing {
+  display: none;
+}

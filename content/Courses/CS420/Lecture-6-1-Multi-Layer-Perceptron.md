@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.6.2, §19.6.4, §21.1; Negnevitsky, Artificial Intelligence: A Guide to Intelligent Systems, Chapter 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, machine-learning, neural-network, perceptron, backpropagation, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked numbers and code that are not on the slides.
 > **Sign conventions.** The slides mix two equivalent conventions for the error: $e = Y - Y_d$ with "$w \leftarrow w - \Delta w$" (S15, S25–S34), and the textbook convention $e = Y_d - Y$ with "$w \leftarrow w + \Delta w$" (the tables of S16 and S35, and the momentum rule of S47). This note keeps the slide formulas and points out where the convention changes.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Decision trees ([[Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Lecture 5.2]]) split the input space with simple yes/no questions. **Neural networks** learn smoother, more flexible functions by combining many simple units, each computing a weighted sum of its inputs followed by an activation function; what the network knows is stored in its **weights**. This lecture starts with a single **perceptron**, shows what it can learn (AND, OR) and what it cannot (XOR), then stacks units into a **multi-layer perceptron (MLP)** that can, and derives **back-propagation**, the chain-rule procedure that computes how to change every weight to reduce the error. It ends with gradient descent's pitfalls and tricks that speed up training. Exams ask you to compute a perceptron's output and one learning-rule update, explain why XOR needs a hidden layer, and carry out one forward pass and one back-propagation step by hand.
 
 This lecture completes syllabus outcome G2.5, "illustrate ID3 decision trees and multi-layer perceptrons on prepared datasets" (syllabus §4, §5); Lecture 5.2 covered ID3. The lecture has four parts:
 
@@ -43,6 +46,20 @@ Three quizzes on a small 3-2-3 network close the lecture (S53–S55).
 - run a forward pass through an MLP with sigmoid units;
 - derive and apply the back-propagation updates $\delta_k = (a_k - t_k)\,g_k'(z_k)$, $\delta_j = g_j'(z_j)\sum_k \delta_k w_{jk}$ and $\partial E/\partial w = \delta \cdot a$;
 - explain the limits of gradient descent and how tanh, momentum and an adaptive learning rate speed up training.
+
+**Roadmap.**
+
+1. Artificial neural networks and the biological analogy (§1).
+2. The perceptron: output, learning rule, linear separability (§2).
+3. The multi-layer perceptron and the forward pass (§3).
+4. Back-propagation (§4).
+5. Back-propagation in practice: epochs, the XOR example (§5).
+6. Gradient descent and its pitfalls (§6).
+7. Accelerating learning: tanh, momentum, adaptive learning rate (§7).
+8. Quizzes on a 3-2-3 network (§8).
+9. Python code (§9, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Lecture 5.1]] (supervised learning). You need weighted sums, the derivative and the chain rule; $e^x$ for the sigmoid.
 
 ## 1. Artificial neural networks
 
@@ -158,6 +175,11 @@ What are the outputs of A, B and C for each $(x_1, x_2)$?
 > - C fires when B is on and A is off, so C computes **XOR**.
 >
 > One hidden layer of two perceptrons solves the problem that a single perceptron cannot (S17). This is the motivation for the multi-layer perceptron.
+
+> [!question]- Check yourself — the perceptron
+> - A perceptron with weights (0.3, 0.2), threshold θ = 0.4 and a step activation: what does it output for (1, 0) and (1, 1)? Which function could it be? *0.3 − 0.4 < 0 → 0; 0.5 − 0.4 > 0 → 1; consistent with AND (S13–S17).*
+> - Apply the perceptron rule $\Delta w_i = \eta x_i e$ with η = 0.1, input (1, 1), desired 1, actual 0. *e = 1 − 0 = 1, so Δw = (0.1, 0.1) (S15–S16).*
+> - Why can no single perceptron learn XOR? *It draws one straight line (hyperplane), and XOR's positive and negative points are not linearly separable; the activation does not matter (S17–S19).*
 
 ## 3. The multi-layer perceptron
 
@@ -285,6 +307,12 @@ The final sum of squared errors is 0.0010. (Here $e = y_d - y_5$, the textbook c
 >
 > All outputs are below their targets, so every output delta is negative. The weights from a positive hidden activation therefore increase, which pushes the outputs up.
 
+> [!question]- Check yourself — back-propagation
+> - For the sigmoid $g(z) = 1/(1 + e^{-z})$, what is $g'(z)$, and its value at z = 0? *$g'(z) = g(z)(1 - g(z))$; 0.5 × 0.5 = 0.25 (S25–S34).*
+> - An output unit has activation 0.8 and target 1. Compute $\delta_k = (a_k - t_k)\,g'(z_k)$. *(0.8 − 1) × 0.8 × 0.2 = −0.032.*
+> - If the hidden unit feeding it has activation 0.5, what is ∂E/∂w for that weight, and which way does w move with $w \leftarrow w - \eta\,\partial E/\partial w$? *−0.032 × 0.5 = −0.016; w increases, pushing the output towards the target (S25–S34).*
+> - How is a hidden unit's delta computed without a target? *$\delta_j = g'(z_j) \sum_k \delta_k w_{jk}$: the output deltas are sent back through the weights (S32).*
+
 ## 6. Gradient descent
 
 **Idea** (S40). Start from a point supposedly close to a solution, and use an iterative algorithm to approach gradually the point where $f'(x) = 0$.
@@ -345,6 +373,11 @@ This is one of the most effective means of acceleration.
 | Adaptive $\eta$ and momentum (S52) | 85 |
 
 With an adaptive rate (S51, S52), the learning-rate curve first rises steadily while the error changes in one direction. It then drops sharply when the error starts to oscillate, and keeps adjusting at a lower level until convergence.
+
+> [!question]- Check yourself — training
+> - Epoch vs iteration? *An epoch is one pass over all training examples; an iteration is one weight update (S35).*
+> - Name three places where gradient descent can get stuck or slow. *Local minima, saddle points, plateaus; the result also depends on the initial weights (S40–S44).*
+> - Which tricks sped up XOR training on the slides? *Tanh activation, momentum and an adaptive learning rate: 224 epochs fell to 126, 103 and 85 (S45–S52).*
 
 ## 8. Quizzes on a 3-2-3 network
 
@@ -538,6 +571,17 @@ Reading the output:
 - With seed 1 the network learns XOR. Its outputs (0.0156, 0.985, 0.985, 0.0174) are close to those on S35, but it needs about 11,000 epochs instead of 224, because the initial weights, the learning rate and the threshold inputs differ.
 - With seed 4 the same algorithm gets **stuck**: the SSE stays at about 0.5 with two of the four XOR outputs near 0.5. This is the local-minimum behavior of S43–S44, and the "different initial conditions, different results" remark of S38.
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Biological vs artificial neuron**; what the weights store (S3–S11).
+> - **Perceptron**: output with a step activation, the **learning rule**, the decision boundary $\sum_i w_i x_i - \theta = 0$; AND and OR yes, **XOR no** (S13–S19).
+> - **MLP forward pass** with sigmoid units on a small network (S21–S24).
+> - **Back-propagation**: output deltas, hidden deltas, gradients for weights and biases; **one full update by hand** (S25–S34, quizzes S53–S55).
+> - **Epochs vs iterations**; the XOR training example (S35–S38).
+> - **Gradient descent pitfalls** and **acceleration** (tanh, momentum, adaptive learning rate) (S40–S52).
+> - Watch the **sign convention** of the error ($e = Y_d - Y$ vs $Y - Y_d$).
+
 ## Common misconceptions and important distinctions
 
 - **Perceptron vs. sigmoid neuron.** The perceptron uses a step function: it has no useful derivative, so it is trained with the perceptron rule. MLP units use a differentiable activation (sigmoid, tanh) so that back-propagation can compute gradients (S37).
@@ -561,6 +605,23 @@ Reading the output:
   - every weight gets $\partial E/\partial w = \delta \times (\text{input it carries})$, and every bias gets $\partial E/\partial b = \delta$.
 - Gradient descent follows $-\eta \nabla f$. It can be slow or stuck on plateaus, saddle points and local minima, and the result depends on the initial weights.
 - Tanh, momentum and an adaptive learning rate speed up training: on XOR, 224 epochs fall to 126, 103 and 85.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **artificial neuron** | computes a weighted sum of inputs plus bias, then an activation |
+| **weight / bias** | strength of a connection / a weight on a constant input |
+| **activation function** | the function applied to the sum: step, sigmoid, tanh |
+| **perceptron** | a single neuron with a step activation |
+| **linearly separable** | the classes can be split by one straight line (hyperplane) |
+| **multi-layer perceptron (MLP)** | layers of neurons: input, hidden, output |
+| **forward pass** | computing outputs layer by layer from the inputs |
+| **back-propagation** | computing every weight's error gradient backwards with the chain rule |
+| **delta δ** | a unit's error signal used to compute its weights' gradients |
+| **learning rate η** | the step size of each weight update |
+| **epoch** | one pass through all training examples |
+| **momentum** | adding part of the previous update to smooth and speed up descent |
 
 ## Review questions
 

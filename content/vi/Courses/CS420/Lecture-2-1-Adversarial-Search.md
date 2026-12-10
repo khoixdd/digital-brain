@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 5 (§5.1–5.3, §5.5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "901ac5af3746"
+source_revision: "a68096729495"
 tags: [cs420, adversarial-search, games, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]] (phát biểu bài toán, search tree) và [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (DFS, evaluation function, $b$ và $m$).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Trong các bài toán tìm kiếm cho tới giờ, agent ở một mình: thế giới chỉ thay đổi khi agent hành động. Trong một trò chơi như cờ vua hay cờ ca-rô, một **đối thủ** cũng đi, và tìm cách làm bạn thua. Agent không thể lập một đường đi cố định; nó phải lập một chiến lược đúng với mọi nước đi của đối thủ. Bài này phát biểu trò chơi thành bài toán tìm kiếm, tính nước đi tốt nhất bằng **minimax** (giả định đối thủ chơi hoàn hảo), tăng tốc bằng **cắt tỉa alpha-beta** mà không đổi đáp án, xử lý giới hạn thời gian thực bằng **hàm đánh giá** và điểm cắt, và mở rộng ý tưởng cho trò chơi có xúc xắc bằng **expectimax**. Tính tay giá trị minimax và các nhánh bị cắt alpha-beta trên một cây nhỏ là câu hỏi thi kinh điển.
 
 Đến đây Phần I chỉ có một agent. Ở tuần 3, đề cương chuyển sang **adversarial search** (tìm kiếm đối kháng) — môi trường có đối thủ mà ta không kiểm soát được nước đi (đề cương §5, chuẩn đầu ra G2.1–G2.2). Bài giảng gồm (S2): trò chơi hai người có tổng bằng không, quyết định tối ưu với **minimax**, **cắt tỉa alpha-beta**, tìm kiếm heuristic (giới hạn độ sâu) với **evaluation function**, và **trò chơi ngẫu nhiên** với **expectimax**. Monte-Carlo tree search được học ở Bài 2.2.
 
@@ -38,6 +41,17 @@ publish: true
 - chạy tay cắt tỉa alpha-beta, theo dõi $\alpha$ và $\beta$, và xác định các nhánh bị cắt;
 - giải thích move ordering, evaluation function, cutoff test, quiescence search và horizon effect;
 - tính giá trị expectimax và giải thích khi nào có thể cắt tỉa trong expectimax.
+
+**Lộ trình.**
+
+1. Trò chơi hai người tổng bằng không và cách phát biểu (§1).
+2. Minimax (§2).
+3. Cắt tỉa alpha-beta và thứ tự nước đi (§3).
+4. Quyết định thời gian thực không hoàn hảo: hàm đánh giá, điểm cắt, quiescence, hiệu ứng đường chân trời (§4).
+5. Trò chơi ngẫu nhiên: expectimax (§5).
+6. Code Python (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (cây tìm kiếm, DFS). Ở §5 bạn cần giá trị kỳ vọng (trung bình có trọng số theo xác suất).
 
 ## 1. Trò chơi hai người có tổng bằng không (two-player zero-sum games)
 
@@ -175,6 +189,11 @@ Tính mọi giá trị minimax. MAX và MIN nên chọn node nào?
 >
 > MAX chọn node MIN **bên trái**; tại đó MIN chọn **M2** (giá trị 2), mà nước đáp duy nhất dẫn đến node MIN có các lá 4, 2, 3, nơi MIN chọn lá **2**. Đã kiểm tra bằng code Python ở Mục 6.
 
+> [!question]- Tự kiểm tra — minimax
+> - Nêu sáu thành phần của phát biểu một trò chơi. *$S_0$, TO-MOVE, ACTIONS, RESULT, IS-TERMINAL, UTILITY (S7–S9).*
+> - Gốc MAX có ba con MIN với các lá (3, 12, 8), (2, 4, 6) và (14, 5, 2). Giá trị minimax là bao nhiêu, MAX chọn nước nào? *Giá trị MIN là 3, 2, 2; giá trị gốc 3; MAX chọn nước đầu tiên (S16–S22).*
+> - Độ phức tạp thời gian và không gian của minimax là gì? *Thời gian $O(b^m)$, không gian $O(bm)$ (theo chiều sâu).*
+
 ## 3. Cắt tỉa alpha-beta (alpha-beta pruning)
 
 ### 3.1 Ý tưởng
@@ -252,6 +271,11 @@ Cùng cây với Quiz 01. Chạy alpha-beta từ trái sang phải; những lá 
 > 4. MIN phải, M4: node MIN của nó gặp lá 1 ≤ $\alpha = 2$ → **cắt lá 4, 0**; M4 = 1, nên MIN phải ≤ 1 ≤ $\alpha$ → **cắt toàn bộ M5 và M6**.
 >
 > Giá trị gốc **2**, cùng quyết định với minimax. Chỉ 10 trong 27 lá được đánh giá: 4, 3, 5, 2, 4, 2, 3, 5, 4, 1 (đã kiểm tra bằng chương trình).
+
+> [!question]- Tự kiểm tra — alpha-beta
+> - Trên cùng cây đó, alpha-beta cắt những lá nào? *Sau nút MIN đầu, α = 3. Ở nút MIN thứ hai lá đầu là 2 ≤ α, nên các lá 4 và 6 bị cắt; nút MIN thứ ba phải xét hết các lá (14, 5, 2) (S26–S30).*
+> - Alpha-beta có bao giờ thay đổi giá trị gốc không? *Không; nó chỉ tiết kiệm công sức (S26).*
+> - Thời gian tốt nhất với thứ tự nước đi hoàn hảo là bao nhiêu? *$O(b^{m/2})$, gần như tăng gấp đôi độ sâu tìm được (S31–S32).*
 
 ## 4. Quyết định thời gian thực không hoàn hảo
 
@@ -353,6 +377,11 @@ Cây ở slide 50: gốc MAX A; hai chance node B (mỗi con có xác suất 1/2
 
 **Expectimax giới hạn độ sâu** (S51): giống minimax, cắt tìm kiếm và dùng evaluation function; các giá trị tại điểm cắt (ví dụ 400, 300) là **ước lượng** của giá trị expectimax thật (ví dụ 492, 362), vốn cần rất nhiều công sức để tính. Slide 51 minh họa bằng Pac-Man với hai con ma làm các tầng may rủi.
 
+> [!question]- Tự kiểm tra — thời gian thực và ngẫu nhiên
+> - Hiệu ứng đường chân trời là gì, và tìm kiếm quiescence làm gì? *Điểm cắt có thể che một thất bại không tránh được nằm ngay sau độ sâu tìm kiếm; tìm kiếm quiescence tiếp tục mở rộng các thế cờ "động" (ví dụ còn nước ăn quân) cho tới khi chúng yên (S39–S42).*
+> - Một nút ngẫu nhiên có các kết quả 10 và −2, mỗi kết quả xác suất 0,5. Giá trị expectimax là bao nhiêu? *0,5 × 10 + 0,5 × (−2) = 4 (S44–S48).*
+> - Vì sao expectimax cần độ lớn có ý nghĩa còn minimax chỉ cần thứ tự? *Kỳ vọng lấy trung bình các giá trị, nên đổi thang phi tuyến có thể thay đổi quyết định; min và max chỉ so sánh (S49–S51).*
+
 ## 6. Bổ sung — minimax, alpha-beta và expectimax bằng Python
 
 ```python
@@ -426,6 +455,17 @@ print("expectimax:", [sum(p * v for p, v in c) for c in quiz3], "root:", expecti
 # expectimax: [6.75, 3.5, 9.0] root: 9.0
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Phát biểu một trò chơi** với sáu thành phần; tổng bằng không và thông tin hoàn hảo (S7–S9).
+> - **Tính giá trị minimax** trên một cây và nêu nước đi tốt nhất (S16–S22, quiz S25).
+> - **Chạy alpha-beta bằng tay**: theo dõi α và β, đánh dấu các nhánh bị cắt, nêu giá trị gốc (S26–S30, quiz S33).
+> - **Thứ tự nước đi** và ảnh hưởng tới độ phức tạp: tệ nhất $O(b^m)$, tốt nhất $O(b^{m/2})$ (S31–S32).
+> - **Hàm đánh giá** (tổng đặc trưng có trọng số), **kiểm tra điểm cắt**, **tìm kiếm quiescence**, **hiệu ứng đường chân trời** (S35–S42).
+> - **Giá trị expectimax** với nút ngẫu nhiên; khi nào cắt tỉa được (giá trị bị chặn) (S44–S51, quiz S47).
+> - **Minimax và expectimax**: trường hợp xấu nhất và trường hợp trung bình.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Giá trị minimax luôn theo góc nhìn của MAX** ở mọi node, kể cả node MIN.
@@ -443,6 +483,22 @@ print("expectimax:", [sum(p * v for p, v in c) for c in quiz3], "root:", expecti
 - Alpha-beta cắt các nhánh không thể ảnh hưởng quyết định, đạt $O(b^{m/2})$ với thứ tự hoàn hảo; killer move và transposition table tiến gần mức đó trong thực tế.
 - Trò chơi thực tế cắt tìm kiếm và dùng evaluation function (tổng có trọng số các đặc trưng), được cải thiện bằng quiescence search, singular extension, forward pruning và bảng khai cuộc/tàn cuộc; horizon effect là một kiểu thất bại đã biết.
 - Khi có may rủi, expectimax thay MIN bằng kỳ vọng; độ lớn là quan trọng, và cắt tỉa cần giá trị bị chặn.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **zero-sum game** (trò chơi tổng bằng không) | cái được của bên này là cái mất của bên kia |
+| **MAX / MIN** | người chơi cực đại / cực tiểu hóa giá trị utility |
+| **utility** | điểm cuối cùng của trạng thái kết thúc, theo góc nhìn của MAX |
+| **minimax value** (giá trị minimax) | utility đạt được nếu cả hai chơi tối ưu |
+| **alpha (α) / beta (β)** | giá trị tốt nhất tìm được tới giờ trên đường đi cho MAX / cho MIN |
+| **pruning** (cắt tỉa) | bỏ qua các nhánh không thể làm thay đổi quyết định |
+| **evaluation function** (hàm đánh giá) | ước lượng giá trị của một thế cờ chưa kết thúc |
+| **cutoff test** (kiểm tra điểm cắt) | quyết định khi nào dừng tìm kiếm và đánh giá |
+| **quiescence search** (tìm kiếm quiescence) | tiếp tục tìm ở các thế cờ chưa ổn định cho tới khi chúng yên |
+| **horizon effect** (hiệu ứng đường chân trời) | một sự kiện xấu bị đẩy ra ngay sau độ sâu tìm kiếm nên không được thấy |
+| **expectimax** | minimax có nút ngẫu nhiên lấy trung bình theo các kết quả |
 
 ## Câu hỏi ôn tập
 

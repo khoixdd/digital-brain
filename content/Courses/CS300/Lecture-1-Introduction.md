@@ -9,8 +9,9 @@ lecture: "1"
 order: 1
 sources:
   - "LN01 - Introduction.pdf (slides 1–62)"
+reading: "Ian Sommerville, Software Engineering, 10th ed., Chapter 1"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs300, lecture]
@@ -18,110 +19,258 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source:** `LN01 - Introduction.pdf` (S1–S62); slide numbers use PDF page order. Normal paragraphs restate the source. **Supplementary** callouts contain added explanations or examples. All slides were read; administrative/private details and assignment or lab solutions are omitted. The original PDF is not published. **Review:** unreviewed by the owner.
+> - **Source.** Lecture slides `LN01 - Introduction.pdf` (62 slides). **(S18)** means "slide 18". Slides 1–14 are the course introduction; administrative details (staff, grading, schedule) are left out on purpose.
+> - **Lecture vs. extra help.** Plain paragraphs explain what the slides say. Blocks titled **Supplementary** add examples that are not on the slides. **Exam focus** lists what an exam is likely to ask.
+> - **Status.** Not yet reviewed line by line by the owner.
 
 [[Courses/CS300/index|CS300]] · [[Courses/CS300/Lecture-2-Software-Processes|Next lecture]]
 
-## Overview
+## Why this lecture matters
 
-The lecture moves from the course introduction (S1–S14) to the meaning, history, challenges and ethical responsibilities of Software Engineering (S15–S62). Programming and data structures are the stated background (S4). Study the technical material here; use the private syllabus for administrative rules.
+You already know how to write a program that works on your own computer. Real software is different: a banking app or a hospital system is built by many people, for users who are not programmers, over months or years, within a budget, and it must keep working while the world around it changes. Most failed software projects did not fail because nobody could write the code; they failed because the requirements were unclear, users were not involved, or expectations were unrealistic. **Software engineering** is the discipline that deals with all of this. This first lecture defines it, explains why it matters, gives a short history, answers the standard "frequently asked questions" (what is software, what is a process, what makes software good), looks at how AI is changing the field, and ends with the professional and ethical duties of a software engineer.
 
-**Learning objectives:** distinguish software from code alone; explain the four generic process activities; connect quality attributes to engineering decisions; recognize professional responsibilities.
+**Roadmap.**
 
-## 1. Why software needs engineering
+1. What the course covers (§1).
+2. What software engineering is, and why projects fail without it (§2).
+3. Six eras of software engineering in one table (§3).
+4. Frequently asked questions: software, process, process model, costs, methods (§4).
+5. Good software and the main challenges (§5).
+6. Current trends: AI in software engineering (§6).
+7. Professional and ethical responsibility (§7).
 
-Software Engineering applies theories, methods and tools to professional software development. Success means satisfying customer needs with appropriate quality, cost and delivery time, rather than merely producing a program that runs (S17–S20, S36).
+**Before you start:** the course assumes programming skills and data structures (S4). No other software engineering knowledge is needed.
 
-Software includes **programs and associated documentation**: requirements, design models and user manuals. A generic product serves a market; bespoke software is developed for a particular customer's specification. Development can involve new code, configuring an existing product or reusing software (S35).
+## 1. What the course covers
 
-S19's historical cost chart illustrates software becoming a larger share of system cost. S20 and S41 emphasize evolution: understanding existing code, repairing defects and adapting to new rules or environments can cost more than initial development. The approximate development/testing split on S41 is a lecture illustration, not a universal budget formula.
+CS300 is one of the first software engineering courses. It introduces the basic concepts, principles, practices, methods, techniques and tools used to develop and maintain software, and applies them to building software **in teams** (S4). The topics are software management, software processes, agile development, requirements engineering, analysis and design, testing, user interface design and software quality (S5). The main textbook is Sommerville's *Software Engineering* (10th edition) (S5).
 
-S21–S22 present historical CHAOS outcome and failure-factor charts. Their teaching point is that incomplete/changing requirements, missing user input, unrealistic expectations and unclear objectives are engineering risks, not just coding difficulties. These charts describe their cited historical studies, not measured outcomes of this course.
+By the end, students should be able to apply the basic concepts, write clear and structured requirements, analyse and design systems, implement from a design, test (including automated testing), use a software process, plan and monitor a project, and work as a team with the right tools (S6).
 
-> [!note] Supplementary — a working program can still be the wrong product
-> A library search tool may return correct matches yet be unusable on a phone, expose restricted documents or become too expensive to maintain. Correct local computation does not settle usability, privacy or lifecycle cost.
+## 2. What software engineering is
 
-## 2. Milestones and feedback loops
+### 2.1 Definition and goals
 
-The slide sequence traces how development gained structure and shorter feedback loops (S23–S31):
+**Software engineering** is an engineering discipline concerned with the theories, methods and tools for **professional** software development (S18, S36). Its four goals (S18):
 
-| Era in the slides | Main ideas | Engineering purpose |
+- **cost-effective**: within budget;
+- **on time**;
+- **high quality**;
+- **satisfying the customer's needs**.
+
+Why it matters: the economies of all developed nations depend on software, and more and more systems are controlled by software (S17).
+
+### 2.2 Software costs
+
+A classic chart (Boehm, 1981) shows the share of a computer system's cost spent on software growing from under 20% in the mid-1950s to more than 80% by the mid-1980s; the rest is hardware (S19). The lessons (S20):
+
+- software costs often dominate the cost of the whole system;
+- the software on a PC often costs more than the PC;
+- software costs **more to maintain than to develop**;
+- so the key objective is **cost-effective** development.
+
+### 2.3 Projects still fail
+
+The Standish Group's CHAOS reports classify IT projects as **successful**, **challenged** (late, over budget or missing features) or **failed** (S21):
+
+| Year | Challenged | Failed | Successful |
+| --- | --- | --- | --- |
+| 2004 | 51% | 19% | 30% |
+| 2009 | 46% | 21% | 33% |
+| 2014 | 42% | 19% | 39% |
+| 2020 | 46% | 19% | 35% |
+
+Even in 2020, roughly two projects in three were challenged or failed. A 1995 survey of 8,000 projects in 352 companies lists why (S22): lack of user input (12.8%), incomplete requirements and specifications (12.3%), changing requirements and specifications (11.8%), lack of executive support (7.5%), technology incompetence (7.0%), lack of resources (6.4%), unrealistic expectations (5.9%), unclear objectives (5.3%), unrealistic time frames (4.3%), new technology (3.7%), other (23.0%). The slide highlights the requirement- and expectation-related reasons: most of the top causes are about **what** to build and **who** is involved, not about programming.
+
+> [!question]- Check yourself — definition and failures
+> - State the four goals of software engineering. *Within budget, on time, high quality, satisfying the customer's needs (S18).*
+> - Which costs more over a system's life, developing or maintaining software? *Maintaining (S20).*
+> - Name the three most frequent failure reasons on S22. What do they have in common? *Lack of user input, incomplete requirements, changing requirements: all are about requirements and users, not code.*
+
+## 3. Six eras of software engineering
+
+The lecture groups nineteen milestones into six eras (S23–S30):
+
+| Era | Milestones (examples) | Main idea |
 | --- | --- | --- |
-| Foundations | Structured programming, naming Software Engineering, waterfall | Control complexity and organize work |
-| Structure and risk | Structured analysis/design, prototyping, Spiral | Discover requirements and address uncertainty |
-| Objects and process | Object-oriented development, RUP | Encapsulation and iterative, architecture-centric development |
-| Agile | XP, Scrum, Lean | Frequent delivery, collaboration and continuous improvement |
-| Continuous delivery | DevOps, CI/CD, DevSecOps/SRE, cloud-native systems | Connect development with operation and feedback |
-| AI era | AI-assisted and agentic engineering | Support or orchestrate activities across the lifecycle |
+| 1960s–70s: foundations | structured programming; the name "software engineering" (NATO conferences, 1968–1970); waterfall | control complexity; name the discipline in response to the "software crisis"; sequential phases (S24) |
+| 1970s–80s: structure and risk | structured analysis and design; prototyping; spiral model (Boehm, 1986) | data-flow diagrams and decomposition; build prototypes early; iterate with explicit risk management (S25) |
+| 1980s–90s: objects | object-oriented development; Rational Unified Process (RUP) | encapsulation, inheritance, polymorphism; iterative, architecture-centric, use-case-driven (S26) |
+| 1999–2000s: agile | Extreme Programming (XP); Agile Manifesto; Scrum; Lean | short iterations, test-driven development, pair programming; sprints and a product backlog; eliminate waste (S27) |
+| 2009–2010s: continuous | DevOps; continuous delivery/deployment; DevSecOps / SRE; cloud-native microservices; continuous product engineering | automate build, test and release (CI/CD); build in security and reliability; independently deployable services (S28–S29) |
+| 2020s–now: AI | AI-assisted SE; agentic SE | language models help with requirements, code, tests, docs; agents plan, implement, test and fix iteratively (S30) |
 
-The dates and feedback-duration bands are the lecture's historical overview. They do not imply that each new approach replaces every earlier one.
+The thread through all eras (S31): each one **shortened the feedback loop**, the time between writing software and learning whether it works, from months or years (plan-driven) to months (iterative), weeks (agile), hours to days (continuous) and minutes (AI-assisted).
 
-## 3. Software Engineering, processes and methods
+> [!question]- Check yourself — history
+> - Why was the term "software engineering" coined at the NATO conferences? *As a response to the "software crisis": projects were late, over budget and unreliable (S24).*
+> - What did the spiral model add to iteration? *Explicit risk management (S25).*
+> - What single trend connects all six eras? *A shorter feedback loop (S31).*
 
-Computer Science emphasizes theory and fundamentals; Software Engineering emphasizes the practical development and delivery of useful systems. Systems Engineering has wider scope, including hardware, software and operational processes (S37–S38).
+## 4. Frequently asked questions
 
-A **software process** is a set of activities for developing or evolving software (S39):
+The lecture answers a list of standard questions (S33–S34), mostly from Sommerville.
 
-1. **Specification:** determine services and constraints.
-2. **Development:** produce the system.
-3. **Validation:** check that it meets customer needs.
-4. **Evolution:** adapt it as demands change.
+**What is software?** Computer programs **and their documentation**: requirements, design models, user manuals (S35). Products are **generic** (sold to many customers, e.g. a word processor) or **custom / bespoke** (built for one customer's specification). Software can be created by writing new programs, configuring generic systems, or reusing existing software (S35).
 
-A **process model** is a simplified view of a process. A workflow view emphasizes sequence, a data-flow view emphasizes information, and a role/action view emphasizes responsibility (S40). A method adds models, notations, rules, design recommendations and process guidance (S50). These are related terms, not synonyms.
+**Software engineering vs computer science?** Computer science studies theory and fundamentals; software engineering is about the practicalities of developing and delivering useful software. Computer science theory alone is not enough to produce successful software (S37).
 
-> [!note] Supplementary — connect the artifacts
-> For a search feature, a requirement describes the intended behavior; a design identifies components; implementation realizes them; tests provide evidence; later changes evolve the feature. A process coordinates these artifacts and the people responsible for them.
+**Software engineering vs system engineering?** System engineering covers all aspects of building computer-based systems: hardware, software and process. Software engineering is the part concerned with the software (S38).
 
-## 4. Trends, quality and challenges
+**What is a software process?** A set of activities whose goal is developing or evolving software (S39). The four generic activities:
 
-S42–S49 distinguish **AI for Software Engineering** from **Software Engineering for AI-enabled systems**. They discuss low-code/no-code, generated artifacts and agentic workflows, then place assistance across planning, requirements, design, implementation, testing, deployment and maintenance. The tool lists and productivity claims are the lecture's examples, not a verified comparison or a guarantee of fewer defects.
+1. **Specification**: what the system should do, and its constraints.
+2. **Development**: producing the system.
+3. **Validation**: checking that it is what the customer wants.
+4. **Evolution**: changing it as demands change.
 
-Good software must deliver required functionality and support the following attributes (S51):
+**What is a software process model?** A **simplified representation** of a process from one perspective (S40): workflow (sequence of activities), data flow (information flow) or role/action (who does what). Generic models: waterfall, iterative development, component-based software engineering. [[Courses/CS300/Lecture-2-Software-Processes|Lecture 2]] studies them.
 
-- **Maintainability:** adapt to changing needs.
-- **Dependability:** behave in a trustworthy way.
-- **Efficiency:** use resources appropriately.
-- **Acceptability:** be understandable, usable and compatible with the user's environment.
+**What does software engineering cost?** Roughly 60% development and 40% testing; for custom software, **evolution** often costs more than development (understanding code, fixing errors, new features, rules and environments). Costs depend on requirements, complexity, people, platform and tools (S41).
 
-The challenges of heterogeneous environments, faster delivery and trust interact (S52). Optimizing one dimension alone does not establish overall quality.
+**What are software engineering methods?** Structured approaches made of (S50): **model descriptions** (which graphical models to produce), **rules** (constraints on those models), **recommendations** (good design advice) and **process guidance** (which activities to follow).
 
-## 5. Professional responsibility and ethics
+> [!note] Supplementary — specification vs validation in one example
+> For a library app, **specification** writes down "a member can borrow at most 5 books"; **validation** checks, with the librarians, that the finished app enforces exactly that and that this is really what they wanted.
 
-Technical competence is only part of professional responsibility (S53–S56). Respect confidentiality, represent competence honestly, protect intellectual property and avoid computer misuse.
+> [!question]- Check yourself — FAQs
+> - Is a user manual part of the software? *Yes: software is programs plus documentation (S35).*
+> - Name the four generic process activities. *Specification, development, validation, evolution (S39).*
+> - What is the difference between a process and a process model? *The process is the actual set of activities; a model is a simplified description of it from one perspective (S39–S40).*
 
-The ACM/IEEE principles in S57–S60 cover **Public, Client and employer, Product, Judgment, Management, Profession, Colleagues, Self**. Public interest constrains obligations to a client or employer. Independent judgment, honest quality claims, support for colleagues and lifelong learning matter alongside code.
+## 5. Good software and the main challenges
 
-S61 asks how an engineer should respond to disagreement with management or pressure to release inadequately tested safety-critical software.
+Good software delivers the required functionality and has four essential attributes (S51):
 
-> [!note] Supplementary — reasoning through the safety dilemma
-> Identify the possible harm and evidence gaps; document the concerns; communicate them through responsible channels; request the missing evaluation; avoid claiming the system is safe without support. This is a study framework, not legal advice or a report about a real organization.
+| Attribute | Meaning |
+| --- | --- |
+| **Maintainability** | it can evolve to meet changing needs |
+| **Dependability** | it can be trusted (reliable, secure, safe) |
+| **Efficiency** | it does not waste system resources |
+| **Acceptability** | users accept it: understandable, usable, compatible with their other systems |
+
+Three key challenges (S52): **heterogeneity** (software must run on many platforms and environments), **delivery** (deliver faster) and **trust** (show users that the software can be trusted).
+
+## 6. Trends: AI and software engineering
+
+Four trends (S42–S45):
+
+1. **Intelligent software engineering**: AI applied **to** software engineering methods and tools, and software engineering **for** AI-enabled systems.
+2. **Low-code and no-code development**: building apps with minimal coding, helped by AI (platforms such as WordPress, Wix, Airtable, Salesforce, Shopify, Webflow).
+3. **Generative AI for software development**: generating code and tests from text, performing tasks autonomously ("vibe coding").
+4. **Agentic systems**: AI agents that learn, act and decide, with language models at the centre.
+
+An **AI-driven software development lifecycle** uses AI to automate, augment and accelerate every phase (S46–S48): extracting requirements from text, suggesting architectures, generating 30–50% or more of the code, automated review with human oversight, generated test suites, AI-optimised pipelines, anomaly detection in monitoring, and suggested patches. Implications (S49): faster delivery and higher productivity, fewer engineers for the same system, potentially better quality, and changed roles and skills.
+
+## 7. Professional and ethical responsibility
+
+Software engineering involves more than technical skill: engineers must act honestly and ethically, and **ethical behaviour is more than obeying the law** (S53). Four issues of professional responsibility (S54–S55):
+
+- **Confidentiality**: respect the confidentiality of employers and clients.
+- **Competence**: do not misrepresent your competence or knowingly accept work beyond it.
+- **Intellectual property rights**: know the laws on patents and copyright; protect the IP of employers and clients.
+- **Computer misuse**: do not use your skills to misuse other people's computers.
+
+The **ACM/IEEE Code of Ethics** gives eight principles to guide decisions (S57–S60):
+
+| Principle | Short form |
+| --- | --- |
+| PUBLIC | act consistently with the public interest |
+| CLIENT AND EMPLOYER | act in their best interest, consistent with the public interest |
+| PRODUCT | meet the highest professional standards possible |
+| JUDGMENT | keep integrity and independence of judgment |
+| MANAGEMENT | managers promote an ethical approach |
+| PROFESSION | advance the integrity and reputation of the profession |
+| COLLEAGUES | be fair to and supportive of colleagues |
+| SELF | keep learning; promote ethical practice |
+
+Ethical dilemmas arise, for example, when you disagree in principle with senior management, or when your employer asks you to release a safety-critical system without thorough testing (S61).
+
+> [!question]- Check yourself — ethics
+> Your manager asks you to ship a medical device's software before testing is finished. Which principles are at stake? *PUBLIC (patients' safety comes first), PRODUCT (professional standards) and JUDGMENT (independent judgment); CLIENT AND EMPLOYER interests must stay consistent with the public interest (S58–S61).*
+
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Define software engineering** and its four goals (S18).
+> - **What is software**: programs + documentation; generic vs custom products (S35).
+> - **SE vs computer science; SE vs system engineering** (S37–S38).
+> - **The four generic process activities** and **what a process model is** (S39–S40).
+> - **The four attributes of good software** and **three key challenges** (S51–S52).
+> - **Cost facts**: software dominates system cost; maintenance/evolution often costs more than development (S19–S20, S41).
+> - **Why projects fail** (S21–S22): mostly requirements and users.
+> - **Eras and the feedback loop** (S23–S31).
+> - **Professional responsibility** (four issues) and the **eight ACM/IEEE principles**; reason about an ethical dilemma (S53–S61).
 
 ## Common misconceptions and important distinctions
 
-- Software is more than executable code.
-- A process model describes a process; it is not the actual work itself.
-- Faster generation of code does not establish requirements correctness or user acceptance.
-- Ethical responsibility extends beyond complying with minimum legal rules.
+- **Software is more than code**: documentation and models are part of it (S35).
+- **A process model is not the process**: it is a simplified view from one perspective (S40).
+- **Development is not the most expensive part**: for custom software, evolution often costs more (S20, S41).
+- **Legal is not the same as ethical** (S53).
+- **Faster code generation does not guarantee the right product**: requirements, validation and user acceptance still matter (S49, S51).
+- **Computer science theory alone does not produce successful software** (S37).
 
 ## Summary
 
-Software Engineering connects people, processes and technical artifacts across the entire lifecycle. Its goal is useful, trustworthy, maintainable software under real constraints. Historical methods and newer AI tools should be assessed against that goal.
+| Topic | Key point | Slides |
+| --- | --- | --- |
+| Definition | discipline for professional development; budget, time, quality, customer needs | S18 |
+| Costs | software dominates; maintenance > development | S19–S20, S41 |
+| Failures | ~2/3 of projects challenged or failed; top causes are requirements and users | S21–S22 |
+| History | six eras; each shortened the feedback loop | S23–S31 |
+| Software | programs + documentation; generic or custom | S35 |
+| Process | specification, development, validation, evolution | S39 |
+| Process model | simplified representation from one perspective | S40 |
+| Good software | maintainable, dependable, efficient, acceptable | S51 |
+| Challenges | heterogeneity, delivery, trust | S52 |
+| Trends | AI-assisted and agentic SE, low-code, AI-driven SDLC | S42–S49 |
+| Ethics | confidentiality, competence, IP, misuse; eight ACM/IEEE principles | S53–S61 |
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **software engineering** | the engineering discipline of building software professionally |
+| **generic / custom (bespoke) product** | sold to many customers / built for one customer |
+| **software process** | the activities that develop or evolve software |
+| **process model** | a simplified description of a process |
+| **specification / validation / evolution** | deciding what to build / checking it is what the customer wants / changing it later |
+| **maintainability, dependability, efficiency, acceptability** | the four attributes of good software |
+| **software crisis** | the 1960s problem of late, over-budget, unreliable software |
+| **feedback loop** | the time between writing software and learning whether it works |
+| **CI/CD** | continuous integration / continuous delivery: automatic build, test and release |
+| **code of ethics** | principles guiding professional decisions (ACM/IEEE) |
 
 ## Review questions
 
-1. How does a bespoke product differ from a generic product?
-2. Why is maintenance part of Software Engineering?
-3. What distinguishes process, process model and method?
-4. Why can an employer's request conflict with professional responsibility?
+1. Define software engineering and list its four goals.
+2. Explain the difference between generic and custom software, with an example of each.
+3. How does software engineering differ from computer science, and from system engineering?
+4. List and explain the four generic activities of a software process.
+5. What is a process model? Name the three perspectives on S40.
+6. Name the four attributes of good software.
+7. According to S41, which costs more for custom software, development or evolution? Why?
+8. Using S21–S22, argue that software failures are mostly not programming problems.
+9. What idea links the six eras of software engineering?
+10. Name the four issues of professional responsibility and three ACM/IEEE principles.
 
 > [!question]- Short answers
-> 1. A bespoke product follows a particular customer's specification; a generic product addresses a broader market.
-> 2. Needs and environments change, and existing software must be understood, repaired and adapted.
-> 3. A process is the work; a model represents selected aspects; a method supplies structured modeling and development guidance.
-> 4. Obligations to the public, product quality and independent judgment can conflict with pressure to ship.
+> 1. An engineering discipline concerned with theories, methods and tools for professional software development; cost-effective, on time, high quality, satisfying customer needs (S18).
+> 2. Generic: sold to many customers (a word processor); custom: built for one customer's specification (a company's payroll system) (S35).
+> 3. CS: theory and fundamentals; SE: practical development and delivery (S37). System engineering covers hardware, software and process; SE is its software part (S38).
+> 4. Specification (what to build, constraints), development (build it), validation (check it meets the customer's needs), evolution (change it) (S39).
+> 5. A simplified representation of a process from a perspective: workflow, data flow, role/action (S40).
+> 6. Maintainability, dependability, efficiency, acceptability (S51).
+> 7. Evolution often exceeds development: understanding code, fixing errors, new features, rules and environments (S41).
+> 8. Only about a third of projects succeed (S21), and the top causes are lack of user input and incomplete or changing requirements (S22).
+> 9. Each era shortened the feedback loop between writing software and learning whether it works (S31).
+> 10. Confidentiality, competence, intellectual property rights, computer misuse (S54–S55); e.g. PUBLIC, PRODUCT, JUDGMENT (S58–S59).
 
 ## References
 
-- `LN01 - Introduction.pdf`, S1–S62 (private course material; original kept outside the repository).
-- `CS300 – Elements of Software Engineering - Syllabus.pdf`, §2–§5, §8.
-- Ian Sommerville, *Software Engineering*, 10th ed., Pearson, 2016 (syllabus RT2; adapted material credited in the slides).
+- Lecture slides: `LN01 - Introduction.pdf`, CS300 Elements of Software Engineering (course material, not published).
+- Ian Sommerville, *Software Engineering*, 10th ed., Pearson, 2016, Chapter 1.
+- ACM/IEEE-CS, *Software Engineering Code of Ethics and Professional Practice*.
+
+[[Courses/CS300/index|CS300]] · [[Courses/CS300/Lecture-2-Software-Processes|Next lecture]]

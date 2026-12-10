@@ -11,11 +11,11 @@ sources:
   - "CS419 - 2026 - Composed Image Retrieval.pdf (slides 1–95)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "1d2abe5a074f"
+source_revision: "4861d512ba53"
 tags: [cs419, composed-image-retrieval, multimodal, vision-language, zero-shot, reranking, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, tính toán mẫu, sơ đồ Mermaid và code Python được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh đề cương.** Chủ đề bổ sung năm 2026 mở rộng nội dung truy xuất ảnh và chỉnh sửa truy vấn (đề cương §5: S10, S13, S14), nối tiếp trực tiếp [[vi/Courses/CS419/Lecture-7-2-Interactive-Search-and-Relevance-Feedback|Bài 7.2]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Đôi khi cách tốt nhất để nói điều mình muốn là "cái này, nhưng khác đi": ảnh một chiếc váy cộng câu "màu đỏ, tay dài". **Truy xuất ảnh kết hợp (composed image retrieval, CIR)** xử lý đúng kiểu truy vấn này: một **ảnh tham chiếu (reference image)** cộng một **văn bản sửa đổi (modification text)**, và mục tiêu là một ảnh thực hiện thay đổi đó mà vẫn giữ mọi thứ còn lại. Đó là một vòng của phản hồi bằng ngôn ngữ tự nhiên đã gặp ở [[vi/Courses/CS419/Lecture-7-1-Interactive-Search|Bài 7.1]]. Bộ slide dài này (95 slide) định nghĩa bài toán, giải thích các bộ mã hóa thị giác–ngôn ngữ làm nền (bộ mã hóa kép kiểu CLIP và bộ mã hóa hợp nhất), các bộ dữ liệu chuẩn và chỉ số, phương pháp có giám sát, phương pháp zero-shot không cần bộ ba có nhãn, xếp hạng lại có suy luận, và các mở rộng. Khi ôn thi, hãy tập trung vào định nghĩa, hai yêu cầu, sự đánh đổi giữa các bộ mã hóa, các chỉ số và bốn họ zero-shot; nhiều mô hình có tên riêng chỉ là ví dụ.
 
 Tìm kiếm truyền thống yêu cầu người dùng diễn đạt toàn bộ nhu cầu thông tin bằng từ khóa (truy xuất văn bản–ảnh) hoặc bằng một ảnh ví dụ duy nhất (truy xuất ảnh–ảnh). **Truy xuất ảnh kết hợp (Composed Image Retrieval — CIR)** kết hợp cả hai phương thức thành một truy vấn đa phương thức $q = (I_{\text{ref}}, T_{\text{mod}})$: **ảnh tham chiếu (reference image)** neo giữ những gì cần bảo toàn, còn **văn bản chỉnh sửa (modification text)** chỉ định phần phải thay đổi (S1–S4). Vì một điểm số tương đồng duy nhất che giấu hai yêu cầu cạnh tranh nhau—**thỏa mãn chỉnh sửa (edit satisfaction)** và **bảo toàn tham chiếu (reference preservation)**—CIR bộc lộ các giới hạn cốt lõi của bộ mã hóa thị giác–ngôn ngữ dùng chung và thúc đẩy các kiến trúc hiện đại kết hợp lập chỉ mục dual-encoder nhanh với suy luận tinh tế, kiểm chứng ràng buộc và tương tác nhiều lượt (S5, S16, S66).
 
@@ -38,6 +41,20 @@ Tìm kiếm truyền thống yêu cầu người dùng diễn đạt toàn bộ 
 - so sánh các kiến trúc **CIR có giám sát (supervised CIR)** (TIRG, VAL, CoSMo, CIRPLANT, CLIP4Cir, SRAIN, CASE, ConText-CIR, ConeSep, ReCALL) và giải thích vì sao chi phí gán nhãn cùng nhiễu nhãn thúc đẩy hướng zero-shot;
 - phân loại **bốn nhóm phương pháp CIR không cần nhãn bộ ba (zero-shot CIR)** (textual inversion, pipeline LLM không huấn luyện, generative proxy, và dữ liệu tổng hợp/MLLM) cùng sự đánh đổi giữa độ chính xác, độ trễ và khả năng diễn giải;
 - mô tả **kiến trúc hai giai đoạn retrieve-then-verify**, các mô hình suy luận chuỗi tư duy và đa tác tử (MCoT-MVS, CIR-CoT, XR, OCTOPUS, FIRE-CIR), cùng các **mở rộng** sang hội thoại nhiều lượt (CoCo-IR/TIE), neo đối tượng/thực thể, video (CoVR/TARA), phác thảo và các miền chuyên biệt (HOMIE).
+
+**Lộ trình.**
+
+1. Bài toán: một ảnh cộng một câu; thỏa mãn chỉnh sửa và giữ nguyên tham chiếu (§1).
+2. Nền tảng thị giác–ngôn ngữ: bộ mã hóa kép, bộ mã hóa hợp nhất, mốc đơn giản nhất, điểm mù của CLIP (§2).
+3. Bộ dữ liệu và chỉ số: FashionIQ, CIRR, CIRCO, Recall@K, mAP@K, các bẫy (§3).
+4. CIR có giám sát (§4).
+5. CIR zero-shot: bốn họ (§5).
+6. Xếp hạng lại và suy luận chi tiết (§6).
+7. Mở rộng: hội thoại, neo theo thực thể, video, phác thảo + văn bản (§7).
+8. Quy trình thực nghiệm, vấn đề mở, đạo đức (§8).
+9. Mô phỏng Python các mốc so sánh và chỉ số (§9, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (CLIP, huấn luyện contrastive), [[vi/Courses/CS419/Lecture-7-1-Interactive-Search|Bài 7.1]] (phản hồi bằng văn bản) và [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Bài 4]] (recall, AP).
 
 ## 1. Động lực và định nghĩa bài toán
 
@@ -123,6 +140,10 @@ Có thể xem CIR như **một vòng phản hồi** thay thế phán đoán nh�
 
 **Ứng dụng.** CIR hỗ trợ **thương mại điện tử & thời trang** (*"This dress, but in red and knee-length"*, động lực khởi đầu của CIR), **tìm kiếm ảnh sáng tạo & kho ảnh** (tìm biến thể theo mùa, góc chụp hay phong cách khác), **ảnh cá nhân & nhật ký đời sống (lifelogs)** (*"The photo of this dish, but the one we had at night"*), **địa danh & thực thể** (cùng địa điểm vào hoàng hôn, mùa đông hay từ trên cao), **các miền chuyên biệt** (viễn thám, ảnh y khoa, tìm kiếm người/tư thế, di sản văn hóa), và **trợ lý mua sắm/tìm kiếm tương tác** (S11).
 
+> [!question]- Tự kiểm tra — bài toán
+> - Một ảnh mục tiêu đúng phải thỏa hai điều gì? *Thực hiện chỉnh sửa được yêu cầu (**thỏa mãn chỉnh sửa**) và giữ phần còn lại của ảnh tham chiếu (**giữ nguyên tham chiếu**) (S4–S5).*
+> - Vì sao văn bản sửa đổi không phải là chú thích của ảnh mục tiêu? *Nó mang tính tương đối ("dài hơn", "không có…"), bỏ sót nhiều thứ, và không nói thuộc tính nào cần giữ (S6).*
+
 ## 2. Nền tảng thị giác–ngôn ngữ
 
 ### 2.1 Bộ mã hóa kép (CLIP) và không gian nhúng chung
@@ -174,6 +195,11 @@ Hơn nữa, các VLM tương phản như CLIP có những **điểm mù** nghiê
 - **Phép thêm (Addition)** dễ với mọi phương pháp: **75–95% R@1** (LinCIR $75.3$, Slerp $76.3$, SPRC $79.4$, MagicLens $87.6$, và $>90$ cho E5-V cùng phương pháp của MA-CIR).
 - **Phép phủ định (Negation) sụp đổ** dưới ngưỡng ngẫu nhiên $50\%$ ở các phương pháp dựa trên CLIP chuẩn: **Slerp $11.1\%$**, **MagicLens $22.2\%$**, **LinCIR $24.4\%$**, và **SPRC $33.3\%$** (trong khi E5-V đạt $47.4\%$ và phương pháp của MA-CIR đạt $73.0\%$). Phép thay thế (Replacement) cũng rất khó ($21.3$–$34.3\%$ ở các baseline, $52.0\%$ ở MA-CIR).
 - Đếm số lượng, quan hệ không gian, trật tự từ và thuộc tính nhỏ cũng rất mong manh: câu *"Remove the dog"* vẫn chứa từ *"dog"*, nên vector truy vấn bị kéo *về phía* các ảnh có chó (S18).
+
+> [!question]- Tự kiểm tra — bộ mã hóa
+> - Bộ mã hóa kép và bộ mã hóa hợp nhất khác nhau thế nào? *Bộ mã hóa kép (CLIP) mã hóa ảnh và văn bản riêng, nên ảnh trong cơ sở dữ liệu được lập chỉ mục một lần và tìm nhanh, nhưng không xem được chi tiết của cặp cùng lúc; bộ mã hóa hợp nhất (ví dụ BLIP) đọc ảnh và văn bản cùng nhau, chính xác hơn nhưng phải chạy một lần cho mỗi ứng viên (S12–S16).*
+> - Mốc kết hợp đơn giản nhất là gì, và quét $\lambda$ cho thấy điều gì? *$\operatorname{norm}(\lambda e(T) + (1-\lambda) e(I))$; trên CIRR và FashionIQ, chỉ văn bản ($\lambda = 1$) đã gần tốt nhất, nên điểm cao ở đó không chứng minh được sự kết hợp thực sự (S17).*
+> - Vì sao "without the dog" thất bại với CLIP? *Bộ mã hóa kép contrastive hành xử phần nào như túi từ: từ "dog" kéo truy vấn về phía chó (S18).*
 
 ## 3. Bộ dữ liệu và đánh giá
 
@@ -277,6 +303,9 @@ Khi chỉ gán nhãn `{B, D}`: $R@1 = 0$, $R@5 = 1$, và $\text{AP}@5 = \frac{1}
 
 Ngược lại, trên CIRR và FashionIQ đường cơ sở chỉ-văn-bản rất mạnh vì bộ chuẩn làm lộ đáp án qua câu chú thích tương đối, còn nhãn đơn-dương thì đếm thiếu các ảnh đúng không được gán nhãn (S33).
 
+> [!question]- Tự kiểm tra — chỉ số
+> Bốn truy vấn có ảnh mục tiêu duy nhất ở thứ hạng 1, 3, 7 và 12. Recall@5 và Recall@10 bằng bao nhiêu? *2/4 = 0.5 và 3/4 = 0.75.* Vì sao CIRCO và các bộ tương tự dùng mAP@K? *Chúng liệt kê nhiều mục tiêu đúng cho mỗi truy vấn; nhãn chỉ một mục tiêu bỏ sót các đáp án hợp lệ (âm tính giả) và hạ điểm một cách không công bằng (S31–S33).*
+
 ## 4. CIR có giám sát (Supervised CIR)
 
 ### 4.1 Công thức huấn luyện có giám sát
@@ -336,6 +365,9 @@ Quan sát kết quả định tính trên CIRR (như *"More dogs and they are mo
 1. **Gán nhãn đắt đỏ:** chú thích tương đối phải viết cho từng *cặp* ảnh, không phải từng ảnh (toàn bộ CIRR chỉ có $36.5\text{K}$ cặp do người gán nhãn).
 2. **Mô hình quá khớp với miền dữ liệu:** mô hình FashionIQ không chuyển giao được sang địa danh hay món ăn.
 3. **Nhãn nhiễu và không đầy đủ:** các cặp khớp một phần và mẫu dương bị thiếu dạy mô hình tín hiệu sai.
+
+> [!question]- Tự kiểm tra — CIR có giám sát
+> CIR có giám sát cần dữ liệu huấn luyện gì, và vì sao đó là vấn đề? *Bộ ba (ảnh tham chiếu, văn bản sửa đổi, ảnh mục tiêu); gán nhãn tốn kém và nhiễu, điều thúc đẩy các phương pháp zero-shot (S34–S35, S43–S45).*
 
 ## 5. CIR không cần bộ ba huấn luyện (Zero-shot CIR)
 
@@ -404,6 +436,9 @@ Thay vì ép đặc trưng vào một quy tắc cố định (`"a photo of S*"` 
 | Proxy sinh ảnh | Mô hình diffusion (+ LLM) | Rất cao | Trung bình (ảnh) | Nhiễu ảnh sinh ra, độ trễ |
 | Dữ liệu tổng hợp · chưng cất | Tính toán ngoại tuyến lớn | Thấp: 1 vector nhúng | Thấp | Kế thừa thiên lệch của bộ sinh |
 | Bộ nhúng MLLM | Multimodal LLM | Trung bình–cao | Thấp | Mất gắn kết chi tiết (grounding) |
+
+> [!question]- Tự kiểm tra — CIR zero-shot
+> Nêu bốn họ CIR zero-shot, mỗi họ một ví dụ. *Nghịch đảo văn bản (textual inversion): ánh xạ ảnh tham chiếu thành một từ giả rồi đặt vào câu (Pic2Word, SEARLE); quy trình LLM không huấn luyện: chú thích ảnh, để LLM viết lại chú thích, tìm bằng văn bản (CIReVL); đại diện sinh: tạo ảnh mục tiêu rồi tìm bằng nó; dữ liệu tổng hợp / bộ nhúng MLLM huấn luyện trên các bộ ba được sinh ra (S46–S64).*
 
 ## 6. Tái xếp hạng và suy luận chi tiết
 
@@ -479,6 +514,9 @@ Thử nghiệm cắt bỏ trên FashionIQ (recall trung bình) xác nhận mức
 | **MMRet-MLLM-S1 + tái xếp hạng** | **0.290** | **2.01** | **0.056** |
 
 - **Độ bền vững trước nhiễu (BenchCIR) (S76):** độ chính xác trên dữ liệu sạch không đồng nghĩa với độ bền vững. Các mô hình tiền huấn luyện mạnh hơn (`CLIP4Cir`, `CIRPLANT`) nhìn chung bền vững hơn `TIRG`, `MAAF` hay `ARTEMIS`, nhưng thứ hạng vẫn đổi qua từng kiểu nhiễu thị giác và văn bản (lỗi chính tả, từ đồng âm phá vỡ đối khớp mức từ). Luôn báo cáo điểm sạch, điểm có nhiễu và độ bền vững tương đối (S76).
+
+> [!question]- Tự kiểm tra — xếp hạng lại
+> Hệ thống CIR hai giai đoạn làm gì, và phân rã KEEP / REMOVE / ADD kiểm tra điều gì? *Một bộ mã hóa kép nhanh lấy top-K; một mô hình chậm hơn (bộ mã hóa hợp nhất, MLLM, tác tử) xếp hạng lại. Phân rã kiểm tra, với mỗi ứng viên, các thuộc tính cần giữ còn đó, thuộc tính cần bỏ đã mất, và thuộc tính cần thêm đã xuất hiện (S65–S67).*
 
 ## 7. Các hướng mở rộng của CIR
 
@@ -667,6 +705,18 @@ for name, q_vec in methods.items():
 # TIRG gate+residual   -> top1=target_dark_dress  R@1=1 AP@5=1.00
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Định nghĩa CIR**: $q = F(E_I(I_{\text{ref}}), E_T(T_{\text{mod}}))$; hai yêu cầu; vì sao văn bản mang tính tương đối (S4–S7).
+> - **Quan hệ với phản hồi liên quan và truy xuất bằng phác thảo** (S8–S9).
+> - **Bộ mã hóa kép và hợp nhất**: lập chỉ mục, tốc độ, gắn kết chi tiết; **điểm mù của CLIP** (phủ định) (S12–S18).
+> - **Bộ dữ liệu chuẩn và chỉ số**: FashionIQ, CIRR (Recall@K, Recall_subset@K), CIRCO (mAP@K); tính Recall@K; **các bẫy**: lối tắt chỉ dùng văn bản, âm tính giả (S19–S33).
+> - **Công thức có giám sát** và giới hạn của nó (S34–S45).
+> - **Bốn họ zero-shot** và các đánh đổi (S46–S64).
+> - **Truy xuất rồi kiểm chứng hai giai đoạn**; KEEP / REMOVE / ADD (S65–S74).
+> - Dễ nhầm: **zero-shot ≠ không huấn luyện**; **độ chính xác trên dữ liệu sạch ≠ độ bền vững** (S29, S76).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Văn bản chỉnh sửa trong CIR *không* phải là một chú thích đầy đủ của ảnh đích.** Nó mang tính tương đối, thiếu đặc tả và trộn lẫn các thuộc tính cần giữ với các chỉnh sửa mong muốn mà không đánh dấu vai trò (S6).
@@ -683,6 +733,22 @@ for name, q_vec in methods.items():
 - **Bộ chuẩn & đánh giá:** Đánh giá tiến hóa từ tập theo mẫu (Fashion200K, MIT-States, CSS) và tập đơn-dương (FashionIQ, CIRR) sang đa-dương (CIRCO), tổng hợp quy mô lớn (LaSCo), số học tổ hợp (MA-CIR), mức thực thể (i-CIR), mẫu âm tường minh/diễn đạt lại (PinPoint) và độ bền vững dưới nhiễu (BenchCIR) (S20–S33).
 - **Phương pháp:** Nhóm có giám sát phát triển từ cổng + phần dư (TIRG), điều biến đa tầng/nội dung–phong cách (VAL, CoSMo) và VLP transformer (CIRPLANT) tới hợp nhất nhẹ trên CLIP/BLIP (CLIP4Cir, SPRC, SRAIN) và xử lý khái niệm/nhiễu/suy luận (ConText-CIR, ConeSep, ReCALL); nhóm zero-shot gồm textual inversion (Pic2Word, SEARLE, LinCIR), học kết hợp trực tiếp (FoCo, FlowCIR), pipeline LLM không huấn luyện (CIReVL, WISER), proxy sinh ảnh (Imagine-and-Seek, CIG, Paracosm), chưng cất và bộ nhúng MLLM vạn năng (MM-Embed, GME, UniME, U-MARVEL) (S35–S64).
 - **Suy luận & mở rộng:** Phân rã KEEP/REMOVE/ADD, chuỗi tư duy (MCoT-MVS, CIR-CoT), phễu tác tử (XR, OCTOPUS) và kiểm chứng VQA (FIRE-CIR) nâng cao độ chính xác trên top-$K$, trong khi các mở rộng bao phủ hội thoại nhiều lượt (CoCo-IR/TIE), neo đối tượng, video/âm thanh/suy luận (CoVR, TF-CoVR, OmniCVR, CoVA, CoVR-R, TARA), phác thảo+văn bản, tương đồng có điều kiện (GeneCIS) và miền chuyên biệt như bệnh lý học (HOMIE) (S67–S95).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **composed image retrieval (CIR)** (truy xuất ảnh kết hợp) | tìm bằng một ảnh tham chiếu cộng văn bản mô tả một thay đổi |
+| **reference image / modification text** (ảnh tham chiếu / văn bản sửa đổi) | bức ảnh xuất phát / câu chữ nói cần thay đổi gì |
+| **edit satisfaction / reference preservation** (thỏa mãn chỉnh sửa / giữ nguyên tham chiếu) | thay đổi được thực hiện / mọi thứ khác được giữ |
+| **dual (bi-) encoder** (bộ mã hóa kép) | mã hóa ảnh và văn bản riêng; lập chỉ mục và tìm nhanh |
+| **fusion (cross-) encoder** (bộ mã hóa hợp nhất) | đọc ảnh và văn bản cùng nhau; chính xác nhưng chậm với mỗi ứng viên |
+| **Recall@K** | tỉ lệ truy vấn có ảnh mục tiêu nằm trong K kết quả đầu |
+| **mAP@K** | trung bình AP trên K kết quả đầu, cho truy vấn có nhiều mục tiêu đúng |
+| **false negative (in a benchmark)** (âm tính giả trong bộ chuẩn) | một ảnh đúng nhưng nhãn không đánh dấu là đúng |
+| **zero-shot CIR** | CIR không dùng bộ ba (tham chiếu, văn bản, mục tiêu) có nhãn |
+| **textual inversion** (nghịch đảo văn bản) | biến một ảnh thành một từ giả mà bộ mã hóa văn bản hiểu được |
+| **retrieve-then-verify** (truy xuất rồi kiểm chứng) | truy xuất nhanh các ứng viên, rồi một mô hình chậm hơn kiểm tra chúng |
 
 ## Câu hỏi ôn tập
 

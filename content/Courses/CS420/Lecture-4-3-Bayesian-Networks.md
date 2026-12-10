@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapters 12–13 (slide 63 cites the 3rd edition)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, probability, bayesian-networks, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Source.** Lecture slides `2025-CS420-Lecture4-P3-BayesianNetwork.pdf`. **(S12)** = slide 12.
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, checks, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner. **Two numerical issues in the slides** are flagged: the alarm CPT on slides 13/21 (Section 3.2) and the product on slide 57 (Section 5.1).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Logic ([[Courses/CS420/Lecture-4-1-Propositional-Logic|Lectures 4.1]]–[[Courses/CS420/Lecture-4-2-First-Order-Logic|4.2]]) deals with facts that are simply true or false. Real agents are uncertain: an alarm can ring without a burglary, a symptom can have several causes. **Probability** handles this, but a full table of every combination of n yes/no variables needs $2^n$ numbers. A **Bayesian network** stores the same information compactly: a directed graph says which variables directly influence which, and each node keeps only a small table of probabilities given its parents. This lecture reviews probability, defines Bayesian networks and their meaning, shows how to answer questions such as "what is the probability of a burglary given that both neighbours called?" (**inference by enumeration** and **variable elimination**), and how to build a network from a causal story. Exams ask you to compute a joint probability from the CPTs, answer a query by enumeration, and count parameters.
 
 Logic (Lectures 4.1–4.2) is true/false. Real agents face **uncertainty**: sensors are noisy, causes are hidden. The syllabus places "Bayesian network for uncertain inference" right after the midterm (§5, outcome G2.3: "represent a complex world and perform reasoning using logic and probability"). The lecture covers (S2): a brief review of probability, inference in uncertain domains (Bayesian networks, exact inference by enumeration and variable elimination), and Bayesian network construction.
 
@@ -35,6 +38,19 @@ Logic (Lectures 4.1–4.2) is true/false. Real agents face **uncertainty**: sens
 - answer queries by enumeration and explain how variable elimination avoids repeated work;
 - explain why exact inference is linear for polytrees and NP-hard in general;
 - build a network from a causal story and count the CPT parameters versus the full joint.
+
+**Roadmap.**
+
+1. A brief review of probability (§1).
+2. Bayesian networks: structure, CPTs, semantics (§2).
+3. Exact inference: enumeration, variable elimination, complexity (§3).
+4. Building Bayesian networks (§4).
+5. Case study: fire diagnosis (§5).
+6. Bayesian networks vs the full joint distribution (§6).
+7. Independence at a glance (§7).
+8. Python code (§8, supplementary).
+
+**Before you start:** basic probability: $P(A \land B)$, conditional probability $P(A \mid B) = P(A \land B) / P(B)$, the product rule and Bayes' rule.
 
 ## 1. A brief review of probability
 
@@ -71,6 +87,10 @@ Marginal (aggregate rows): $P(S = 0) = 0.28$, $P(S = 1) = 0.72$. Conditional (se
 - $P(cavity \lor toothache) = 0.108 + 0.012 + 0.072 + 0.008 + 0.016 + 0.064 = 0.28$.
 
 Every question can be answered from the FJPD, since every event is a sum of sample points. But the FJPD grows **exponentially** with the number of variables, and assigning probabilities to whole possible worlds is unnatural. **(Conditional) independence** greatly reduces the number of probabilities needed (S8).
+
+> [!question]- Check yourself — probability
+> - Rain R with P(R) = 0.2; wet grass W with P(W | R) = 0.9 and P(W | ¬R) = 0.1. What are P(W) and P(R | W)? *P(W) = 0.2 × 0.9 + 0.8 × 0.1 = 0.26; P(R | W) = 0.18 / 0.26 ≈ 0.69 (Bayes' rule).*
+> - Why is the full joint distribution impractical? *It needs $2^n - 1$ numbers for n Boolean variables (S4–S8).*
 
 ## 2. Bayesian networks
 
@@ -123,6 +143,11 @@ Two consistency properties:
 > **Quiz 01.** Network **(ii)**: $A \to S \leftarrow F$, $S \to R$, $S \to H$, $F \to V$. (i) draws $S \to F$, but flu causes sinus congestion, not the reverse; (iii) makes Runny nose a child of Allergy directly, although allergies cause runny noses only through congestion; (iv) omits $F \to S$, so flu could not cause congestion.
 >
 > **Quiz 02.** $C \to U$, $C \to R$, $U \to W$, $R \to W$, with $P(c) = 0.6$; $P(u \mid c) = 0.8$, $P(u \mid \neg c) = 0.1$; $P(r \mid c) = 0.7$, $P(r \mid \neg c) = 0.3$; $P(w \mid r, u) = 0.2$, $P(w \mid r, \neg u) = 1.0$, $P(w \mid \neg r, u) = P(w \mid \neg r, \neg u) = 0.1$. (Supplementary computation with this network: $P(w) \approx 0.308$ and $P(r \mid w) \approx 0.850$.)
+
+> [!question]- Check yourself — the network
+> - Write the joint distribution of a Bayesian network. *$P(x_1, \dots, x_n) = \prod_i P(x_i \mid parents(X_i))$ (S18–S20).*
+> - How many numbers does a Boolean node with k Boolean parents need? *$2^k$ (one probability per row; each row sums to 1) (S14–S15).*
+> - In the burglary network, are JohnCalls and MaryCalls independent? *Not in general, but they are independent given Alarm (S18–S20).*
 
 ## 3. Exact inference
 
@@ -243,6 +268,11 @@ A smell of sulfur (S) can be caused by rotten eggs (E) or by the Mayan Apocalyps
 > - $P(+m \mid +s, +b, +e) = \dfrac{0.1 \times 1.0 \times 1.0}{0.1 \times 1.0 \times 1.0 + 0.9 \times 0.8 \times 0.1} = \dfrac{0.1}{0.172} \approx 0.581$ (the $P(+e)$ factor cancels).
 >
 > All values computed by enumeration in Section 8.
+
+> [!question]- Check yourself — inference
+> - What does inference by enumeration compute, and what is α? *Sum the joint over the hidden variables for each value of the query, then normalize: α makes the values sum to 1 (S24–S28).*
+> - How does variable elimination improve on enumeration? *It stores intermediate results as factors and sums out variables once, avoiding repeated work; the answer is the same (S29–S35).*
+> - When is exact inference easy? *For polytrees (at most one path between any two nodes) it is linear; in general it is NP-hard (S36–S37).*
 
 ## 4. Building Bayesian networks
 
@@ -431,6 +461,18 @@ print("CPT sizes: fire network", 1 + 1 + 4 + 2 + 2 + 2, "vs FJPD", 2 ** 6 - 1, "
 # CPT sizes: fire network 12 vs FJPD 63 | 30 nodes, 5 parents: 960 vs 1073741824
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Compute joint, marginal and conditional probabilities** from a full joint table (S4–S8).
+> - **Read a Bayesian network**: nodes, arcs, CPTs; each row sums to 1 (S10–S15).
+> - **The factorization** and **compute one joint entry** from the CPTs (S18–S23, S57).
+> - **Answer a query by enumeration** and normalize with α (S24–S28, quiz S38–S39).
+> - **Variable elimination**: factors, pointwise product, summing out, ordering (S29–S35).
+> - **Complexity**: polytrees linear, general NP-hard (S36–S37).
+> - **Build a network** from a causal story; **count parameters** vs the full joint (S42–S45, S59–S62).
+> - **Independence vs conditional independence** (§7).
+
 ## Common misconceptions and important distinctions
 
 - **Arrows are direct influences, not just correlations**; a good network puts causes before effects, which also keeps it compact.
@@ -448,6 +490,21 @@ print("CPT sizes: fire network", 1 + 1 + 4 + 2 + 2 + 2, "vs FJPD", 2 ** 6 - 1, "
 - Exact inference: enumeration ($O(2^n)$ time, linear space) and variable elimination (factors, pointwise product, summing out, ordering, pruning irrelevant variables); linear for polytrees, NP-hard in general.
 - Construction: order variables causes-first, choose minimal parents, fill CPTs; the network is acyclic and consistent by construction.
 - Networks need $n 2^k$ numbers instead of $2^n$ — e.g. 12 instead of 63 for the fire network — and pay off in sparse domains.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **joint distribution** | probabilities of every combination of variable values |
+| **marginal probability** | probability of one variable, summing out the others |
+| **conditional probability** | P(A \| B): probability of A once B is known |
+| **Bayesian network** | a DAG whose nodes have probability tables given their parents |
+| **CPT** | conditional probability table of a node given its parents |
+| **conditional independence** | A and B independent once C is known |
+| **inference by enumeration** | answer a query by summing the joint over hidden variables |
+| **normalization constant α** | the factor that makes the answers sum to 1 |
+| **variable elimination** | enumeration that reuses intermediate factors |
+| **polytree** | a network with at most one undirected path between any two nodes |
 
 ## Review questions
 

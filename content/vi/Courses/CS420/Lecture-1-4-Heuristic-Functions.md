@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "15211694eee2"
+source_revision: "a56d19f8492c"
 tags: [cs420, search, heuristics, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]]: A*, admissible và consistent heuristic, $h_1$ (số ô sai vị trí) và $h_2$ (khoảng cách Manhattan) cho 8-puzzle.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+[[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] cho thấy A\* chỉ tốt bằng heuristic của nó: một heuristic yếu khiến nó mở rộng gần như nhiều nút bằng tìm kiếm mù, một heuristic mạnh làm nó nhanh. Bài ngắn này trả lời ba câu hỏi thực tế với 8-puzzle. Làm sao **đo** chất lượng một heuristic (hệ số phân nhánh hiệu dụng $b^*$)? Khi nào một heuristic **tốt hơn** heuristic khác (tính trội)? Và làm sao **nghĩ ra** heuristic chấp nhận được tốt (bài toán nới lỏng, kết hợp heuristic bằng max, cơ sở dữ liệu mẫu, và học)? Đề thi thường yêu cầu tính $h_1$ và $h_2$ cho một bàn 8-puzzle, giải thích tính trội, và bài toán nới lỏng đằng sau mỗi heuristic.
 
 Bài 1.2 cho thấy A* chỉ tốt bằng heuristic của nó. Bài này, phần cuối của "Problem solving by Search" trong kế hoạch giảng dạy (đề cương §5), đặt câu hỏi **làm sao đo** chất lượng của một heuristic và **làm sao tạo ra** heuristic tốt. Bài dùng 8-puzzle xuyên suốt và gồm: effective branching factor, dominance, relaxed problem, composite heuristic, pattern database, và học cách tìm kiếm.
 
@@ -38,6 +41,17 @@ Bài 1.2 cho thấy A* chỉ tốt bằng heuristic của nó. Bài này, phần
 - xây dựng admissible heuristic từ relaxed problem, và giải thích vì sao chúng consistent;
 - tạo composite heuristic bằng $\max$, và giải thích pattern database truyền thống so với disjoint;
 - mô tả cách một search agent có thể học heuristic hoặc chiến lược tìm kiếm tốt hơn từ kinh nghiệm.
+
+**Lộ trình.**
+
+1. 8-puzzle làm bài toán thử: số ô sai chỗ $h_1$ và khoảng cách Manhattan $h_2$ (§1).
+2. Đo chất lượng: hệ số phân nhánh hiệu dụng (§2).
+3. Tính trội (§3).
+4. Nghĩ ra heuristic: bài toán nới lỏng, heuristic kết hợp, cơ sở dữ liệu mẫu (§4).
+5. Học cách tìm kiếm tốt hơn và học heuristic (§5).
+6. Code Python (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (A\*, heuristic chấp nhận được và nhất quán).
 
 ## 1. 8-puzzle làm bài toán thử nghiệm
 
@@ -99,6 +113,11 @@ $h_2$ **trội hơn (dominates)** $h_1$ nếu $h_2(n) \ge h_1(n)$ với mọi $n
 
 Vì vậy heuristic có **giá trị cao hơn thì hữu ích hơn**, miễn là nó **consistent** (hoặc ít nhất admissible) và **không quá tốn thời gian tính** (S7). Với 8-puzzle, $h_2$ trội hơn $h_1$: một ô đặt sai vị trí có khoảng cách Manhattan ít nhất là 1.
 
+> [!question]- Tự kiểm tra — chất lượng và tính trội
+> - A\* tìm được lời giải ở độ sâu 5 sau khi sinh 52 nút. $b^* \approx 1.92$ nghĩa là gì? *Một cây đều độ sâu 5 với hệ số phân nhánh 1,92 sẽ có 53 nút; $b^*$ càng gần 1, heuristic càng tốt (S4).*
+> - Khi nào $h_2$ trội hơn $h_1$, và vì sao điều đó có ích? *Khi $h_2(n) \ge h_1(n)$ với mọi n (cả hai chấp nhận được); với heuristic nhất quán, A\* dùng $h_2$ không bao giờ mở rộng nhiều nút hơn (S7).*
+> - Vì sao heuristic hoàn hảo $h = h^*$ không phải lúc nào cũng đáng dùng? *Tính nó có thể khó như chính việc giải bài toán.*
+
 ## 4. Tạo ra heuristic
 
 ### 4.1 Relaxed problem (bài toán nới lỏng)
@@ -158,6 +177,11 @@ Slide liệt kê các công trình gốc (S14): Culberson và Schaeffer, "Patter
 > Giá trị PDB truyền thống đếm *mọi* bước đi, kể cả bước đi của các ô thuộc pattern khác, nên hai giá trị có thể đếm cùng một bước hai lần; cộng chúng lại có thể ước lượng quá cao, và chỉ lấy max mới an toàn. Disjoint PDB đếm mỗi bước đi cho đúng một pattern (pattern của ô di chuyển), nên tổng không bao giờ đếm trùng.
 
 **Quy mô** (S18): hai disjoint PDB cho 15-puzzle chứa 58 triệu và 519 triệu mục. Với IDA*, chúng nhanh hơn khoảng **2,000 lần** so với khoảng cách Manhattan và giải tối ưu 15-puzzle trong **30 ms**. Với 24-puzzle, 4 cơ sở dữ liệu mỗi cái 128 triệu mục cho tốc độ nhanh hơn khoảng **12 triệu lần**; IDA* giải các trường hợp ngẫu nhiên trong khoảng **2 ngày**, so với ước tính **65,000 năm** nếu chỉ dùng khoảng cách Manhattan.
+
+> [!question]- Tự kiểm tra — nghĩ ra heuristic
+> - Cách nới lỏng nào của 8-puzzle cho $h_1$ và $h_2$? *Một ô được chuyển tới bất kỳ đâu → số ô sai chỗ ($h_1$); một ô được chuyển sang ô kề bất kỳ, kể cả ô đã có ô khác → khoảng cách Manhattan ($h_2$) (S8–S10).*
+> - Vì sao chi phí của bài toán nới lỏng là chấp nhận được? *Bài toán nới lỏng giữ nguyên các trạng thái và thêm hành động, nên chi phí tối ưu của nó không thể vượt chi phí tối ưu thật.*
+> - Kết hợp nhiều heuristic chấp nhận được thế nào? *Lấy max; chỉ các cơ sở dữ liệu mẫu rời nhau mới được cộng (S11–S18).*
 
 ## 5. Học cách tìm kiếm tốt hơn và học heuristic
 
@@ -233,6 +257,16 @@ print("patterns:", len(pdb), "| PDB value:", pdb[abstract(START)], "| Manhattan 
 # patterns: 15120 | PDB value: 18 | Manhattan of tiles 1-4: 8
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Tính $h_1$ (số ô sai chỗ) và $h_2$ (khoảng cách Manhattan)** cho một bàn 8-puzzle (S2–S3).
+> - **Hệ số phân nhánh hiệu dụng**: phương trình $N + 1 = \sum_{i=0}^{d} (b^*)^i$ và ý nghĩa (S4–S6).
+> - **Tính trội**: định nghĩa, và vì sao heuristic nhất quán trội hơn không mở rộng nhiều nút hơn (S7).
+> - **Bài toán nới lỏng**: cách nới lỏng nào cho heuristic nào; vì sao chi phí nới lỏng là chấp nhận được và nhất quán (S8–S10).
+> - **Heuristic kết hợp** bằng max; **cơ sở dữ liệu mẫu truyền thống và rời nhau** (max và tổng) (S11–S18).
+> - **Học heuristic** từ kinh nghiệm, và vì sao heuristic học được thường không chấp nhận được (S19–S21).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Heuristic lớn hơn không tự động tốt hơn.** Nó phải giữ được tính admissible (để tối ưu), và phải đủ rẻ để tính; một $h = h^*$ hoàn hảo là vô dụng nếu tính nó khó ngang việc giải bài toán.
@@ -249,6 +283,19 @@ print("patterns:", len(pdb), "| PDB value:", pdb[abstract(START)], "| Manhattan 
 - Admissible, consistent heuristic đến từ chi phí tối ưu của **relaxed problem** (8-puzzle: số ô sai vị trí, khoảng cách Manhattan) và từ **bài toán con** lưu trong **pattern database**.
 - Kết hợp các admissible heuristic bằng $\max$; disjoint PDB có thể cộng lại. PDB giúp tăng tốc hàng nghìn đến hàng triệu lần trên 15- và 24-puzzle.
 - Agent có thể học chiến lược tìm kiếm tốt hơn (reinforcement learning ở mức meta) và học $h$ từ các bài toán đã giải.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **misplaced tiles h₁** (số ô sai chỗ) | số ô không nằm ở vị trí đích |
+| **Manhattan distance h₂** (khoảng cách Manhattan) | tổng khoảng cách ngang cộng dọc của các ô tới vị trí đích |
+| **effective branching factor b\*** (hệ số phân nhánh hiệu dụng) | hệ số phân nhánh của một cây đều có cùng số nút như A\* đã sinh |
+| **dominance** (tính trội) | h₂ ≥ h₁ tại mọi nút |
+| **relaxed problem** (bài toán nới lỏng) | cùng bài toán nhưng ít ràng buộc hơn về hành động |
+| **composite heuristic** (heuristic kết hợp) | max của nhiều heuristic chấp nhận được |
+| **pattern database (PDB)** (cơ sở dữ liệu mẫu) | bảng lưu sẵn chi phí chính xác của một bài toán con (chỉ một số ô) |
+| **disjoint PDBs** (PDB rời nhau) | các PDB trên những tập ô tách biệt, chi phí cộng được |
 
 ## Câu hỏi ôn tập
 

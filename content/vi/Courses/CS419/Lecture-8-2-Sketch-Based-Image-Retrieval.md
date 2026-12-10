@@ -11,11 +11,11 @@ sources:
   - "CS419 - 2026 - Sketch-Based Image Retrieval.pdf (slides 1–31)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "b4fe1083f451"
+source_revision: "fd1224b72258"
 tags: [cs419, ir, image-retrieval, sketch-based-image-retrieval, metric-learning, zero-shot, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, ví dụ minh họa và code Python chạy được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh.** Chủ đề mở rộng năm 2026 phát triển tiếp phần truy vấn thị giác ngoài buổi S10 chuẩn trong đề cương (`APCS_CS419.pdf`, §5) và nối tiếp [[vi/Courses/CS419/Lecture-8-1-Composed-Image-Retrieval|Bài 8.1]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Có những thứ vẽ ra dễ hơn mô tả: hình dáng chính xác của một chiếc giày, một cái ghế, đường nét một tòa nhà. **Truy xuất ảnh bằng phác thảo (sketch-based image retrieval, SBIR)** cho người dùng vẽ nhanh một bản phác thảo rồi tìm các ảnh chụp khớp với nó. Cái khó là bản phác thảo và ảnh chụp trông chẳng giống nhau: vài nét vẽ so với kết cấu và màu sắc, mỗi người lại vẽ một kiểu. Bài này cho thấy lĩnh vực đã giải quyết điều đó từng bước: đặc trưng cạnh thủ công được xử lý như văn bản, rồi mạng nơ-ron huấn luyện với hàm mất mát triplet để đặt phác thảo và ảnh vào **một không gian vectơ chung**, rồi các phương pháp **zero-shot** cho những lớp chưa từng thấy khi huấn luyện, các phương pháp cần ít dữ liệu cặp hơn, và cuối cùng là các mô hình huấn luyện sẵn lớn (CLIP, diffusion, DINO) cùng các truy vấn mức cảnh hoặc phác thảo kèm văn bản.
 
 Trong lộ trình học phần CS419, bài giảng nâng cao năm 2026 này tiếp nối các bài truy vấn thị giác cổ điển (SIFT/BoVW) và truy vấn đa phương thức ([[vi/Courses/CS419/Lecture-8-1-Composed-Image-Retrieval|Bài 8.1]]) để đi sâu vào **Truy vấn ảnh dựa trên phác thảo (Sketch-Based Image Retrieval — SBIR)**: dùng một nét vẽ tay tự do làm câu truy vấn để tìm kiếm trong thư viện ảnh chụp tự nhiên (S1–S4). Bộ slide mở đầu bằng bức tranh tổng quan các bộ dữ liệu phác thảo từ đối tượng đơn lẻ đến toàn cảnh — *TU-Berlin*, *QuickDraw*, *The Sketchy Database*, *Sketch Me That Shoe*, *SketchyScene*, và *CMPlaces* (Liu et al., *SceneSketcher-v2*, **S1**) — rồi lần theo bốn kỷ nguyên phát triển từ quy trình BoVW trên bản đồ cạnh thủ công qua học khoảng cách triplet sâu, chuyển giao zero-shot, khớp chi tiết tức thời và tiết kiệm dữ liệu, thích nghi các mô hình nền tảng (CLIP, Stable Diffusion, DINO), cho đến truy vấn toàn cảnh và truy vấn kết hợp (S2–S31).
 
@@ -39,6 +42,19 @@ Trong lộ trình học phần CS419, bài giảng nâng cao năm 2026 này ti�
 - mô tả truy vấn tức thời dùng học tăng cường (*Sketch Less for More*) và các phương pháp tiết kiệm dữ liệu nhờ tiền huấn luyện ghép hình đa phương thức hoặc sinh phác thảo giả;
 - so sánh các hướng thích nghi mô hình nền tảng (học prompt thị giác trên CLIP đóng băng, đặc trưng U-Net đa tỉ lệ của mô hình khuếch tán, và truy vấn không cần cặp / dựa trên DINOv2–v3);
 - phân biệt SBIR cấp độ toàn cảnh (đồ thị đối tượng và vận chuyển tối ưu theo vùng) với truy vấn kết hợp phác thảo + văn bản, đồng thời đọc đúng các bảng kết quả SBIR theo bộ dữ liệu, giao thức chia tập và độ đo đánh giá.
+
+**Lộ trình.**
+
+1. Vì sao truy vấn bằng phác thảo; bài toán là xếp hạng đa phương thức; bốn khoảng cách (§1).
+2. Nền tảng: đặc trưng thủ công, xếp hạng triplet, cơ chế chú ý, băm (§2).
+3. SBIR zero-shot (§3).
+4. SBIR chi tiết bền vững và tiết kiệm dữ liệu (§4).
+5. Mô hình nền tảng trong SBIR (§5).
+6. Truy vấn mức cảnh và phác thảo + văn bản (§6).
+7. Đánh giá, bốn thời kỳ, vấn đề mở (§7).
+8. Mô phỏng Python việc căn chỉnh triplet và các chỉ số (§8, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (vectơ nhúng, hàm mất mát triplet, CLIP) và [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]] (túi từ thị giác, tệp chỉ mục ngược).
 
 ## 1. Bài toán và động lực
 
@@ -101,6 +117,10 @@ Khớp một bức vẽ tay tự do với ảnh chụp tự nhiên gặp khó kh
 
 > [!note] Bổ sung (Supplementary) — Vì sao ràng buộc "tính trước đặc trưng thư viện" loại bỏ cross-encoder ngây thơ ở quy mô lớn
 > Hãy chú ý ràng buộc kiến trúc ở S5: $f_p(p)$ phải chạy *ngoại tuyến, một lần cho mỗi ảnh thư viện*, độc lập với mọi phác thảo truy vấn $s$ trong tương lai. Nếu một mô hình phụ thuộc nặng vào cross-attention sớm giữa các mảnh phác thảo thô và điểm ảnh thô của từng ứng viên trong thư viện hàng triệu ảnh, độ trễ truy vấn sẽ tăng tuyến tính theo $N$. Vì vậy, các mô hình cross-attention hoặc so khớp vùng có độ chính xác cao hiện đại thường chỉ đóng vai trò **bộ tái xếp hạng giai đoạn hai (re-ranker)** trên danh sách rút gọn từ ANN/mã băm, hoặc nén tương tác thành phép hợp nhất muộn trên các vector/token thư viện đã tính sẵn.
+
+> [!question]- Tự kiểm tra — bài toán
+> - SBIR được dựng thành một hệ thống truy xuất thế nào? *Hai bộ mã hóa ánh xạ phác thảo và ảnh chụp vào một không gian; vectơ ảnh được tính và lập chỉ mục từ trước; lúc truy vấn chỉ mã hóa bản phác thảo và trả về các ảnh gần nhất (S4–S5).*
+> - Nêu bốn khoảng cách giữa phác thảo và ảnh chụp. *Khoảng cách miền (nét vẽ và điểm ảnh), mức trừu tượng (bản vẽ đơn giản hóa tới đâu), khác biệt phong cách giữa người vẽ, và sự khan hiếm dữ liệu cặp (S6).*
 
 ## 2. Nền tảng: từ đặc trưng thủ công đến học khoảng cách sâu và băm
 
@@ -173,6 +193,9 @@ Song et al. (*Deep Spatial-Semantic Attention for FG-SBIR*, ICCV 2017, Figs. 2, 
 - **Đánh giá quy mô triệu mẫu**: được huấn luyện và kiểm thử trên **QuickDraw-3.8M** với các hàm mất mát băm chuyên biệt cho phác thảo (S11).
 - **Lưu ý**: yêu cầu dữ liệu nét vẽ vector, trong khi nhiều bộ dữ liệu phía ảnh chụp hoặc dữ liệu cũ chỉ có ảnh raster (S11).
 
+> [!question]- Tự kiểm tra — nền tảng
+> SBIR đã chuyển từ phương pháp thủ công sang học sâu ra sao? *Phương pháp cổ điển biến ảnh thành bản đồ cạnh và dùng túi từ thị giác với TF-IDF và tệp chỉ mục ngược (S8); phương pháp học sâu huấn luyện mạng triplet để một bản phác thảo gần ảnh của chính nó hơn các ảnh khác, dùng mẫu âm khó (S9); cơ chế chú ý tập trung vào chi tiết nhỏ (S10); băm cho mã nhị phân gọn để tìm nhanh (S11).*
+
 ## 3. SBIR Zero-Shot (ZS-SBIR)
 
 Người dùng thực tế chắc chắn sẽ vẽ những thứ mà mô hình chưa từng gặp khi huấn luyện. Mục 03 phân tích cách chuyển giao khả năng khớp liên phương thức sang các lớp chưa từng thấy (unseen categories) (S12–S16).
@@ -236,6 +259,9 @@ Hai đặc tính nổi bật của ZSE (S16):
 - **Một mô hình cho mọi thiết lập**: hỗ trợ truy vấn zero-shot liên danh mục, nội danh mục (chi tiết tinh) và liên bộ dữ liệu mà không cần vector từ bên ngoài (S16).
 - **Có thể giải thích (Explainable)**: các cặp tương ứng giữa các mảnh (patch correspondences) cho thấy trực quan nét phác thảo nào đã khớp với vùng ảnh chụp nào (S16).
 
+> [!question]- Tự kiểm tra — SBIR zero-shot
+> ZS-SBIR và ZS-SBIR tổng quát khác nhau thế nào? *Trong ZS-SBIR, kho ảnh kiểm thử chỉ có các lớp chưa thấy; ở bản tổng quát, kho trộn cả lớp đã thấy và chưa thấy, và mô hình có xu hướng thiên về lớp đã thấy (S13).* SAKE giải quyết vấn đề gì? *Quên thảm khốc: tinh chỉnh trên phác thảo khiến mạng quên những gì đã học trên ImageNet, làm hại các lớp chưa thấy (S15).*
+
 ## 4. FG-SBIR bền vững và tiết kiệm dữ liệu
 
 Trong thực tế, người dùng vẽ dở dang, mang nhiều phong cách và mức độ trừu tượng khác nhau, trong khi dữ liệu cặp cấp thực thể rất khan hiếm. Mục 04 trình bày truy vấn tức thời khi đang vẽ và huấn luyện khi thiếu dữ liệu cặp (S17–S19).
@@ -259,6 +285,9 @@ Hai hướng bổ trợ giúp giảm phụ thuộc vào phác thảo tay có c�
 
 - **Tiền huấn luyện ghép hình đa phương thức (Pang et al., CVPR 2020, Fig. 2)**: các mảnh ô từ ảnh chụp và bản đồ cạnh của nó được xáo trộn thành một câu đố ghép hình hỗn hợp; giải bài toán hoán vị bằng các vòng lặp **Sinkhorn** khả vi dạy mạng hiểu cấu trúc liên phương thức và thay thế tiền huấn luyện ImageNet cho FG-SBIR trước khi tinh chỉnh triplet (S19).
 - **More Photos Are All You Need (Bhunia et al., CVPR 2021, Fig. 2)**: một Mô hình sinh phác thảo từ ảnh (CNN Encoder + 2D Attention + LSTM Decoder dự đoán độ dịch chuyển nét $(\Delta x_t, \Delta y_t)$ + Rasterization) tạo ra phác thảo giả cho **các ảnh chưa gán nhãn** để hình thành cặp phác thảo–ảnh tổng hợp. **Gán trọng số bằng bộ phân biệt (Discriminator weighting)** (điểm chắc chắn) và **chưng cất tri thức (distillation)** từ mô hình giáo viên FG-SBIR tiền huấn luyện giúp kiểm soát nhiễu ở các cặp giả, đồng thời bộ sinh và bộ truy vấn được huấn luyện đồng thời qua phần thưởng policy-gradient (S19).
+
+> [!question]- Tự kiểm tra — truy xuất khi đang vẽ
+> "Sketch Less for More" nhắm tới điều gì? *Tìm đúng ảnh ngay khi người dùng còn đang vẽ, với càng ít nét càng tốt, huấn luyện bằng học tăng cường trên các bản phác thảo dở dang (S18).*
 
 ## 5. Mô hình nền tảng trong SBIR (2023–2026)
 
@@ -333,6 +362,9 @@ Như đã tìm hiểu kỹ ở [[vi/Courses/CS419/Lecture-8-1-Composed-Image-Ret
 
 - **TASK-former (Sangkloy et al., *A Sketch Is Worth a Thousand Words*, ECCV 2022, Fig. 1)**: bộ mã hóa kép hợp nhất muộn (late-fusion dual encoder), thư viện chỉ cần lập chỉ mục một lần. Ngay cả một phác thảo nguệch ngoạc khi ghép với văn bản (ví dụ *"This flower is red and wavy"* hoặc *"A pink flower"* / *"A sunflower"*) vẫn cải thiện độ phủ (recall) so với chỉ dùng văn bản trên 5,000 phác thảo của tập COCO (S26).
 - **Sketch + text duet (Koley et al., *You'll Never Walk Alone*, CVPR 2024, Fig. 1)**: cơ chế kết hợp truy vấn dựa trên CLIP hỗ trợ truy vấn chi tiết (như phác thảo giày + *"in shiny red"*, phác thảo ghế bành + *"in blue velvet"*), truy vấn cảnh (phác thảo mèo + *"is holding a shoe"*, phác thảo ngựa + *"with a woman riding"*), và chuyển giao thuộc tính khi thay đổi văn bản mô tả hoặc thay đổi hình dáng phác thảo (S26).
+
+> [!question]- Tự kiểm tra — mô hình nền tảng và cảnh
+> Vì sao đặc trưng CLIP hay DINO cố định giúp ích cho SBIR, và chúng có thể bỏ sót gì? *Chúng mang kiến thức về lớp rất mạnh, hữu ích cho lớp chưa thấy, nhưng có thể bỏ sót hình học nét vẽ chi tiết vốn phân biệt hai thực thể cùng lớp (S20–S23).* SBIR mức cảnh thêm vào điều gì? *Nhiều vật thể và bố cục của chúng, so khớp bằng đồ thị vật thể hoặc vận chuyển tối ưu theo vùng (S25).*
 
 ## 7. Đánh giá, tổng hợp và các bài toán mở
 
@@ -496,6 +528,17 @@ print(f"After alignment  -> Acc@1: {acc1:.3f}, P@2: {pk:.3f}, mAP: {map_score:.3
 # After alignment  -> Acc@1: 1.000, P@2: 0.875, mAP: 0.958
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vì sao dùng phác thảo** làm truy vấn; **SBIR là xếp hạng đa phương thức** với lập chỉ mục từ trước và mã hóa trực tuyến (S2–S5).
+> - **Bốn khoảng cách** (S6).
+> - **SBIR cổ điển và học sâu**: bản đồ cạnh + BoVW; xếp hạng triplet với mẫu âm khó; cơ chế chú ý; băm (S8–S11).
+> - **ZS-SBIR và ZS-SBIR tổng quát**; ý tưởng của Doodle to Search, SAKE và ZSE (S12–S16).
+> - **SBIR mức lớp và mức chi tiết** cùng chỉ số tương ứng (mAP, P@K và Acc@K) (S4, S31).
+> - **Các mô hình nền tảng**: học prompt trên CLIP, đặc trưng diffusion, không cần cặp / DINO (S20–S23).
+> - Dễ nhầm: **bản đồ cạnh ≠ phác thảo của người**; kết quả chỉ so được khi **cùng cách chia dữ liệu và giao thức** (S8, S28, S31).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Bản đồ cạnh không phải là phác thảo của con người.** SBIR cổ điển biến ảnh thành bản đồ cạnh để khớp các đường nét thưa (S8), nhưng nét vẽ tay của con người lược bỏ kết cấu, phóng đại các bộ phận đặc trưng và biến thiên mạnh theo mức trừu tượng cũng như phong cách cá nhân — đó là lý do BoVW dựa trên bản đồ cạnh thất bại với các nét vẽ nguệch ngoạc trừu tượng (S6, S8).
@@ -511,6 +554,21 @@ print(f"After alignment  -> Acc@1: {acc1:.3f}, P@2: {pk:.3f}, mAP: {map_score:.3
 - **Từ nền tảng cổ điển đến học sâu**: BoVW trên bản đồ cạnh + tệp đảo TF-IDF nhường chỗ cho xếp hạng triplet với mẫu âm khó (*Sketch Me That Shoe*), chú ý không gian–ngữ nghĩa + HOLEF (*DSSA*), và băm nhị phân CNN+RNN theo chuỗi nét (*SketchMate*) (S8–S11).
 - **Chuyển giao zero-shot & tiết kiệm dữ liệu**: *Doodle to Search* kết hợp triplet, mất mát miền GRL và tái tạo ngữ nghĩa; *SAKE* chống quên thảm họa các phân biệt ImageNet; *ZSE* khớp token Transformer cục bộ một cách giải thích được; *Sketch Less for More* dùng RL trên chuỗi bước vẽ; tiền huấn luyện ghép hình và phác thảo giả giảm phụ thuộc vào cặp vẽ tay (S13–S19).
 - **Mô hình nền tảng, toàn cảnh & kết hợp**: học prompt thị giác trên CLIP đóng băng, đặc trưng U-Net đa tỉ lệ của diffusion, mô hình không cần cặp / DINOv2–v3, khớp đồ thị đối tượng / OT cho toàn cảnh, và kết hợp phác thảo + văn bản (*TASK-former*, *Sketch + text duet*) định hình giai đoạn 2022–2026, trong khi hình học vs. ngữ nghĩa, độ bền vững với người dùng, bố cục ghép nối và chi phí triển khai vẫn là những bài toán mở (S21–S31).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **SBIR** (truy xuất ảnh bằng phác thảo) | tìm ảnh chụp khớp với một bản vẽ |
+| **cross-modal retrieval** (truy xuất đa phương thức) | truy vấn và kết quả là hai loại dữ liệu khác nhau (phác thảo và ảnh) |
+| **shared embedding space** (không gian nhúng chung) | một không gian vectơ nơi phác thảo và ảnh so sánh được với nhau |
+| **domain gap** (khoảng cách miền) | khác biệt về diện mạo giữa phác thảo và ảnh chụp |
+| **category-level vs fine-grained SBIR** (mức lớp và mức chi tiết) | tìm bất kỳ ảnh nào của lớp / tìm đúng thực thể được vẽ |
+| **hard negative** (mẫu âm khó) | một ảnh sai nhưng trông rất giống ảnh đúng |
+| **hashing** (băm) | biến vectơ thành mã nhị phân ngắn để tìm nhanh |
+| **zero-shot SBIR** | truy xuất các lớp chưa từng xuất hiện khi huấn luyện |
+| **catastrophic forgetting** (quên thảm khốc) | mất kiến thức cũ khi tinh chỉnh mạng trên dữ liệu mới |
+| **Acc@K** | tỉ lệ truy vấn có đúng ảnh mục tiêu trong top K |
 
 ## Câu hỏi ôn tập
 

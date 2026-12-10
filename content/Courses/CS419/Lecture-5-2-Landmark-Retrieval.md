@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, ir, image-retrieval, landmark-retrieval, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** (and Section 7) contain explanations, formulas, and runnable Python code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisites.** [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]] (CBIR, Bag of Visual Features, inverted files, and shortlist + re-ranking) and [[Courses/CS419/Lecture-5-1-Feature-Matching|Lecture 5.1]] (local feature matching and geometric verification).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Suppose you photograph a famous fountain and want every other photo of that same fountain from a collection of millions. This short lecture (12 slides) puts the earlier pieces together into a real **landmark retrieval** system. A fast first stage (a database lookup, or a CNN trained on labelled landmarks) returns a **shortlist** of about 100 candidates; a slower second stage **re-ranks** them by checking, with the local feature matching of [[Courses/CS419/Lecture-5-1-Feature-Matching|Lecture 5.1]], whether the geometry really agrees. The lecture also shows, with the Google Landmarks Dataset v2, why this is hard: changes of viewpoint, night and day, seasons, drawings and paintings, and very different views of the same place.
 
 In the CS419 teaching plan (§5), Session S10 ("Image retrieval systems", mapped by deck title to `CS419-w5-Feature Matching.pdf` and `CS419-w5-Landmark Retrieval.pdf`) applies image retrieval and local matching concepts to a concrete large-scale task: **landmark retrieval**. Given a query photograph of a landmark, the system must retrieve all database images depicting the same physical landmark—across severe changes in viewpoint, lighting, season, modality, and scale—from millions of candidates.
 
@@ -39,6 +42,18 @@ The lecture begins with the general two-stage **shortlist + re-ranking** archite
 - explain how labeled landmark training data enables a supervised CNN classification/embedding stage to produce a shortlist, and why global deep features alone struggle on hard instance-level matches;
 - explain why pairing a CNN shortlist stage with **Local Feature Matching** in the re-ranking stage resolves fine-grained instance verification;
 - implement a small end-to-end retrieval pipeline combining inverted-file scoring, geometric verification re-ranking, and query expansion in Python.
+
+**Roadmap.**
+
+1. The two-stage system: shortlist, then re-ranking (§1).
+2. The Google Landmarks Dataset v2: size, tasks, long tail (§2).
+3. Appearance changes: viewpoint, lighting, day and night, seasons (§3).
+4. Training a CNN with labelled data to build the shortlist (§4).
+5. Hard cases beyond global appearance (§5).
+6. The hybrid design: CNN shortlist plus local feature matching (§6).
+7. A mini retrieval pipeline in Python (§7, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Lecture 3.2]] (shortlist and inverted file) and [[Courses/CS419/Lecture-5-1-Feature-Matching|Lecture 5.1]] (RANSAC, geometric verification). A CNN can be treated here as a function that turns an image into a vector.
 
 ## 1. Two-Stage Image Retrieval System
 
@@ -89,6 +104,10 @@ Two figures on slide 4 summarize the structural properties of GLDv2:
 > *(Observation referencing Weyand et al., CVPR 2020, the paper behind GLDv2.)*
 > - **Landmark recognition** asks: *which known landmark label (or "non-landmark") does this query image belong to?* It relies directly on classifier labels.
 > - **Landmark retrieval** asks: *given a query image, which database images depict the exact same landmark instance?* Retrieval must work even when a landmark has only a handful of database photos—or was barely seen during training—making pure closed-set classification inadequate on the long tail.
+
+> [!question]- Check yourself — the two stages
+> - What does each stage do, and why are two stages used? *The shortlist stage is fast and returns about 100 candidates; re-ranking is slower but accurate and moves true matches above look-alike distractors. Running the slow check on the whole database would be too expensive (S3).*
+> - Give two facts about GLDv2. *About 5 million images and 200,000 landmark labels, with a 118,000-image test set for retrieval and recognition; a long-tailed distribution, concentrated in Europe and North America (S4).*
 
 ## 3. Appearance Variations in Landmark Retrieval
 
@@ -185,6 +204,9 @@ Slides 10–11 examine two landmark examples where global visual similarity and 
 > - **Why supervised CNN training helps:** A network trained on labeled GLDv2 clusters can learn to map visually distinct views of the same site (like snow vs. summer aerial views of Goryokaku, or day vs. night exteriors of Teatro Español) closer together in embedding space than raw unsupervised SIFT descriptors could.
 > - **Where both global features and local matching have limits:** An interior audience photo (S10) or a close-up cherry blossom (S11) shares no co-visible geometric structure with an exterior facade or aerial fort view—meaning neither local geometric matching nor appearance-based embeddings can reliably match them without additional context (text metadata, GPS, or query expansion via intermediate views).
 
+> [!question]- Check yourself — what makes it hard
+> Name three kinds of appearance change shown in the lecture, with the landmark that illustrates each. *Viewpoint and lighting (Trevi Fountain, S5); day–night and monochrome prints (Palazzo delle Esposizioni, S6); seasons (All Saints church, S7); drawings, paintings and interiors (Teatro Español, S10); aerial views vs park details (Goryokaku, S11).*
+
 ## 6. Hybrid System Design: CNN Shortlist + Local Feature Matching
 
 ### 6.1 End-to-end two-stage architecture
@@ -229,6 +251,9 @@ flowchart LR
 > $$
 >
 > Query expansion helps bridge harder appearance gaps (such as retrieving a nighttime or oblique view via a verified daytime bridge view).
+
+> [!question]- Check yourself — the hybrid design
+> Why combine a CNN shortlist with local feature matching? *The CNN's global vector is fast and robust for finding candidates but can confuse similar-looking buildings; local feature matching checks fine details and geometry, so it verifies the exact instance (S8–S12).*
 
 ## 7. Supplementary — Mini Landmark Retrieval Pipeline in Python
 
@@ -356,6 +381,16 @@ print("Stage 3 (After Query Expansion):", [(k, round(v, 3)) for k, v in qe_ranke
 # Stage 3 (After Query Expansion): [('img_tower_lake', 0.872), ('img_tower_night', 0.648), ('img_pagoda', 0.538), ('img_temple', 0.263)]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **The two-stage pipeline**: what the shortlist and the re-ranking stages do, and why (S3).
+> - **GLDv2 facts**: size, tasks (retrieval and recognition), long tail, geographic bias (S4).
+> - **Appearance challenges** with an example of each (S5–S7, S10–S11).
+> - **Role of labelled data and the CNN** in the shortlist stage; why global features alone are not enough for re-ranking (S8–S9).
+> - **Hybrid design**: CNN shortlist + local feature matching (S12).
+> - Easy to confuse: **retrieval vs classification**; **same landmark ≠ overlapping view**.
+
 ## Common misconceptions and important distinctions
 
 - **Landmark retrieval is not closed-set image classification.** Although training a CNN on labeled instances provides strong features (S8–S9), GLDv2 has 200k long-tailed classes where many local landmarks have only a few images (S4). Retrieval must match individual landmark *instances*—including rare or unseen ones—rather than merely picking a top-1 class label.
@@ -369,6 +404,20 @@ print("Stage 3 (After Query Expansion):", [(k, round(v, 3)) for k, v in qe_ranke
 - **Google Landmarks Dataset v2 (GLDv2)** contains **5M images** across **200k distinct instance labels**, plus a **118k-image test set** annotated for both retrieval and recognition, with an extreme **long-tailed class distribution** and geographic concentration in Europe and North America (S4).
 - Landmark retrieval must handle large **viewpoint, lighting, and orientation changes** (Trevi Fountain, S5), **day–night shifts and monochrome prints** (Palazzo delle Esposizioni, S6), **seasonal and weather changes** (All Saints church, S7), **cross-modality/interior depictions** (Teatro Español, S10), and **high intra-landmark diversity** (Goryokaku, S11).
 - Labeled training data enables training a **CNN** (`Category` / deep representation) to retrieve the shortlist (S8–S9), while **Local Feature Matching** provides accurate instance-level re-ranking on the shortlist (S12).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **landmark retrieval** | finding photos of the same building or place as the query |
+| **instance-level retrieval** | finding the same object, not just the same kind of object |
+| **shortlist** | the small set of candidates returned by the fast first stage |
+| **re-ranking** | reordering the shortlist with a slower, more accurate check |
+| **geometric verification** | checking that matched keypoints agree with one transformation (e.g. RANSAC) |
+| **GLDv2** | Google Landmarks Dataset v2: about 5M images, 200k landmarks |
+| **long-tailed distribution** | a few classes have many images, most classes have very few |
+| **distractor** | an image that looks similar but shows a different place |
+| **global feature (CNN)** | one vector for the whole image, produced by a neural network |
 
 ## Review questions
 

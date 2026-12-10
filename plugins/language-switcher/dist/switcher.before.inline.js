@@ -43,8 +43,23 @@
       if (mode === "vi" && lang === "en" && typeof entry.title === "string" && !entry.title.endsWith(" (EN)")) {
         entry.title += " (EN)"
       }
+      // The explorer builds its tree from filePath. In Vietnamese mode it shows the vi/ folder
+      // as the root (see below), so an untranslated English page is placed at its
+      // Vietnamese position; its slug, and therefore its link, stays English.
+      if (mode === "vi" && lang === "en" && typeof entry.filePath === "string" && !entry.filePath.startsWith("vi/")) {
+        entry.filePath = "vi/" + entry.filePath
+      }
     }
     return index
+  }
+
+  // Vietnamese mode: root the explorer at vi/, so its tree mirrors the English one instead of
+  // showing a single "vi" folder. Registered here, in <head>, so it runs before the explorer's
+  // own "nav" handler reads data-root-folder.
+  if (mode === "vi") {
+    document.addEventListener("nav", () => {
+      for (const el of document.querySelectorAll(".explorer")) el.dataset.rootFolder = "vi"
+    })
   }
 
   const originalFetch = window.fetch.bind(window)

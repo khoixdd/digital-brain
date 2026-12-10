@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "487f397cecdd"
+source_revision: "fd4a7b3c9c8f"
 tags: [cs419, feature-matching, nndr, homography, dlt, ransac, image-retrieval, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, tính toán mẫu, đối chiếu giáo trình và code Python chạy được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Ngữ cảnh đề cương.** Buổi học S10 ("Image Retrieval Systems", suy luận từ tiêu đề bộ slide; đề cương §5), tiếp nối [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Bài 4]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+[[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]] đã tìm điểm khóa và bộ mô tả SIFT trong mỗi ảnh. Bài này trả lời câu hỏi tiếp theo: điểm khóa nào trong ảnh A là cùng một điểm vật lý với điểm khóa nào trong ảnh B? Lấy bộ mô tả gần nhất một cách ngây thơ sẽ thất bại với các mẫu lặp như cửa sổ hay gạch lát, nên ta dùng **phép thử tỉ số (NNDR)**; ta đo độ tốt của bộ so khớp bằng **đường ROC**; ta tăng tốc việc tìm kiếm bằng các cấu trúc láng giềng gần nhất xấp xỉ; và, vì luôn còn sót vài cặp khớp sai, ta khớp một mô hình hình học (**phép đồng nhất, homography**) bằng **RANSAC**, chỉ giữ những cặp khớp đồng thuận với nhau. Kết quả là một phép kiểm tra đáng tin rằng hai bức ảnh chụp cùng một vật, được [[vi/Courses/CS419/Lecture-5-2-Landmark-Retrieval|Bài 5.2]] dùng để xếp hạng lại kết quả tìm kiếm.
 
 Khi một hệ thống truy xuất ảnh hoặc thị giác máy tính đã phát hiện được các keypoint cục bộ và trích xuất các descriptor bất biến (như SIFT), bài toán trung tâm tiếp theo là **khớp các đặc trưng giữa hai ảnh (feature matching)** và **kiểm chứng các cặp tương ứng đó có nhất quán về mặt hình học hay không**. Ngay cả những descriptor được thiết kế tốt vẫn tạo ra các cặp khớp mơ hồ trên kết cấu lặp lại và các cặp khớp sai ("outliers" — điểm ngoại lai) khi có thay đổi góc nhìn, ánh sáng hoặc nền cảnh rối.
 
@@ -41,6 +44,19 @@ Bài giảng này trình bày trọn vẹn quy trình khớp đặc trưng và k
 - đối chiếu tìm kiếm **cây K-D** chính xác (và hạn chế ở số chiều $> 20$) với **Best-Bin-First**, **cây $k$-means phân cấp**, **FLANN** và **FAISS**;
 - thiết lập phép biến đổi **homography** 2D (ma trận $3 \times 3$) và tính nó từ $\ge 4$ cặp điểm tương ứng bằng **Direct Linear Transform (DLT)** và SVD;
 - lần theo từng bước của **RANSAC** cho khớp đường thẳng, căn chỉnh tịnh tiến 2D và ước lượng homography, bao gồm bước tinh chỉnh bình phương tối thiểu cuối cùng trên toàn bộ inliers.
+
+**Lộ trình.**
+
+1. Vì sao dùng đặc trưng cục bộ, và so khớp vét cạn (§1).
+2. Đo khoảng cách bộ mô tả: SSD và phép thử tỉ số (§2).
+3. Đánh giá bộ so khớp: dương tính thật và giả, đường ROC (§3).
+4. Các chiến lược so khớp và tìm láng giềng gần nhất nhanh (§4).
+5. Homography và cách tính bằng DLT (§5).
+6. Loại các cặp khớp sai bằng RANSAC (§6).
+7. Ứng dụng: so khớp vật thể, ảnh toàn cảnh, AR, tìm kiếm ảnh (§7).
+8. Code Python cho NNDR, ROC và RANSAC (§8, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]] (điểm khóa và SIFT). Bạn cần khoảng cách bình phương giữa hai vectơ và phép nhân ma trận 3×3 với vectơ.
 
 ## 1. Động lực và khớp đặc trưng cục bộ
 
@@ -88,6 +104,9 @@ trong đó $f_2$ là đặc trưng khớp SSD tốt nhất với $f_1$ trong $I_
 > - Trên một mảng địa danh **đặc trưng**, nơi mảng tốt thứ hai có $\mathrm{SSD}(f_1, f_2') = 0.6100$, tỷ lệ là $0.0010 / 0.6100 \approx 0.002 \ll 0.7$ (được chấp nhận).
 > - Trên một thanh rào **lặp lại**, nơi thanh rào tốt thứ hai có $\mathrm{SSD}(f_1, f_2') = 0.0012$, tỷ lệ là $0.0010 / 0.0012 \approx 0.833 \ge 0.7$ (bị loại vì mơ hồ).
 
+> [!question]- Tự kiểm tra — phép thử tỉ số
+> Một bộ mô tả truy vấn có SSD 20 tới láng giềng gần nhất và 50 tới láng giềng gần thứ hai. NNDR bằng bao nhiêu, và cặp khớp có được giữ với ngưỡng 0.7 không? *20/50 = 0.4 < 0.7: giữ, vì cặp tốt nhất rõ ràng tốt hơn cặp về nhì. Với 45 và 50 tỉ số là 0.9: loại vì mơ hồ (S8, S12).*
+
 ## 3. Đánh giá bộ khớp đặc trưng
 
 ### 3.1 Ngưỡng cố định, True Positives và False Positives
@@ -128,6 +147,9 @@ Slide 11 trước hết minh họa một điểm làm việc tại $(\mathrm{FPR
 > - Tại ngưỡng $t = 110$: $TP = 3, FP = 0 \implies (\mathrm{FPR}, \mathrm{TPR}) = (0.00, 0.75)$.
 > - Tại ngưỡng $t = 160$: $TP = 4, FP = 1 \implies (\mathrm{FPR}, \mathrm{TPR}) = (0.33, 1.00)$.
 > - Tại ngưỡng $t = 240$: $TP = 4, FP = 3 \implies (\mathrm{FPR}, \mathrm{TPR}) = (1.00, 1.00)$.
+
+> [!question]- Tự kiểm tra — đánh giá bộ so khớp
+> Định nghĩa TPR và FPR. Một điểm trên đường ROC biểu diễn gì? *TPR = TP / (TP + FN), tỉ lệ cặp khớp đúng được chấp nhận; FPR = FP / (FP + TN), tỉ lệ cặp khớp sai được chấp nhận. Mỗi điểm ứng với một ngưỡng khoảng cách; quét ngưỡng sẽ vẽ ra đường cong (S9–S11).*
 
 ## 4. Chiến lược khớp, tìm kiếm láng giềng nhanh và ngoại lai
 
@@ -172,6 +194,9 @@ Các slide 14–15 minh họa điều này trên cặp ảnh hành lang từ hai
 > - **Best-Bin-First (BBF)** (Beis & Lowe, 1997) cải tiến tìm kiếm trên cây K-D bằng hàng đợi ưu tiên sắp xếp các nhánh chưa thăm theo khoảng cách tới siêu phẳng chia, và dừng sau một ngân sách số lần kiểm tra lá cố định (tương ứng tham số `checks = 50` trong FLANN ở S34).
 > - **Cây $k$-means phân cấp** (như trong Vocabulary Trees / FLANN) phân cụm theo phân bố dữ liệu thực tế thay vì ép chia theo trục tọa độ.
 > - Trong các hệ thống truy xuất ảnh quy mô lớn, **Locality-Sensitive Hashing (LSH)** và chỉ mục đảo kết hợp lượng tử hóa tích (IVF/PQ, như trong FAISS) là những lựa chọn ANN bổ trợ khi chưa cần khoảng cách chính xác trước bước kiểm chứng hình học.
+
+> [!question]- Tự kiểm tra — tìm kiếm nhanh
+> Vì sao không dùng cây K-D chính xác cho bộ mô tả SIFT 128 chiều? *Cây K-D chính xác mất lợi thế khi số chiều vượt khoảng 20; thay vào đó dùng các phương pháp xấp xỉ (Best-Bin-First, cây $k$-means phân cấp, FLANN, FAISS) (S13).*
 
 ## 5. Ước lượng Homography và Direct Linear Transform (DLT)
 
@@ -245,6 +270,9 @@ Các slide 18–20 trình bày hai ứng dụng kinh điển của phép biến 
 
 - **Loại bỏ / hiệu chỉnh biến dạng phối cảnh (Perspective removal / correction)** (S18, trích nguồn Hartley & Zisserman): ánh xạ bốn góc của mặt tiền tòa nhà gạch bị chụp nghiêng về một hình chữ nhật thẳng đứng giúp chỉnh lại thành góc nhìn trực diện.
 - **Ước lượng tư thế camera (Camera pose estimation) từ các điểm đồng phẳng cho Thực tế tăng cường (AR)** (S19–S20): phát hiện các góc bàn cờ đồng phẳng hoặc thẻ đánh dấu (fiducial marker) hình vuông cho phép khôi phục homography/tư thế camera và đặt nhân vật 3D ảo bám chính xác trên mặt thẻ trong video trực tiếp.
+
+> [!question]- Tự kiểm tra — homography
+> Homography có bao nhiêu ẩn, và cần bao nhiêu cặp điểm tương ứng? *Một ma trận 3×3 xác định sai khác một hệ số tỉ lệ có 8 bậc tự do; mỗi cặp tương ứng cho 2 phương trình, nên cần ít nhất 4 cặp (S16–S17).* Vì sao chỉ DLT là chưa đủ? *Nó dùng mọi cặp tương ứng, nên chỉ một cặp khớp sai cũng có thể làm hỏng $H$ (S17, S21).*
 
 ## 6. Loại bỏ ngoại lai với RANSAC
 
@@ -350,6 +378,9 @@ img3 = cv2.drawMatches(img1, kp1, img2, kp2, good, None, **draw_params)
 
 - **Trích xuất descriptor và khớp ANN (S34):** `cv2.SIFT_create()` phát hiện keypoint và tính descriptor 128 chiều; `FlannBasedMatcher` dùng `trees = 5` cây K-D ngẫu nhiên với `checks = 50` lần thăm lá để tìm $k = 2$ láng giềng gần nhất `(m, n)` cho mỗi descriptor truy vấn; kiểm tra tỷ lệ của Lowe giữ lại các cặp có `m.distance < 0.7 * n.distance`.
 - **Kiểm chứng hình học và định vị vật thể (S35):** nếu có ít nhất `MIN_MATCH_COUNT = 10` cặp vượt qua NNDR, `cv2.findHomography(..., cv.RANSAC, 5.0)` ước lượng homography $3 \times 3$ `M` với ngưỡng sai số tái chiếu $5.0$ pixel và trả về mặt nạ nhị phân `mask` cho các inliers. Biến đổi bốn góc của `img1` bằng `cv2.perspectiveTransform` giúp khoanh vùng vật thể tìm được (hộp bánh *Bastoncini*) trong cảnh mục tiêu rối, và `cv2.drawMatches` chỉ vẽ các cặp inliers màu xanh lục (S35).
+
+> [!question]- Tự kiểm tra — RANSAC
+> Liệt kê vòng lặp RANSAC. *Chọn ngẫu nhiên một mẫu tối thiểu (2 điểm cho đường thẳng, 1 cặp cho phép tịnh tiến, 4 cặp cho homography); khớp mô hình; đếm các điểm nằm trong (inlier) theo một dung sai; giữ mô hình có nhiều inlier nhất; cuối cùng khớp lại trên mọi inlier của nó bằng bình phương tối thiểu (S21–S35).*
 
 ## 7. Khớp vật thể và các ứng dụng thực tế
 
@@ -528,6 +559,16 @@ print(f"Homography RANSAC: {len(best_h_inl)}/{len(hom_pairs)} inliers, row0={[ro
 # Homography RANSAC: 6/9 inliers, row0=[1.1, 0.08, 25.0]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vì sao so khớp bằng SSD mơ hồ** với các cấu trúc lặp, và **phép thử tỉ số (NNDR)**: tính và quyết định giữ hay loại (S6–S8, S12).
+> - **TP, FP, TPR, FPR và đường ROC** (S9–S11).
+> - **Các chiến lược so khớp** (ngưỡng cố định, láng giềng gần nhất, NNDR) và **tìm kiếm xấp xỉ nhanh** (S12–S13).
+> - **Homography**: 3×3, 8 bậc tự do, ít nhất 4 cặp tương ứng; ý tưởng của **DLT** với SVD (S16–S17).
+> - **RANSAC từng bước** cho đường thẳng, phép tịnh tiến và homography; kích thước mẫu tối thiểu; khớp lại bằng bình phương tối thiểu (S21–S35).
+> - Dễ nhầm: **NNDR nhỏ = đáng tin**; **qua được NNDR ≠ inlier hình học**; **DLT và RANSAC** (DLT khớp, RANSAC loại điểm ngoại lai).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **NNDR nhỏ nghĩa là *đặc trưng rõ ràng*, không phải *mơ hồ*.** Vì $\mathrm{NNDR} = \mathrm{SSD}(f_1, f_2) / \mathrm{SSD}(f_1, f_2')$ chia khoảng cách gần nhất cho khoảng cách gần thứ nhì, một tỷ lệ *nhỏ* (ví dụ $< 0.7$) cho thấy cặp khớp tốt nhất nổi bật hẳn so với các ứng viên kế cận (khớp tin cậy), còn cặp khớp lặp lại mơ hồ sẽ cho tỷ lệ gần $1.0$ (S8, S12, S34).
@@ -543,6 +584,21 @@ print(f"Homography RANSAC: {len(best_h_inl)}/{len(hom_pairs)} inliers, row0={[ro
 - Ngưỡng khoảng cách đánh đổi giữa True Positives và False Positives, được tổng hợp qua mọi ngưỡng bằng **đường cong ROC** ($\mathrm{TPR}$ theo $\mathrm{FPR}$) (S9–S11).
 - Để mở rộng quy mô lên tập keypoint lớn, cần các cấu trúc tìm láng giềng gần nhất xấp xỉ (cây K-D kèm Best-Bin-First, cây $k$-means phân cấp, FLANN, FAISS), vì cây K-D chính xác kém hiệu quả khi số chiều vượt $\sim 20$ (S13).
 - Ngay cả sau NNDR, ngoại lai vẫn còn nhiều (S13–S15). Mô hình hóa các cặp tương ứng trên mặt phẳng hoặc phép xoay bằng **homography** $3 \times 3$ qua **DLT** ($\ge 4$ cặp tương ứng, SVD của $A$) bên trong **RANSAC** giúp cô lập các inliers hình học và tinh chỉnh $H$ bằng bình phương tối thiểu trên toàn bộ inliers (S16–S35), phục vụ phát hiện vật thể, SfM, theo dõi đối tượng, ghép ảnh toàn cảnh, AR và tìm kiếm ảnh web theo nội dung (S36–S41).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **correspondence / match** (cặp tương ứng / cặp khớp) | một cặp điểm khóa được cho là cùng một điểm vật lý |
+| **SSD** | tổng bình phương hiệu giữa hai bộ mô tả |
+| **NNDR (ratio test)** (phép thử tỉ số) | khoảng cách tới láng giềng gần nhất chia cho khoảng cách tới láng giềng gần thứ hai |
+| **TPR / FPR** | tỉ lệ cặp khớp đúng được chấp nhận / tỉ lệ cặp khớp sai được chấp nhận |
+| **ROC curve** (đường ROC) | TPR theo FPR khi ngưỡng thay đổi |
+| **K-D tree, FLANN, FAISS** | cấu trúc dữ liệu và thư viện tìm láng giềng gần nhất (xấp xỉ) nhanh |
+| **homography** (phép đồng nhất) | ma trận 3×3 ánh xạ các điểm của một mặt phẳng từ góc nhìn này sang góc nhìn khác |
+| **DLT** | Direct Linear Transform: giải homography từ các cặp tương ứng bằng SVD |
+| **outlier / inlier** (điểm ngoại lai / điểm phù hợp) | cặp khớp sai / cặp khớp phù hợp với mô hình đã khớp |
+| **RANSAC** | lặp lại việc khớp mô hình trên các mẫu tối thiểu ngẫu nhiên và giữ mô hình có nhiều inlier nhất |
 
 ## Câu hỏi ôn tập
 

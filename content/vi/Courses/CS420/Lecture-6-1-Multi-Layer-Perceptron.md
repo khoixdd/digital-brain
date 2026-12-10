@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.6.2, §19.6.4, §21.1; Negnevitsky, Artificial Intelligence: A Guide to Intelligent Systems, Chapter 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "d10203295e28"
+source_revision: "a206f2df3e80"
 tags: [cs420, machine-learning, neural-network, perceptron, backpropagation, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, ví dụ số và code không có trên slide.
 > **Quy ước dấu.** Slide dùng lẫn hai quy ước tương đương cho sai số: $e = Y - Y_d$ đi với "$w \leftarrow w - \Delta w$" (S15, S25–S34), và quy ước của giáo trình $e = Y_d - Y$ đi với "$w \leftarrow w + \Delta w$" (các bảng ở S16 và S35, và quy tắc momentum ở S47). Ghi chú này giữ nguyên công thức của slide và chỉ ra chỗ quy ước thay đổi.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Cây quyết định ([[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Bài 5.2]]) chia không gian đầu vào bằng các câu hỏi có/không đơn giản. **Mạng nơ-ron** học những hàm mượt và linh hoạt hơn bằng cách kết hợp nhiều đơn vị đơn giản, mỗi đơn vị tính tổng có trọng số của đầu vào rồi áp một hàm kích hoạt; những gì mạng biết được lưu trong các **trọng số**. Bài này bắt đầu với một **perceptron** đơn, cho thấy nó học được gì (AND, OR) và không học được gì (XOR), rồi xếp chồng các đơn vị thành **perceptron nhiều lớp (MLP)** học được XOR, và dẫn ra **lan truyền ngược (back-propagation)**, quy trình dùng quy tắc chuỗi để tính cần đổi mỗi trọng số thế nào cho sai số giảm. Bài kết thúc với các cạm bẫy của gradient descent và các mẹo tăng tốc huấn luyện. Đề thi yêu cầu tính đầu ra của perceptron và một bước cập nhật theo luật học, giải thích vì sao XOR cần lớp ẩn, và thực hiện tay một lượt truyền xuôi và một bước lan truyền ngược.
 
 Bài này hoàn thành chuẩn đầu ra G2.5 của đề cương, "minh họa cây quyết định ID3 và multi-layer perceptron trên các bộ dữ liệu cho trước" (đề cương §4, §5); Bài 5.2 đã trình bày ID3. Bài giảng có bốn phần:
 
@@ -45,6 +48,20 @@ Ba câu đố trên một mạng 3-2-3 nhỏ khép lại bài giảng (S53–S55
 - thực hiện một lượt lan truyền tiến (forward pass) qua một MLP dùng các đơn vị sigmoid;
 - suy ra và áp dụng các cập nhật lan truyền ngược $\delta_k = (a_k - t_k)\,g_k'(z_k)$, $\delta_j = g_j'(z_j)\sum_k \delta_k w_{jk}$ và $\partial E/\partial w = \delta \cdot a$;
 - giải thích giới hạn của hạ gradient và cách tanh, momentum và tốc độ học thích nghi giúp tăng tốc huấn luyện.
+
+**Lộ trình.**
+
+1. Mạng nơ-ron nhân tạo và phép so sánh với sinh học (§1).
+2. Perceptron: đầu ra, luật học, khả tách tuyến tính (§2).
+3. Perceptron nhiều lớp và lượt truyền xuôi (§3).
+4. Lan truyền ngược (§4).
+5. Lan truyền ngược trong thực tế: epoch, ví dụ XOR (§5).
+6. Gradient descent và các cạm bẫy (§6).
+7. Tăng tốc học: tanh, momentum, tốc độ học thích ứng (§7).
+8. Các quiz trên mạng 3-2-3 (§8).
+9. Code Python (§9, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Bài 5.1]] (học có giám sát). Bạn cần tổng có trọng số, đạo hàm và quy tắc chuỗi; $e^x$ cho hàm sigmoid.
 
 ## 1. Mạng nơ-ron nhân tạo
 
@@ -160,6 +177,11 @@ Các trọng số là $w_1 = 6$, $w_2 = 2$, $w_3 = 2$: thời tiết quan trọn
 > - C kích hoạt khi B bật và A tắt, nên C tính **XOR**.
 >
 > Một lớp ẩn gồm hai perceptron giải được bài toán mà một perceptron đơn không giải được (S17). Đây chính là động lực cho perceptron nhiều lớp.
+
+> [!question]- Tự kiểm tra — perceptron
+> - Một perceptron với trọng số (0,3; 0,2), ngưỡng θ = 0,4 và hàm kích hoạt bậc thang: đầu ra với (1, 0) và (1, 1) là gì? Nó có thể là hàm nào? *0,3 − 0,4 < 0 → 0; 0,5 − 0,4 > 0 → 1; phù hợp với AND (S13–S17).*
+> - Áp dụng luật perceptron $\Delta w_i = \eta x_i e$ với η = 0,1, đầu vào (1, 1), mong muốn 1, thực tế 0. *e = 1 − 0 = 1, nên Δw = (0,1; 0,1) (S15–S16).*
+> - Vì sao không perceptron đơn nào học được XOR? *Nó chỉ vẽ một đường thẳng (siêu phẳng), và các điểm dương và âm của XOR không khả tách tuyến tính; hàm kích hoạt không quan trọng (S17–S19).*
 
 ## 3. Perceptron nhiều lớp
 
@@ -287,6 +309,12 @@ Tổng bình phương sai số cuối cùng là 0.0010. (Ở đây $e = y_d - y_
 >
 > Mọi đầu ra đều thấp hơn giá trị đích, nên mọi delta đầu ra đều âm. Do đó các trọng số đi ra từ một kích hoạt ẩn dương sẽ tăng lên, đẩy các đầu ra lên.
 
+> [!question]- Tự kiểm tra — lan truyền ngược
+> - Với sigmoid $g(z) = 1/(1 + e^{-z})$, $g'(z)$ là gì, và giá trị tại z = 0? *$g'(z) = g(z)(1 - g(z))$; 0,5 × 0,5 = 0,25 (S25–S34).*
+> - Một đơn vị đầu ra có kích hoạt 0,8 và mục tiêu 1. Tính $\delta_k = (a_k - t_k)\,g'(z_k)$. *(0,8 − 1) × 0,8 × 0,2 = −0,032.*
+> - Nếu đơn vị ẩn nối tới nó có kích hoạt 0,5, ∂E/∂w của trọng số đó là bao nhiêu, và w dịch theo hướng nào với $w \leftarrow w - \eta\,\partial E/\partial w$? *−0,032 × 0,5 = −0,016; w tăng, đẩy đầu ra về phía mục tiêu (S25–S34).*
+> - Delta của một đơn vị ẩn được tính thế nào khi không có mục tiêu? *$\delta_j = g'(z_j) \sum_k \delta_k w_{jk}$: các delta đầu ra được gửi ngược qua các trọng số (S32).*
+
 ## 6. Hạ gradient
 
 **Ý tưởng** (S40). Bắt đầu từ một điểm được cho là gần lời giải, rồi dùng một thuật toán lặp để tiến dần tới điểm có $f'(x) = 0$.
@@ -347,6 +375,11 @@ Hai heuristic:
 | $\eta$ thích nghi và momentum (S52) | 85 |
 
 Với tốc độ học thích nghi (S51, S52), đường cong tốc độ học ban đầu tăng đều khi lỗi thay đổi theo một chiều. Sau đó nó giảm đột ngột khi lỗi bắt đầu dao động, và tiếp tục được điều chỉnh ở mức thấp hơn cho đến khi hội tụ.
+
+> [!question]- Tự kiểm tra — huấn luyện
+> - Epoch và iteration khác nhau thế nào? *Một epoch là một lượt qua mọi ví dụ huấn luyện; một iteration là một lần cập nhật trọng số (S35).*
+> - Nêu ba chỗ gradient descent có thể bị kẹt hay chậm. *Cực tiểu cục bộ, điểm yên ngựa, vùng phẳng; kết quả còn phụ thuộc trọng số khởi tạo (S40–S44).*
+> - Những mẹo nào đã tăng tốc huấn luyện XOR trên slide? *Hàm kích hoạt tanh, momentum và tốc độ học thích ứng: 224 epoch giảm còn 126, 103 và 85 (S45–S52).*
 
 ## 8. Các câu đố trên mạng 3-2-3
 
@@ -540,6 +573,17 @@ for seed in (1, 4):
 - Với seed 1, mạng học được XOR. Các đầu ra (0.0156, 0.985, 0.985, 0.0174) gần với các đầu ra ở S35, nhưng cần khoảng 11,000 epoch thay vì 224, vì trọng số khởi tạo, tốc độ học và các đầu vào ngưỡng khác nhau.
 - Với seed 4, cùng thuật toán đó **bị kẹt**: SSE dừng ở khoảng 0.5, với hai trong bốn đầu ra XOR gần 0.5. Đây là hành vi cực tiểu cục bộ ở S43–S44, và cũng là nhận xét "điều kiện ban đầu khác nhau, kết quả khác nhau" ở S38.
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Nơ-ron sinh học và nơ-ron nhân tạo**; trọng số lưu gì (S3–S11).
+> - **Perceptron**: đầu ra với hàm bậc thang, **luật học**, biên quyết định $\sum_i w_i x_i - \theta = 0$; AND và OR được, **XOR không** (S13–S19).
+> - **Lượt truyền xuôi của MLP** với đơn vị sigmoid trên một mạng nhỏ (S21–S24).
+> - **Lan truyền ngược**: delta đầu ra, delta ẩn, gradient cho trọng số và bias; **một bước cập nhật đầy đủ bằng tay** (S25–S34, quiz S53–S55).
+> - **Epoch và iteration**; ví dụ huấn luyện XOR (S35–S38).
+> - **Cạm bẫy của gradient descent** và **cách tăng tốc** (tanh, momentum, tốc độ học thích ứng) (S40–S52).
+> - Chú ý **quy ước dấu** của sai số ($e = Y_d - Y$ hay $Y - Y_d$).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Perceptron và nơ-ron sigmoid.** Perceptron dùng hàm bậc thang: hàm này không có đạo hàm hữu ích, nên perceptron được huấn luyện bằng quy tắc perceptron. Các đơn vị của MLP dùng hàm kích hoạt khả vi (sigmoid, tanh) để lan truyền ngược tính được gradient (S37).
@@ -563,6 +607,23 @@ for seed in (1, 4):
   - mỗi trọng số nhận $\partial E/\partial w = \delta \times (\text{đầu vào mà nó mang})$, và mỗi bias nhận $\partial E/\partial b = \delta$.
 - Hạ gradient đi theo $-\eta \nabla f$. Nó có thể chậm hoặc bị kẹt ở vùng bằng phẳng, điểm yên ngựa và cực tiểu cục bộ, và kết quả phụ thuộc vào trọng số khởi tạo.
 - Tanh, momentum và tốc độ học thích nghi giúp tăng tốc huấn luyện: trên XOR, 224 epoch giảm còn 126, 103 và 85.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **artificial neuron** (nơ-ron nhân tạo) | tính tổng có trọng số của đầu vào cộng bias, rồi áp hàm kích hoạt |
+| **weight / bias** (trọng số / bias) | độ mạnh của một kết nối / một trọng số trên đầu vào hằng |
+| **activation function** (hàm kích hoạt) | hàm áp lên tổng: bậc thang, sigmoid, tanh |
+| **perceptron** | một nơ-ron đơn với hàm kích hoạt bậc thang |
+| **linearly separable** (khả tách tuyến tính) | các lớp tách được bằng một đường thẳng (siêu phẳng) |
+| **multi-layer perceptron (MLP)** (perceptron nhiều lớp) | các lớp nơ-ron: đầu vào, ẩn, đầu ra |
+| **forward pass** (truyền xuôi) | tính đầu ra từng lớp một từ đầu vào |
+| **back-propagation** (lan truyền ngược) | tính gradient sai số của mọi trọng số theo chiều ngược bằng quy tắc chuỗi |
+| **delta δ** | tín hiệu sai số của một đơn vị, dùng để tính gradient các trọng số của nó |
+| **learning rate η** (tốc độ học) | độ lớn bước của mỗi lần cập nhật trọng số |
+| **epoch** | một lượt qua mọi ví dụ huấn luyện |
+| **momentum** | cộng thêm một phần bước cập nhật trước để làm mượt và tăng tốc |
 
 ## Câu hỏi ôn tập
 

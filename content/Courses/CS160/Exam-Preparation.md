@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, exam-prep]
@@ -16,152 +16,243 @@ publish: true
 ---
 
 > [!warning] Study material only
-> This page covers all 24 CS160 lecture notes across both the foundational Week series (`Lecture 1.1`–`Lecture 10`) and the updated C++ Topic series (`Topic 1`–`Topic 10`). It contains study checklists, practice questions, and reference formulas only — not exam dates, formats, grading, or confidential exam content.
+> This page collects the **Exam focus** boxes of the CS160 notes into checklists, practice questions and a list of easily confused ideas. It contains no exam dates, formats, grading or real exam content. The exam is written on paper, so the practice is hand tracing, short answers and small pieces of code.
 
 ## How to use this page
 
-For each syllabus area, test yourself against the checklist without opening the notes, then work through the practice questions on paper before checking the collapsed answers. Follow the links to the individual lecture notes for step-by-step traces and verified C++17 / Python code.
+1. Read the notes in the [[Courses/CS160/index|reading order]]. Each note ends with an **Exam focus** box; this page gathers them.
+2. For each part, tick the checklist **without** opening the notes. Anything you cannot explain in one or two sentences, go back to the linked note.
+3. Do the practice questions on paper, with a trace table where there is a loop or a pointer, then open the collapsed answers. Every code answer was compiled and run.
+4. Finish with the **Easily confused pairs** table near the end: many paper-exam questions test exactly one of these distinctions.
 
-## Part I — Foundations, Types, Representation, and Basic I/O
+## Part I — Computers, programs, types and formatted output
 
-Notes: [[Courses/CS160/Lecture-1-1-Problem-Solving-and-Algorithms|Lecture 1.1]] · [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] · [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Lecture 1.3]] · [[Courses/CS160/Lecture-1-4-Floating-Point-IEEE754|Lecture 1.4]] · [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files|Lecture 2.1]] · [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]]
+Notes: [[Courses/CS160/Lecture-1-1-Problem-Solving-and-Algorithms|Lecture 1.1]] · [[Courses/CS160/Lecture-1-2-Programming-Concepts-and-Data-Representation|Lecture 1.2]] · [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics|Lecture 1.3]] · [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files|Lecture 2.1]] · [[Courses/CS160/Topic-1-Values-Types-and-Representation|Topic 1]]
 
 **Checklist**
 
-- [ ] Distinguish hardware, system/application software, primary memory (RAM/cache/virtual memory/ROM), and secondary storage; convert bit/byte units and ASCII codes.
-- [ ] Trace the Edit–Compile–Run–Debug cycle, Turing-machine/algorithm properties, flowcharts, and Big-O complexity classes ($O(1)$ to $O(n!)$).
-- [ ] Choose C++ integer and floating-point types by range and precision; explain signed overflow (UB), unsigned wraparound, integer division truncation, and `double` precision loss at $2^{53}$.
-- [ ] Decode and encode **IEEE 754** single/double floating-point numbers (`(-1)^s M 2^E`, normalized vs. denormalized, `inf`, `NaN`, round-to-even).
-- [ ] Use standard streams (`cin`, `cout`, `cerr`), `<iomanip>` (`setw`, `setprecision`, `fixed`, `left`/`right`), and basic `<fstream>` operations (`open`, `ios::app`, `close`).
+- [ ] Define computer, hardware, software, system vs application software; say which memories are volatile (RAM, cache) and which are not (ROM); explain virtual memory.
+- [ ] Convert bits, bytes and KB/MB/GB; read an 8-bit binary number; know the ASCII codes of space (32), `A` (65), `a` (97).
+- [ ] Explain machine code, pseudo-code and source code; the edit → compile → run → debug cycle; the properties of an algorithm; order $O(1)$ … $O(n!)$.
+- [ ] Evaluate expressions by hand: integer division, `%`, `x++` vs `++x`, compound assignment, precedence; spot invalid variable names.
+- [ ] Know the sizes and ranges of the basic types; signed overflow is undefined, unsigned wraps around; `-1 < 1u` is false.
+- [ ] Explain why `0.1 + 0.2 != 0.3` and compare floating-point numbers with a tolerance.
+- [ ] Predict formatted output: default 6 significant digits, `setprecision` with and without `fixed`, `setw` applies to the next item only.
+- [ ] Write and read a text file: include, declare, `open`, check, use, `close`; `open` erases the file unless `ios::app`.
 
 **Practice questions**
 
-1. Why does `double x = 9007199254740992.0; (x + 1.0 == x)` evaluate to `true` in IEEE 754 `double`?
-2. Encode the decimal value $5.75$ into IEEE 754 single precision (`32`-bit: 1 sign bit, 8-bit biased exponent with $\text{Bias} = 127$, 23-bit fraction).
-3. What is the difference between `int a = 7 / 2;` and `double b = 7 / 2;` vs. `double c = 7.0 / 2;`?
+1. Give the values of `7 / 2`, `7 % 2`, `7.0 / 2`, and `b` after `double b = 7 / 2;`.
+2. After `int x = 5; int y = x++ + 2;`, what are `x` and `y`? And after `int u = 5; int v = ++u + 2;`?
+3. What does `cout << fixed << setprecision(2) << setw(8) << 3.14159 << "|" << 2.5 << "|";` print? Show the spaces.
+4. Why does `-1 < 1u` evaluate to `false`?
+5. Which of these are invalid variable names, and why: `total2`, `2total`, `my-sum`, `_count`, `int`?
 
 > [!example]- Answers
-> 1. IEEE 754 `double` has $53$ bits of significand precision ($1$ implicit + $52$ fraction bits). At $2^{53}$, $\text{ulp}(2^{53}) = 2$, so $2^{53} + 1$ falls halfway between $2^{53}$ and $2^{53} + 2$ and rounds to even ($2^{53}$).
-> 2. $5.75 = 101.11_2 = 1.0111_2 \times 2^2$: sign $s = 0$, $E = 2 \implies \text{exp} = 2 + 127 = 129 = 10000001_2$, $\text{frac} = 0111000\dots0_2$. Hex: `0x40B80000`.
-> 3. Both `a` and `b` get `3` (`3.0` for `b`) because `7 / 2` performs integer division *before* assignment to `double`; `c` gets `3.5` because `7.0` promotes `2` to `double`.
+> 1. `3`, `1`, `3.5`, `3`. `7 / 2` is integer division of two `int`s, done **before** the result is stored in `b`, so `b` becomes `3.0` (printed `3`).
+> 2. `x` is `6`, `y` is `7`: `x++` gives the old value 5, then increments. `u` is `6`, `v` is `8`: `++u` increments first.
+> 3. `    3.14|2.50|`: four spaces then `3.14` fill the width of 8. `setw` affects only `3.14`; `fixed` and `setprecision(2)` stay, so `2.5` prints as `2.50` with no padding.
+> 4. When an `int` meets an `unsigned` in a comparison, the `int` is converted to unsigned; `-1` becomes the largest unsigned value, which is not less than 1.
+> 5. `2total` (starts with a digit), `my-sum` (`-` is not allowed), `int` (a keyword). `total2` and `_count` are valid.
 
-## Part II — Decisions, Loops, and Loop Invariants
+## Part II — Decisions, loops and invariants
 
 Notes: [[Courses/CS160/Lecture-3-1-Conditional-Statements|Lecture 3.1]] · [[Courses/CS160/Lecture-3-2-Repetition-and-Loops|Lecture 3.2]] · [[Courses/CS160/Topic-2-Decisions-and-Boolean-Logic|Topic 2]] · [[Courses/CS160/Topic-3-Repeated-Computation-and-Invariants|Topic 3]]
 
 **Checklist**
 
-- [ ] Trace `if / else if / else`, dangling-`else`, empty-semicolon traps, and `switch-case` fall-through vs. `break`.
-- [ ] Apply operator precedence (`!` > arithmetic > relational > `&&` > `||`), short-circuit guards, De Morgan's laws, and $2^n$ decision tables / MC/DC test suites to expose subtle Boolean defects.
-- [ ] Compare `while`, `do...while`, and `for` loops, loop-variable scope, `break`, and `continue`.
-- [ ] Prove loop correctness using **initialization, maintenance, termination** (variant), and detect `unsigned` underflow, `INT_MAX` loop-bound overflow, and harmonic nested loop work $\Theta(n \log n)$.
+- [ ] Trace `if`/`else` chains: the dangling `else` belongs to the **nearest** `if`; a `;` right after `if (…)` ends the `if`.
+- [ ] Trace a `switch` with and without `break` (fall-through); `switch` tests integers and characters only; convert `switch` ↔ `else if`.
+- [ ] Compute tiered amounts (electricity, tax): each rate applies only to its slice.
+- [ ] Precedence: `!` before arithmetic before comparisons before `&&` before `||`; short-circuit guards such as `n != 0 && total / n > 2`; `if (x = 0)` is an assignment.
+- [ ] Use truth tables and De Morgan's law to prove or disprove that two conditions are equal; test the value exactly at a threshold.
+- [ ] Trace loops with a table (one row per condition check); `while` vs `do … while`; convert `for` ↔ `while`; off-by-one (`<` vs `<=`); infinite loops.
+- [ ] Digit loops (`% 10`, `/ 10`); initialize min/max with the first value.
+- [ ] State a loop invariant and its three proof steps (initialization, maintenance, termination); give a variant for termination.
+- [ ] Count iterations of nested loops: square $n^2$, triangular $n(n+1)/2$.
 
 **Practice questions**
 
-1. Find a single Boolean input `(A, B, C)` that distinguishes `if (A && (B || C))` from the buggy mutation `if (A && B)` when `(true, true, false)` and `(false, true, true)` already pass.
-2. What happens in `for (unsigned i = 3; i >= 0; --i)` and how do you fix it?
-3. Estimate the total inner-loop increments of `for (int i = 1; i <= n; ++i) for (int j = i; j <= n; j += i) ++cnt;` for $n = 8$ and asymptotically.
+1. With `int z = 5;`, what does this print?
+   ```cpp
+   if (z > 10)
+     if (z > 20) cout << "A";
+   else cout << "B";
+   ```
+2. What does this print?
+   ```cpp
+   int k = 2;
+   switch (k) { case 1: cout << "1"; case 2: cout << "2"; case 3: cout << "3"; break; default: cout << "D"; }
+   ```
+3. In `for (int i = 0; i <= 10; i += 3)`, how many times does the body run, and how many times is the condition checked?
+4. Find values of `a`, `b`, `c` for which `a || b && c` and `(a || b) && c` differ.
+5. Rewrite `!(x > 0 && y > 0)` without `!`.
+6. Why does `for (unsigned i = 3; i >= 0; --i)` never stop?
+7. State an invariant for `int s = 0; for (int i = 0; i < n; ++i) s += a[i];`.
 
 > [!example]- Answers
-> 1. `(A=true, B=false, C=true)`: original returns `true`, mutated returns `false`.
-> 2. When `i == 0`, `--i` wraps around to `UINT_MAX`, which is still `>= 0` (infinite loop). Fix with `for (unsigned i = 4; i-- > 0; )` or a signed/index-offset loop.
-> 3. For $n = 8$: $\sum_{i=1}^{8} \lfloor 8/i \rfloor = 8 + 4 + 2 + 2 + 1 + 1 + 1 + 1 = 20$. Asymptotically $\sum_{i=1}^{n} \lfloor n/i \rfloor = \Theta(n \log n)$.
+> 1. Nothing. Despite the indentation, the `else` belongs to the inner `if (z > 20)`; the outer condition `z > 10` is false, so neither branch runs.
+> 2. `23`. Execution starts at `case 2`, falls through into `case 3` (no `break`), then stops at `break`.
+> 3. The body runs 4 times (i = 0, 3, 6, 9); the condition is checked 5 times (the fifth check, with i = 12, fails).
+> 4. `a = true`, `c = false` (any `b`): `a || (b && c)` is true, `(a || b) && c` is false. `&&` binds tighter than `||`.
+> 5. `x <= 0 || y <= 0` (De Morgan: "not (A and B)" is "not A or not B").
+> 6. An unsigned value is never negative: after `i = 0`, `--i` wraps around to the largest unsigned value, and `i >= 0` stays true.
+> 7. Before each check of `i < n`, `s` equals `a[0] + … + a[i-1]` (the sum of the first `i` elements). At the end `i == n`, so `s` is the sum of all `n` elements.
 
-## Part III — Arrays, Strings, Functions, and Structs
+## Part III — Functions, strings, arrays and structs
 
 Notes: [[Courses/CS160/Lecture-4-Functions-and-Strings|Lecture 4]] · [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] · [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data|Topic 4]] · [[Courses/CS160/Topic-5-Strings-Functions-and-Contracts|Topic 5]]
 
 **Checklist**
 
-- [ ] Trace pass-by-value, pass-by-reference (`T&`), pass-by-`const`-reference (`const T&`), aliasing hazards (`f(x, x)`), and `std::string_view` lifetime/mutation rules.
-- [ ] Handle C-strings (`'\0'` terminator, `cin.get`, buffer overflow) vs. `std::string` (`npos`, `substr`, UTF-8 byte vs. character counts), and design delayed-commit input parsers.
-- [ ] Trace 1D/2D fixed arrays (row-major layout, `sizeof` decay when passed to functions, `size` vs. `capacity`, right/left shift insertion/deletion, single-pass compaction).
-- [ ] Implement and prove **lower-bound binary search** with half-open invariant `[lo, hi)`.
-- [ ] Define `struct`s, understand member padding/alignment (`sizeof`), and pass arrays of `struct`s cleanly.
+- [ ] Trace call by value vs call by reference; a local variable with the same name as one in `main` is a different variable; `f(5)` is not allowed for `void f(int& x)`.
+- [ ] Prototype vs implementation: the prototype ends with `;` and comes before the first call.
+- [ ] C-strings: `char s[N]` holds at most N − 1 characters; `cin >>` stops at whitespace, `cin.get(s, n)` leaves the `'\n'`; use `strcmp` (0 = equal) and `strcpy`, not `==` and `=`.
+- [ ] `std::string`: `find` returns `npos` when absent; `substr(pos, count)`; `>>` vs `getline` and the leftover newline; `size()` counts bytes.
+- [ ] Write a function contract (precondition, postcondition, behaviour on invalid input); choose by value, `T&` or `const T&`.
+- [ ] Arrays: indices 0 … size − 1; initialization rules; passing an array (no `&`, pass the count); `sizeof` of an array parameter is the size of a pointer.
+- [ ] Insert and delete by shifting (loop direction), linear search, lower-bound binary search (sorted array, about $\log_2 n$ steps), compaction.
+- [ ] 2D arrays: `a[i][j]` is row i, column j; diagonal `a[i][i]`, anti-diagonal `a[i][n-1-i]`; row-major order.
+- [ ] Structs: `;` after `}`, access with `.`, initialization in member order, array of structs `shop[i].price`.
 
 **Practice questions**
 
-1. Why does `if (s.find(':') != std::string::npos)` prevent a silent bug in `s.substr(0, p)` when `':'` is missing?
-2. Trace lower-bound binary search (`lo = 0, hi = n`, `while (lo < hi)`, `if (a[mid] < target) lo = mid + 1; else hi = mid;`) on `a = [2, 4, 4, 4, 9]` for `target = 4`.
-3. Why does writing `void printLen(int a[]) { std::cout << sizeof(a); }` print `8` (on 64-bit systems) regardless of the caller's array length?
+1. What does this print?
+   ```cpp
+   void f(int a, int& b) { a = a + 1; b = b + a; }
+   int main() { int x = 1, y = 2; f(x, y); cout << x << " " << y; }
+   ```
+2. How many characters can `char s[5]` hold as a C-string? How many bytes does `"hello"` need?
+3. What does `int a[5] = {3, 7};` contain?
+4. To insert a value at index 2 of an array holding `size` elements, in which direction must the shifting loop run, and why?
+5. Trace lower-bound binary search (`lo = 0, hi = n`, `while (lo < hi)`, `mid = (lo + hi) / 2`, `if (a[mid] < target) lo = mid + 1; else hi = mid;`) on `a = [2, 4, 4, 4, 9]`, `target = 4`.
+6. Why does `void printLen(int a[]) { cout << sizeof(a); }` print `8` on a 64-bit system, whatever array is passed?
+7. Why must `p` be checked against `npos` before `s.substr(p + 1)` in `auto p = s.find(':');`?
 
 > [!example]- Answers
-> 1. If `':'` is absent, `find` returns `npos` (maximum `size_t`); `s.substr(0, npos)` returns the entire string, and `p + 1` wraps around to `0` (`s.substr(0)` returns the entire string again!).
-> 2. Start `lo=0, hi=5`: `mid=2` (`a[2]=4 >= 4` $\to$ `hi=2`); `lo=0, hi=2`: `mid=1` (`a[1]=4 >= 4` $\to$ `hi=1`); `lo=0, hi=1`: `mid=0` (`a[0]=2 < 4` $\to$ `lo=1`). Loop ends at `lo == hi == 1` (index of first `4`).
-> 3. Array parameters in C++ decay to pointers (`int* a`), so `sizeof(a)` returns `sizeof(int*)` ($8$ bytes on 64-bit platforms), not the byte size of the array.
+> 1. `1 4`. `a` is a copy of `x` (becomes 2, `x` stays 1); `b` **is** `y`, so `y` becomes 2 + 2 = 4.
+> 2. 4 characters (one byte is needed for `'\0'`); `"hello"` needs 6 bytes.
+> 3. `3 7 0 0 0`: the missing initializers are filled with 0.
+> 4. From the end towards index 2 (`for (i = size; i > 2; --i) a[i] = a[i-1];`). Shifting from the front would copy `a[2]` over `a[3]` before `a[3]` was moved, overwriting it.
+> 5. `lo=0, hi=5, mid=2`: `a[2]=4` is not `< 4` → `hi=2`. `mid=1`: `a[1]=4` → `hi=1`. `mid=0`: `a[0]=2 < 4` → `lo=1`. Stop at `lo == hi == 1`, the index of the first `4`.
+> 6. An array parameter is really a pointer (`int* a`), so `sizeof(a)` is the size of a pointer, not of the array.
+> 7. If `':'` is missing, `p` is `npos` (the largest `size_t`), and `p + 1` wraps around to 0, so `substr(p + 1)` silently returns the whole string instead of reporting an error.
 
-## Part IV — Dynamic Memory, Pointers, and Linked Lists
+## Part IV — Pointers, dynamic memory and linked lists
 
 Notes: [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]] · [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists|Lecture 7.2]] · [[Courses/CS160/Lecture-8-Linked-Lists-Doubly-and-Circular|Lecture 8]] · [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership|Topic 6]] · [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants|Topic 7]]
 
 **Checklist**
 
-- [ ] Distinguish stack vs. heap allocation, owning vs. borrowed pointers, `new[]` / `delete[]`, dangling pointers, double-free, and memory leaks (plus `std::unique_ptr` / `std::vector` RAII).
-- [ ] Explain pointer invalidation on `std::vector::reserve` / growth, and prove $O(1)$ amortized append for capacity doubling via potential $\Phi = 2s - c + 1$.
-- [ ] Trace singly, doubly (`prev`/`next`), and circular linked lists: empty-list edge cases, `Node*&` vs. `Node**` uniform deletion, `insertAfter` pointer order, and consecutive-match erase bugs.
-- [ ] Implement exception-safe deep `clone`, detect cycles with **Floyd's tortoise and hare**, and prove why a single `Node*` cannot erase the tail node in $O(1)$ without a predecessor.
+- [ ] Trace pointer code with a diagram: `&x`, `*p`, assignment through `*p`; the type of each name in `int* p1, p2;`.
+- [ ] `delete p;` frees the memory but does not change `p`; set `p = nullptr;`. `new`/`delete` vs `new[]`/`delete[]`.
+- [ ] Pointer by value vs by reference (`int*` vs `int*&`); `(*p).x` = `p->x`; `*p.x` is wrong.
+- [ ] `a[i]` equals `*(a + i)`; memory leak; dangling pointer; double delete; the causes of a segmentation fault.
+- [ ] `new char[strlen(s) + 1]`: the `+ 1` is for `'\0'`; free inner allocations before outer ones.
+- [ ] Grow a dynamic array by copying in the safe order: allocate, copy, `delete[]` the old block, then update the pointer and capacity.
+- [ ] Owner vs borrower; why `vector` and `unique_ptr` prevent leaks; pointers into a `vector` become invalid after it grows.
+- [ ] Linked lists: traverse with `cur`, never with `pHead`; insert at the front (`p->pNext = pHead; pHead = p;`); insert after a node (link the new node first); erase including the head (`Node*&`); erase all matches; reverse in place.
+- [ ] Compare singly, ordered, doubly and circular lists; array vs list trade-offs.
 
 **Practice questions**
 
-1. Why does swapping the two lines in `insertAfter(Node* p, Node* x)` (`p->next = x; x->next = p->next;`) corrupt the list?
-2. After `int* p = new int[3]{10, 20, 30}; int* q = p; delete[] p; p = nullptr;`, is reading `*q` valid?
-3. Why does deleting all occurrences of `2` from `[2, 2, 3, 2]` with `cur = cur->next` unconditionally after erasing skip the second `2`?
+1. In `int* p1, p2;`, what is the type of `p2`?
+2. After `int x = 10, y = 20; int* p = &x; *p = 15; p = &y; *p += 1;`, what are `x` and `y`?
+3. After `int* p = new int[3]{10, 20, 30}; int* q = p; delete[] p; p = nullptr;`, may you read `*q`?
+4. In `insertAfter(Node* p, Node* x)`, what goes wrong if you write `p->next = x;` before `x->next = p->next;`?
+5. Deleting every `2` from `[2, 2, 3, 2]`, why does always moving `cur = cur->next` after an erase miss a `2`?
+6. A dynamic array starts with capacity 1 and doubles when full. After appending 5 values, what is the capacity, and how many element copies did the growth steps make?
+7. Why does a function that may change the head of a list take `Node*& pHead` instead of `Node* pHead`?
 
 > [!example]- Answers
-> 1. Setting `p->next = x` first overwrites the only pointer to the old successor, so `x->next = p->next` sets `x->next = x` (a self-loop) and leaks the rest of the list.
-> 2. No — `p = nullptr` only clears `p`; `q` is still a dangling alias pointing to freed heap memory, so dereferencing `*q` is undefined behavior.
-> 3. Removing the current node shifts the successor into the current slot; advancing `cur = cur->next` jumps over that newly adjacent `2`. Only advance when not deleting.
+> 1. `int`. The `*` belongs to `p1` only; write `int* p1; int* p2;` or `int *p1, *p2;`.
+> 2. `x = 15`, `y = 21`. The first `*p` writes to `x`; after `p = &y`, `*p += 1` changes `y`.
+> 3. No. `p = nullptr` clears only `p`; `q` still holds the address of freed memory (a dangling pointer), and reading `*q` is undefined behaviour.
+> 4. `p->next = x` overwrites the only link to the old successor; then `x->next = p->next` sets `x->next = x`, a self-loop, and the rest of the list is lost.
+> 5. After erasing, the next node has already moved into the place being checked; advancing again skips it. Advance only when nothing was erased.
+> 6. Capacity 8. Growth happens at the 2nd append (copy 1), the 3rd (copy 2) and the 5th (copy 4): 1 + 2 + 4 = 7 copies.
+> 7. Inserting at the front or erasing the first node changes the caller's head pointer; only a reference lets the function change the caller's variable.
 
-## Part V — Text Files, Stacks, Queues, and Binary Files
+## Part V — Text files, stacks, queues and binary files
 
-Notes: [[Courses/CS160/Lecture-9-Stack-and-Queue|Lecture 9]] · [[Courses/CS160/Lecture-10-Binary-Files|Lecture 10]] · [[Courses/CS160/Topic-8-Text-Files-and-Robust-Input|Topic 8]] · [[Courses/CS160/Topic-9-Stacks-and-Queues|Topic 9]] · [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats|Topic 10]]
+Notes: [[Courses/CS160/Topic-8-Text-Files-and-Robust-Input|Topic 8]] · [[Courses/CS160/Lecture-9-Stack-and-Queue|Lecture 9]] · [[Courses/CS160/Topic-9-Stacks-and-Queues|Topic 9]] · [[Courses/CS160/Lecture-10-Binary-Files|Lecture 10]] · [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats|Topic 10]]
 
 **Checklist**
 
-- [ ] Distinguish stream state bits (`goodbit`, `eofbit`, `failbit`, `badbit`), explain why `while (!in.eof())` duplicates/reads garbage at EOF, and write delayed-commit line parsers with temp-file atomic replacement.
-- [ ] Implement bounded stacks and **circular ring-buffer queues** (`front`, `size`, `(front + size) % cap`) with explicit `bool` failure contracts.
-- [ ] Apply **monotonic stacks/deques** (Next Greater Value, sliding-window maximum in $O(n)$), unweighted **BFS**, **0–1 BFS**, and two-stack queue amortized analysis ($\Phi = 2 \cdot |in|$).
-- [ ] Explain why writing raw structs (`sizeof(std::string)` / padding / endianness) breaks binary portability, encode canonical **varints** (rejecting overlong encodings and overflow), perform random-access seeks, and design bounded-memory external merge.
+- [ ] Read lines with `while (getline(in, line))`; explain why `while (!in.eof())` processes an extra record; stream states goodbit, eofbit, failbit, badbit.
+- [ ] Mixing `>>` and `getline`: the leftover newline gives an empty line; `>>` accepts a prefix (`87junk` reads 87).
+- [ ] Validate every line first, then commit; truncate vs `ios::app`; check the stream after writing.
+- [ ] LIFO vs FIFO; trace push/pop and enqueue/dequeue; stack at the head, queue enqueue at the rear and dequeue at the front.
+- [ ] Write `push`, `pop`, `enqueue`, `dequeue` with a linked list (empty cases; reset the rear when the last node leaves) and with a bounded array (full and empty checks first).
+- [ ] Circular queue: next slot `(front + size) % cap`; bracket matching with a stack; `std::stack::pop` returns nothing.
+- [ ] Text vs binary files; the open modes; `read`/`write` with `(char*)&n` and `sizeof`; `seekg`/`tellg` (get, reading) vs `seekp`/`tellp` (put, writing).
+- [ ] Compute byte offsets of fixed-size records; never write a pointer member to a file.
+- [ ] Little-endian encoding by hand; SCOR sizes (header 9, record 6); varints; validation order; external merge.
 
 **Practice questions**
 
-1. In `std::istringstream in("A\nB"); while (std::getline(in, line)) std::cout << line << ":" << in.eof() << " ";`, what is printed?
-2. A circular queue of capacity `5` has `front = 3` and `size = 4`. At what array index is the next pushed element placed, and what happens on a 6th push?
-3. Why does writing a `struct Record { int id; std::string name; };` directly with `out.write(reinterpret_cast<const char*>(&r), sizeof(r))` fail to save `name`?
+1. What does `istringstream in("A\nB"); while (getline(in, line)) cout << line << ":" << in.eof() << " ";` print?
+2. Starting from an empty stack: push 1, push 2, pop, push 3, pop, pop. What is popped, in order?
+3. Starting from an empty queue: enqueue 1, 2, 3, dequeue, enqueue 4, dequeue. What is dequeued, and what remains?
+4. A circular queue with capacity 5 has `front = 3`, `size = 4`. At which index does the next value go? What happens on the push after that?
+5. Check `([)]` with a stack. Where does it fail?
+6. A binary file holds records of 12 bytes each, with no header. Where does record 3 (counting from 0) start, and how big is a file of 5 records?
+7. Write 300 as a 4-byte little-endian integer, and as a varint.
+8. Why does `out.write((char*)&r, sizeof(r))` not save the text of `struct Record { int id; std::string name; };`?
 
 > [!example]- Answers
-> 1. `A:0 B:1 `. The second `getline` succeeds on `"B"` while simultaneously hitting EOF because `"B"` has no trailing `\n`; discarding when `eof() == true` would wrongly drop `"B"`.
-> 2. `(3 + 4) % 5 = 2`. A 6th push sees `size == capacity`, so the bounded queue returns `false` without overwriting `front`.
-> 3. `std::string` stores metadata/pointer inside the fixed-size object (e.g., 32 bytes), while long text lives on the heap; writing raw object bytes saves pointer addresses instead of the string characters and introduces non-portable struct padding.
+> 1. `A:0 B:1 `. The second `getline` reads `B` and reaches the end of the input at the same time (no `\n` after `B`); the read still succeeded, so `B` must be kept.
+> 2. 2, 3, 1. The stack is then empty.
+> 3. Dequeued 1, then 2; the queue holds 3, 4 (3 at the front).
+> 4. `(3 + 4) % 5 = 2`. After that push `size == 5 == capacity`, so the next push fails and returns `false` without changing anything.
+> 5. `(` push, `[` push, `)` arrives while the top is `[`: mismatch at the third character (index 2).
+> 6. Record 3 starts at byte 3 × 12 = 36; 5 records take 60 bytes.
+> 7. `2C 01 00 00` (300 = 0x012C, least significant byte first); varint `AC 02` (low 7 bits 44 with the continue bit gives 0xAC, then 2).
+> 8. A `std::string` object stores only bookkeeping (a pointer to the characters and a size); the text lives elsewhere. Writing the object's bytes saves an address that means nothing later. Save the length, then the characters.
 
-## Formula and quick-reference sheet
+## Easily confused pairs
 
-$$
-\text{IEEE 754: } V = (-1)^s \times M \times 2^E, \qquad E_{\text{norm}} = \text{exp} - \text{Bias}, \qquad E_{\text{denorm}} = 1 - \text{Bias}
-$$
+| Pair | The difference | Note |
+| --- | --- | --- |
+| `=` vs `==` | assignment vs comparison; `if (x = 0)` assigns and is false | [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics\|1.3]], [[Courses/CS160/Topic-2-Decisions-and-Boolean-Logic\|T2]] |
+| `7 / 2` vs `7.0 / 2` | integer division (3) vs real division (3.5) | [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics\|1.3]], [[Courses/CS160/Topic-1-Values-Types-and-Representation\|T1]] |
+| `x++` vs `++x` | use then increment vs increment then use | [[Courses/CS160/Lecture-1-3-Cpp-Overview-and-Basics\|1.3]] |
+| `setprecision` with vs without `fixed` | digits after the point vs significant digits | [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files\|2.1]] |
+| `setw` vs `setprecision` | next item only vs stays in effect | [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files\|2.1]] |
+| signed vs unsigned overflow | undefined behaviour vs wrap-around | [[Courses/CS160/Topic-1-Values-Types-and-Representation\|T1]] |
+| `switch` with vs without `break` | stop vs fall through to the next case | [[Courses/CS160/Lecture-3-1-Conditional-Statements\|3.1]] |
+| `while` vs `do … while` | 0 or more runs vs at least one run | [[Courses/CS160/Lecture-3-2-Repetition-and-Loops\|3.2]] |
+| `i < n` vs `i <= n` (from 0) | n runs vs n + 1 runs | [[Courses/CS160/Lecture-3-2-Repetition-and-Loops\|3.2]] |
+| invariant vs variant | what stays true vs what decreases to stop the loop | [[Courses/CS160/Topic-3-Repeated-Computation-and-Invariants\|T3]] |
+| by value vs by reference | a copy vs the caller's own variable | [[Courses/CS160/Lecture-4-Functions-and-Strings\|4]], [[Courses/CS160/Topic-5-Strings-Functions-and-Contracts\|T5]] |
+| `cin >>` vs `getline` / `cin.get` | stops at whitespace vs reads a whole line | [[Courses/CS160/Lecture-4-Functions-and-Strings\|4]], [[Courses/CS160/Topic-5-Strings-Functions-and-Contracts\|T5]] |
+| `strcmp` vs `==` on C-strings | compares characters vs compares addresses | [[Courses/CS160/Lecture-4-Functions-and-Strings\|4]] |
+| size vs capacity | elements in use vs slots allocated | [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data\|T4]], [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership\|T6]] |
+| linear vs binary search | any array, n steps vs sorted array, about $\log_2 n$ steps | [[Courses/CS160/Lecture-5-Arrays-and-Structs\|5]], [[Courses/CS160/Topic-4-Arrays-and-Indexed-Data\|T4]] |
+| `.` vs `->` | object on the left vs pointer on the left | [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory\|7.1]] |
+| `delete` vs `delete[]` | after `new` vs after `new[]` | [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory\|7.1]], [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership\|T6]] |
+| leak vs dangling pointer | memory nobody can free vs a pointer to freed memory | [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership\|T6]] |
+| `Node*` vs `Node*&` parameter | cannot vs can change the caller's pointer | [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|7.2]], [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants\|T7]] |
+| array vs linked list | direct access, fixed slots vs sequential access, grows node by node | [[Courses/CS160/Lecture-7-2-Dynamic-Arrays-and-Singly-Linked-Lists\|7.2]], [[Courses/CS160/Topic-7-Linked-Lists-and-Invariants\|T7]] |
+| singly vs doubly vs circular | one link, ends at `nullptr` vs two links vs last node points to the first | [[Courses/CS160/Lecture-8-Linked-Lists-Doubly-and-Circular\|8]] |
+| stack vs queue | LIFO, one end vs FIFO, two ends | [[Courses/CS160/Lecture-9-Stack-and-Queue\|9]], [[Courses/CS160/Topic-9-Stacks-and-Queues\|T9]] |
+| `eof()` loop vs `getline` loop | tests before reading (extra record) vs tests the read itself | [[Courses/CS160/Topic-8-Text-Files-and-Robust-Input\|T8]] |
+| `ios::trunc` vs `ios::app` | erase the file vs add at the end | [[Courses/CS160/Lecture-2-1-IO-Formatting-and-Text-Files\|2.1]], [[Courses/CS160/Lecture-10-Binary-Files\|10]] |
+| text vs binary file | characters with `<<`/`>>` vs raw bytes with `write`/`read` | [[Courses/CS160/Lecture-10-Binary-Files\|10]] |
+| `seekg`/`tellg` vs `seekp`/`tellp` | reading (get) vs writing (put) position | [[Courses/CS160/Lecture-10-Binary-Files\|10]] |
+| little- vs big-endian | least significant byte first vs most significant byte first | [[Courses/CS160/Topic-10-Binary-Files-and-Portable-Formats\|T10]] |
 
-$$
-\text{Harmonic loop work: } \sum_{i=1}^{n} \left\lfloor \frac{n}{i} \right\rfloor = \Theta(n \log n), \qquad \text{Lower-bound half-open invariant: } [lo, hi)
-$$
+## Quick reference
 
-$$
-\text{2D row-major offset: } \text{addr}(a[r][c]) = \text{base} + (r \cdot C + c) \cdot \text{sizeof}(T)
-$$
-
-$$
-\text{Dynamic array doubling potential: } \Phi = 2s - c + 1, \qquad \text{Amortized append cost} = O(1)
-$$
-
-$$
-\text{Circular ring queue write index: } \text{tail} = (\text{front} + \text{size}) \bmod \text{capacity}
-$$
-
-$$
-\text{Two-stack queue potential: } \Phi = 2 \cdot |\text{in}|, \qquad \text{Amortized push/pop cost} = O(1)
-$$
-
-$$
-\text{Canonical 7-bit varint payload capacity per } k \text{ bytes: } 2^{7k} - 1 \quad (k = 1 \dots 4)
-$$
+| Topic | Rule |
+| --- | --- |
+| Loop counts | `for (i = 0; i < n; ++i)` runs n times; nested square loop $n^2$; triangular $n(n+1)/2$ |
+| Lower bound | `while (lo < hi)`: if `a[mid] < target` then `lo = mid + 1`, else `hi = mid` |
+| 2D array | `a[r][c]` lies at position `r * C + c` in row-major order (C columns) |
+| Pointers | `a[i] == *(a + i)`; `p->x == (*p).x` |
+| Dynamic array | doubling: copies 1 + 2 + 4 + … stay below twice the number of appends |
+| Circular queue | next slot `(front + size) % capacity` |
+| Fixed records | record k at `header + k * recordSize`; file size `header + n * recordSize` |
+| Little-endian | byte i of x is $\lfloor x / 256^i \rfloor \bmod 256$ |
 
 Back to [[Courses/CS160/index|CS160]].

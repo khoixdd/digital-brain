@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: draft
 review_status: unreviewed
 tags: [cs420, exam-prep]
@@ -20,7 +20,7 @@ publish: true
 
 ## How to use this page
 
-For each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Each item links back to the section of the lecture note that explains it.
+Every lecture note ends with an **Exam focus** box; read those first. Then, for each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Each item links back to the section of the lecture note that explains it.
 
 ## Lecture 1.1 — Search Problem Formulation
 
@@ -320,6 +320,38 @@ Notes: [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Lecture 6.1]]
 > [!example]- Answers
 > 1. $0.5 + 0.5 - 0.7 \ge 0$ only for $(1, 1)$: AND. For $x = (1, 0)$: $0.5 - 0.7 < 0$ gives $Y = 0$ and $e = Y - Y_d = -1$, so $w_1 \leftarrow 0.5 - 0.1 \cdot 1 \cdot (-1) = 0.6$ and $w_2$ stays 0.5.
 > 2. $\delta_k = (0.8 - 1)(0.8)(0.2) = -0.032$; $\partial E/\partial w_{jk} = \delta_k a_j = -0.016$.
+
+## Easily confused pairs
+
+| Pair | The difference | Lecture |
+| --- | --- | --- |
+| acting humanly vs acting rationally | behave like a person (Turing test) vs do the right thing (rational agent) | [[Courses/CS420/Lecture-0-Introduction-to-AI\|L0]] |
+| state vs node | a world configuration vs a search-tree record with parent, action, path cost | [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation\|L1.1]] |
+| tree search vs graph search | no repeated-state check vs a reached table | [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation\|L1.1]] |
+| BFS vs UCS | shallowest first (optimal for equal costs) vs cheapest path first | [[Courses/CS420/Lecture-1-2-Global-Search\|L1.2]] |
+| early vs late goal test | when generated vs when popped (required for UCS and A*) | [[Courses/CS420/Lecture-1-2-Global-Search\|L1.2]] |
+| GBFS vs A* | f = h (fast, not optimal) vs f = g + h (optimal with admissible h) | [[Courses/CS420/Lecture-1-2-Global-Search\|L1.2]] |
+| admissible vs consistent | never overestimates vs h(n) ≤ c(n, a, n′) + h(n′); consistent ⇒ admissible | [[Courses/CS420/Lecture-1-2-Global-Search\|L1.2]] |
+| fitness vs cost h | higher is better vs lower is better | [[Courses/CS420/Lecture-1-3-Local-Search\|L1.3]] |
+| local beam search vs k restarts | shared successor pool vs independent runs | [[Courses/CS420/Lecture-1-3-Local-Search\|L1.3]] |
+| relaxed problem vs abstraction | same states, more actions vs fewer details | [[Courses/CS420/Lecture-1-4-Heuristic-Functions\|L1.4]] |
+| minimax vs expectimax | worst case (adversary) vs average case (chance) | [[Courses/CS420/Lecture-2-1-Adversarial-Search\|L2.1]] |
+| α vs β | best for MAX so far vs best for MIN so far | [[Courses/CS420/Lecture-2-1-Adversarial-Search\|L2.1]] |
+| tree policy vs default policy | UCT inside the stored tree vs random rollout beyond it | [[Courses/CS420/Lecture-2-2-Monte-Carlo-Tree-Search\|L2.2]] |
+| forward checking vs MAC | prune neighbours of the assigned variable vs full arc consistency | [[Courses/CS420/Lecture-3-Constraint-Satisfaction-Problems\|L3]] |
+| MRV vs LCV | which variable next vs which value first | [[Courses/CS420/Lecture-3-Constraint-Satisfaction-Problems\|L3]] |
+| entailment vs derivation | true in all models of KB vs produced by a procedure | [[Courses/CS420/Lecture-4-1-Propositional-Logic\|L4.1]] |
+| valid vs satisfiable | true in all models vs true in some model | [[Courses/CS420/Lecture-4-1-Propositional-Logic\|L4.1]] |
+| sound vs complete | derives only entailed sentences vs derives all of them | [[Courses/CS420/Lecture-4-1-Propositional-Logic\|L4.1]] |
+| ∀ with ⇒ vs ∃ with ∧ | universal rule vs existential fact | [[Courses/CS420/Lecture-4-2-First-Order-Logic\|L4.2]] |
+| Skolem constant vs Skolem function | ∃ outside any ∀ vs ∃ inside a ∀ | [[Courses/CS420/Lecture-4-2-First-Order-Logic\|L4.2]] |
+| independence vs conditional independence | unconditionally vs given another variable | [[Courses/CS420/Lecture-4-3-Bayesian-Networks\|L4.3]] |
+| enumeration vs variable elimination | sum everything vs reuse factors; same answer | [[Courses/CS420/Lecture-4-3-Bayesian-Networks\|L4.3]] |
+| regression vs classification | numeric output vs categorical output | [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|L5.1]] |
+| multi-class vs multi-label | one label out of many vs several labels at once | [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|L5.1]] |
+| case 3 vs case 4 of ID3 | no examples: parent plurality vs no attributes: current plurality | [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|L5.2]] |
+| perceptron vs MLP | one linear boundary vs hidden layers (learns XOR) | [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|L6.1]] |
+| epoch vs iteration | one pass over the data vs one weight update | [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|L6.1]] |
 
 ## Formula sheet
 

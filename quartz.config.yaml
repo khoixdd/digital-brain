@@ -3,8 +3,9 @@
 # Inherits every plugin from quartz.config.default.yaml; entries below override by source.
 extends: default
 configuration:
-  pageTitle: Digital Brain
-  pageTitleSuffix: " · Digital Brain"
+  # Site name. To rename the site, change these two lines (see docs/runbook.md, "Rename the site").
+  pageTitle: kyoobsidian
+  pageTitleSuffix: " · kyoobsidian"
   # Site-wide interface locale. English is the default and canonical language;
   # Vietnamese interface labels are applied client-side by plugins/language-switcher.
   locale: en-US
@@ -75,5 +76,7 @@ plugins:
   - source: "@quartz-community/footer"
     options:
       links:
-        Quartz: https://quartz.jzhao.xyz/
-        Markdown Guide: https://www.markdownguide.org/
+        GitHub: https://github.com/khoixdd
+        Source: https://github.com/khoixdd/digital-brain
+        # null removes a link inherited from quartz.config.default.yaml.
+        Discord Community: null

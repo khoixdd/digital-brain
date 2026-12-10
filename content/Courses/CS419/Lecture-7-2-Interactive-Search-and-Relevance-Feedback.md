@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 9 (Relevance Feedback & Query Expansion)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, ir, interactive-search, relevance-feedback, multimedia-retrieval, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** (and Section 10) contain explanations, worked solutions, and Python implementations added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Syllabus context.** Sessions S13–S14 ("Query Operations; Interactive Search", syllabus §5; 2026 expanded deck), building on [[Courses/CS419/Lecture-7-1-Interactive-Search|Lecture 7.1]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+This long deck (85 slides) revisits interactive search in much more depth than [[Courses/CS419/Lecture-7-1-Interactive-Search|Lecture 7.1]]. The central idea stays the same: people are better at **recognizing** a good result than at **describing** it, so the system should learn from their reactions. The lecture follows that idea through nine parts: the classic formulas (Rocchio, Ide) in text and embedding spaces; the older content-based image retrieval methods (moving the query, re-weighting features, learning a classifier, Bayesian target search, active learning); automatic feedback and visual re-ranking; making a feedback round fast enough; richer feedback with attributes, sketches and text; conversational and agentic search with large language models; video and lifelog search; generation and RAG; and finally how to evaluate interactive systems honestly. For an exam, focus on the definitions, the formulas and the comparisons; the many named systems are examples of each family.
 
 Single-shot search treats retrieval as a static lookup: the user writes one query, receives one ranked list, and starts over if the results miss the mark. In multimedia retrieval—where queries are ambiguous, visual perception is subjective, and low-level features or embeddings rarely match a user's mental picture directly—retrieval works better as a **multi-pass dialogue** **(S3–S4)**. This expanded 2026 lecture traces the full arc of **interactive search and relevance feedback (RF)** from classical vector-space query reformulation to modern multimodal, conversational, video/lifelog, generative, and agentic retrieval systems **(S1–S85)**.
 
@@ -40,6 +43,21 @@ The lecture is organized into nine parts (Parts 00–08): **(00)** foundations o
 - evaluate which RF methods execute directly on ANN vector indexes (IVF, PQ, HNSW) versus those requiring a two-stage shortlist re-ranking pipeline;
 - place richer interactive paradigms—relative attributes, on-the-fly SBIR, similarity saliency, composed image retrieval, multi-turn dialogue, agentic LMM loops, and VBS/LSC/egocentric video search—along the feedback spectrum;
 - evaluate interactive systems properly using residual collections, turn-level metrics, and simulated vs. real user studies, while accounting for filter bubbles, stereotype amplification, and machine unlearning.
+
+**Roadmap.**
+
+1. Foundations: the feedback loop, kinds of feedback, Rocchio and Ide (§1).
+2. Classic feedback for image retrieval: four families, MARS, MindReader, PicHunter, SVM-Active (§2).
+3. Pseudo feedback and visual re-ranking: Total Recall, AQE, αQE, DBA, diffusion, k-reciprocal (§3).
+4. Speed: which methods run on an approximate-nearest-neighbour index (§4).
+5. Richer feedback: attributes, sketches, regions, text and composed image retrieval (§5).
+6. Conversational and agentic retrieval (§6).
+7. Interactive video, lifelog and egocentric search (§7).
+8. Beyond retrieval: generation, RAG, implicit feedback (§8).
+9. Evaluation, bias and privacy; summary (§9).
+10. Python code for the main algorithms (§10, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-7-1-Interactive-Search|Lecture 7.1]] (Rocchio, pseudo feedback), [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Lecture 4]] (precision, recall, MAP) and [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (CLIP embeddings, FAISS).
 
 ## 1. Foundations of relevance feedback (Part 00)
 
@@ -220,6 +238,11 @@ All positives are added, but **only the highest-ranked non-relevant item** $d_{\
 
 Finally, Slide 24 maps the three classic objections to RF (reluctance, long queries/computation, opacity) to multimedia answers across the rest of the deck: cheap thumbnail clicks / implicit / pseudo feedback (Parts 2, 7), fixed-size embeddings + ANN indexes (Part 3), and similarity saliency / VLM explanations (Part 4) **(S24)**.
 
+> [!question]- Check yourself — foundations
+> - Name the four kinds of feedback. *Explicit (the user marks results), implicit (clicks, dwell time), pseudo (assume the top results are relevant), agentic (a model gives the feedback) (S3–S7).*
+> - Why does Ide Dec-Hi subtract only one negative? *Non-relevant items are scattered in many directions, so their average means little; the single worst mistake (the highest-ranked negative) is the most informative (S19–S24).*
+> - Why is averaging two different positive examples risky? *If they are two different "modes" (beach at sunset, beach with a boat), their average can fall between them, near neither; max-fusion of two queries keeps both (S18).*
+
 ## 2. Classic relevance feedback for content-based retrieval (Part 01)
 
 ### 2.1 Motivation and four RF families
@@ -309,6 +332,9 @@ Finally, Zhou & Huang (*Multimedia Systems* 2003) identify **three structural di
 2. **Asymmetry:** positives are alike while negatives differ in every way, making a single negative cluster assumption wrong (hence Ide Dec-Hi and one-class models).
 3. **Imbalance & long-term memory:** far fewer positives than negatives require class weighting, while logs across many sessions can be accumulated because images frequently co-marked as relevant are likely related.
 
+> [!question]- Check yourself — classic CBIR feedback
+> Match each family to its idea: query point movement, MARS / MindReader, classification (SVM), PicHunter. *Move the query towards positives; re-weight the features / learn a distance matrix (diagonal for MARS, full for MindReader); train a classifier that separates positives from negatives; keep a probability for every image being the target and update it with Bayes' rule after each answer (S26–S31).* What does SVM-Active show the user? *The images closest to the decision boundary, where an answer teaches the most (exploration), rather than the current best (S32–S34).*
+
 ## 3. Pseudo feedback and visual re-ranking (Part 02)
 
 ### 3.1 Pseudo / blind feedback and Total Recall
@@ -366,6 +392,9 @@ Slide 39 ends with a sharp structural contrast: **QE changes the query; DBA chan
 > - **Diffusion:** builds a precomputed $k$-NN affinity graph over the database and propagates similarity along graph paths (random walks / manifold ranking), allowing two images of the same object to score highly via intermediate bridge images even if their direct cosine similarity is modest.
 > - **$k$-reciprocal re-ranking:** treats $x$ as a trustworthy neighbor of $q$ only if both appear in each other's top-$k$ lists ($x \in \text{NN}_k(q)$ and $q \in \text{NN}_k(x)$), then compares Jaccard overlap of expanded reciprocal neighbor sets. This suppresses one-way "hub" false positives that cause drift.
 
+> [!question]- Check yourself — pseudo feedback and re-ranking
+> What does each method change: query expansion (AQE / αQE), DBA, diffusion / k-reciprocal? *QE changes the **query** (average it with its top results; αQE weights them by similarity); DBA changes the **database vectors** offline; diffusion and k-reciprocal change the **similarity** using a neighbour graph (S36–S40).* How can query drift be stopped? *Verify the top results geometrically before using them (Total Recall), use few and well-weighted neighbours (S36–S40).*
+
 ## 4. Speed: closing the loop in under a second (Part 03)
 
 Interactive search fails if a round stalls—Slide 43 notes that **one 5-second round loses the user**, so teams must measure **p95 latency** **(S43)**. Approximate nearest-neighbor (ANN) indexes keep each round fast **(S41)**:
@@ -402,6 +431,9 @@ flowchart LR
     MERGE --> RERANK["Stage 2: Expensive re-ranker (Kernel SVM / Diffusion / k-reciprocal / Bayes)"]
     RERANK -->|"Top 20–50 thumbnails (< 1s p95)"| UI["User display"]
 ```
+
+> [!question]- Check yourself — speed
+> Which feedback methods can run directly on an ANN index (IVF, PQ, HNSW), and which need a two-stage shortlist? *Methods that output one query vector (Rocchio, αQE, a linear probe) run directly on the index; non-linear SVMs, diffusion, k-reciprocal and PicHunter need a shortlist that is then re-ranked (S41–S43).*
 
 ## 5. Richer feedback: attributes, sketches, regions, and text (Part 04)
 
@@ -590,6 +622,9 @@ Slide 84 synthesizes the entire lecture into **one master table** **(S84)**:
 
 **Take-away (S85):** *Relevance feedback does not disappear. It moves from the user's click to language, to behaviour, and to agents.* **(S85)**
 
+> [!question]- Check yourself — evaluation
+> Why is precision after feedback misleading, and what fixes it? *The images the user already marked relevant move to the top automatically; measure on the **residual collection**, which excludes judged items (S9, S79).* Name one risk of evaluating with simulated users. *A vision-language model as simulated user can be unrealistically patient, and if it comes from the same model family as the system, the evaluation becomes circular (S81).*
+
 ## 10. Supplementary — Interactive RF algorithms in Python
 
 The self-contained Python script below uses only the standard library (`math`) to demonstrate five core mechanisms from the lecture on deterministic toy examples: (1) text Rocchio reformulation and clipping **(S16)**, (2) normalized embedding Rocchio vs. Ide Dec-Hi **(S21–S22)** together with residual evaluation **(S79)**, (3) AQE vs. $\alpha$QE pseudo-feedback query drift **(S38–S39)**, (4) two-way $k$-reciprocal neighbor filtering **(S39)**, and (5) PicHunter Bayesian belief updates with a softmin user model **(S31)**.
@@ -714,6 +749,17 @@ for rnd, display in enumerate([["red_boat", "sea_car_1", "city_car"], ["sea_car_
 
 Notice two lessons directly visible in the output: (1) when Round 0's top-3 contains two misleading negatives (`crowd_red`, `red_boat`), blind pseudo-feedback (`AQE` and `alphaQE(3)`) drifts toward those errors, whereas one round of user Rocchio or Ide Dec-Hi re-anchors onto the true cluster; and (2) `city_car` lists `sea_car_2` and `sea_car_1` among its top-2 neighbors, yet neither returns `city_car` in its own top-2 (`reciprocal=[]`), illustrating how $k$-reciprocal checks reject asymmetric false links.
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Recognition vs description**; the **four kinds of feedback** (S3–S7).
+> - **Rocchio, Ide Regular, Ide Dec-Hi**: formulas, differences, and why $q_0$ is kept and the negative push limited; clipping of negative weights for TF-IDF vs normalization for embeddings (S15–S24).
+> - **The four classical CBIR families** and **SVM-Active** (exploration vs exploitation) (S26–S34).
+> - **Pseudo feedback and re-ranking**: Total Recall, AQE, αQE, DBA, diffusion, k-reciprocal; what each one modifies; **query drift** (S36–S40).
+> - **Index compatibility**: direct on ANN vs two-stage re-ranking (S41–S43).
+> - **Richer feedback**: relative attributes, sketches, composed image retrieval; **conversational and agentic search** (S44–S63).
+> - **Evaluation**: residual collection, turn-level metrics, simulated vs real users; **bias and privacy** (filter bubbles, machine unlearning) (S77–S85).
+
 ## Common misconceptions and important distinctions
 
 - **Negative weight clipping applies to TF-IDF text, not dense embeddings.** Text term weights cannot be negative so negative entries are clipped to $0$, whereas CNN/CLIP embeddings naturally contain negative components and are instead $\ell_2$-normalized **(S16, S21)**.
@@ -731,6 +777,23 @@ Notice two lessons directly visible in the output: (1) when Round 0's top-3 cont
 - Classical CBIR developed four RF families: query point movement, feature/metric re-weighting (MARS diagonal $M$, MindReader full $M$), classification (SVM, one-class, linear CLIP probe), and Bayesian target search (PicHunter), complemented by SVM-Active under the exploration–exploitation tension **(S27–S34)**.
 - Pseudo-feedback methods (Total Recall spatial verification, AQE, $\alpha$QE, DBA, LAttQE, diffusion, $k$-reciprocal) improve recall without user clicks, provided query drift is controlled; vector-producing methods integrate directly with ANN indexes while graph/non-linear methods re-rank shortlists **(S36–S43)**.
 - Modern interactive retrieval extends feedback to relative attributes (WhittleSearch), per-stroke sketching, similarity saliency maps, one-sentence CIR (Pic2Word, CIReVL, CompoDiff), multi-turn LLM dialogues (ChatIR, PlugIR), agentic LMM loops (MMSearch), live video/lifelog search (VBS, LSC, Ego4D), multimodal RAG/VQA, and implicit click/feed signals—requiring residual metrics, bias mitigation, and machine unlearning **(S45–S85)**.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **explicit / implicit feedback** | the user marks results / the system infers from clicks and viewing time |
+| **pseudo feedback** | the top results are assumed relevant, without asking anyone |
+| **agentic feedback** | a model (e.g. a large multimodal model) judges results and refines the search |
+| **query point movement** | moving the query vector towards the positive examples |
+| **metric re-weighting (MARS, MindReader)** | learning which features matter by changing the distance function |
+| **Bayesian target search (PicHunter)** | updating the probability of each image being the target after each answer |
+| **active learning (SVM-Active)** | asking about the most informative items, not the best-looking ones |
+| **AQE / αQE** | average query expansion / the same, weighting neighbours by similarity |
+| **DBA** | database-side augmentation: smoothing database vectors with their neighbours, offline |
+| **k-reciprocal re-ranking** | trusting a neighbour more when each is in the other's top-k |
+| **ANN index (IVF, PQ, HNSW)** | data structures for approximate nearest-neighbour search |
+| **residual collection** | the collection minus the items the user already judged, used for fair evaluation |
 
 ## Review questions
 

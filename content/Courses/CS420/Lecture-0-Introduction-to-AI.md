@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2–5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 1"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, introduction, lecture]
@@ -23,8 +23,11 @@ publish: true
 > **Source.** Lecture slides `2025-CS420-Lecture0-IntroductionToAI.pdf`. **(S12)** = slide 12. Several slides are video demonstrations (S4, S9, S30–S33); they are only named here.
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+"Artificial intelligence" means different things to different people: a chatbot that talks like a person, a program that proves theorems, a robot that drives a car. Before studying any algorithm, this lecture fixes what the course means by AI. It compares four views of AI (thinking or acting, like a human or rationally), explains the Turing test and why it is not the course's goal, and adopts the view that organizes all of CS420: AI as the study of **rational agents**, programs that perceive their environment and choose the action with the best expected outcome. It also shows which older disciplines AI builds on, how the field developed, and the three parts of the course: search, knowledge and reasoning, and machine learning.
 
 The first week of CS420 (syllabus §5, "Introduction to AI", outcomes G1.1–G1.2) answers four questions (S2): what is AI, which fields it builds on, how it developed, and what the course will cover. Its central idea — **AI as the study of rational agents** — organizes the whole course (syllabus §2).
 
@@ -35,6 +38,15 @@ The first week of CS420 (syllabus §5, "Introduction to AI", outcomes G1.1–G1.
 - define an agent and a rational agent, and distinguish reflex and intelligent actions;
 - name the disciplines that contributed to AI and the main periods of its history;
 - outline the three parts of CS420.
+
+**Roadmap.**
+
+1. What AI is: motivation, the four views, the Turing test, cognitive modelling, laws of thought, rational agents, pros and cons (§1).
+2. The disciplines AI builds on (§2).
+3. A short history of AI (§3).
+4. What CS420 covers (§4).
+
+**Before you start:** no earlier lecture is needed. Basic programming and some probability help later in the course.
 
 ## 1. What is AI?
 
@@ -125,6 +137,12 @@ Why the course adopts this view (S20):
 | Better handling of information; relief from information overload | |
 | Conversion of information into knowledge | |
 
+> [!question]- Check yourself — four views and rational agents
+> - Fill the 2 × 2 table of views. *Thinking humanly (cognitive modelling), thinking rationally (laws of thought), acting humanly (Turing test), acting rationally (rational agents) (S10–S11).*
+> - Why is passing the Turing test not the same as being intelligent? *It measures human-likeness, including human mistakes; some intelligent behaviour is not human-like (S12–S14).*
+> - What is a rational agent? *An agent that acts to achieve the best outcome or, under uncertainty, the best expected outcome (S18).*
+> - Can a reflex be rational? *Yes: pulling a hand back from a hot stove is a rational reflex, done without reasoning (S19).*
+
 ## 2. Foundations of AI
 
 AI draws on many disciplines (S23–S25):
@@ -160,6 +178,10 @@ AI draws on many disciplines (S23–S25):
 > [!note] Supplementary — what the history teaches
 > The periods alternate between optimism and disappointment. Knowledge-based expert systems failed to scale because hand-written rules were brittle and expensive to maintain; the statistical turn replaced hand-crafted knowledge with probability and learning from data. CS420 follows the same arc: search, then logic-based knowledge, then machine learning.
 
+> [!question]- Check yourself — foundations and history
+> - Name four disciplines that AI builds on. *E.g. philosophy, mathematics, economics, neuroscience (also psychology, computer engineering, control theory, linguistics) (S24).*
+> - When and where was the term "AI" introduced? *At the Dartmouth conference in 1956 (S7).*
+
 ## 4. What CS420 covers
 
 (S35–S38, consistent with syllabus §2 and §5)
@@ -167,6 +189,17 @@ AI draws on many disciplines (S23–S25):
 1. **Problem solving by search** (S36): search strategies for single-agent environments, adversarial search, constraint satisfaction problems — [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lectures 1.1]]–1.4, 2.x and 3.
 2. **Knowledge and reasoning** (S37): propositional and predicate (first-order) logic; inference by forward chaining, backward chaining and resolution; uncertain knowledge and reasoning — Lecture 4.x.
 3. **Machine learning** (S38): supervised, unsupervised and reinforcement learning; decision trees and fully connected neural networks — Lectures 5.x–6.x.
+
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **The four views of AI** in a 2 × 2 table, with a representative idea for each (S10–S20).
+> - **The Turing test**: how it works and its limitations (S12–S14).
+> - **Agent and rational agent**; best outcome vs best **expected** outcome; reflex vs intelligent actions (S18–S20).
+> - **Which view CS420 takes** (acting rationally) and why.
+> - **Pros and cons of AI** (S21).
+> - **Foundations** of AI and the **main periods** of its history (S23–S34).
+> - The **three parts** of the course (S36–S38).
 
 ## Common misconceptions and important distinctions
 
@@ -184,6 +217,19 @@ AI draws on many disciplines (S23–S25):
 - AI builds on philosophy, mathematics, economics, neuroscience, psychology, computer engineering, control theory and linguistics.
 - History: early days (1940s), excitement (1950–70), knowledge-based systems and the AI winter (1970–90s), statistical approaches (1990–), today's learning systems.
 - CS420 has three parts: search, knowledge and reasoning, machine learning.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **artificial intelligence (AI)** | the study and building of intelligent entities |
+| **Turing test** | a test of whether a machine's answers can be told apart from a human's |
+| **cognitive modelling** | building programs that think the way humans think |
+| **laws of thought** | logic-based rules of correct reasoning (e.g. syllogisms) |
+| **agent** | something that perceives its environment and acts on it |
+| **percept** | what an agent senses at one moment |
+| **rational agent** | an agent that chooses the action with the best expected outcome |
+| **reflex action** | an immediate response without reasoning |
 
 ## Review questions
 

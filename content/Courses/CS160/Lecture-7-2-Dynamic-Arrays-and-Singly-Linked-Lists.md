@@ -12,7 +12,7 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus (chapters on pointers and dynamic memory); Walter Savitch, Absolute C++ (chapters on pointers, dynamic arrays, and linked data structures)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs160, pointers, dynamic-arrays, linked-lists, lecture]
@@ -20,115 +20,103 @@ publish: true
 ---
 
 > [!info] How to read this note
-> **Source.** Lecture slides `CS160_Week7b.pdf` (slides 1–39). A reference such as **(S12)** points to slide 12.
-> **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, memory diagrams, worked exercise solutions, and runnable code that are not on the slides.
-> **Review status.** Generated from the slides and not yet reviewed by the note owner.
-> **Prerequisite.** [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]]: pointers, addresses, dereferencing, and `new` / `delete` basics.
+> - **Source.** The lecture slides `CS160_Week7b.pdf`. **(S12)** means "slide 12". Slide 17 is blank.
+> - **Lecture vs. extra help.** Normal text explains what the slides say. Boxes titled **Supplementary** are extra help that is not on the slides. **Exam focus** lists what is most likely to be asked on a paper exam.
+> - **Every program here was compiled and run** with `g++ -std=c++17 -fsanitize=address,undefined` (no leaks, no invalid access); the output shown is the real output.
+> - **Status.** Not yet checked line by line against the slides by the site owner.
 
-## Overview
+## Why this lecture matters
 
-In the CS160 syllabus (§5), Topics 7–8 cover **Pointers & dynamic memory allocation** and **Linked lists (singly, doubly, circular)** (the mapping to `CS160_Week7b.pdf` is inferred from its title, *Week 7b: Dynamically Allocated Array & Singly Linked List*, S1). Building on [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]], this lecture connects pointer fundamentals to **dynamically allocated structures and arrays** — including member access with `->` vs. `.`, passing pointers by value vs. by reference, and allocating variable-length C-strings and runtime-sized item arrays — before showing why dynamic arrays still have a fixed capacity after allocation and introducing **singly linked lists** as a dynamic, node-based alternative (S2).
+[[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]] showed how to allocate memory while the program runs. This lecture applies it to **structs**: one item allocated dynamically, a name that takes exactly the memory it needs, and a whole shop whose size is chosen at run time. Then it shows the limit of dynamic arrays (their size is still fixed once allocated) and introduces the structure that removes that limit: the **linked list**, which grows and shrinks one node at a time.
 
-**Learning objectives.** After this lecture you should be able to:
+The lecture in three parts:
 
-- review pointer declaration, heap allocation (`new` / `new[]`), and deallocation (`delete` / `delete[]`) for scalars and arrays;
-- allocate a `struct` or an array of `struct`s dynamically, and choose correctly between `(*ptr).field`, `ptr->field`, and `arr[i].field`;
-- distinguish passing a pointer by value (`Item* p`) from passing a pointer by reference (`Item* &p`) using stack/heap diagrams;
-- allocate dynamic C-string fields (`char*`) and runtime-sized `struct` arrays, and explain why dynamic arrays remain fixed-size once created;
-- model a singly linked list with `struct Node`, `pHead` (and optional `pTail`), and `nullptr` termination, and contrast sequential list traversal against direct array indexing;
-- traverse a singly linked list without losing `pHead`, insert a node at the beginning, and implement core insertion, removal, and deduplication operations.
+1. a review of pointers (S3–S4);
+2. dynamic structures: `->`, passing pointers to functions, dynamic names and arrays (S5–S18);
+3. singly linked lists: nodes, traversal, inserting at the beginning, exercises (S19–S39).
 
-## 1. Review of pointers and dynamic memory
+**Before you start:** [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]] (pointers, `new`, `delete`) and [[Courses/CS160/Lecture-5-Arrays-and-Structs|Lecture 5]] (structs).
 
-The lecture opens with two sets of review questions on pointers and heap allocation (S3–S4):
+## 1. Review of pointers
 
-1. **Pointer basics (S3):**
-   - What is a pointer?
-   - How do you define a pointer variable that can point to a `float`?
-   - Does that declaration change if the pointer should reference an array of `float`s?
-   - How do you dynamically allocate an array of 20 `float`s?
-   - What are two ways of accessing element 19?
-2. **Dynamic allocation concepts (S4):**
-   - What operator allocates memory dynamically?
-   - What does it mean to allocate memory dynamically, and does that memory have a variable name?
-   - Why is it important to subsequently deallocate that memory?
-   - What operator deallocates memory?
+The lecture starts with questions to check what you remember (S3–S4).
 
-> [!example] Supplementary — answers to the pointer review questions (S3–S4)
-> - **What is a pointer?** A variable whose value is the memory address of another object (or `nullptr`).
-> - **Pointer to a `float`:** `float* p = nullptr;` (or `float *p;`).
-> - **Pointer to an array of `float`s:** The pointer type is **still `float*`** — a pointer to the array's first element (`float[0]`). It does not change syntactically.
-> - **Dynamically allocate 20 `float`s:** `float* arr = new float[20];`
-> - **Two ways to access element 19 (the 20th element):**
->   1. Subscript notation: `arr[19]`
->   2. Pointer arithmetic + dereference: `*(arr + 19)`
-> - **Operator that allocates memory dynamically:** `new` (for a single object) and `new[]` (for an array).
-> - **Meaning & naming:** `new` requests a block of memory from the **heap** (free store) at run time and returns its starting address. That heap block **has no identifier (name) of its own** — it can only be reached through the pointer(s) storing its address.
-> - **Why deallocate?** Heap memory stays reserved until explicitly returned or until the process terminates. Failing to release unused heap blocks causes a **memory leak**, which can exhaust memory in long-running programs.
-> - **Operator that deallocates memory:** `delete ptr;` for a single object allocated with `new`, and `delete[] arr;` for an array allocated with `new[]`.
+> [!question]- Check yourself (S3–S4)
+> 1. **What is a pointer?** A variable that stores the address of another variable or memory block.
+> 2. **Define a pointer to a float.** `float* p;`
+> 3. **Does it change for an array of floats?** No: `float* p;` can point to the first element of an array of floats.
+> 4. **Allocate an array of 20 floats.** `p = new float[20];`
+> 5. **Two ways to access element 19.** `p[19]` and `*(p + 19)`.
+> 6. **Which operator allocates memory?** `new`. **Does the memory have a name?** No: it is reachable only through the address stored in a pointer.
+> 7. **Why deallocate it?** Otherwise it stays reserved until the program ends: a memory leak. **With what?** `delete` (or `delete[]` for an array).
 
-## 2. Dynamic structures and arrays of structures
+## 2. Dynamic structures
 
-### 2.1 Dynamic allocation of a single struct and member access
+### 2.1 A struct allocated with `new`
 
-Applying dynamic allocation to a `struct` (here an `Item` structure representing a video record), the client allocates a single `Item` dynamically with (S5):
+A struct can be allocated dynamically just like an `int` (S5):
 
 ```cpp
 Item* ptr = new Item;
 ```
 
-Attempting to access a member with `*ptr.sName` is **wrong** (S5). The slide explains this as a precedence issue: `(*)` and `(.)` require parentheses around `*ptr` so that dereferencing happens before member selection, giving `(*ptr).title` ("Correct (but ugly)") (S6). Lucky for readability, C++ provides the **indirect member access operator (`->`)** — a dash followed by `>` — which cleans this up to `ptr->sName` (S7).
+How do you reach its name? `*ptr.sName` is **wrong** (S5). The dot is applied before the `*`, so the compiler reads `*(ptr.sName)`, which makes no sense because `ptr` is a pointer, not an `Item`. Parentheses fix the order: `(*ptr).sName` is correct but ugly (S6). The shortcut is the **indirect member access operator `->`**, a dash followed by `>` (S7):
 
-> [!note] Supplementary — C++ operator precedence on `*ptr.sName`
-> Slide 6 states that `*` and `.` share precedence and associate right-to-left; in standard C++, the postfix member-access operator `.` actually has **higher** precedence than the unary prefix dereference `*`. In either mental model, `*ptr.sName` parses as `*(ptr.sName)`, which fails to compile because `ptr` is a pointer (not a `struct`) and has no `.sName` member. Parenthesizing `(*ptr).sName` — or equivalently writing `ptr->sName` — dereferences `ptr` first and then accesses `sName`.
+```cpp
+(*ptr).sName    // correct, but ugly
+ptr->sName      // the same thing: great!
+```
 
-### 2.2 Dynamic arrays of structures
+> [!note] Supplementary — A correction to slide 6
+> Slide 6 says `*` and `.` have the same precedence and group from right to left. In fact the member access `.` has **higher** precedence than the unary `*` (see Lecture 7.1, section 4.2). The conclusion is the same: write `(*ptr).sName`, or better `ptr->sName`.
 
-To allocate an array of `Item` structures dynamically at run time (S8):
+### 2.2 `.` or `->`?
+
+For a dynamically allocated **array** of structs (S8):
 
 ```cpp
 Item* shop;
 shop = new Item[some_size];
+
+shop[0].sName    // the first item's name
 ```
 
-To access the first video's title, use `shop[0].sName` rather than `->` (S8). Why? Because `->` expects a **pointer** as its left operand, whereas `.` expects an **object** as its left operand (S9):
+Here `->` would be wrong: `shop[0]` is **not a pointer**, it is an `Item` object, one element of the array. `shop` itself is the pointer, to the first element (S8–S9). The rule (S9):
 
-- `shop` is a pointer to the first element of the `Item` array (`Item*`);
-- `shop[0]` is **not** a pointer variable — it is an actual `Item` instance (the first element of the array), so `.` is required (S8–S9).
+- **`->` needs a pointer** on its left;
+- **`.` needs an object** (a struct variable) on its left.
 
-### 2.3 Passing pointers by value vs. by reference
+> [!question]- Check yourself
+> With `Item* p = new Item;` and `Item* shop = new Item[5];`, which are correct? (a) `p->price` (b) `p.price` (c) `shop[2].price` (d) `shop[2]->price` (e) `(shop + 2)->price`
+>
+> **Answer.** (a), (c) and (e). `p` is a pointer, so `->`; `shop[2]` is an object, so `.`; `shop + 2` is a pointer to the third item, so `->`.
 
-The same parameter-passing rules — pass by value and pass by reference — apply to pointer variables (S10):
+### 2.3 Passing pointers to functions
 
-- **Passing a pointer by value** makes a copy of the pointer variable (i.e., a copy of the memory address) (S10). In the slide example (S11):
+Pass-by-value and pass-by-reference apply to pointers too (S10):
+
+- **by value** copies the pointer, that is, the **address**;
+- **by reference** gives the function the caller's **pointer variable itself**.
+
+**By value** (S11):
 
 ```cpp
 Item* pItem = new Item;
 display(pItem);
 
 void display(Item* p) {
-    cout << p->sName << endl;
+     cout << p->sName <<endl;
 }
 ```
 
-Here `p` is a local parameter initialized with a copy of the address stored in `pItem` (S11). Both `pItem` (in `main`'s stack frame) and `p` (in `display`'s stack frame) point to the same dynamically allocated `Item` object on the heap (S12):
+`p` is a local variable whose initial value is the address of the `Item`. Both `pItem` (in `main`) and `p` (in `display`) point to the **same** dynamic object (S12):
 
-```mermaid
-flowchart LR
-    subgraph Main["main function"]
-        pItem["pItem (pointer)"]
-    end
-    subgraph Heap["Heap"]
-        obj["dynamic video object (Item)"]
-    end
-    subgraph Display["display function"]
-        p["p (local copy of address)"]
-    end
-    pItem --> obj
-    p --> obj
+```text
+   pItem (main)                      p (display)
+  [  ●──]──────►  [ Item object ] ◄──────[──●  ]
 ```
 
-- **Passing a pointer by reference** places a reference (address) to the caller's pointer variable itself on the program stack, allowing the callee to modify **which memory the caller's pointer points to**, not just the object it points to (S10, S13):
+**By reference** lets the function **change the caller's pointer**, not just the memory it points to (S13):
 
 ```cpp
 Item* pItem;
@@ -142,11 +130,11 @@ void set(Item* &p) {
 }
 ```
 
-Slide 13 emphasizes that **the order of `*` and `&` (`Item* &p`) is critical**: `p` is a reference (`&`) to a pointer to `Item` (`Item*`). (At this stage in the progression, `sName` inside `Item` is assumed to be a fixed-size `char` buffer of 100 characters, which the next slide refines.)
+`Item* &p` reads "p is a reference to a pointer to Item". **The order of `*` and `&` is critical** (S13): `Item*&` is a reference to a pointer; there is no such thing as a pointer to a reference.
 
-### 2.4 Dynamic string members and runtime-sized item arrays
+### 2.4 A name that takes exactly the memory it needs
 
-A fixed buffer like `char sName[100]` wastes memory whenever an item's name is much shorter than 100 characters (S14). Replacing it with a `char*` member turns `Item` into a structure that owns a dynamically allocated C-string (S14):
+`char sName[100]` wastes memory when most names are short (S14). So the struct can hold a **pointer** to a dynamically allocated name instead (S14):
 
 ```cpp
 struct Item {
@@ -157,95 +145,113 @@ struct Item {
 };
 ```
 
-The `set(Item* &p)` function is then rewritten to read into a temporary stack buffer `temp[100]`, allocate **exactly** `strlen(temp) + 1` characters on the heap for `p->sName` (watching where the `+1` is placed so space is reserved for the null terminator `'\0'`), and copy the string with `strcpy` (S15):
+Then `set` reads the name into a temporary array and allocates **exactly** `strlen(temp) + 1` characters, the `+ 1` being for the `'\0'` (S15). "Watch out for where the +1 is placed" (S15): `new char[strlen(temp) + 1]`, **not** `new char[strlen(temp)] + 1`.
 
 ```cpp
 void set(Item* &p) {
     char temp[100];
     cin.ignore(100, '\n');
-    cin.get(temp, 100, '\n');
+    cin.get(temp,100,'\n');
     p = new Item;
-    p->sName = new char[strlen(temp) + 1];
-    strcpy(p->sName, temp);
+    p->sName = new char[strlen(temp)+1];
+    strcpy(p->sName,temp);
 }
 ```
 
-Similarly, instead of fixing the list size at compile time, the program can ask the user for `n` at run time and dynamically allocate the `Item` array (S16; note that S17 is a blank divider slide):
+> [!example] Supplementary — The whole thing, including the clean-up
+> ```cpp
+> #include <cstring>
+> #include <iostream>
+> using namespace std;
+>
+> struct Item {
+>     int ID;
+>     char* sName;      // a dynamically allocated name
+>     float price;
+>     int stock;
+> };
+>
+> void display(Item* p) {               // pointer passed by value
+>     cout << p->sName << endl;
+> }
+>
+> void set(Item*& p) {                  // pointer passed by reference: main's pointer changes
+>     char temp[100];
+>     cin.get(temp, 100, '\n');
+>     p = new Item;
+>     p->sName = new char[strlen(temp) + 1];   // +1 for '\0'
+>     strcpy(p->sName, temp);
+> }
+>
+> int main() {
+>     Item* pItem = nullptr;
+>     set(pItem);
+>     display(pItem);
+>     cout << (*pItem).sName << " / " << pItem->sName << endl;
+>
+>     delete[] pItem->sName;            // free the name first, then the item
+>     delete pItem;
+>     return 0;
+> }
+> ```
+>
+> With the input `Arabica Coffee`:
+>
+> ```text
+> Arabica Coffee
+> Arabica Coffee / Arabica Coffee
+> ```
+>
+> (The `cin.ignore` of the slide is left out here because nothing was read before.) Two allocations means two `delete`s, in this order: the name (`delete[]`, it is an array), then the item. Deleting the item first would lose the only pointer to the name.
+
+### 2.5 A whole shop of run-time size
+
+Finally, the list of items can also be allocated at run time, once the program knows how many there are (S16):
 
 ```cpp
 Item* shop;
 int n;
 cout << "How many items? ";
 cin >> n;
-shop = new Item[n]; // allocate dynamically at run-time
+shop = new Item[n]; //allocate dynamically at run-time
 ```
 
-However, dynamically allocated arrays still carry a fundamental limitation (S18):
+**The drawback** (S18): the benefit is that the size is decided at run time, but the array is **still fixed size** once allocated, and you must know how large it should be **before** using it. If the shop gets a 101st item, the array cannot grow.
 
-- **Benefit:** We can wait until **run time** to determine how large the array should be (S18).
-- **Drawback:** Once allocated, the array is **still fixed size** — we only deferred fixing the size until run time, and we still must know how large it should be before using it (S18).
+## 3. Singly linked lists
 
-> [!note] Supplementary — dynamic 1D/2D arrays, resizing, and nested cleanup
-> 1. **Resizing a dynamic 1D array:** Because `new T[n]` cannot grow in place, growing an array requires allocating a new block `T* bigger = new T[newCap]`, copying the `size` existing elements over, calling `delete[] oldArr`, and reassigning `oldArr = bigger`. Copying every time you add 1 element costs $1 + 2 + \dots + (n-1) = \Theta(n^2)$ total copies over $n$ insertions, whereas **doubling capacity** (`newCap = 2 * cap`) keeps the amortized cost per append at $O(1)$ (see the Python simulation in Section 6).
-> 2. **Dynamic 2D arrays:** In C++, a runtime-sized $R \times C$ matrix is commonly allocated either as an array of $R$ row pointers (`int** mat = new int*[R];` with `mat[r] = new int[C];` for each row — which allows jagged rows and `mat[r][c]` syntax, but requires a loop of `delete[] mat[r]` before `delete[] mat`) or as a single contiguous 1D block `new int[R * C]` indexed at `r * C + c` (better cache locality and a single `delete[]`).
-> 3. **Cleanup order for `shop` with dynamic `sName`:** Calling `delete[] shop` alone frees only the `Item` structs and leaks every `shop[i].sName` buffer! Always initialize `sName = nullptr` on creation and free each `shop[i].sName` with `delete[]` **before** calling `delete[] shop`.
+### 3.1 The idea
 
-## 3. Singly linked lists: concepts and representation
+The solution is a **linear linked list** (S19). It **grows and shrinks** as data is added and removed, so it is always exactly the right size (S19).
 
-### 3.1 Motivation and empty/non-empty list structure
-
-To overcome the fixed-size drawback of dynamic arrays, we use **linear linked lists** (S19):
-
-- A linear linked list can **grow and shrink** dynamically as data items are added or removed (S19).
-- The list is **always sized appropriately** for the number of items it currently holds (S19).
-
-An **empty** linear linked list is represented by a null pointer, commonly named `pHead` (S20):
+- An **empty list** is a **null pointer**, usually called `pHead` (S20).
+- Adding the first item adds one **node**: `pHead` now points to it. A node holds the **data** and a pointer **`pNext`** to the next node, if there is one (S21).
+- Later items can be added at the **beginning**, in **sorted order**, or at the **end** (S22; Lecture 8).
+- Some lists also keep a **tail pointer** `pTail` to the last node, useful when adding at the end often (S23).
 
 ```text
-pHead: [ / ]   (nullptr)
+  pHead
+ [  ●──]──► [ data | ●─]──► [ data | ●─]──► ... ──► [ data | null ]
+                                                        ▲
+                                              pTail ────┘ (optional)
 ```
 
-When the first data item is added, one dynamically allocated **`Node`** is created, containing the stored **`data`** and a **`pNext`** pointer (pointing to the next node, if one exists), and `pHead` points to this node (S21):
+> [!note] Supplementary — An analogy
+> A linked list is a treasure hunt: each clue (node) holds a prize (the data) and tells you where the next clue is (`pNext`). To reach the fifth clue, you must follow the first four. The last clue says "the end" (`nullptr`).
 
-```text
-pHead ---> [ data | pNext ]
-```
+### 3.2 Linked lists vs. arrays
 
-Before adding further items, we must decide the **insertion order** (S22) — each of these cases is explored across this week and the next (S22):
-
-- adding at the **beginning**,
-- inserting in **sorted order**, or
-- adding at the **end**.
-
-In general, a linked list may look like a chain of nodes starting at `pHead`, optionally accompanied by a **`pTail`** pointer tracking the last node — which is especially useful when appending frequently to the end (S23):
-
-```mermaid
-flowchart LR
-    pHead["pHead"] --> N1["data | pNext"]
-    N1 --> N2["data | pNext"]
-    N2 -.-> Nk["data | pNext (nullptr)"]
-    pTail["pTail"] --> Nk
-```
-
-### 3.2 Linked lists vs. arrays and list variants
-
-Linked lists differ fundamentally from arrays in how elements are reached (S24–S25):
-
-| Aspect | Dynamically allocated array | Singly (linear) linked list |
+| | Array | Linked list |
 | --- | --- | --- |
-| Access pattern | **Direct access** via element index and pointer arithmetic (S24) | **Sequential traversal** starting from `pHead` (or `pTail`) (S24) |
-| Size flexibility | Fixed capacity once allocated (S18) | Grows and shrinks node-by-node (S19) |
-| Direction | Bidirectional indexing (`i - 1`, `i + 1`) | **One-way** via `pNext`: from 1st $\to$ 2nd $\to$ 3rd $\to$ 4th, but from the 4th you cannot go back to the 2nd without restarting from `pHead` (S25) |
+| Reaching element i | **direct**: `a[i]`, by pointer arithmetic | **sequential**: start at the head (or tail) and follow the links |
+| Size | fixed once allocated | grows and shrinks node by node |
+| Moving backwards | yes | not in a singly linked list: you must start again from the head |
 
-Besides linear (singly) linked lists, other list structures include (S26):
+(S24–S25) Besides singly linked lists there are **circular** lists, **doubly** linked lists and non-linear structures (S26; Lecture 8).
 
-- **Circular linked lists**,
-- **Doubly linked lists**, and
-- **Non-linear linked lists** (covered later in CS163) (S26).
+### 3.3 Defining the node and the head
 
-### 3.3 Defining the node and head pointer in C++
-
-For a singly linked list, we need both a **`Node`** definition and a **`pHead`** pointer (S27). While a node can be defined as a `struct` or a `class` (once object-oriented programming is introduced), this lecture uses `struct` (S27). Continuing with the `Item` record from earlier (S28):
+Define the data, then the node (S27–S28):
 
 ```cpp
 struct Item {
@@ -256,23 +262,21 @@ struct Item {
 };
 
 struct Node {
-    Item data;   // or could be a pointer (Item*)
-    Node* pNext; // a pointer to the next node
+    Item data;   //or, could be a pointer
+    Node* pNext; //a pointer to the next
 };
 ```
 
-To manage the list, declare `pHead` and initialize it to `nullptr` so the list starts empty (S29):
+To manage the list, keep a head pointer, and **start it empty** (S29):
 
 ```cpp
 Node* pHead;
 pHead = nullptr;
 ```
 
-## 4. Traversing and building a singly linked list
+### 3.4 Traversing
 
-### 4.1 Traversing a singly linked list
-
-To visit and display every node in a singly linked list, start a traversal pointer `cur` at `pHead` and advance along `pNext` until `nullptr` is reached (S30):
+To visit every node (S30):
 
 ```cpp
 Node* cur = pHead;
@@ -285,44 +289,42 @@ while (cur != nullptr) {
 }
 ```
 
-Examining each piece of this traversal loop (S31–S35):
+Step by step (S31–S35):
 
-1. **Why do we need `cur` instead of moving `pHead`?** `cur` is a local traversal pointer initialized to the start of the list (S31, S35). If we wrote `pHead = pHead->pNext;` inside the loop, by the end of the loop `pHead` would be `nullptr` — **we would have lost the entire list** (S31, S35).
-2. **Why `while (cur != nullptr)`?** Stopping on `nullptr` requires that the **last node's `pNext` pointer holds `nullptr`** (S32). Because a null pointer evaluates to `0` (false) in a boolean condition, `while (cur)` is an equivalent shorthand (S32).
-3. **Why `cur->data.ID` mixes `->` and `.`?** Since `cur` is a pointer (`Node*`), we use `->` to access `data` and `pNext`; since `data` inside `Node` is an `Item` object (not a pointer), we use `.` to access `ID`, `sName`, `price`, and `stock` (S33).
-4. **What if `data` were a pointer?** Slide 34 raises the case where `Node` stores a pointer to `Item` instead of an embedded `Item` object: in that design, inserting a node requires dynamically allocating **both** the `Node` object and the `Item` object (S34).
+- **Why `cur`?** It is a **separate pointer** that walks along the list. If you moved `pHead` itself (`pHead = pHead->pNext;`), then at the end `pHead` would be `nullptr` and **the whole list would be lost** (S31, S35).
+- **Why stop at `nullptr`?** The **last node's `pNext` is `nullptr`**, which marks the end. Since `nullptr` is 0 (false), `while (cur)` means the same (S32).
+- **Why `->` then `.`?** `cur` is a **pointer**, so `cur->data` and `cur->pNext`; `data` is an **object** (an `Item`), so `.ID`, `.sName` (S33).
+- If `data` were a **pointer** (`Item* data;`), the members would be reached with `cur->data->ID`, and inserting a node would also require allocating the `Item` (S34). (Slide 34's code still shows `Item data;` and `cur->data.ID`; with a pointer member it must be `Item* data;` and `cur->data->ID`.)
 
-> [!note] Supplementary — clarifying Slide 34's code snippet
-> Slide 34 asks *"If our node structure had defined `data` to be a pointer:"*, though the printed snippet on that slide still reads `Item data;` and `cur->data.ID` (an accidental copy-paste from S28/S33). If `Node` actually declares `Item* data;`, then member access becomes `cur->data->ID` (as seen later on Slide 38: `pHead->data = new Item;` and `pHead->data->sName`), and both `delete cur->data->sName`, `delete cur->data`, and `delete cur` must be paired properly when removing a node.
+### 3.5 Inserting at the beginning
 
-### 4.2 Inserting at the beginning
-
-Traversal assumes the list already contains nodes; next we build a list by adding a `Node` at the **beginning** (S36). Conceptually, inserting at the head transforms (S37):
-
-```text
-Before:  pHead ---> [ data | pNext ] ---> ...
-
-After:   pHead ---> [ data | pNext ] ---> [ data | pNext ] ---> ...
-                      (new Node)         (previous first Node)
-```
-
-We **cannot** simply write `pHead = new Node;` directly, because overwriting `pHead` before saving the old address would **lose the rest of the list** (S37–S38). Instead, save the previous head in a temporary pointer `cur`, allocate the new head node, fill its data, and link `pHead->pNext = cur` to reattach the rest of the list (S38):
+We want to go from `pHead → [old first] → …` to `pHead → [new] → [old first] → …` (S36–S37). Can we simply write `pHead = new Node;`? **No**: that loses the rest of the list, because `pHead` was the only pointer to it (S37–S38). So hold on to the old head first (S38):
 
 ```cpp
 Node* cur = pHead;
 pHead = new Node;
-pHead->data = new Item; // if data is a pointer
-// ...input data members
-pHead->data->sName = new char[strlen(sTmp) + 1];
-strcpy(pHead->data->sName, sTmp); // etc.
-pHead->pNext = cur;               // reattach the list!!!
+pHead->data = new Item; //if data is a pointer
+//...input data members
+pHead->data->sName = new char[strlen(sTmp)+1];
+strcpy(pHead->data->sName, sTmp); //etc.
+pHead->pNext = cur;           //reattach the list!!!
 ```
 
-Notice that this same three-step sequence works even when the list is initially empty (`cur == nullptr`): `pHead->pNext` becomes `nullptr`, making the newly inserted node both the first and last node of the 1-element list.
+The equivalent with a new pointer `p`: create the node, **link it to the old list first** (`p->pNext = pHead;`), **then** move the head (`pHead = p;`).
 
-## 5. In-lecture exercises and worked implementations
+```mermaid
+flowchart LR
+  subgraph Before
+    H1["pHead"] --> A1["old first"] --> B1["..."]
+  end
+  subgraph After
+    H2["pHead"] --> N2["new node"] --> A2["old first"] --> B2["..."]
+  end
+```
 
-Slide 39 defines a simpler integer node structure and poses four singly linked list exercises (S39):
+### 3.6 Exercises (S39)
+
+With the node
 
 ```cpp
 struct Node {
@@ -331,462 +333,216 @@ struct Node {
 };
 ```
 
-1. Insert a new node with value `X` **after** node `K`.
-2. Insert a new node `X` **before** node `K`.
-3. **Remove** node `X`.
-4. **Remove all the duplicated nodes**.
+implement: insert a node X **after** node K; insert a node X **before** node K; **remove** node X; **remove all duplicated** nodes.
 
-> [!example]- Supplementary — worked C++17 solutions for Slide 39 exercises
-> Below are edge-case-safe C++17 implementations for all four exercises (handling empty lists, head insertion/deletion, missing targets, and memory deallocation with `delete`):
->
-> 1. **Insert `X` after the first node with value `K`:**
->    Locate the first node `cur` with `cur->val == K`. If found, create `pNew` with `pNew->pNext = cur->pNext`, then set `cur->pNext = pNew`. (`pHead` itself cannot change here, so `Node* pHead` by value suffices.)
-> 2. **Insert `X` before the first node with value `K`:**
->    Pass `Node*& pHead` by reference! If `pHead == nullptr`, return `false`. If `pHead->val == K`, insert at the beginning (`pHead = new Node{X, pHead}`). Otherwise advance `prev` until `prev->pNext == nullptr` or `prev->pNext->val == K`; if found, splice `new Node{X, prev->pNext}` after `prev`.
-> 3. **Remove the first node with value `X`:**
->    Pass `Node*& pHead` by reference. Check `pHead == nullptr`; if `pHead->val == X`, save `victim = pHead`, advance `pHead = pHead->pNext`, and `delete victim`. Otherwise find `prev` such that `prev->pNext->val == X`, bypass `victim = prev->pNext` with `prev->pNext = victim->pNext`, and `delete victim`.
-> 4. **Remove all duplicated nodes (preserving first occurrence, $O(n^2)$ time, $O(1)$ extra space):**
->    For each node `cur` from `pHead` onward, sweep a `runner` pointer through all nodes after `cur`. Whenever `runner->pNext->val == cur->val`, unlink `dup = runner->pNext` (`runner->pNext = dup->pNext`) and `delete dup` **without** advancing `runner` (so consecutive duplicates are not skipped); otherwise advance `runner = runner->pNext`.
+> [!example]- Supplementary — Solutions, with traversal and clean-up (try first!)
+> Here "node K" means the first node whose value is K. Functions that may change the head take `Node*& pHead`.
 >
 > ```cpp
-> bool insertAfter(Node* pHead, int k, int x) {
->     Node* cur = pHead;
->     while (cur != nullptr && cur->val != k) {
+> #include <iostream>
+> using namespace std;
+>
+> struct Node {
+>     int val;
+>     Node* pNext;
+> };
+>
+> void print(Node* pHead) {
+>     Node* cur = pHead;                    // walk with cur, never with pHead
+>     while (cur != nullptr) {
+>         cout << cur->val << " ";
 >         cur = cur->pNext;
 >     }
+>     cout << endl;
+> }
+>
+> void insertAtBeginning(Node*& pHead, int x) {
+>     Node* p = new Node;
+>     p->val = x;
+>     p->pNext = pHead;                     // reattach the old list first
+>     pHead = p;                            // then move the head
+> }
+>
+> // Insert x after the first node whose value is k. Return false if there is none.
+> bool insertAfter(Node* pHead, int k, int x) {
+>     Node* cur = pHead;
+>     while (cur != nullptr && cur->val != k) cur = cur->pNext;
 >     if (cur == nullptr) return false;
->     cur->pNext = new Node{x, cur->pNext};
+>     Node* p = new Node;
+>     p->val = x;
+>     p->pNext = cur->pNext;
+>     cur->pNext = p;
 >     return true;
 > }
 >
+> // Insert x before the first node whose value is k.
 > bool insertBefore(Node*& pHead, int k, int x) {
 >     if (pHead == nullptr) return false;
->     if (pHead->val == k) {
->         pHead = new Node{x, pHead};
->         return true;
->     }
->     Node* prev = pHead;
->     while (prev->pNext != nullptr && prev->pNext->val != k) {
->         prev = prev->pNext;
->     }
+>     if (pHead->val == k) { insertAtBeginning(pHead, x); return true; }
+>     Node* prev = pHead;                   // stop one node BEFORE k
+>     while (prev->pNext != nullptr && prev->pNext->val != k) prev = prev->pNext;
 >     if (prev->pNext == nullptr) return false;
->     prev->pNext = new Node{x, prev->pNext};
+>     Node* p = new Node;
+>     p->val = x;
+>     p->pNext = prev->pNext;
+>     prev->pNext = p;
 >     return true;
 > }
 >
-> bool removeNode(Node*& pHead, int x) {
+> // Remove the first node whose value is x.
+> bool removeX(Node*& pHead, int x) {
 >     if (pHead == nullptr) return false;
 >     if (pHead->val == x) {
->         Node* victim = pHead;
+>         Node* old = pHead;
 >         pHead = pHead->pNext;
->         delete victim;
+>         delete old;
 >         return true;
 >     }
 >     Node* prev = pHead;
->     while (prev->pNext != nullptr && prev->pNext->val != x) {
->         prev = prev->pNext;
->     }
+>     while (prev->pNext != nullptr && prev->pNext->val != x) prev = prev->pNext;
 >     if (prev->pNext == nullptr) return false;
 >     Node* victim = prev->pNext;
->     prev->pNext = victim->pNext;
+>     prev->pNext = victim->pNext;          // bypass the node, then free it
 >     delete victim;
 >     return true;
 > }
 >
-> void removeDuplicates(Node*& pHead) {
->     for (Node* cur = pHead; cur != nullptr; cur = cur->pNext) {
->         Node* runner = cur;
->         while (runner->pNext != nullptr) {
->             if (runner->pNext->val == cur->val) {
->                 Node* dup = runner->pNext;
->                 runner->pNext = dup->pNext;
->                 delete dup;
+> // Keep the first node of each value; remove the later duplicates.
+> void removeDuplicates(Node* pHead) {
+>     for (Node* a = pHead; a != nullptr; a = a->pNext) {
+>         Node* prev = a;
+>         while (prev->pNext != nullptr) {
+>             if (prev->pNext->val == a->val) {
+>                 Node* victim = prev->pNext;
+>                 prev->pNext = victim->pNext;
+>                 delete victim;
 >             } else {
->                 runner = runner->pNext;
+>                 prev = prev->pNext;
 >             }
 >         }
 >     }
 > }
+>
+> void destroy(Node*& pHead) {
+>     while (pHead != nullptr) {
+>         Node* next = pHead->pNext;
+>         delete pHead;
+>         pHead = next;
+>     }
+> }
+>
+> int main() {
+>     Node* pHead = nullptr;                // an empty list
+>     for (int x : {3, 2, 3, 1})
+>         insertAtBeginning(pHead, x);
+>     print(pHead);                         // 1 3 2 3
+>
+>     insertAfter(pHead, 3, 9);  print(pHead);
+>     insertBefore(pHead, 1, 0); print(pHead);
+>     insertBefore(pHead, 2, 7); print(pHead);
+>     removeX(pHead, 0);         print(pHead);
+>     removeX(pHead, 2);         print(pHead);
+>     removeDuplicates(pHead);   print(pHead);
+>     destroy(pHead);
+>     return 0;
+> }
 > ```
+>
+> Output:
+>
+> ```text
+> 1 3 2 3 
+> 1 3 9 2 3 
+> 0 1 3 9 2 3 
+> 0 1 3 9 7 2 3 
+> 1 3 9 7 2 3 
+> 1 3 9 7 3 
+> 1 3 9 7 
+> ```
+>
+> **Ideas to remember.** Inserting at the beginning reverses the order (3, 2, 3, 1 became 1 3 2 3). To insert **before** or **remove** a node, you need the node **before** it (`prev`), because only `prev->pNext` can be redirected. Always link the new node to the rest of the list **before** redirecting the old link. Removing the **head** is a special case, which is why those functions take `Node*&`.
 
-## 6. Supplementary — C++17 & Python simulations
+## Exam focus
 
-### 6.1 Complete C++17 demonstration
-
-The following C++17 program combines dynamic `Item` arrays, a dynamic 2D array, and all singly linked list operations (insert at head, after `K`, before `K`, remove `X`, remove duplicates, reverse, and full deallocation). It was compiled and run with `g++ -std=c++17 -Wall -Wextra -Werror`.
-
-```cpp
-#include <cstring>
-#include <iostream>
-using namespace std;
-
-struct Item {
-    int ID;
-    char* sName;
-    float price;
-    int stock;
-};
-
-struct Node {
-    int val;
-    Node* pNext;
-};
-
-void printList(const Node* pHead) {
-    const Node* cur = pHead;
-    while (cur != nullptr) {
-        cout << cur->val;
-        if (cur->pNext != nullptr) cout << " -> ";
-        cur = cur->pNext;
-    }
-    cout << " -> nullptr\n";
-}
-
-void insertHead(Node*& pHead, int x) {
-    Node* cur = pHead;
-    pHead = new Node{x, cur};
-}
-
-bool insertAfter(Node* pHead, int k, int x) {
-    Node* cur = pHead;
-    while (cur != nullptr && cur->val != k) cur = cur->pNext;
-    if (cur == nullptr) return false;
-    cur->pNext = new Node{x, cur->pNext};
-    return true;
-}
-
-bool insertBefore(Node*& pHead, int k, int x) {
-    if (pHead == nullptr) return false;
-    if (pHead->val == k) {
-        insertHead(pHead, x);
-        return true;
-    }
-    Node* prev = pHead;
-    while (prev->pNext != nullptr && prev->pNext->val != k) prev = prev->pNext;
-    if (prev->pNext == nullptr) return false;
-    prev->pNext = new Node{x, prev->pNext};
-    return true;
-}
-
-bool removeNode(Node*& pHead, int x) {
-    if (pHead == nullptr) return false;
-    if (pHead->val == x) {
-        Node* victim = pHead;
-        pHead = pHead->pNext;
-        delete victim;
-        return true;
-    }
-    Node* prev = pHead;
-    while (prev->pNext != nullptr && prev->pNext->val != x) prev = prev->pNext;
-    if (prev->pNext == nullptr) return false;
-    Node* victim = prev->pNext;
-    prev->pNext = victim->pNext;
-    delete victim;
-    return true;
-}
-
-void removeDuplicates(Node*& pHead) {
-    for (Node* cur = pHead; cur != nullptr; cur = cur->pNext) {
-        Node* runner = cur;
-        while (runner->pNext != nullptr) {
-            if (runner->pNext->val == cur->val) {
-                Node* dup = runner->pNext;
-                runner->pNext = dup->pNext;
-                delete dup;
-            } else {
-                runner = runner->pNext;
-            }
-        }
-    }
-}
-
-void reverseList(Node*& pHead) {
-    Node* prev = nullptr;
-    Node* cur = pHead;
-    while (cur != nullptr) {
-        Node* next = cur->pNext;
-        cur->pNext = prev;
-        prev = cur;
-        cur = next;
-    }
-    pHead = prev;
-}
-
-void freeList(Node*& pHead) {
-    while (pHead != nullptr) {
-        Node* victim = pHead;
-        pHead = pHead->pNext;
-        delete victim;
-    }
-}
-
-int main() {
-    // 1. Dynamic array of Item with dynamic C-string sName
-    int n = 2;
-    Item* shop = new Item[n];
-    const char* names[2] = {"Inception", "Dune"};
-    for (int i = 0; i < n; ++i) {
-        shop[i].ID = 101 + i;
-        shop[i].sName = new char[strlen(names[i]) + 1];
-        strcpy(shop[i].sName, names[i]);
-        shop[i].price = 9.5f + i;
-        shop[i].stock = 4 + i;
-    }
-    cout << "Shop[0]: " << shop[0].ID << " " << shop[0].sName << "\n";
-    for (int i = 0; i < n; ++i) delete[] shop[i].sName;
-    delete[] shop;
-
-    // 2. Dynamic 2D array (2 x 3)
-    int rows = 2, cols = 3;
-    int** mat = new int*[rows];
-    for (int r = 0; r < rows; ++r) {
-        mat[r] = new int[cols];
-        for (int c = 0; c < cols; ++c) mat[r][c] = r * cols + c + 1;
-    }
-    cout << "mat[1][2] = " << mat[1][2] << "\n";
-    for (int r = 0; r < rows; ++r) delete[] mat[r];
-    delete[] mat;
-
-    // 3. Singly linked list operations
-    Node* pHead = nullptr;
-    insertHead(pHead, 30);
-    insertHead(pHead, 20);
-    insertHead(pHead, 10);
-    cout << "Initial:          "; printList(pHead);
-
-    insertAfter(pHead, 20, 25);
-    cout << "After 25 after 20:"; printList(pHead);
-
-    insertBefore(pHead, 10, 5);
-    insertBefore(pHead, 30, 28);
-    cout << "After before-ins: "; printList(pHead);
-
-    removeNode(pHead, 25);
-    removeNode(pHead, 5);
-    cout << "After removals:   "; printList(pHead);
-
-    insertHead(pHead, 20);
-    insertAfter(pHead, 28, 10);
-    insertAfter(pHead, 30, 20);
-    cout << "With duplicates:  "; printList(pHead);
-
-    removeDuplicates(pHead);
-    cout << "Deduplicated:     "; printList(pHead);
-
-    reverseList(pHead);
-    cout << "Reversed:         "; printList(pHead);
-
-    freeList(pHead);
-    return 0;
-}
-```
-
-Verified output:
-
-```text
-Shop[0]: 101 Inception
-mat[1][2] = 6
-Initial:          10 -> 20 -> 30 -> nullptr
-After 25 after 20:10 -> 20 -> 25 -> 30 -> nullptr
-After before-ins: 5 -> 10 -> 20 -> 25 -> 28 -> 30 -> nullptr
-After removals:   10 -> 20 -> 28 -> 30 -> nullptr
-With duplicates:  20 -> 10 -> 20 -> 28 -> 10 -> 30 -> 20 -> nullptr
-Deduplicated:     20 -> 10 -> 28 -> 30 -> nullptr
-Reversed:         30 -> 28 -> 10 -> 20 -> nullptr
-```
-
-### 6.2 Python simulation: dynamic array resizing and singly linked list operations
-
-The script below uses only the Python standard library to compare linear vs. doubling array resizing over 16 appends and to trace singly linked list insertion, removal, deduplication, and reversal.
-
-```python
-class DynamicArray:
-    def __init__(self, strategy="double"):
-        self.cap = 1
-        self.size = 0
-        self.buf = [None]
-        self.strategy = strategy
-        self.copies = 0
-        self.resizes = 0
-
-    def append(self, value):
-        if self.size == self.cap:
-            new_cap = self.cap * 2 if self.strategy == "double" else self.cap + 1
-            new_buf = [None] * new_cap
-            for i in range(self.size):
-                new_buf[i] = self.buf[i]
-                self.copies += 1
-            self.buf = new_buf
-            self.cap = new_cap
-            self.resizes += 1
-        self.buf[self.size] = value
-        self.size += 1
-
-
-class Node:
-    def __init__(self, val, p_next=None):
-        self.val = val
-        self.p_next = p_next
-
-
-class SinglyLinkedList:
-    def __init__(self):
-        self.p_head = None
-
-    def insert_head(self, x):
-        cur = self.p_head
-        self.p_head = Node(x, cur)
-
-    def insert_after(self, k, x):
-        cur = self.p_head
-        while cur is not None and cur.val != k:
-            cur = cur.p_next
-        if cur is None:
-            return False
-        cur.p_next = Node(x, cur.p_next)
-        return True
-
-    def insert_before(self, k, x):
-        if self.p_head is None:
-            return False
-        if self.p_head.val == k:
-            self.insert_head(x)
-            return True
-        prev = self.p_head
-        while prev.p_next is not None and prev.p_next.val != k:
-            prev = prev.p_next
-        if prev.p_next is None:
-            return False
-        prev.p_next = Node(x, prev.p_next)
-        return True
-
-    def remove(self, x):
-        if self.p_head is None:
-            return False
-        if self.p_head.val == x:
-            self.p_head = self.p_head.p_next
-            return True
-        prev = self.p_head
-        while prev.p_next is not None and prev.p_next.val != x:
-            prev = prev.p_next
-        if prev.p_next is None:
-            return False
-        prev.p_next = prev.p_next.p_next
-        return True
-
-    def remove_duplicates(self):
-        cur = self.p_head
-        while cur is not None:
-            runner = cur
-            while runner.p_next is not None:
-                if runner.p_next.val == cur.val:
-                    runner.p_next = runner.p_next.p_next
-                else:
-                    runner = runner.p_next
-            cur = cur.p_next
-
-    def reverse(self):
-        prev = None
-        cur = self.p_head
-        while cur is not None:
-            nxt = cur.p_next
-            cur.p_next = prev
-            prev = cur
-            cur = nxt
-        self.p_head = prev
-
-    def to_list(self):
-        out, cur = [], self.p_head
-        while cur is not None:
-            out.append(cur.val)
-            cur = cur.p_next
-        return out
-
-
-for strat in ("linear", "double"):
-    arr = DynamicArray(strat)
-    for v in range(16):
-        arr.append(v)
-    print(f"resize({strat}): size={arr.size}, cap={arr.cap}, resizes={arr.resizes}, copies={arr.copies}")
-
-sll = SinglyLinkedList()
-for v in (30, 20, 10):
-    sll.insert_head(v)
-print("initial:", sll.to_list())
-sll.insert_after(20, 25)
-sll.insert_before(10, 5)
-sll.insert_before(30, 28)
-print("after inserts:", sll.to_list())
-sll.remove(25)
-sll.remove(5)
-print("after removes:", sll.to_list())
-sll.insert_head(20)
-sll.insert_after(28, 10)
-sll.insert_after(30, 20)
-print("with duplicates:", sll.to_list())
-sll.remove_duplicates()
-print("deduplicated:", sll.to_list())
-sll.reverse()
-print("reversed:", sll.to_list())
-# resize(linear): size=16, cap=16, resizes=15, copies=120
-# resize(double): size=16, cap=16, resizes=4, copies=15
-# initial: [10, 20, 30]
-# after inserts: [5, 10, 20, 25, 28, 30]
-# after removes: [10, 20, 28, 30]
-# with duplicates: [20, 10, 20, 28, 10, 30, 20]
-# deduplicated: [20, 10, 28, 30]
-# reversed: [30, 28, 10, 20]
-```
+> [!tip] What a paper exam is likely to ask
+> - **`.` vs `->`**: pointer on the left → `->`; object on the left → `.`; `shop[i].x` but `ptr->x` and `(*ptr).x`.
+> - **Passing a pointer by value vs by reference** (`Item*` vs `Item*&`): only the reference version can make the caller's pointer point somewhere new (e.g. `p = new Item`).
+> - **`new char[strlen(s) + 1]`**: why the `+ 1`, and where it goes.
+> - **Free in the right order**: inner allocations (names) before the outer one (item or array).
+> - **Dynamic array vs linked list**: run-time size but fixed vs grows and shrinks; direct vs sequential access.
+> - **Draw the pointer diagram** before and after an insertion or removal; say which link changes first.
+> - **Traversal**: walk with `cur`, never with `pHead`; the loop stops at `nullptr`.
+> - **Insert at the beginning**: `p->pNext = pHead; pHead = p;` in **that** order.
 
 ## Common misconceptions and important distinctions
 
-- **Writing `*ptr.sName` instead of `(*ptr).sName` or `ptr->sName`.** Because `.` binds before `*`, `*ptr.sName` attempts to select `.sName` on a pointer rather than on the dereferenced `Item` (S5–S7).
-- **Using `->` on `shop[0]`.** Although `shop` is a pointer (`Item*`), `shop[0]` is an `Item` object, so its members must be accessed with `shop[0].sName` rather than `shop[0]->sName` (S8–S9).
-- **Passing `Item* p` by value when you meant `Item* &p`.** Assigning `p = new Item;` inside a function that receives `Item* p` by value modifies only the local copy of the pointer; the caller's pointer remains uninitialized or unchanged (S10–S13).
-- **Forgetting `+ 1` when allocating `new char[strlen(temp) + 1]`.** Every C-string needs an extra byte for the terminating `'\0'`; allocating `strlen(temp)` bytes causes `strcpy` to write out of bounds (S15).
-- **Thinking a dynamic array can automatically grow.** `new Item[n]` lets you pick `n` at run time, but once allocated the block is fixed in size (S18).
-- **Advancing `pHead` during traversal (`pHead = pHead->pNext`).** Moving `pHead` instead of a local `cur` pointer destroys the only handle to the front of the list and leaks all visited nodes (S31, S35).
-- **Overwriting `pHead = new Node;` before saving `pHead`.** Allocating a new head node before saving `cur = pHead` orphans the rest of the list (S37–S38).
-- **Using `delete` instead of `delete[]` (or skipping nested fields).** Arrays allocated with `new[]` must be freed with `delete[]`, and any owned heap pointers inside each `struct` (like `sName`) must be freed before the containing array or node is deleted.
+- **`*ptr.sName` is not `(*ptr).sName`**: write `ptr->sName` (S5–S7).
+- **`shop[0]->sName` is wrong**: `shop[0]` is an object (S8–S9).
+- **"A pointer passed by value can be redirected for the caller."** No: only the memory it points to can be changed; to redirect the caller's pointer, use `Item*&` (S10–S13).
+- **"A dynamic array can grow."** No: its size is chosen at run time, then fixed (S18).
+- **"Move `pHead` to traverse."** That loses the list (S31, S35).
+- **`pHead = new Node;` alone** loses the old list (S37–S38).
 
 ## Summary
 
-- Pointers (`T*`) store addresses of objects or arrays; heap blocks allocated with `new` / `new[]` are unnamed and must be freed with `delete` / `delete[]` (S3–S4).
-- Use `ptr->field` (shorthand for `(*ptr).field`) on a `struct` pointer, and `arr[i].field` on an element of a dynamic `struct` array (S5–S9).
-- Pass `Item* p` by value to read or mutate the pointed-to object, and pass `Item* &p` by reference when the function must rebind the caller's pointer itself — for example, allocating an `Item` and a `strlen(temp) + 1`-byte `sName` (S10–S15).
-- Runtime-sized arrays (`new Item[n]`) defer size selection to run time, yet stay fixed-size afterward; **singly linked lists** solve this by chaining dynamically allocated `Node`s via `pNext` pointers from `pHead` down to a `nullptr`-terminated tail (S16–S29).
-- Traversing a singly linked list uses a separate `cur` pointer (`while (cur != nullptr)`) so `pHead` stays intact; inserting at the beginning saves `cur = pHead`, allocates the new head, and sets `pHead->pNext = cur` (S30–S38).
+| Idea | Code | Slides |
+| --- | --- | --- |
+| Dynamic struct | `Item* ptr = new Item;` | S5 |
+| Member through a pointer | `ptr->sName` (= `(*ptr).sName`) | S6–S7 |
+| Dynamic array of structs | `shop = new Item[n];` `shop[0].sName` | S8–S9, S16 |
+| Pointer by value | `void display(Item* p)`: copy of the address | S10–S12 |
+| Pointer by reference | `void set(Item*& p)`: can redirect the caller's pointer | S13 |
+| Dynamic name | `p->sName = new char[strlen(temp) + 1];` | S14–S15 |
+| Limit of dynamic arrays | size fixed once allocated | S18 |
+| Linked list | nodes with data and `pNext`; empty list = `nullptr` | S19–S23 |
+| List vs array | sequential vs direct access; grows vs fixed | S24–S25 |
+| Node and head | `struct Node { Item data; Node* pNext; };` `Node* pHead = nullptr;` | S27–S29 |
+| Traverse | `for cur = pHead; cur != nullptr; cur = cur->pNext` | S30–S35 |
+| Insert at beginning | keep the old head, link, then move the head | S36–S38 |
+
+## Key terms
+
+| Term | Meaning in plain words |
+| --- | --- |
+| **`->` (indirect member access)** | reaches a member through a pointer: `p->x` means `(*p).x` |
+| **reference to a pointer (`T*&`)** | a parameter that is the caller's pointer variable itself |
+| **dynamic array** | an array allocated with `new[]`, its size chosen at run time |
+| **linked list** | a chain of nodes, each pointing to the next |
+| **node** | one element of a linked list: data plus a link |
+| **`pHead` / `pTail`** | pointers to the first / last node |
+| **traversal** | visiting every node from the head to the end |
+| **singly linked** | each node links only to the next one, so you can only move forward |
 
 ## Review questions
 
-1. Given `float* arr = new float[20];`, write two distinct expressions that access the last element, and write the statement that properly frees the array.
-2. Why does `*ptr.sName` fail to compile when `ptr` has type `Item*`, and what are the two valid ways to write it?
-3. Explain why `shop[0].sName` uses `.` while `p->sName` uses `->` when `Item* shop = new Item[n];` and `Item* p = new Item;`.
-4. Contrast the behavior of `void f(Item* p)` and `void g(Item* &p)` if both execute `p = new Item;` inside their bodies.
-5. In `p->sName = new char[strlen(temp) + 1];`, why is `+ 1` required, and why would `new char[strlen(temp) + 1]` differ from `new char[strlen(temp)] + 1`?
-6. What advantage and what disadvantage remain when replacing a compile-time array `Item shop[100];` with `Item* shop = new Item[n];`?
-7. How is an empty singly linked list represented, and what invariant must the last node's `pNext` pointer satisfy for `while (cur != nullptr)` to terminate safely?
-8. What goes wrong if you traverse a list with `pHead = pHead->pNext;` or prepend with `pHead = new Node;` without saving `pHead` first?
-9. Why can you not jump directly to the 4th node of a singly linked list or step backward from the 4th node to the 2nd?
-10. When implementing `insertBefore(pHead, k, x)` or `removeNode(pHead, x)`, why must `pHead` be passed by reference (`Node*&`) whereas `insertAfter(pHead, k, x)` can take `Node*` by value?
+1. Allocate an array of 20 floats and write two ways to access element 19.
+2. Why is `*ptr.sName` wrong? Give two correct forms.
+3. With `Item* shop = new Item[10];`, why is `shop[0]->sName` wrong?
+4. What can `display(Item* p)` change, and what can it not change? What does `set(Item*& p)` add?
+5. Why `new char[strlen(temp) + 1]`?
+6. What is the main limitation of a dynamically allocated array?
+7. How is an empty linked list represented? What marks the end of a list?
+8. Why do we traverse with `cur` instead of `pHead`?
+9. Write the two statements that insert node `p` at the beginning of a list. Why does their order matter?
+10. To remove a node from the middle of a singly linked list, which node do you need, and why?
 
 > [!question]- Short answers
-> 1. `arr[19]` and `*(arr + 19)`; free with `delete[] arr;`.
-> 2. `.` binds tighter than `*`, so `*ptr.sName` parses as `*(ptr.sName)`, which tries to access `.sName` on a pointer; write `(*ptr).sName` or `ptr->sName`.
-> 3. `shop[0]` is an `Item` object (left operand of `.`), whereas `p` is an `Item*` pointer (left operand of `->`).
-> 4. `f` changes only its local copy of the pointer, leaving the caller's pointer unchanged (and leaking the allocated `Item`); `g` modifies the caller's pointer variable directly.
-> 5. `+ 1` reserves space for the C-string's null terminator `'\0'`. Writing `new char[strlen(temp)] + 1` would allocate one byte too few and then shift the returned pointer forward by 1 byte, causing out-of-bounds writes and undefined behavior on `delete[]`.
-> 6. Advantage: `n` can be chosen at run time. Disadvantage: once allocated, the array's capacity is still fixed and must be decided before use.
-> 7. Empty list: `pHead == nullptr`. Termination invariant: the last node's `pNext` must be `nullptr`.
-> 8. Both overwrite the only pointer to the earlier node(s), losing access to the list and leaking memory.
-> 9. Nodes are not contiguous in memory (so no pointer arithmetic indexing) and each `Node` stores only a forward `pNext` pointer (no `pPrev` pointer).
-> 10. `insertBefore` and `removeNode` may insert at or delete the very first node, which changes `pHead` itself; `insertAfter` only ever modifies a node's `pNext` pointer after an existing node, never `pHead`.
+> 1. `float* p = new float[20];` then `p[19]` or `*(p + 19)` (S3).
+> 2. `.` is applied before `*`, so it means `*(ptr.sName)`; write `(*ptr).sName` or `ptr->sName` (S5–S7).
+> 3. `shop[0]` is an `Item` object, not a pointer; use `shop[0].sName` (S8–S9).
+> 4. It can change the `Item` that `p` points to, but not `main`'s pointer; `Item*&` lets the function make `main`'s pointer point to new memory (S10–S13).
+> 5. One extra character for the terminating `'\0'` (S15).
+> 6. Its size is fixed once allocated, and must be known before use (S18).
+> 7. By `pHead == nullptr`; the last node's `pNext` is `nullptr` (S20, S32).
+> 8. Moving `pHead` would lose the start of the list (S31, S35).
+> 9. `p->pNext = pHead; pHead = p;` Moving the head first would lose the old list (S37–S38).
+> 10. The node **before** it, because only its `pNext` can be redirected to skip the removed node.
 
 ## References
 
-- Lecture slides: `CS160_Week7b.pdf` (slides 1–39), CS160 Introduction to Computer Science (private course material, not published).
-- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 Teaching plan (Topics 7–8, private).
-- Stephen Prata, *C++ Primer Plus*, SAMS (chapters on pointers, dynamic memory allocation, and structures; syllabus §7).
-- Walter Savitch, *Absolute C++*, 6th ed., Addison-Wesley (chapters on pointers, dynamic arrays, and linked data structures; syllabus §7).
+- Lecture slides: `CS160_Week7b.pdf` (*Week 7b: Dynamically Allocated Array & Singly Linked List*, slides 1–39), CS160 Introduction to Computer Science (course material, not published).
+- CS160 syllabus: `APCS_CS160_Course syllabus_2025.pdf`, §5 teaching plan.
+- Stephen Prata, *C++ Primer Plus*: chapters on pointers and dynamic memory.
+- Walter Savitch, *Absolute C++*: chapters on pointers, dynamic arrays and linked data structures.
 
-Previous: [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]] · Course: [[Courses/CS160/index|CS160]]
+Previous: [[Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory|Lecture 7.1]] · Next: [[Courses/CS160/Topic-6-Pointers-Dynamic-Arrays-and-Ownership|Topic 6]] · Course: [[Courses/CS160/index|CS160]]

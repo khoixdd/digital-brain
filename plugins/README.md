@@ -6,7 +6,7 @@ with `source: "./plugins/<name>"` and linked into `.quartz/plugins/` by `npm run
 
 | Plugin | Component | Position |
 | --- | --- | --- |
-| `language-switcher` | EN/VI switch, translation notices, language-filtered content index, Vietnamese interface labels | `beforeBody`, priority 1 |
+| `language-switcher` | EN/VI switch, translation notices, language-filtered content index (in Vietnamese mode the explorer is rooted at `vi/`), Vietnamese interface labels | `beforeBody`, priority 1 |
 | `localized-recent-notes` | recently updated notes in the home page's language | `afterBody` (renders only on `/` and `/vi/`) |
 
 `shared/lang.js` holds the path convention (`content/vi/<path>` ↔ `content/<path>`) and the

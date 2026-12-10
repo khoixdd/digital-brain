@@ -11,11 +11,11 @@ sources:
   - "CS419 - 2026 - Knowledge Graphs  Retrieval-Augmented Generation.pdf (slides 1–60)"
   - "APCS_CS419.pdf (course syllabus, §5)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "0e3384b31326"
+source_revision: "877727cfe8cb"
 tags: [cs419, knowledge-graphs, rag, graphrag, multimodal-rag, evaluation, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn và danh sách thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** thêm giải thích, ví dụ minh họa và code Python chạy được để hỗ trợ tự học; chúng không nằm trong slide gốc.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Bài trước.** [[vi/Courses/CS419/Lecture-8-2-Sketch-Based-Image-Retrieval|Bài 8.2]].
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Một mô hình ngôn ngữ lớn trả lời trôi chảy, nhưng có thể bịa ra sự kiện (**ảo giác, hallucination**), không biết gì sau ngày huấn luyện, và không tôn trọng được việc ai được xem tài liệu nào. **Sinh có tăng cường truy xuất (retrieval-augmented generation, RAG)** khắc phục điều này bằng chính các công cụ của cả môn học: trước tiên **truy xuất** các đoạn liên quan từ một bộ sưu tập cập nhật, rồi để mô hình **sinh** câu trả lời dựa trên chúng, kèm trích dẫn. Bài này cũng nói về **đồ thị tri thức (knowledge graph)**, lưu sự kiện dưới dạng bộ ba (thực thể, quan hệ, thực thể) và trả lời được những câu hỏi cần nhiều bước nối, và **GraphRAG**, dùng một đồ thị làm chỉ mục truy xuất. Bài kết thúc với RAG đa phương thức (trang tài liệu, ảnh, video) và cách đánh giá riêng phần truy xuất và phần sinh.
 
 Trong kế hoạch giảng dạy của đề cương môn CS419 (§5), Buổi **S09** đề cập đến các hệ thống truy xuất văn bản; bộ slide chuyên đề năm 2026 này mở rộng truy xuất thông tin dạng văn bản, có cấu trúc và đa phương thức sang **Đồ thị tri thức (Knowledge Graphs — KGs)** và **Tạo sinh tăng cường truy xuất (Retrieval-Augmented Generation — RAG)** (S1). Bài giảng đặt câu hỏi làm thế nào các hệ thống tìm kiếm hiện đại kết nối tri thức có cấu trúc, kiểm chứng được và kho tài liệu bên ngoài với các mô hình ngôn ngữ lớn (LLM) và bộ sinh đa phương thức (S1–S2). Nội dung đi từ động lực (Phần 1) và nền tảng đồ thị tri thức (Phần 2) đến pipeline RAG chuẩn (Phần 3), RAG thích nghi và tác tử (Phần 4), GraphRAG (Phần 5), RAG đa phương thức trên tài liệu, KG, ảnh và video (Phần 6), và đánh giá RAG toàn diện (Phần 7).
 
@@ -40,6 +43,19 @@ Trong kế hoạch giảng dạy của đề cương môn CS419 (§5), Buổi **
 - tóm tắt cách RAG mở rộng sang dữ liệu đa phương thức (ảnh trang tài liệu qua ColPali/M3DocRAG, KG đa phương thức qua M³KG-RAG, KB-VQA, sinh ảnh/chú thích có truy xuất, và video RAG);
 - đánh giá hệ thống RAG tách biệt ở tầng truy xuất (Recall@k, MRR, nDCG@k, context precision) và tầng sinh câu trả lời (faithfulness, answer relevance, correctness).
 
+**Lộ trình.**
+
+1. Vì sao mô hình ngôn ngữ cần truy xuất bên ngoài (§1).
+2. Đồ thị tri thức: định nghĩa, suy luận nhiều bước, xây dựng, vectơ nhúng (§2).
+3. Nền tảng RAG: quy trình, chia đoạn, các bộ truy xuất, tìm kiếm lai với RRF, ANN, xếp hạng lại, ghép prompt (§3).
+4. RAG nâng cao: viết lại truy vấn, truy xuất thích ứng, tác tử, chỉ mục phân cấp (§4).
+5. GraphRAG và khi nào dùng tìm kiếm vectơ, đồ thị hay lai (§5).
+6. RAG đa phương thức và đồ thị tri thức (§6).
+7. Đánh giá RAG: chỉ số truy xuất và chỉ số sinh (§7).
+8. Code Python cho truy xuất lai, duyệt nhiều bước và đánh giá (§8, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (truy xuất thưa, TF-IDF), [[vi/Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Bài 4]] (recall, nDCG) và [[vi/Courses/CS419/Lecture-6-Image-Encoding|Bài 6]] (vectơ nhúng dày, FAISS). Có thể xem mô hình ngôn ngữ như một chương trình viết tiếp một đoạn prompt.
+
 ## 1. Động lực: vì sao mô hình ngôn ngữ cần truy xuất ngoài
 
 Một mô hình ngôn ngữ đứng riêng hoạt động như một **chỉ mục đóng băng và mất mát thông tin (lossy, frozen index)** trên dữ liệu tiền huấn luyện, dẫn đến ba hạn chế cốt lõi (S2):
@@ -49,6 +65,9 @@ Một mô hình ngôn ngữ đứng riêng hoạt động như một **chỉ m�
 - **Quyền truy cập (Access — dữ liệu riêng tư và phân quyền).** Wiki nội bộ công ty, hồ sơ y tế và ghi chú môn học không bao giờ có trong dữ liệu tiền huấn luyện, và quyền kiểm soát truy cập (ACL) phải được thực thi động ngay lúc truy vấn (S2).
 
 Câu trả lời của Truy xuất thông tin (IR) là lưu tri thức trong một **kho ngoài có thể cập nhật**—dưới dạng chỉ mục văn bản hoặc đồ thị tri thức—truy xuất phần liên quan cho mỗi truy vấn, và để mô hình suy luận trên bằng chứng đó kèm các trích dẫn mà người dùng có thể kiểm chứng (S2).
+
+> [!question]- Tự kiểm tra — động lực
+> Nêu ba điểm yếu của mô hình ngôn ngữ khi dùng một mình, và truy xuất giúp mỗi điểm thế nào. *Ảo giác (câu trả lời dựa trên đoạn được truy xuất và có thể trích dẫn); lỗi thời (bộ sưu tập cập nhật được mà không cần huấn luyện lại); không kiểm soát truy cập (truy xuất lọc tài liệu theo quyền của người dùng lúc truy vấn) (S2).*
 
 ## 2. Đồ thị tri thức (Knowledge Graphs)
 
@@ -127,6 +146,10 @@ Các công cụ tìm kiếm triển khai KG theo bốn hướng chính (S8):
 4. **Gợi ý (Recommendation):** đường đi nối người dùng, sản phẩm và thuộc tính giúp giải thích lý do gợi ý (*"vì bạn đã xem..."*).
 
 Tuy vậy, KG có những **giới hạn thúc đẩy RAG**: chúng chính xác nhưng **không đầy đủ** và bị **trói buộc bởi lược đồ**, trong khi phần lớn tri thức vẫn nằm trong văn bản phi cấu trúc (S8). Truy xuất văn bản có **độ phủ rộng**, còn KG có **cấu trúc rõ ràng**; RAG và GraphRAG hướng tới kết hợp cả hai (S8).
+
+> [!question]- Tự kiểm tra — đồ thị tri thức
+> - Đồ thị tri thức $G = (E, R, T)$ là gì? *Một tập thực thể $E$, các loại quan hệ $R$, và các bộ ba $T$ như (Hanoi, capitalOf, Vietnam) (S4).*
+> - Trong TransE điểm số là $-\|h + r - t\|$. Điều đó nghĩa là gì, và vì sao nó gặp khó với quan hệ một–nhiều? *Quan hệ là một phép tịnh tiến: đầu + quan hệ phải rơi vào đuôi. Nếu một đầu có nhiều đuôi hợp lệ, tất cả bị ép về cùng một điểm $h + r$ (S7).*
 
 ## 3. Nền tảng RAG (RAG Fundamentals)
 
@@ -308,6 +331,11 @@ Khi pipeline RAG thất bại, hãy chẩn đoán **từ trên xuống**: kiểm
 
 *(Phân loại lỗi từ S19.)*
 
+> [!question]- Tự kiểm tra — quy trình RAG
+> - Với RRF và $k = 60$: tài liệu A đứng thứ 1 theo BM25 và thứ 3 theo bộ truy xuất dày; tài liệu B đứng thứ 2 ở cả hai. Tài liệu nào thắng? *A: $1/61 + 1/63 \approx 0.03227$; B: $2/62 \approx 0.03226$; A nhỉnh hơn một chút (S15).*
+> - Vì sao dùng RRF thay vì lấy trung bình điểm? *Điểm BM25 và độ tương tự cosine nằm trên các thang khác nhau; RRF chỉ dùng thứ hạng (S15).*
+> - Vì sao truy xuất nhiều ứng viên rồi xếp hạng lại bằng cross-encoder? *Bi-encoder nhanh và tìm được ứng viên (recall); cross-encoder đọc truy vấn và đoạn văn cùng nhau, chính xác nhưng quá chậm cho cả bộ sưu tập (precision) (S17).*
+
 ## 4. RAG nâng cao (Advanced RAG)
 
 Các kỹ thuật RAG nâng cao thay thế luồng truy xuất một lần tĩnh bằng biến đổi truy vấn, quyết định truy xuất thích nghi, vòng lặp tác tử tìm kiếm và chỉ mục phân cấp (S20).
@@ -347,6 +375,9 @@ Thay vì luôn truy xuất cố định ngay đầu tiên, các phương pháp t
 ### 4.4 Lập chỉ mục phân cấp: RAPTOR
 
 **RAPTOR** (Sarthi và cộng sự, ICLR 2024) xây dựng cây trừu tượng hóa từ dưới lên trên các đoạn văn bản: nhúng các đoạn lá, phân cụm bằng Mô hình Hỗn hợp Gaussian (GMM) trên vector giảm chiều, dùng LLM tóm tắt từng cụm và lặp đệ quy lên tới một nút gốc duy nhất (S25). Khi truy vấn, **truy xuất cây gộp (collapsed-tree retrieval)** tìm kiếm đồng thời tất cả các nút ở mọi tầng để câu hỏi chi tiết khớp vào nút lá còn câu hỏi chủ đề khớp vào nút tóm tắt—cùng trực giác với tóm tắt cộng đồng của GraphRAG ở phần tiếp theo (S25).
+
+> [!question]- Tự kiểm tra — RAG nâng cao
+> Truy xuất thích ứng quyết định điều gì, và nêu một phương pháp. *Có truy xuất hay không, và các đoạn truy xuất được có đủ tốt không, trước hoặc trong khi sinh; ví dụ Self-RAG, CRAG, Adaptive-RAG, FLARE (S22).*
 
 ## 5. GraphRAG: Đồ thị tri thức làm chỉ mục cho RAG
 
@@ -435,6 +466,9 @@ flowchart LR
 *(Bảng so sánh từ S33.)*
 
 Trong thực tế, **kiến trúc lai (hybrid)** là lựa chọn chuẩn: Vector + BM25 đảm bảo recall trên văn bản, đồ thị quản lý thực thể và quan hệ, và một bộ định tuyến hoặc tác tử chọn nhánh cho từng truy vấn (S33). Các nghiên cứu đối sánh năm 2025 cho thấy đồ thị giúp ích nhiều nhất ở câu hỏi suy luận phức tạp và có thể kém hơn RAG phẳng trên các câu tra cứu đơn giản (S33).
+
+> [!question]- Tự kiểm tra — GraphRAG
+> Truy xuất theo đoạn phẳng xử lý kém những câu hỏi nào, và khi nào RAG dựa trên đồ thị đáng với chi phí? *Câu hỏi nhiều bước, câu hỏi về quan hệ giữa các thực thể, và câu hỏi trên toàn bộ kho ("các chủ đề chính là gì?"); với tra cứu sự kiện đơn giản, RAG vectơ thường đủ và rẻ hơn (S27–S33).*
 
 ## 6. RAG đa phương thức và Đồ thị tri thức đa phương thức
 
@@ -550,6 +584,10 @@ Slide kết luận cô đọng bài giảng thành năm nguyên lý (S60):
 3. **Truy xuất lai + xếp hạng lại** là mặc định vững chắc; bổ sung viết lại truy vấn và cơ chế thích nghi khi cần.
 4. **RAG dựa trên đồ thị** phát huy giá trị trên câu hỏi đa chặng và câu hỏi toàn kho dữ liệu, nhưng đi kèm chi phí lập chỉ mục và bảo trì thực sự.
 5. **Đánh giá tách biệt:** đo chất lượng truy xuất, độ trung thực và độ chính xác độc lập song song với đánh giá toàn trình.
+
+> [!question]- Tự kiểm tra — đánh giá
+> - Đoạn liên quan đầu tiên của ba truy vấn ở thứ hạng 1, 2 và 4. MRR bằng bao nhiêu? *(1 + 1/2 + 1/4) / 3 ≈ 0.583 (S58).*
+> - Trung thành nhưng sai: như thế nào? *Câu trả lời bám đúng các đoạn được truy xuất, nhưng các đoạn đó đã cũ hoặc sai. Tính trung thành và tính đúng được đo riêng (S59).*
 
 ## 8. Bổ sung (Supplementary) — Cài đặt Python: Truy xuất lai, Duyệt KG đa chặng và Đánh giá
 
@@ -692,6 +730,17 @@ print(f"Metrics@2: Recall={rec:.2f}, MRR={mrr:.2f}, nDCG={ndcg:.3f}")
 # Metrics@2: Recall=0.50, MRR=1.00, nDCG=0.826
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vì sao cần RAG**: ảo giác, lỗi thời, kiểm soát truy cập (S2).
+> - **Đồ thị tri thức**: $G = (E, R, T)$, một ví dụ nhiều bước, xây dựng từ văn bản, ý tưởng vectơ nhúng đồ thị (TransE là phép tịnh tiến) (S3–S8).
+> - **Bộ nhớ tham số và phi tham số** (S10).
+> - **Quy trình RAG chuẩn**: chia đoạn; bộ truy xuất thưa, dày và tương tác muộn; **RRF** (tính được); ANN (HNSW, IVF-PQ); xếp hạng lại **bi-encoder và cross-encoder**; prompt có căn cứ và từ chối trả lời (S12–S19).
+> - **RAG nâng cao**: viết lại truy vấn, HyDE, phân rã; Self-RAG, CRAG, FLARE; ReAct và tìm kiếm tác tử; RAPTOR (S21–S25).
+> - **RAG vectơ, tìm kiếm trên đồ thị, GraphRAG và lai** (S27–S33).
+> - **Đánh giá**: Recall@k, MRR, nDCG@k, context precision và tính trung thành, độ liên quan của câu trả lời, tính đúng (S58–S60).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Bộ nhớ tham số và bộ nhớ phi tham số:** Tăng kích thước LLM không triệt tiêu ảo giác đối với sự kiện đuôi dài hoặc dữ liệu riêng tư/mới phát sinh, vì trọng số tham số vẫn là bản nén đóng băng và mất mát thông tin của dữ liệu tiền huấn luyện (S2, S10).
@@ -710,6 +759,23 @@ print(f"Metrics@2: Recall={rec:.2f}, MRR={mrr:.2f}, nDCG={ndcg:.3f}")
 - GraphRAG (Microsoft GraphRAG, LightRAG, HippoRAG, Think-on-Graph, G-Retriever) xử lý câu hỏi đa chặng, toàn cục và tổng hợp; pipeline lai Vector + KG kết hợp recall của văn bản với đường đi quan hệ tường minh (S27–S33).
 - RAG đa phương thức mở rộng công thức truy xuất-rồi-sinh sang ảnh trang PDF (ColPali, M3DocRAG), KG đa phương thức (M³KG-RAG), KB-VQA (KAT, FLMR, ReflectiVA, Wiki-R1, CogniVerse, MR-RAG), sinh ảnh/chú thích (SmallCap, RA-CM3, Re-Imagen, ImageRAG) và video (Goldfish, VideoRAG, Video-RAG, EC-RAG) (S35–S56).
 - Đánh giá chặt chẽ tách biệt thước đo truy xuất (`Recall@k`, `MRR`, `nDCG@k`, `Context precision`) và thước đo bộ sinh (faithfulness, answer relevance, correctness, citation precision/recall) (S58–S60).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **hallucination** (ảo giác) | câu trả lời trôi chảy nhưng không có căn cứ |
+| **RAG** | truy xuất các đoạn văn trước, rồi sinh câu trả lời dựa trên chúng |
+| **parametric / non-parametric memory** (bộ nhớ tham số / phi tham số) | kiến thức nằm trong trọng số mô hình / trong một bộ sưu tập bên ngoài cập nhật được |
+| **knowledge graph** (đồ thị tri thức) | sự kiện lưu dưới dạng bộ ba (thực thể, quan hệ, thực thể) |
+| **multi-hop question** (câu hỏi nhiều bước) | câu hỏi cần nhiều sự kiện nối với nhau |
+| **chunking** (chia đoạn) | chia tài liệu thành các đoạn để lập chỉ mục |
+| **sparse / dense retriever** (bộ truy xuất thưa / dày) | truy xuất khớp từ (BM25) / truy xuất dựa trên vectơ nhúng |
+| **RRF** | Reciprocal Rank Fusion: gộp các bảng xếp hạng bằng tổng 1 / (k + thứ hạng) |
+| **bi-encoder / cross-encoder** | mã hóa truy vấn và đoạn văn riêng (nhanh) / đọc cùng nhau (chính xác) |
+| **GraphRAG** | RAG dùng đồ thị tri thức xây từ kho tài liệu làm chỉ mục |
+| **MRR** | trung bình trên các truy vấn của 1 / (thứ hạng kết quả liên quan đầu tiên) |
+| **faithfulness** (tính trung thành) | câu trả lời chỉ nói những gì các đoạn được truy xuất ủng hộ |
 
 ## Câu hỏi ôn tập
 

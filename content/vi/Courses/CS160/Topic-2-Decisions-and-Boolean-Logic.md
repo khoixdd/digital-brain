@@ -12,78 +12,69 @@ sources:
   - "APCS_CS160_Course syllabus_2025.pdf (course syllabus, §5)"
 reading: "Stephen Prata, C++ Primer Plus, 6th ed., Chapter 6 (\"Branching Statements and Logical Operators\"); Walter Savitch, Absolute C++, 6th ed., Chapter 2"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "0f930e81d0ce"
+source_revision: "e7f1fe9774ee"
 tags: [cs160, boolean-logic, conditionals, testing, cpp, lecture]
 publish: true
 ---
 
 > [!info] Cách đọc ghi chú này
-> **Nguồn.** Slide bài giảng `CS160_Topic2_Updated.pdf` (slide 1–43). Ký hiệu **(S12)** nghĩa là slide số 12.
-> **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** (và Mục 6) là phần đáp án mẫu cho câu hỏi tại lớp, lập luận chứng minh, chương trình C++ đã kiểm chứng và mã Python kiểm thử được thêm vào để hỗ trợ việc học; chúng không có trong slide.
-> **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
-> **Kiến thức nền.** [[vi/Courses/CS160/Topic-1-Values-Types-and-Representation|Chủ đề 1]]: giá trị, kiểu dữ liệu, số nguyên, biểu diễn dấu phẩy động và biểu thức.
+> - **Nguồn.** Slide chủ đề `CS160_Topic2_Updated.pdf`. **(S12)** nghĩa là "slide 12".
+> - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối **Bổ sung (Supplementary)** là phần hỗ trợ không có trên slide (đáp án cho các câu hỏi trên lớp, lần vết, chương trình). Các khối **Tìm hiểu thêm (Going further)** là tùy chọn.
+> - **Mọi chương trình ở đây đều đã được biên dịch và chạy** bằng `g++ -std=c++17`; mọi bảng chân trị đều do chương trình tạo ra.
+> - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-## Tổng quan
+## Vì sao chủ đề này quan trọng
 
-Trong kế hoạch giảng dạy của đề cương CS160 (§5), Chủ đề 3 giới thiệu **rẽ nhánh có điều kiện (selective execution)** (cấu trúc rẽ nhánh và thứ tự ưu tiên toán tử). Bộ slide này (`CS160_Topic2_Updated.pdf`, được suy luận theo tiêu đề là tương ứng với phần rẽ nhánh của Chủ đề 3 trong chuỗi slide C++ hiện đại cập nhật) tiếp cận logic điều kiện qua hai lộ trình — **Core** (cài đặt một quyết định đầy đủ) và **Explore** (chứng minh độ phủ và tính tương đương) **(S1)**.
+[[vi/Courses/CS160/Lecture-3-1-Conditional-Statements|Bài 3.1]] đã dạy cú pháp của `if`, `else` và `switch`. Chủ đề này nói về việc viết **điều kiện** cho đúng. Quy định ngoài đời ("học bổng cho người có hạnh kiểm tốt và hoặc điểm cao hoặc có giải thưởng") được viết bằng lời, mà lời thì thường mơ hồ. Một chương trình đã chạy qua mọi dòng trong các lần kiểm thử vẫn có thể sai.
 
-Thay vì xem `if`/`else` chỉ như cú pháp rời rạc, bài giảng kết nối đại số Boolean, thứ tự ưu tiên toán tử, đánh giá đoản mạch (short-circuit evaluation), kiểm tra hợp lệ đầu vào, bảng quyết định (decision tables), kiểm thử ảnh hưởng độc lập (independent-influence testing) và tính chất đơn điệu thành một quy trình kỹ nghệ thống nhất **(S2–S4)**. Bài học mở đầu bằng một câu đố gợi mở khi độ phủ 100% dòng lệnh vẫn bỏ sót một biểu thức Boolean sai **(S3)**, và khép lại bằng phần chuẩn bị cho Chủ đề 3 về vòng lặp và bất biến **(S43)**.
-
-**Mục tiêu học tập.** Sau bài này, bạn có thể **(S2)**:
-
-- chuyển đổi các quy tắc chính sách bằng ngôn ngữ tự nhiên thành điều kiện Boolean tường minh, không nhập nhằng;
-- lần vết các nhánh `if`/`else`, thứ tự ưu tiên toán tử (`!` so với `&&` so với `||`) và hành vi đánh giá đoản mạch;
-- xây dựng bảng quyết định cùng bộ ca kiểm thử biên và ảnh hưởng độc lập để phơi bày lỗi vượt xa độ phủ dòng lệnh;
-- xác định hai cách cài đặt Boolean có khớp nhau trên mọi đầu vào hay không, hoặc dựng phản ví dụ tối tiểu và chứng minh tính đầy đủ của các nhánh.
-
-## 1. Điều kiện, rẽ nhánh và đánh giá đoản mạch
-
-### 1.1 Quyết định như một đặc tả và biểu thức so sánh
-
-Bài giảng mở đầu bằng một tình huống gợi vấn đề **(S3)**: xét hàm sau
+Slide mở đầu đúng bằng điều đó (S3). Hàm này phải trả về true khi A đúng và B hoặc C đúng:
 
 ```cpp
-bool grant(bool A, bool B, bool C) {
-  if (A && (B || C)) return true;
+bool grant(bool A,bool B,bool C){
+  if(A && (B || C)) return true;
   return false;
 }
 ```
 
-Hai ca kiểm thử `(1, 1, 0)` và `(0, 0, 0)` thực thi **cả hai** câu lệnh `return` (độ phủ dòng lệnh 100%). Tuy nhiên nếu đột biến (mutate) `B || C` thành `B` (tạo thành `A && B`), cả hai ca kiểm thử đó vẫn vượt qua **(S3)**. Việc tìm ca kiểm thử thứ ba làm lộ khiếm khuyết — được giải quyết ở Mục 3 — cho thấy vì sao phải xem các quyết định là đặc tả hình thức và kiểm thử có hệ thống **(S3–S4)**.
+Hai lần kiểm thử, (A, B, C) = (1, 1, 0) và (0, 0, 0), chạy qua **cả hai** dòng `return`. Thế nhưng một phiên bản viết nhầm thành `A && B` cũng vượt qua cả hai. Lần kiểm thử thứ ba nào làm lộ ra lỗi? Đọc hết mục 3, bạn sẽ trả lời được.
 
-> [!example] Bổ sung (Supplementary) — lời giải nhanh cho câu hỏi Slide 3
-> Để phân biệt `A && (B || C)` với bản đột biến `A && B`, ta cần `A == true`, `B == false` và `C == true`, tức **`(1, 0, 1)`**: đặc tả trả về `true` (`1`), trong khi bản đột biến trả về `false` (`0`).
+Mỗi phần có mức **Core** (cài đặt một quyết định hoàn chỉnh) và mức **Explore** (chứng minh độ phủ và tính tương đương) (S1). Mục tiêu học tập (S2): chuyển yêu cầu thành điều kiện tường minh; lần vết các nhánh, độ ưu tiên và phép tính ngắn mạch; xây bảng quyết định phủ các trường hợp biên; giải thích hai cách cài đặt có cho cùng kết quả với mọi dữ liệu vào hay không.
 
-Trước khi viết bất kỳ dòng code nào, một **quyết định là một đặc tả (specification)** **(S5)**:
+Chủ đề đi theo chương trình (S4):
 
-- Quy tắc bằng ngôn ngữ tự nhiên thường thiếu sót hoặc mâu thuẫn nhau.
-- Cần xác định miền đầu vào hợp lệ và kết quả mong muốn trước khi lập trình.
-- Kiểm thử tự động kiểm tra code theo đặc tả, nhưng **ca kiểm thử không thể tự quyết định giúp bạn một chính sách chưa được nêu rõ** **(S5)**.
+1. điều kiện và lần vết các nhánh (S5–S13);
+2. một quy định và bài thực hành cốt lõi (S14–S19);
+3. bảng quyết định và kiểm thử (S20–S25);
+4. tính tương đương và cài đặt vững chắc (S26–S38);
+5. ôn tập và phiếu kết thúc buổi học (S39–S43).
 
-> [!note] Bổ sung (Supplementary) — phép "hoặc" bao hàm và loại trừ (Slide 5)
-> Câu hỏi tại lớp hỏi `"high GPA or an award"` (GPA cao hoặc có giải thưởng) có nghĩa gì khi cả hai cùng xuất hiện **(S5)**. Trong ngôn ngữ tự nhiên, "hoặc" có thể mang nghĩa **loại trừ** (exclusive OR: chỉ một trong hai, không cả hai) hoặc **bao hàm** (inclusive OR: ít nhất một, kể cả cả hai). Trong C++, `||` luôn là **OR bao hàm**, nên nếu chính sách học bổng hiểu là "đạt một trong hai nhánh hoặc cả hai đều hợp lệ", thì `highGPA || award` phản ánh đúng; nếu thực sự cấm trường hợp có cả hai, code phải viết rõ `(highGPA != award)` hoặc `(highGPA || award) && !(highGPA && award)`.
+**Trước khi bắt đầu:** [[vi/Courses/CS160/Lecture-3-1-Conditional-Statements|Bài 3.1]] (`if`, `else if`) và [[vi/Courses/CS160/Topic-1-Values-Types-and-Representation|Chủ đề 1]] (kiểu, kiểm tra dữ liệu nhập).
 
-Trong C++, **biểu thức so sánh** cho ra một giá trị kiểu `bool` **(S6)**:
+## 1. Điều kiện và lần vết các nhánh
 
-- `==` so sánh hai giá trị bằng nhau, còn `=` gán giá trị mới;
-- `<`, `<=`, `>`, `>=` xác định các ngưỡng biên;
-- một biểu thức so sánh trả về `bool` (`true` mặc định in ra `1` và `false` in ra `0` trên `std::cout` nếu không bật `std::boolalpha`) **(S6)**.
+### 1.1 Một quyết định là một đặc tả
+
+Quy định viết bằng ngôn ngữ tự nhiên có thể **thiếu sót hoặc mâu thuẫn** (S5). Trước khi code, hãy xác định **dữ liệu vào nào hợp lệ** và **mỗi trường hợp phải cho kết quả gì**. Một lần kiểm thử không thể quyết định thay bạn một quy định chưa được nói ra (S5).
+
+> [!question]- Tự kiểm tra (thảo luận trên lớp, S5)
+> Một quy định ghi "GPA cao **hoặc** có giải thưởng". Nếu sinh viên có **cả hai** thì sao?
+>
+> **Đáp án.** Trong lời nói hằng ngày, "hoặc" đôi khi nghĩa là "cái này hay cái kia nhưng không phải cả hai". Trong chương trình, `||` nghĩa là **ít nhất một**, nên sinh viên có cả hai vẫn đủ điều kiện. Nếu quy định muốn nói khác đi, nó phải ghi rõ: lập trình viên nên hỏi, không nên đoán.
+
+### 1.2 Phép so sánh và các nhánh
+
+`==` **so sánh** giá trị; `=` **gán** một giá trị mới. `<`, `<=`, `>` và `>=` xác định **các biên**. Một phép so sánh cho ra một `bool` (S6):
 
 ```cpp
 int age = 18;
-std::cout << (age >= 18);
+std::cout << (age >= 18);   // prints 1 (true); with age = 17 it prints 0 (false)
 ```
 
-> [!example] Bổ sung (Supplementary) — dự đoán kết quả Slide 6
-> Khi `age = 18`, `age >= 18` là `true`, nên `std::cout << (age >= 18);` in ra `1`. Đổi `age` thành `17` làm `age >= 18` thành `false`, in ra `0`. Lưu ý cặp ngoặc quanh `(age >= 18)`: thiếu ngoặc, `std::cout << age >= 18;` sẽ lỗi biên dịch hoặc phân tích sai vì `<<` có độ ưu tiên cao hơn `>=`!
-
-### 1.2 Cấu trúc nhánh và dự đoán tại biên
-
-Câu lệnh `if` chọn một nhánh khi điều kiện là `true`, còn `else` xử lý các trường hợp còn lại **(S7)**. Bao thân nhánh trong ngoặc nhọn `{ }` giúp làm rõ phạm vi (scope) và tránh lỗi gộp nhầm câu lệnh (như câu lệnh thứ hai chạy vô điều kiện sau một `if` không ngoặc nhọn, hoặc `else` gắn nhầm `if`) **(S7)**.
+`if` chọn một nhánh khi điều kiện đúng; `else` xử lý các trường hợp còn lại; **ngoặc nhọn** làm rõ phạm vi (S7):
 
 ```cpp
 if (score >= 50) {
@@ -93,47 +84,50 @@ if (score >= 50) {
 }
 ```
 
-Lỗi lệch một đơn vị tại biên (off-by-one) là dạng lỗi rẽ nhánh phổ biến nhất **(S8)**:
+### 1.3 Kiểm thử tại biên
 
-- Quy tắc chính sách: đạt nếu $\text{score} \ge 50$.
-- Các giá trị kiểm thử quanh biên: **`49`**, **`50`**, và **`51`** (ngay dưới, đúng tại, và ngay trên ngưỡng).
-- Viết nhầm `score > 50` thay vì `score >= 50` cho kết quả giống hệt nhau với `49` (`retry`) và `51` (`pass`), nhưng âm thầm sai ngay tại biên **`50`** (`retry` thay vì `pass`) **(S8)**.
+Quy định: đậu nếu điểm ≥ 50. Hãy kiểm thử **49, 50 và 51** (S8).
 
-### 1.3 Toán tử logic, thứ tự ưu tiên và đánh giá đoản mạch
+> [!question]- Tự kiểm tra (trên lớp, S8)
+> Chuyện gì sai nếu lập trình viên viết `> 50`?
+>
+> **Đáp án.** Mong đợi: 49 → retry, 50 → pass, 51 → pass. Với `> 50`, điểm **50** cho "retry". Chỉ một lần kiểm thử **đúng tại biên** mới bắt được lỗi này; 49 và 51 cho kết quả như nhau ở cả hai phiên bản.
 
-C++ cung cấp ba toán tử logic cốt lõi **(S9)**:
+### 1.4 Toán tử logic và độ ưu tiên
 
-- `&&` (AND logic): đòi hỏi **cả hai** điều kiện đều `true`;
-- `||` (OR logic): đòi hỏi **ít nhất một** điều kiện `true`;
-- `!` (NOT logic): phủ định một giá trị Boolean.
+- `&&` (và) cần **cả hai** điều kiện; `||` (hoặc) cần **ít nhất một**; `!` (phủ định) **đảo ngược** giá trị (S9).
 
 ```cpp
 bool eligible = gpa >= 8.5 && conductGood;
 ```
 
-> [!note] Bổ sung (Supplementary) — bảng chân trị hai đầu vào (Slide 9)
-> | $P$ | $Q$ | `!P` | `P && Q` | `P || Q` |
-> | :---: | :---: | :---: | :---: | :---: |
-> | `false` | `false` | `true` | `false` | `false` |
-> | `false` | `true` | `true` | `false` | `true` |
-> | `true` | `false` | `false` | `false` | `true` |
-> | `true` | `true` | `false` | `true` | `true` |
+> [!question]- Tự kiểm tra (trên lớp, S9): bảng chân trị cho hai đầu vào
+> | a | b | `a && b` | `a \|\| b` | `!a` |
+> | --- | --- | --- | --- | --- |
+> | false | false | false | false | true |
+> | false | true | false | true | true |
+> | true | false | false | true | false |
+> | true | true | true | true | false |
 
-**Thứ tự ưu tiên có thể che khuất ý định** **(S10)**. Trong C++, toán tử so sánh (`>=`, `<`, `==`) gắn chặt hơn `&&`, và **`&&` gắn chặt hơn `||`** (`!` gắn chặt nhất trong ba toán tử logic). Vì dựa vào việc người đọc nhớ hết bảng ưu tiên rất dễ sinh lỗi chính sách, **cặp ngoặc đơn phải thể hiện rõ cách gom nhóm của chính sách** **(S10)**:
+`&&` **gắn chặt hơn** `||`, giống như `*` gắn chặt hơn `+` (S10). Dấu ngoặc nên **thể hiện cách nhóm của quy định**; đừng bao giờ trông chờ người đọc nhớ các quy tắc ưu tiên (S10).
 
 ```cpp
 bool ok = award || gpa >= 9 && conductGood;
 ```
 
-> [!example] Bổ sung (Supplementary) — so sánh hai cách gom nhóm trên Slide 10
-> Nếu không có ngoặc đơn thêm, `award || gpa >= 9 && conductGood` được C++ phân tích thành `award || ((gpa >= 9) && conductGood)`. So sánh với `(award || gpa >= 9) && conductGood`:
-> - Với `award == true`, `gpa == 6.0`, và `conductGood == false`: biểu thức không ngoặc cho `true || false` = **`true`**, vô tình cho phép người có giải thưởng nhưng hạnh kiểm xấu đạt chuẩn! Phiên bản có ngoặc cho `(true || false) && false` = **`false`**, buộc mọi ứng viên đều phải có hạnh kiểm tốt.
+> [!question]- Tự kiểm tra (trên lớp, S10)
+> So sánh với `(award || gpa >= 9) && conductGood`.
+>
+> **Đáp án.** Biểu thức đầu nghĩa là `award || (gpa >= 9 && conductGood)`. Hai biểu thức khác nhau khi **có giải thưởng và hạnh kiểm không tốt**: biểu thức đầu cho true, biểu thức sau cho false. (Đã kiểm tra cả 8 tổ hợp: chỉ có hai tổ hợp này khác nhau.) Cái nào đúng tùy vào quy định, vì vậy phải viết rõ dấu ngoặc.
 
-**Đánh giá đoản mạch (short-circuit evaluation)** quy định việc bỏ qua toán hạng phải từ trái sang phải **(S11)**:
+### 1.5 Phép tính ngắn mạch
 
-- Với `lhs && rhs`: nếu `lhs` là `false`, toàn bộ `&&` chắc chắn `false`, nên `rhs` **không được đánh giá**.
-- Với `lhs || rhs`: nếu `lhs` là `true`, toàn bộ `||` chắc chắn `true`, nên `rhs` **không được đánh giá**.
-- Hãy tận dụng tính chất này để **bảo vệ một phép toán cần tiền điều kiện (precondition)** **(S11)**:
+C++ tính `&&` và `||` **từ trái sang phải và dừng ngay khi đã biết kết quả** (S11):
+
+- với `&&`, vế phải **bị bỏ qua nếu vế trái sai**;
+- với `||`, vế phải **bị bỏ qua nếu vế trái đúng**.
+
+Hãy dùng điều này để **canh giữ** một phép toán cần điều kiện tiên quyết (S11):
 
 ```cpp
 if (denominator != 0 && numerator / denominator > 2) {
@@ -141,93 +135,68 @@ if (denominator != 0 && numerator / denominator > 2) {
 }
 ```
 
-**Đảo thứ tự điều kiện Boolean có thể phá vỡ tiền điều kiện** **(S12)**. Dù trong logic toán học thuần túy $P \land Q \equiv Q \land P$, việc đánh giá trong C++ diễn ra tuần tự và có đoản mạch:
+**Thứ tự là quan trọng** (S12). Hai biểu thức dưới đây trông tương đương khi n ≠ 0, nhưng với n = 0 chỉ biểu thức đầu bảo vệ được phép chia:
 
 ```cpp
-bool safe = (n != 0 && total / n > 2);
-// Do not evaluate this for n == 0:
-bool unsafe = (total / n > 2 && n != 0);
+bool safe=(n!=0 && total/n>2);
+// Do not evaluate this for n==0:
+bool unsafe=(total/n>2 && n!=0);
 ```
 
-Khi $n \neq 0$, cả hai biểu thức cho cùng giá trị `bool`. Khi $n = 0$, `safe` đoản mạch ra `false` mà không chia, còn `unsafe` tính `total / n` trước và gây **chia cho 0 ở số nguyên** (hành vi không xác định — undefined behavior trong C++, thường làm sập chương trình với `SIGFPE`) **(S12)**. Luôn đặt phép kiểm tra tính hợp lệ **trước** phép toán mà nó bảo vệ **(S12)**.
+> [!question]- Tự kiểm tra (trên lớp, S12)
+> Biểu thức thứ hai thế nào khi `n` bằng 0?
+>
+> **Đáp án.** Nó chia cho 0 **trước khi** kiểm tra `n != 0`. Chia số nguyên cho 0 là hành vi không xác định (Chủ đề 1); thường thì chương trình bị crash. Luôn đặt phép kiểm tra hợp lệ **trước** phép toán mà nó canh giữ.
 
-```mermaid
-flowchart LR
-    Start["Evaluate: n != 0 && total / n > 2"] --> Check{"n != 0?"}
-    Check -- "false (n == 0)" --> ShortCircuit["Short-circuit: result = false (division skipped)"]
-    Check -- "true (n != 0)" --> Divide["Evaluate: total / n > 2"]
-```
+### 1.6 Phép gán bên trong điều kiện
 
-Cuối cùng, **tránh viết phép gán bên trong điều kiện** **(S13)**. Vì C++ xem `0` là `false` và mọi số nguyên khác `0` là `true`, biểu thức gán `x = 0` hoàn toàn hợp lệ về mặt cú pháp bên trong `if (...)` **(S13)**:
+Một phép gán có thể xuất hiện ở chỗ cần một `bool` (S13):
 
 ```cpp
 int x = 1;
 if (x = 0) { /* ... */ }
 ```
 
-> [!example] Bổ sung (Supplementary) — lần vết Slide 13 và cảnh báo trình biên dịch
-> Trong `if (x = 0)`, giá trị `0` được gán cho `x`, và biểu thức gán trả về chính giá trị vừa gán `0` (`false`). Do đó nhánh `if` bị **bỏ qua** (nếu có `else` thì nhánh `else` sẽ chạy), và sau khi đánh giá thì **`x` bằng `0`**, không còn là `1`! Khi biên dịch với `-Wall` (ví dụ `g++ -std=c++17 -Wall`), trình biên dịch phát cảnh báo `-Wparentheses` (`suggest parentheses around assignment used as truth value`). Luôn dùng `==` để so sánh bằng; chỉ khi phép gán trong điều kiện là cố ý (như đọc luồng nhập) mới bọc thêm ngoặc đơn `if ((x = ...))` **(S13)**.
+> [!question]- Tự kiểm tra (trên lớp, S13)
+> Nhánh nào chạy, và `x` bằng bao nhiêu sau đó?
+>
+> **Đáp án.** `x = 0` lưu 0 vào `x`, và giá trị của phép gán, 0, nghĩa là sai: thân `if` **bị bỏ qua** (nhánh `else`, nếu có, sẽ chạy), và `x` giờ là **0**. Trình biên dịch cảnh báo ("suggest parentheses around assignment used as truth value"). Hãy dùng `==` để so sánh (S13).
 
-## 2. Thiết kế chính sách, bài thực hành cốt lõi và thứ tự nhánh
+## 2. Một quy định và bài thực hành cốt lõi
 
-### 2.1 Chuyển đổi chính sách học bổng sang logic Boolean
+### 2.1 Quy định học bổng
 
-Bài giảng dùng một **chính sách học bổng** cụ thể làm ví dụ xuyên suốt **(S14)**:
+Trao học bổng khi **hạnh kiểm tốt VÀ hoặc** GPA ≥ 9.0, **HOẶC** có giải quốc gia và GPA ≥ 8.0. Người nộp đơn **bị kỷ luật thì không đủ điều kiện** (S14).
 
-> Cấp học bổng khi hạnh kiểm tốt **VÀ** hoặc $\text{GPA} \ge 9.0$, **HOẶC** có giải thưởng quốc gia kèm $\text{GPA} \ge 8.0$. Ứng viên có cờ kỷ luật sẽ không đủ điều kiện.
-
-Để hình thức hóa quy tắc này không gây nhập nhằng **(S15)**:
-
-- Đặt $C$ = hạnh kiểm tốt, $D$ = cờ kỷ luật,
-- $G$ = $(\text{GPA} \ge 9.0)$,
-- $A$ = $(\text{award} \land \text{GPA} \ge 8.0)$.
-
-Khi đó:
+Đặt tên cho từng phần (S15): C = hạnh kiểm tốt; D = bị kỷ luật; G = GPA ≥ 9; A = có giải và GPA ≥ 8. Khi đó
 
 $$
-\text{Eligible} = C \land \neg D \land (G \lor A)
+\text{Eligible} = C \land \lnot D \land (G \lor A)
 $$
-
-Trong C++ **(S15)**:
 
 ```cpp
 bool eligible = conductGood && !discipline &&
                 (gpa >= 9.0 || (nationalAward && gpa >= 8.0));
 ```
 
-> [!example] Bổ sung (Supplementary) — kiểm tra các trường hợp trên Slide 15
-> Giả sử `conductGood == true` và `discipline == false`:
-> - GPA `8.0` kèm `nationalAward == true`: `gpa >= 9.0` là `false`, `nationalAward && gpa >= 8.0` là `true`, nên `eligible == true`.
-> - GPA `9.0` kèm `nationalAward == false`: `gpa >= 9.0` là `true`, nên `(true || false)` là `true`, và `eligible == true`.
+> [!question]- Tự kiểm tra (trên lớp, S15)
+> Kiểm tra GPA 8.0 **có** giải, và GPA 9.0 **không có** giải (cả hai đều hạnh kiểm tốt và không bị kỷ luật).
+>
+> **Đáp án.** Cả hai đều đủ điều kiện. 8.0 có giải: `gpa >= 9.0` sai, nhưng `nationalAward && gpa >= 8.0` đúng. 9.0 không có giải: `gpa >= 9.0` đúng. Cả hai giá trị biên đều được tính vì quy định ghi **≥**.
 
-### 2.2 Bài thực hành cốt lõi: kiểm tra hợp lệ, rà soát biên và kiến trúc nhánh
+### 2.2 Bài thực hành cốt lõi: cài đặt quy định
 
-**Bài thực hành cốt lõi (Core lab)** yêu cầu xây dựng chương trình dòng lệnh quyết định đầy đủ **(S16)**:
+Nhập GPA, cờ hạnh kiểm, cờ kỷ luật và cờ giải thưởng. **Kiểm tra GPA nằm trong [0, 10]**. In `Eligible`, `Ineligible` hoặc `Invalid input` (S16). Viết bốn trường hợp kiểm thử **trước khi** viết điều kiện. Các trường hợp rà soát (S17):
 
-- Đầu vào: GPA, cờ hạnh kiểm, cờ kỷ luật, cờ giải thưởng.
-- Kiểm tra miền giá trị: $\text{GPA} \in [0, 10]$.
-- Đầu ra: `Eligible`, `Ineligible`, hoặc `Invalid input`.
-- Thực hành: viết **bốn ca kiểm thử trước khi viết điều kiện** **(S16)**.
+- GPA 7.99 có giải → không đủ điều kiện;
+- GPA 8.00 có giải → có thể đủ điều kiện;
+- GPA 9.00 không có giải → có thể đủ điều kiện;
+- kỷ luật loại **mọi** người nộp đơn.
 
-Slide 17 rà soát bốn ca kiểm thử thiết yếu và yêu cầu mà từng ca kiểm tra **(S17)**:
+Hai quy tắc thiết kế cho code (S18–S19):
 
-1. GPA `7.99` kèm giải thưởng $\to$ `Ineligible` (ngay dưới ngưỡng `8.00` của nhánh giải thưởng).
-2. GPA `8.00` kèm giải thưởng $\to$ `Eligible` (biên bao gồm `>= 8.0` của nhánh giải thưởng).
-3. GPA `9.00` không có giải thưởng $\to$ `Eligible` (biên bao gồm `>= 9.0` của nhánh GPA cao).
-4. Bất kỳ ứng viên đạt chuẩn học lực nhưng có cờ kỷ luật $\to$ `Ineligible` (kỷ luật loại bỏ cả hai nhánh học lực).
-
-**Thứ tự nhánh rất quan trọng** **(S18)**. Một nhánh quá rộng đặt sớm có thể che khuất nhánh hẹp hơn. Luôn đặt bước kiểm tra đầu vào không hợp lệ **trước** bước kiểm tra điều kiện học bổng, và dùng chuỗi `if / else if / else` khi các phân loại loại trừ lẫn nhau **(S18)**:
-
-```cpp
-if (gpa < 0 || gpa > 10) { /* invalid */ }
-else if (eligible) { /* grant */ }
-else { /* no grant */ }
-```
-
-> [!tip] Bổ sung (Supplementary) — vì sao thứ tự trên Slide 18 quyết định tính đúng
-> Lưu ý rằng GPA `12.0` thỏa mãn `gpa >= 9.0`! Nếu đặt `if (eligible)` trước `gpa < 0 || gpa > 10`, một GPA ngoài miền như `12.0` sẽ bị cấp nhầm học bổng thay vì báo `"Invalid input"`.
-
-Với **quyết định lồng nhau và khả năng đọc hiểu**, việc lồng `if` sâu có thể phản ánh cây chính sách nhưng lặp điều kiện dễ che mất ý định **(S19)**. Thay vào đó, hãy **đặt tên các quyết định trung gian quan trọng** và giữ một quyết định cuối cùng hiển thị rõ ràng **(S19)**:
+- **Thứ tự các nhánh là quan trọng**: một nhánh rộng có thể che mất một nhánh hẹp hơn. Đặt **các phép kiểm tra dữ liệu không hợp lệ trước** các phép kiểm tra điều kiện, và dùng chuỗi `else if` khi các loại loại trừ lẫn nhau (S18).
+- **Đặt tên cho các quyết định trung gian quan trọng** và giữ một quyết định cuối cùng dễ thấy (S19):
 
 ```cpp
 bool hasAcademicRoute = gpa >= 9.0 ||
@@ -236,156 +205,151 @@ bool eligible = valid && conductGood &&
                 !discipline && hasAcademicRoute;
 ```
 
-## 3. Bảng quyết định, độ phủ và ảnh hưởng độc lập
+Tính hợp lệ của dữ liệu nhập là một **quyết định riêng** (S29): việc đọc có thể thất bại trước khi bất kỳ quy tắc nào được áp dụng; hãy từ chối GPA không thể có và các cờ không phải 0 hay 1; đừng bao giờ để một giá trị khởi tạo mặc định âm thầm được tính như câu trả lời của người dùng.
 
-### 3.1 Bảng quyết định và vượt ra ngoài độ phủ dòng lệnh
-
-Một **bảng quyết định (decision table)** biến chính sách Boolean thành ma trận có cấu trúc **(S20)**:
-
-- Các cột đại diện cho các điều kiện độc lập (cùng cột Kết quả kỳ vọng).
-- Các hàng đại diện cho các tổ hợp được chọn và kết quả tương ứng.
-- Việc lập bảng làm lộ các trường hợp bị bỏ sót hoặc chồng lấn **(S20)**.
-
-Ví dụ trích từ **(S20)**:
-
-| GPA route | Award route | Conduct | Discipline | Result |
-| :---: | :---: | :---: | :---: | :---: |
-| `true` | `false` | `true` | `false` | `yes` |
-| `false` | `true` | `true` | `false` | `yes` |
-| `true` | `true` | `true` | `true` | `no` |
-
-Điều cốt lõi là **độ phủ không chỉ là thực thi từng dòng lệnh** **(S21)**:
-
-- Một bộ kiểm thử có thể chạy qua mọi dòng code mà vẫn không làm lộ toán tử so sánh hoặc logic bị viết sai (như đã thấy ở Slide 3).
-- Với **mỗi điều kiện**, cần tìm một cặp ca kiểm thử mà chỉ thay đổi điều kiện đó đã làm đảo kết quả quyết định.
-- Các **biên số học cần giá trị ở cả hai phía** (và ngay tại chính điểm biên) **(S21)**.
-
-> [!example] Bổ sung (Supplementary) — phân biệt `>= 8` với `> 8` (Slide 21)
-> Kiểm thử với GPA `8.0` (kèm `nationalAward == true, conductGood == true, discipline == false`) và GPA `7.99` (hoặc `8.1`). Cụ thể, **GPA `8.0`** cho `Eligible` dưới `>= 8.0` và `Ineligible` dưới `> 8.0`, phân biệt ngay hai toán tử. Chỉ thử `7.9` và `8.1` sẽ bỏ sót lỗi này!
-
-### 3.2 Tư duy điều kiện biến đổi và ảnh hưởng độc lập
-
-**Tư duy điều kiện biến đổi (modified condition thinking)** (tương ứng trong kỹ nghệ phần mềm với **MC/DC — Modified Condition/Decision Coverage**, dù slide gọi theo cách trực quan hơn) cô lập từng nhân tố Boolean **(S22)**:
-
-- Chọn các cặp ca kiểm thử chỉ thay đổi **duy nhất một nhân tố Boolean**.
-- Quan sát xem kết quả quyết định tổng thể có thay đổi theo hay không.
-- Cần cảnh giác hiện tượng **che khuất (masking)**: các nhân tố `true` khác (trong `||`) hoặc `false` khác (trong `&&`) có thể che mất ảnh hưởng của nhân tố bạn đang muốn kiểm tra **(S22)**.
-
-> [!example] Bổ sung (Supplementary) — cô lập cờ kỷ luật (Slide 22)
-> Để chứng minh cờ `discipline` kiểm soát độc lập tư cách nhận học bổng, giữ cố định `conductGood == true` và `hasAcademicRoute == true` (chẳng hạn GPA `9.0` kèm `award == false`), rồi kiểm thử:
-> - `(C=1, D=0, G=1, A=0) -> Eligible`
-> - `(C=1, D=1, G=1, A=0) -> Ineligible`
-> Chỉ có `D` thay đổi và quyết định cuối cùng đã đảo ngược. Nếu `C` vốn là `false`, `D` sẽ bị che khuất (`Ineligible` ở cả hai ca).
-
-Slide 23–24 quay lại câu đố mở đầu **$D = A \land (B \lor C)$** dưới dạng thử thách thiết kế kiểm thử **(S23–S24)**: dựng các cặp ca kiểm thử cho mỗi biến $A$, $B$ và $C$ sao cho chỉ thay đổi đúng điều kiện đó làm đảo $D$, chỉ dùng tổng cộng **bốn ca kiểm thử**.
-
-Một bộ bốn ca kiểm thử hợp lệ **(S24)**:
-
-| Ca kiểm thử # | $A$ | $B$ | $C$ | $D = A \land (B \lor C)$ |
-| :---: | :---: | :---: | :---: | :---: |
-| 1 | `1` | `1` | `0` | `1` |
-| 2 | `0` | `1` | `0` | `0` |
-| 3 | `1` | `0` | `0` | `0` |
-| 4 | `1` | `0` | `1` | `1` |
-
-Cách các cặp chứng minh ảnh hưởng độc lập **(S24)**:
-
-- **$A$ thay đổi** giữa hàng **1 và 2** (`110 -> 1` so với `010 -> 0`, giữ $B=1, C=0$).
-- **$B$ thay đổi** giữa hàng **1 và 3** (`110 -> 1` so với `100 -> 0`, giữ $A=1, C=0$).
-- **$C$ thay đổi** giữa hàng **3 và 4** (`100 -> 0` so với `101 -> 1`, giữ $A=1, B=0$).
-
-Độ phủ dòng lệnh thông thường (`(1,1,0)` và `(0,0,0)`) chưa từng cô lập $C$ — nên đột biến `B || C -> B` ở Slide 3 lọt qua dễ dàng. Hàng 4 (`1, 0, 1`) trong bộ bốn ca kiểm thử này phơi bày và tiêu diệt đột biến đó ngay lập tức **(S3, S24)**.
-
-### 3.3 Bài thực hành bảng chân trị cho chính sách học bổng
-
-**Bài thực hành bảng chân trị (Truth table lab)** áp dụng phương pháp trên cho quyết định 4 nhân tố `Eligible = C && !D && (G || A)` **(S25)**:
-
-- **Core:** phủ từng nhánh đạt chuẩn (chỉ $G$, chỉ $A$, cả hai) và từng trường hợp bị loại ($!C$, $D$, không đạt nhánh học lực nào).
-- **Explore:** tối thiểu hóa số ca kiểm thử mà vẫn giữ **ảnh hưởng độc lập của từng điều kiện** cho cả $C, D, G, A$ **(S25)**.
-
-> [!example] Bổ sung (Supplementary) — bảng đầy đủ 16 hàng và bộ tối tiểu 5 ca (Slide 25)
-> Trước hết, lưu ý rằng mọi tổ hợp trong $2^4 = 16$ trạng thái Boolean của `(C, D, G, A)` đều tạo được bằng đầu vào thực tế (chẳng hạn `G=1, A=0` ứng với GPA `9.5` kèm `nationalAward == false`, còn `G=0, A=1` ứng với GPA `8.5` kèm `nationalAward == true`). Chỉ có **3 trên 16** tổ hợp cho `Eligible = 1`: `(1, 0, 1, 0)`, `(1, 0, 0, 1)` và `(1, 0, 1, 1)`.
+> [!example]- Bổ sung — Một lời giải, kèm các trường hợp kiểm thử (hãy tự làm trước!)
+> ```cpp
+> #include <iostream>
 >
-> Với $n = 4$ điều kiện độc lập, cận dưới lý thuyết cho số ca kiểm thử ảnh hưởng độc lập là $n + 1 = 5$. Một bộ 5 ca tối tiểu là:
+> int main() {
+>     double gpa{};
+>     int c{}, d{}, a{};               // conduct good? discipline? national award? (1 or 0)
+>     std::cout << "GPA, conduct(1/0), discipline(1/0), award(1/0): ";
+>     if (!(std::cin >> gpa >> c >> d >> a)) {
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>     bool flagsOk = (c == 0 || c == 1) && (d == 0 || d == 1) && (a == 0 || a == 1);
+>     if (gpa < 0 || gpa > 10 || !flagsOk) {          // invalid input first
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>     bool conductGood = (c == 1), discipline = (d == 1), nationalAward = (a == 1);
 >
-> | Ca # | $C$ | $D$ | $G$ | $A$ | `Eligible` | Cặp ảnh hưởng độc lập |
-> | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-> | T1 | `1` | `0` | `1` | `0` | `1` | Ca chuẩn |
-> | T2 | `0` | `0` | `1` | `0` | `0` | T1 vs. T2 cô lập $C$ |
-> | T3 | `1` | `1` | `1` | `0` | `0` | T1 vs. T3 cô lập $D$ |
-> | T4 | `1` | `0` | `0` | `0` | `0` | T1 vs. T4 cô lập $G$ |
-> | T5 | `1` | `0` | `0` | `1` | `1` | T4 vs. T5 cô lập $A$ |
+>     bool hasAcademicRoute = gpa >= 9.0 || (nationalAward && gpa >= 8.0);
+>     bool eligible = conductGood && !discipline && hasAcademicRoute;
 >
-> Lưu ý T4 (`1, 0, 0, 0 -> 0`) đóng vai trò cầu nối cho cả $G$ (ghép với T1) lẫn $A$ (ghép với T5). Đoạn mã Python ở Mục 6 kiểm chứng cả bảng 16 hàng lẫn bộ 5 ca này.
+>     if (eligible) std::cout << "Eligible\n";
+>     else          std::cout << "Ineligible\n";
+>     return 0;
+> }
+> ```
+>
+> | Dữ liệu (GPA C D A) | Kiểm tra điều gì | Kết quả |
+> | --- | --- | --- |
+> | `9.0 1 0 0` | đường GPA tại biên | Eligible |
+> | `8.0 1 0 1` | đường giải thưởng tại biên | Eligible |
+> | `7.99 1 0 1` | ngay dưới đường giải thưởng | Ineligible |
+> | `9.5 1 1 1` | kỷ luật loại cả người nộp đơn rất mạnh | Ineligible |
+> | `9.5 0 0 0` | bắt buộc hạnh kiểm tốt | Ineligible |
+> | `10.5 1 0 0` | GPA ngoài phạm vi | Invalid input |
+> | `8.5 1 2 0` | một cờ không phải 0/1 | Invalid input |
+> | `abc` | đọc thất bại | Invalid input |
+>
+> Mọi kết quả đều từ việc chạy chương trình.
 
-## 4. Tính tương đương, cài đặt vững chắc và chứng minh đầy đủ
+## 3. Bảng quyết định và kiểm thử
 
-### 4.1 Thử thách tương đương và định luật De Morgan
+### 3.1 Bảng quyết định
 
-Hai biểu thức Boolean chỉ **tương đương (equivalent)** nếu chúng cho cùng đầu ra với **mọi** tổ hợp đầu vào có thể **(S26)**. Xét:
+Trong một **bảng quyết định (decision table)**, các cột là các điều kiện độc lập và các hàng là những tổ hợp được chọn cùng kết quả mong đợi (S20). Bảng làm lộ ra các trường hợp **bị thiếu và chồng chéo** (S20):
+
+| Đường GPA | Đường giải thưởng | Hạnh kiểm | Kỷ luật | Kết quả |
+| --- | --- | --- | --- | --- |
+| true | false | true | false | yes |
+| false | true | true | false | yes |
+| true | true | true | true | no |
+
+(S20)
+
+### 3.2 Độ phủ không chỉ là chạy qua mọi dòng
+
+Một bộ kiểm thử có thể **chạy qua mọi dòng** mà không làm lộ ra một **toán tử sai** (S21). Với mỗi điều kiện, hãy tìm một trường hợp mà **đổi điều kiện đó thì kết quả đổi theo**, và kiểm thử các biên **ở cả hai phía** (S21).
+
+> [!question]- Tự kiểm tra (trên lớp, S21)
+> Tìm hai trường hợp kiểm thử phân biệt `>= 8` với `> 8`.
+>
+> **Đáp án.** GPA **8.0** (đủ điều kiện với `>=`, không đủ với `>`) và, để cho thấy phần còn lại của code vẫn đúng, một giá trị ngay dưới như **7.99** (không đủ điều kiện ở cả hai). Giá trị đúng tại ngưỡng mới là giá trị phân biệt được hai toán tử.
+
+### 3.3 Tư duy điều kiện thay đổi
+
+Chọn **các cặp kiểm thử mà chỉ một yếu tố Boolean thay đổi**, rồi xem quyết định chung có đổi theo không (S22). Một số yếu tố bị **che khuất (masked)**: nếu hạnh kiểm không tốt, đổi GPA cũng chẳng thay đổi gì (S22).
+
+> [!question]- Tự kiểm tra (trên lớp, S22)
+> Chọn một cặp cho thấy cờ kỷ luật quyết định việc đủ điều kiện.
+>
+> **Đáp án.** GPA 9.5, hạnh kiểm tốt, không có giải: kỷ luật 0 → Eligible; kỷ luật 1 → Ineligible. Mọi thứ khác giữ nguyên, và kết quả bị lật.
+
+**Thử thách** (S23): với D = A && (B || C), hãy dựng một cặp kiểm thử cho mỗi biến A, B và C, trong đó chỉ biến đó thay đổi và D bị lật. Một bộ bốn trường hợp (S24):
+
+| A | B | C | D | |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 0 | 1 | |
+| 0 | 1 | 0 | 0 | hàng 1–2: chỉ A đổi |
+| 1 | 0 | 0 | 0 | hàng 1–3: chỉ B đổi |
+| 1 | 0 | 1 | 1 | hàng 3–4: chỉ C đổi |
+
+(S24) Độ phủ dòng thông thường không thể cho thấy những khác biệt này (S24).
+
+> [!question]- Tự kiểm tra: quay lại câu đố mở đầu (S3)
+> Hai trường hợp (1, 1, 0) và (0, 0, 0) không phân biệt được `A && (B || C)` với phiên bản nhầm `A && B`. Trường hợp thứ ba nào làm được?
+>
+> **Đáp án.** **(1, 0, 1)**: quy tắc đúng cho true (C đúng), phiên bản nhầm cho false. Một chương trình in cả hai phiên bản cho cả 8 đầu vào xác nhận đây là đầu vào **duy nhất** mà chúng khác nhau. Đó chính là cặp "chỉ C đổi" ở slide 24.
+
+**Bài thực hành bảng chân trị** (S25): với các biến Boolean A (giải thưởng), C (hạnh kiểm), D (kỷ luật) và đường GPA cao G, liệt kê các trường hợp hữu ích. Core: phủ mọi đường và mọi điều kiện loại trừ. Explore: dùng càng ít trường hợp càng tốt mà vẫn cho thấy ảnh hưởng của từng điều kiện.
+
+## 4. Tính tương đương và cài đặt vững chắc
+
+### 4.1 Hai quy tắc có như nhau không?
+
+Hai biểu thức này có tương đương với **mọi** dữ liệu vào không (S26)?
 
 ```cpp
 bool p = good && (highGPA || award);
 bool q = (good && highGPA) || award;
 ```
 
-`p` và `q` có tương đương không? **Không** **(S26)**: `&&` không phân phối qua `||` theo kiểu trượt ngoặc qua hai toán tử khác nhau (`(A && B) || C` khác `A && (B || C)`).
+> [!question]- Tự kiểm tra (trên lớp, S26)
+> **Đáp án.** Không. Phản ví dụ: good = false, highGPA = false, award = true. Khi đó p = false (hạnh kiểm không đạt) nhưng q = true (chỉ riêng giải thưởng đã đủ). Một chương trình kiểm tra cả 8 tổ hợp tìm ra hai phản ví dụ, đều có good = false và award = true.
 
-> [!example] Bổ sung (Supplementary) — phản ví dụ cho Slide 26
-> Cho `good = false`, `highGPA = false`, `award = true`. Khi đó:
-> - `p = false && (false || true) = false`
-> - `q = (false && false) || true = true`
-> Vậy `p != q` tại `(false, false, true)` (và cũng khác nhau tại `(false, true, true)`).
-
-**Định luật De Morgan** cung cấp phép biến đổi có hệ thống và đúng đắn giữa phủ định của phép hội và phép tuyển **(S27)**:
-
-$$
-\neg (P \land Q) \equiv \neg P \lor \neg Q, \qquad \neg (P \lor Q) \equiv \neg P \land \neg Q
-$$
-
-Áp dụng cho hạnh kiểm và kỷ luật **(S27)**:
+**Định luật De Morgan** cho một cách viết lại có hệ thống (S27): `!(a || b)` là `!a && !b`, và `!(a && b)` là `!a || !b`.
 
 ```cpp
 bool reject = !conductGood || discipline;
 bool accept = conductGood && !discipline;
 ```
 
-Chứng minh bằng bảng chân trị rằng `accept == !reject` trên cả 4 cặp đầu vào **(S27)**:
+> [!question]- Tự kiểm tra (trên lớp, S27): chứng minh `accept == !reject`
+> | conductGood | discipline | reject | accept | !reject |
+> | --- | --- | --- | --- | --- |
+> | 0 | 0 | 1 | 0 | 0 |
+> | 0 | 1 | 1 | 0 | 0 |
+> | 1 | 0 | 0 | 1 | 1 |
+> | 1 | 1 | 1 | 0 | 0 |
+>
+> Cột `accept` và cột `!reject` bằng nhau ở mọi hàng, nên chúng tương đương với mọi dữ liệu vào. Đó là một **chứng minh**: bảng liệt kê mọi đầu vào có thể.
 
-| `conductGood` | `discipline` | `reject = !conductGood \|\| discipline` | `!reject` | `accept = conductGood && !discipline` | `accept == !reject` |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `false` | `false` | `true` | `false` | `false` | `true` |
-| `false` | `true` | `true` | `false` | `false` | `true` |
-| `true` | `false` | `false` | `true` | `true` | `true` |
-| `true` | `true` | `true` | `false` | `false` | `true` |
+### 4.2 Ngưỡng số thực cần một quy định
 
-### 4.2 Ngưỡng dấu phẩy động, kiểm tra đầu vào và tác dụng phụ
+Phép so sánh GPA giả định một thang điểm và **quy tắc làm tròn** đã được xác định (S28). Một giá trị hiển thị "8.00" có thể đến từ một giá trị lưu trữ hơi nhỏ hơn 8. Quy định phải nói rõ dùng GPA **lưu trữ** hay GPA **đã làm tròn** (S28).
 
-Có ba rủi ro thực tế khi điều kiện Boolean gặp dữ liệu nhập/xuất và số dấu phẩy động trong C++ **(S28–S30)**:
+> [!question]- Tự kiểm tra (trên lớp, S28)
+> GPA gốc là 7.995 và được hiển thị thành 8.00. Đường giải thưởng (GPA ≥ 8.0) có thỏa không?
+>
+> **Đáp án.** Không, nếu dùng giá trị lưu trữ: 7.995 < 8.0. Có, nếu quy định ghi "GPA làm tròn tới hai chữ số thập phân". Không đáp án nào sai; điều quan trọng là quy định phải chọn, và code phải làm theo lựa chọn đó một cách tường minh (ví dụ làm tròn trước khi so sánh).
 
-1. **Ngưỡng dấu phẩy động cần chính sách làm tròn rõ ràng (S28).** Quy tắc GPA giả định thang điểm và quy tắc làm tròn xác định. Một giá trị hiển thị `8.00` (ví dụ qua `std::fixed << std::setprecision(2)`) có thể xuất phát từ giá trị lưu trữ ngay dưới `8`, như `7.995`. Đặc tả chính sách phải nêu rõ phép so sánh dùng **giá trị lưu trữ gốc** (`gpa >= 8.0`, cho `false` với `7.995`) hay **giá trị đã làm tròn để hiển thị** (`std::round(gpa * 100.0) / 100.0 >= 8.0`, cho `true` với `7.995`). (Nhớ lại từ [[vi/Courses/CS160/Topic-1-Values-Types-and-Representation|Chủ đề 1]] rằng biểu diễn nhị phân IEEE 754 cũng có thể tạo sai lệch rất nhỏ với các phân số thập phân.)
-2. **Kiểm tra hợp lệ đầu vào là một quyết định tách biệt (S29).** Thao tác đọc luồng (`std::cin >> ...`) có thể thất bại trước khi áp dụng bất kỳ quy tắc nghiệp vụ nào (ví dụ người dùng nhập chữ thay vì số). Hãy từ chối GPA bất khả thi hoặc cờ khác `0`/`1`, và **không bao giờ để biến khởi tạo mặc định âm thầm đóng vai phản hồi của người dùng** nếu đọc luồng thất bại **(S29)**:
+### 4.3 Điều kiện tốn kém và tác dụng phụ
 
-```cpp
-if (!(std::cin >> gpa >> c >> d >> a)) {
-  std::cout << "Invalid input\n";
-  return 1;
-}
-```
+Phép tính ngắn mạch có thể **bỏ qua công việc**: trong `isValid(input) && expensiveCheck(input)`, phép kiểm tra tốn kém được bỏ qua khi dữ liệu không hợp lệ (S30). Nhưng nếu một hàm dùng trong điều kiện **thay đổi thứ gì đó** (một tác dụng phụ, như một biến đếm hay một biến toàn cục), thì thứ tự tính toán trở thành một phần hành vi của chương trình (S30).
 
-3. **Đánh giá điều kiện có thể tốn kém hoặc mang tác dụng phụ (S30).** Đánh giá đoản mạch bỏ qua bước kiểm tra tốn kém ở vế phải nếu vế trái đã quyết định kết quả:
+> [!question]- Tự kiểm tra (Explore, S30)
+> Một hàm kiểm tra quy định (một hàm trả lời có/không) có nên thay đổi trạng thái toàn cục không?
+>
+> **Đáp án.** Nói chung là không. Nếu có, việc thay đổi đó xảy ra hay không lại phụ thuộc vào phép tính ngắn mạch và thứ tự các điều kiện, khiến code khó suy luận và khó kiểm thử. Hãy giữ các hàm có/không không có tác dụng phụ.
 
-```cpp
-if (isValid(input) && expensiveCheck(input)) {
-  // expensiveCheck is skipped for invalid input
-}
-```
+### 4.4 "Tòa án lỗi": code quy định
 
-Tuy nhiên, nếu các hàm gọi trong biểu thức Boolean làm thay đổi trạng thái toàn cục (hoặc thực hiện I/O), **thứ tự đánh giá trở thành một phần của hành vi quan sát được** **(S30)**. Các vị từ chính sách nên thuần túy (pure, không tác dụng phụ) để việc sắp xếp lại hay tái cấu trúc điều kiện không làm biến đổi ngầm trạng thái chương trình.
-
-### 4.3 Tòa án lỗi (Bug Court), bằng chứng so với chứng minh và tính chất chính sách
-
-**Tòa án lỗi (Bug Court)** xét một đoạn code chính sách bị lỗi **(S31)**:
+Code này **cho phép người bị kỷ luật nhưng có giải thưởng** (S31):
 
 ```cpp
 #include <iostream>
@@ -394,37 +358,33 @@ bool ok(bool good, bool award, bool disciplined) {
 }
 ```
 
-Báo cáo lỗi: *"Đoạn code cho phép một ứng viên bị kỷ luật nhưng có giải thưởng vẫn đạt"* **(S31)**. Vì `&&` gắn chặt hơn `||`, C++ phân tích biểu thức trả về thành `(good && !disciplined) || award`. Bất cứ khi nào `award == true`, hàm đều trả về `true` bất chấp `disciplined` (và thậm chí bất chấp `good`)!
+> [!question]- Tự kiểm tra (trên lớp, S31)
+> Tìm phản ví dụ nhỏ nhất và sửa lại theo quy định.
+>
+> **Đáp án.** Vì `&&` gắn chặt hơn, biểu thức này là `(good && !disciplined) || award`: giải thưởng lấn át mọi thứ. `ok(false, true, true)` trả về true cho một người bị kỷ luật và hạnh kiểm không tốt, trong khi quy định ở slide 14 loại mọi người bị kỷ luật và bắt buộc hạnh kiểm tốt. Một phản ví dụ chỉ có một đầu vào đúng: `ok(false, true, false)` cũng trả về true dù hạnh kiểm không tốt. Cách sửa, với `award` đóng vai trò đường học thuật: `return good && !disciplined && award;`, để hạnh kiểm và kỷ luật chặn mọi đường.
 
-> [!example] Bổ sung (Supplementary) — phản ví dụ nhỏ nhất và cách sửa (Slide 31)
-> - **Phản ví dụ:** `good = false, award = true, disciplined = true` (hoặc `good = true, award = true, disciplined = true` nếu xét ứng viên có hạnh kiểm tốt nhưng bị kỷ luật): `ok` trả về `true` dù `disciplined == true`.
-> - **Cách sửa:** Thêm ngoặc đơn tường minh khớp với chính sách mong muốn — chẳng hạn `(good || award) && !disciplined` nếu giải thưởng có thể bù cho `good` nhưng kỷ luật luôn loại, hoặc `good && award && !disciplined` nếu cần cả ba điều kiện. Như đã nêu ở Mục 1.3, biên dịch với `-Wall` sẽ báo lỗi/cảnh báo `-Wparentheses` cho `good && !disciplined || award`.
+### 4.5 Kiểm thử, phản ví dụ và chứng minh
 
-Tình huống này làm nổi bật sự khác nhau giữa **kiểm thử (testing)** và **chứng minh (proving)** **(S32)**:
+Một **lần kiểm thử thất bại** xác lập lỗi cho một trường hợp; một **bộ kiểm thử vượt qua** cho thêm niềm tin **trong phạm vi nó phủ**; một **chứng minh** cần lập luận trên **mọi** dữ liệu vào được phép (S32).
 
-- Một **ca kiểm thử thất bại** là phản ví dụ cụ thể khẳng định lỗi tồn tại ít nhất ở một trường hợp.
-- Một **bộ kiểm thử vượt qua hết** mang lại bằng chứng và sự tự tin *trong phạm vi độ phủ của nó*, nhưng không chứng minh được chương trình sạch lỗi trên mọi đầu vào chưa thử.
-- Một **chứng minh** đòi hỏi lập luận logic bao quát **toàn bộ** tập đầu vào hợp lệ **(S32)**.
-
-Một cầu nối hiệu quả giữa ca kiểm thử đơn lẻ và chứng minh tổng quát là kiểm tra **tính chất chính sách (policy properties)** (các bất biến miền) **(S33)**. Giả sử chính sách thỏa mãn **tính đơn điệu (monotonicity)**: *"GPA cao hơn không bao giờ được làm mất tư cách đủ điều kiện"* (khi giữ nguyên mọi thuộc tính khác của ứng viên). Xét hàm:
+Một **tính chất (property)** của quy định có thể bắt được lỗi ở biên (S33). Giả sử "GPA cao hơn không bao giờ làm mất điều kiện". Cách cài đặt này có tôn trọng điều đó không?
 
 ```cpp
-bool eligible(double gpa) {
-  return gpa >= 8.0 && gpa < 9.0;
+bool eligible(double gpa){
+  return gpa>=8.0 && gpa<9.0;
 }
 ```
 
-Thử GPA `8.5` cho `true`, nhưng tăng GPA lên `9.0` lại cho `false` — vi phạm ngay tính đơn điệu và bắt được lỗi chặn trên `< 9.0` **(S33)**.
+> [!question]- Tự kiểm tra (trên lớp, S33)
+> **Đáp án.** Không. `eligible(8.5)` là true nhưng `eligible(9.0)` là false: tăng GPA lại làm mất điều kiện. Điều kiện thừa `gpa < 9.0` vi phạm tính chất đó; quy tắc mong muốn chỉ là `gpa >= 8.0`.
 
-### 4.4 Bài thực hành 2: quyết định tuyển sinh hai đề nghị và tính đầy đủ của nhánh
+### 4.6 Bài thực hành 2: quyết định tuyển sinh
 
-**Bài thực hành 2 (Lab 2)** mở rộng bài toán một kết quả sang **chính sách tuyển sinh nhiều đề nghị** **(S34)**:
+- **Suất A**: GPA ≥ 9 **hoặc** có giải quốc gia.
+- **Suất B**: GPA ≥ 8 **và** điểm tiếng Anh ≥ 7.
+- Một người nộp đơn có thể nhận A, B, **cả hai**, hoặc không suất nào; các khoảng giá trị không hợp lệ phải bị từ chối (S34).
 
-- **Đề nghị A (Offer A):** $\text{GPA} \ge 9$ **hoặc** có giải thưởng quốc gia.
-- **Đề nghị B (Offer B):** $\text{GPA} \ge 8$ **và** điểm tiếng Anh $\ge 7$.
-- Kết quả: ứng viên có thể nhận **`A`**, **`B`**, **`both`** (cả hai), hoặc **`neither`** (không nhận); các giá trị ngoài miền hợp lệ phải bị từ chối **(S34)**.
-
-**Kiến trúc rẽ nhánh** **(S35)**: kiểm tra đầu vào hợp lệ trước, tính `hasA` và `hasB` một lần, rồi rẽ nhánh theo bốn tổ hợp sao cho nhánh đúng đầu tiên không che mất `"both"`:
+Kiến trúc (S35): **kiểm tra dữ liệu nhập trước**; tính `hasA` và `hasB` **một lần**; chọn một trong bốn tổ hợp, và **đừng để nhánh đúng đầu tiên che mất trường hợp "cả hai"**:
 
 ```cpp
 if (hasA && hasB) { /* both */ }
@@ -433,311 +393,190 @@ else if (hasB) { /* B */ }
 else { /* neither */ }
 ```
 
-Trong **đánh giá đối kháng (adversarial review)** ở Lab 2, một nhóm viết năm ca kiểm thử và nhóm khác chạy trên cài đặt; mọi báo cáo lỗi phải ghi rõ **đầu vào**, **đầu ra kỳ vọng**, **đầu ra thực tế**, và quy tắc chính sách đang được kiểm tra **(S36)**.
+Sau đó là phần đánh giá đối kháng (S36): một nhóm viết năm trường hợp kiểm thử, nhóm khác chạy chúng; mỗi lỗi được báo cáo cần **dữ liệu nhập, kết quả mong đợi và kết quả thực tế**, và việc đánh giá phải giữ thái độ tôn trọng.
 
-Cấu trúc này cho ta một **chứng minh gọn về tính đầy đủ của nhánh (branch completeness)** **(S37)**:
+**Vì sao chuỗi này đầy đủ** (S37): với mọi cặp (hasA, hasB), đúng một trong bốn tổ hợp xảy ra, và chuỗi chọn đúng tổ hợp đó; việc kiểm tra dữ liệu nhập phải đứng trước. Nếu bạn đặt `if (hasA)` **trước** `if (hasA && hasB)`, một người có cả hai suất sẽ khớp `hasA` trước và bị báo là "chỉ A": thứ tự là một phần của chứng minh (S37).
 
-1. Kiểm tra hợp lệ đầu vào chạy đầu tiên, loại mọi đầu vào ngoài miền trước khi tới các nhánh đề nghị.
-2. Với mọi cặp hợp lệ `(hasA, hasB)`, **đúng một** trong bốn tổ hợp Boolean `(T, T)`, `(T, F)`, `(F, T)`, `(F, F)` xảy ra.
-3. Chuỗi `if / else if / else` kiểm tra `(hasA && hasB)` trước, kế đến `(hasA)` (lúc này đảm bảo `!hasB`), kế đến `(hasB)` (đảm bảo `!hasA`), và cuối cùng `else` (đảm bảo `!hasA && !hasB`) — chọn ra đúng duy nhất một phân loại tương ứng **(S37)**.
+> [!example]- Bổ sung — Một lời giải (hãy tự làm trước!)
+> ```cpp
+> #include <iostream>
+>
+> int main() {
+>     double gpa{}, english{};
+>     int award{};
+>     std::cout << "GPA (0-10), English score (0-10), national award (1/0): ";
+>     if (!(std::cin >> gpa >> english >> award) ||
+>         gpa < 0 || gpa > 10 || english < 0 || english > 10 || (award != 0 && award != 1)) {
+>         std::cout << "Invalid input\n";
+>         return 1;
+>     }
+>
+>     bool hasA = gpa >= 9 || award == 1;        // Offer A
+>     bool hasB = gpa >= 8 && english >= 7;      // Offer B
+>
+>     if (hasA && hasB)  std::cout << "Offers A and B\n";
+>     else if (hasA)     std::cout << "Offer A only\n";
+>     else if (hasB)     std::cout << "Offer B only\n";
+>     else               std::cout << "No offer\n";
+>     return 0;
+> }
+> ```
+>
+> | Dữ liệu (GPA tiếng Anh giải) | Kết quả |
+> | --- | --- |
+> | `9.2 6 0` | Offer A only |
+> | `8.5 7 0` | Offer B only |
+> | `9.0 8 0` | Offers A and B |
+> | `7.5 9 1` | Offer A only |
+> | `7.5 9 0` | No offer |
+> | `8 11 0` | Invalid input |
+>
+> Thang "0–10" cho điểm tiếng Anh là giả định của chúng ta; slide chỉ nói các khoảng giá trị không hợp lệ phải bị từ chối.
 
-> [!warning] Bổ sung (Supplementary) — vì sao đổi thứ tự nhánh làm gãy chứng minh (Slide 37)
-> Nếu đặt `if (hasA)` trước `if (hasA && hasB)`, thì mọi ứng viên có `(hasA = true, hasB = true)` đều rẽ vào nhánh `hasA` và chỉ nhận Đề nghị A, biến nhánh `"both"` thành mã chết (unreachable dead code)!
+**Dễ đọc là một phần của tính đúng đắn** (S38): tên hàm kiểm tra mang tính mô tả làm lộ ra các giả định của quy định, dấu ngoặc giúp rà soát cách nhóm, và một biểu thức một dòng không tự động rõ ràng hơn. Hãy tách các điều kiện dài thành các biến `bool` có tên, như `hasAcademicRoute` ở trên.
 
-Cuối cùng, **tính dễ đọc là một phần của tính đúng đắn** **(S38)**: các vị từ đặt tên mô tả (`hasA`, `hasAcademicRoute`) phơi bày giả định của chính sách, ngoặc đơn tường minh giúp đồng đội rà soát nhóm logic dễ dàng, và nén mọi thứ thành một dòng ngắn không tự động làm code rõ ràng hay an toàn hơn **(S38)**.
+## 5. Ôn tập
 
-## 5. Tổng hợp, sự nhập nhằng, phản ví dụ tối tiểu và bước tiếp theo
+### 5.1 Phiếu kết thúc buổi học
 
-### 5.1 Vé rời lớp và thực hành chính sách nhập nhằng
+1. Cho một trường hợp kiểm thử phân biệt `>=` với `>`.
+2. Giải thích phép tính ngắn mạch của `&&`.
+3. Tìm phản ví dụ cho `A&&(B||C)` = `(A&&B)||C`.
+4. Nêu một điểm mơ hồ trong một quy định thật.
 
-Slide 39 đưa ra **Vé rời lớp (Exit ticket)** gồm 4 câu tổng hợp kỹ năng cốt lõi của chủ đề **(S39)**:
+(S39)
 
-1. Đưa ra một ca kiểm thử phân biệt `>=` với `>`.
-2. Giải thích hành vi đoản mạch của `&&`.
-3. Tìm một phản ví dụ cho `A && (B || C) == (A && B) || C`.
-4. Nêu một điểm nhập nhằng trong một chính sách thực tế.
+> [!question]- Tự kiểm tra
+> 1. Giá trị đúng tại ngưỡng, ví dụ điểm 50 với "≥ 50".
+> 2. Nếu vế trái sai thì kết quả là sai, nên vế phải không được tính.
+> 3. A = 0, B = 0, C = 1: vế trái sai, vế phải đúng.
+> 4. Ví dụ: "GPA trên 9": 9.0 có được tính không? GPA có được làm tròn trước không?
 
-*(Lời giải ngắn cho cả bốn ý được trình bày trong mục Câu hỏi ôn tập bên dưới.)*
+### 5.2 Hội thảo về quy định mơ hồ
 
-Slide 40 tổ chức **Thực hành chính sách nhập nhằng** cho quy tắc bằng ngôn ngữ tự nhiên **(S40)**:
-
-> *"Students with a medal or GPA above 9 and good conduct qualify"* (Sinh viên có huy chương hoặc GPA trên 9 và hạnh kiểm tốt sẽ đủ điều kiện)
-
-Hai cách gom nhóm Boolean hợp lý cho hai quyết định khác nhau, nên chính bên liên quan (stakeholder) — chứ không phải lập trình viên tự đoán — phải chọn cách hiểu đúng **(S40)**:
+"Sinh viên có huy chương hoặc GPA trên 9 và hạnh kiểm tốt thì đủ điều kiện" (S40). Có hai cách nhóm đều hợp lý, và chúng cho các quyết định khác nhau; một **bên liên quan (stakeholder)**, tức người sở hữu quy định, phải chọn:
 
 ```cpp
 bool a = medal || (gpa > 9 && good);
 bool b = (medal || gpa > 9) && good;
 ```
 
-> [!example] Bổ sung (Supplementary) — trường hợp bất đồng ở Slide 40
-> Xét sinh viên có `medal == true`, GPA `7.0`, và `good == false`:
-> - Theo `a` (cũng trùng với thứ tự ưu tiên mặc định của C++ khi thiếu ngoặc!), `a = true || (false && false) = true`.
-> - Theo `b`, `b = (true || false) && false = false`.
-> Hai cách hiểu cho kết quả trái ngược bất cứ khi nào `medal == true` và `good == false`.
+> [!question]- Tự kiểm tra (trên lớp, S40)
+> **Đáp án.** Một sinh viên **có huy chương nhưng hạnh kiểm không tốt**: `a` là true, `b` là false.
 
-### 5.2 Phản ví dụ tối tiểu, thử thách tổng hợp và chuẩn bị cho Chủ đề 3
+### 5.3 Phản ví dụ tối thiểu
 
-Khi bác bỏ tính tương đương phổ quát giữa hai biểu thức Boolean, hãy trình bày một **phản ví dụ tối tiểu (minimal counterexample)** **(S41)**:
-
-- Một phản ví dụ duy nhất đủ bác bỏ tính tương đương trên mọi đầu vào.
-- Đơn giản hóa đầu vào cho tới khi chỉ còn nhân tố quyết định, và **báo cáo một phép gán đầy đủ cho mọi biến đầu vào** **(S41)**.
+Một phản ví dụ bác bỏ tính tương đương trên mọi đầu vào. Hãy đơn giản hóa dữ liệu cho tới khi chỉ còn yếu tố quyết định, và báo cáo **đầy đủ** giá trị của mọi đầu vào (S41):
 
 ```cpp
 bool p = x && (y || z);
 bool q = (x && y) || z;
 ```
 
-> [!example] Bổ sung (Supplementary) — phản ví dụ tối tiểu có ít biến `true` nhất (Slide 41)
-> Thử vét cạn toàn bộ $2^3 = 8$ phép gán của `(x, y, z)` cho thấy có hai điểm bất đồng: `(false, false, true)` và `(false, true, true)`. Phản ví dụ tối tiểu với **ít biến `true` nhất** (chỉ một biến `true`) là **`(x = false, y = false, z = true)`**, khi đó `p = false && (false || true) = false` còn `q = (false && false) || true = true`.
+> [!question]- Tự kiểm tra (trên lớp, S41)
+> **Đáp án.** x = false, y = false, z = true: p = false, q = true. Chỉ có một biến đúng, là ít nhất có thể (khi tất cả đều sai thì cả hai biểu thức đều sai).
 
-**Thử thách tổng hợp Chủ đề 2** yêu cầu thiết kế một hàm ba kết quả trả về kiểu `enum class` **(S42)**:
+### 5.4 Thử thách tổng hợp
+
+Xây một hàm có ba kết quả, **không hợp lệ, chấp nhận, từ chối**; nêu rõ miền dữ liệu và mọi ngưỡng. Core: cài đặt các nhánh. Explore: cho thấy ảnh hưởng của từng điều kiện bằng các trường hợp kiểm thử (S42).
 
 ```cpp
 enum class Result { Invalid, Accepted, Rejected };
 ```
 
-Hãy nêu rõ miền đầu vào cùng mọi ngưỡng chính sách, cài đặt các nhánh sạch sẽ (Core), và đề xuất sáu ca kiểm thử có mục đích để chứng minh ảnh hưởng điều kiện và độ phủ biên (Explore) **(S42)**.
+`enum class` định nghĩa một kiểu chỉ có đúng ba giá trị được liệt kê, rõ ràng hơn việc trả về 0, 1 hay 2.
 
-**Chuẩn bị cho Chủ đề 3** **(S43)**: ôn lại cú pháp vòng lặp `for` và `while`, và mang theo ví dụ một quá trình lặp lại cho đến khi gặp điều kiện dừng; Chủ đề 3 sẽ học về **vòng lặp, bất biến, tính dừng và kiểm thử thực nghiệm** **(S43)**.
+> [!question]- Tự kiểm tra (trên lớp, S42): sáu trường hợp kiểm thử và mục đích của chúng
+> Với quy định học bổng dưới dạng một hàm trả về `Result`: (1) GPA 11 → Invalid (miền dữ liệu); (2) GPA 9.0, không có giải → Accepted (biên của đường GPA); (3) GPA 8.0 có giải → Accepted (biên của đường giải thưởng); (4) GPA 7.99 có giải → Rejected (ngay dưới biên); (5) GPA 9.5 bị kỷ luật → Rejected (điều kiện loại trừ); (6) GPA 9.5 hạnh kiểm không tốt → Rejected (bắt buộc hạnh kiểm). Trường hợp 2 và 5 chỉ khác nhau ở kỷ luật, cho thấy ảnh hưởng của nó.
 
-## 6. Bổ sung — Cài đặt C++ đã kiểm chứng và kiểm tra bảng quyết định bằng Python
+### 5.5 Chuẩn bị cho Chủ đề 3
 
-> [!note] Bổ sung (Supplementary) — chương trình C++17 tổng hợp & Lab 2 đã kiểm chứng
-> Chương trình C++17 dưới đây cài đặt hàm đánh giá học bổng ba kết quả dùng `enum class Result` **(S14–S19, S42)**, hàm xét tuyển sinh hai đề nghị của Lab 2 **(S34–S37)**, đối chiếu độ ưu tiên toán tử ở Bug Court **(S31)**, và cơ chế bảo vệ phép chia đoản mạch **(S11–S12)**. Khi biên dịch bằng `g++ -std=c++17 -Wall -Wextra -Werror`, mọi `assert` đều đạt và kết quả xuất chuẩn khớp với phần chú thích cuối đoạn mã.
+Ôn lại cú pháp `for` và `while`, và mang theo một quy trình lặp lại cho tới khi gặp một điều kiện dừng. Tiếp theo: vòng lặp, bất biến, điều kiện dừng và kiểm thử thực nghiệm (S43).
 
-```cpp
-#include <cassert>
-#include <iostream>
-#include <string>
+## Trọng tâm thi
 
-enum class Result { Invalid, Accepted, Rejected };
+> [!tip] Những gì đề thi giấy dễ hỏi
+> - **Kiểm thử biên**: giá trị đúng tại ngưỡng phân biệt `>=` với `>` (S8, S21).
+> - **Độ ưu tiên và dấu ngoặc**: `a || b && c` nghĩa là `a || (b && c)`; tìm một đầu vào mà hai cách nhóm cho kết quả khác nhau (S10, S31, S40).
+> - **Tính ngắn mạch**: vì sao `n != 0 && total / n > 2` an toàn còn thứ tự ngược lại thì không (S11–S12).
+> - **`if (x = 0)`**: một phép gán, cho giá trị sai, và làm đổi `x` (S13).
+> - **Viết một quy định thành một biểu thức Boolean**, với các điều kiện trung gian có tên (S14–S15, S19).
+> - **Bảng chân trị và định luật De Morgan**: chứng minh hay bác bỏ hai biểu thức là tương đương; đưa ra phản ví dụ tối thiểu (S26–S27, S41).
+> - **Các cặp kiểm thử chỉ đổi một điều kiện** và làm lật kết quả (S22–S24).
+> - **Thứ tự các nhánh**: dữ liệu không hợp lệ trước; "cả hai" trước "chỉ A" (S18, S35, S37).
 
-std::string to_string(Result r) {
-    switch (r) {
-        case Result::Invalid:  return "Invalid";
-        case Result::Accepted: return "Accepted";
-        case Result::Rejected: return "Rejected";
-    }
-    return "Unknown";
-}
+## Những hiểu lầm thường gặp và các điểm cần phân biệt
 
-// Scholarship policy (Slides 14-19, 42)
-Result evaluateScholarship(double gpa, bool conductGood, bool discipline, bool nationalAward) {
-    if (gpa < 0.0 || gpa > 10.0) {
-        return Result::Invalid;
-    }
-    bool hasAcademicRoute = (gpa >= 9.0) || (nationalAward && gpa >= 8.0);
-    bool eligible = conductGood && !discipline && hasAcademicRoute;
-    return eligible ? Result::Accepted : Result::Rejected;
-}
-
-// Lab 2: Two-offer admissions decision (Slides 34-37)
-std::string evaluateAdmissions(double gpa, double english, bool nationalAward) {
-    if (gpa < 0.0 || gpa > 10.0 || english < 0.0 || english > 10.0) {
-        return "Invalid input";
-    }
-    bool hasA = (gpa >= 9.0) || nationalAward;
-    bool hasB = (gpa >= 8.0) && (english >= 7.0);
-    if (hasA && hasB) {
-        return "Both A and B";
-    } else if (hasA) {
-        return "Offer A";
-    } else if (hasB) {
-        return "Offer B";
-    } else {
-        return "Neither";
-    }
-}
-
-int main() {
-    // Six purposeful tests for the 3-outcome scholarship function (Slides 17, 42)
-    assert(evaluateScholarship(-0.1, true, false, true) == Result::Invalid);   // 1. invalid domain
-    assert(evaluateScholarship(7.99, true, false, true) == Result::Rejected);  // 2. below 8.00 boundary
-    assert(evaluateScholarship(8.00, true, false, true) == Result::Accepted);  // 3. on 8.00 award boundary
-    assert(evaluateScholarship(9.00, true, false, false) == Result::Accepted); // 4. on 9.00 GPA boundary
-    assert(evaluateScholarship(9.50, true, true, true) == Result::Rejected);   // 5. discipline exclusion
-    assert(evaluateScholarship(9.50, false, false, true) == Result::Rejected); // 6. bad conduct exclusion
-
-    std::cout << "Scholarship (8.00, award): "
-              << to_string(evaluateScholarship(8.00, true, false, true)) << "\n";
-    std::cout << "Admissions (9.2, 7.5, no award): "
-              << evaluateAdmissions(9.2, 7.5, false) << "\n";
-    std::cout << "Admissions (9.2, 6.5, no award): "
-              << evaluateAdmissions(9.2, 6.5, false) << "\n";
-
-    bool good = false, award = true, disciplined = true;
-    bool buggy = (good && !disciplined) || award; // exact precedence of: good && !disciplined || award
-    bool fixed = (good || award) && !disciplined;
-    std::cout << std::boolalpha
-              << "Bug Court (good=F, award=T, disc=T) -> buggy=" << buggy
-              << ", fixed=" << fixed << "\n";
-
-    int n = 0, total = 10;
-    bool safe = (n != 0 && total / n > 2);
-    std::cout << "Safe guard when n=0: " << safe << "\n";
-    return 0;
-}
-/* Verified stdout:
-Scholarship (8.00, award): Accepted
-Admissions (9.2, 7.5, no award): Both A and B
-Admissions (9.2, 6.5, no award): Offer A
-Bug Court (good=F, award=T, disc=T) -> buggy=true, fixed=false
-Safe guard when n=0: false
-*/
-```
-
-> [!note] Bổ sung (Supplementary) — kiểm chứng vét cạn $2^n$ bảng quyết định và đột biến bằng Python
-> Đoạn mã Python chỉ dùng thư viện chuẩn dưới đây kiểm tra bốn khẳng định từ slide trên toàn bộ tổ hợp đầu vào Boolean: (1) đột biến `A && B` ở Slide 3 vượt qua `(1,1,0)` và `(0,0,0)` nhưng lộ lỗi tại `(1,0,1)`, và bộ 4 ca ở Slide 24 đạt ảnh hưởng độc lập cho cả ba biến; (2) bảng 16 hàng của chính sách học bổng ở Slide 25 có 3 tổ hợp đạt chuẩn và nhận bộ tối tiểu 5 ca ảnh hưởng độc lập; (3) `x && (y || z)` và `(x && y) || z` ở Slide 26/41 bất đồng trên 2/8 đầu vào với phản ví dụ tối tiểu `(0, 0, 1)`, còn phép biến đổi De Morgan ở Slide 27 khớp trên cả 4 đầu vào; và (4) chuỗi `if / else if` ở Lab 2 (Slide 35/37) đạt đủ 4 kết quả phân biệt, trong khi đổi `hasA` lên trước `hasA && hasB` thu hẹp xuống còn 3 kết quả.
-
-```python
-from itertools import product
-
-# 1. Mutation exposure and 4-test independent influence (Slides 3, 23-24)
-def spec_grant(a, b, c):
-    return a and (b or c)
-
-def mutant_grant(a, b, c):
-    return a and b
-
-initial_tests = [(True, True, False), (False, False, False)]
-initial_agree = all(spec_grant(*t) == mutant_grant(*t) for t in initial_tests)
-exposing = [
-    tuple(int(v) for v in bits)
-    for bits in product([False, True], repeat=3)
-    if spec_grant(*bits) != mutant_grant(*bits)
-]
-print("S3 initial 2 tests pass mutant:", initial_agree)
-print("S3 defect-exposing inputs:", exposing)
-
-mcdc_s24 = [(1, 1, 0), (0, 1, 0), (1, 0, 0), (1, 0, 1)]
-def has_independent_influence(suite, fn):
-    n = len(suite[0])
-    covered = []
-    for i in range(n):
-        found = any(
-            all(r1[j] == r2[j] for j in range(n) if j != i)
-            and r1[i] != r2[i]
-            and fn(*[bool(x) for x in r1]) != fn(*[bool(x) for x in r2])
-            for r1 in suite for r2 in suite
-        )
-        covered.append(found)
-    return all(covered)
-
-print("S24 4-test independent influence (A,B,C):", has_independent_influence(mcdc_s24, spec_grant))
-
-# 2. Scholarship policy 2^4 exhaustive table & minimal n+1=5 MC/DC suite (Slides 15, 25)
-def scholarship(c, d, g, a):
-    return c and (not d) and (g or a)
-
-eligible_rows = [
-    tuple(int(v) for v in bits)
-    for bits in product([False, True], repeat=4)
-    if scholarship(*bits)
-]
-suite_s25 = [
-    (1, 0, 1, 0),  # baseline: C=1, D=0, G=1, A=0 -> 1
-    (0, 0, 1, 0),  # flips C -> 0
-    (1, 1, 1, 0),  # flips D -> 0
-    (1, 0, 0, 0),  # flips G -> 0
-    (1, 0, 0, 1),  # pairs with (1,0,0,0) to flip A -> 1
-]
-print("S25 eligible rows (out of 16):", len(eligible_rows), eligible_rows)
-print("S25 5-test independent influence (C,D,G,A):", has_independent_influence(suite_s25, scholarship))
-
-# 3. Equivalence challenges & De Morgan's law (Slides 26, 27, 41)
-disagree = [
-    tuple(int(v) for v in (x, y, z))
-    for x, y, z in product([False, True], repeat=3)
-    if (x and (y or z)) != ((x and y) or z)
-]
-minimal_ce = min(disagree, key=sum)
-print("S41 disagreements:", disagree, "minimal (fewest 1s):", minimal_ce)
-
-demorgan_ok = all(
-    (c and not d) == (not ((not c) or d))
-    for c, d in product([False, True], repeat=2)
-)
-print("S27 De Morgan equivalence (all 4 rows):", demorgan_ok)
-
-# 4. Lab 2 branch completeness vs wrong order (Slides 35, 37)
-def lab2_correct(has_a, has_b):
-    if has_a and has_b:
-        return "Both"
-    elif has_a:
-        return "A"
-    elif has_b:
-        return "B"
-    return "Neither"
-
-def lab2_broken(has_a, has_b):
-    if has_a:
-        return "A"
-    elif has_a and has_b:
-        return "Both"
-    elif has_b:
-        return "B"
-    return "Neither"
-
-pairs = list(product([False, True], repeat=2))
-print("S37 correct distinct outcomes:", len({lab2_correct(a, b) for a, b in pairs}))
-print("S37 broken distinct outcomes:", len({lab2_broken(a, b) for a, b in pairs}))
-# S3 initial 2 tests pass mutant: True
-# S3 defect-exposing inputs: [(1, 0, 1)]
-# S24 4-test independent influence (A,B,C): True
-# S25 eligible rows (out of 16): 3 [(1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1)]
-# S25 5-test independent influence (C,D,G,A): True
-# S41 disagreements: [(0, 0, 1), (0, 1, 1)] minimal (fewest 1s): (0, 0, 1)
-# S27 De Morgan equivalence (all 4 rows): True
-# S37 correct distinct outcomes: 4
-# S37 broken distinct outcomes: 3
-```
-
-## Những hiểu lầm thường gặp và các phân biệt quan trọng
-
-- **Độ phủ dòng lệnh 100% $\neq$ code không lỗi:** chạy qua mọi lệnh `return` hay nhánh `if` vẫn có thể bỏ sót đột biến toán tử (`B || C` thành `B`) hoặc lỗi biên (`>= 50` thành `> 50`). Cần kiểm thử cả hai phía của mỗi biên và ảnh hưởng độc lập của từng điều kiện **(S3, S8, S21, S24)**.
-- **`&&` gắn chặt hơn `||`, và `=` không phải `==`:** bỏ qua ngoặc đơn trong chính sách trộn `&&` và `||` sẽ âm thầm gom `&&` trước (như `good && !disciplined || award`), còn viết `if (x = 0)` sẽ gán đè `x` và đánh giá thành `false` **(S6, S10, S13, S31)**.
-- **Đảo thứ tự đoản mạch làm vỡ tiền điều kiện:** `A && B` không giao hoán về mặt hành vi trong C++ khi `A` bảo vệ `B` khỏi phép toán không hợp lệ như chia cho 0 (`n != 0 && total / n > 2`) hoặc khi điều kiện có tác dụng phụ **(S11–S12, S30)**.
-- **Không thể tùy tiện trượt ngoặc giữa `&&` và `||`:** `x && (y || z)` và `(x && y) || z` *không* tương đương; bộ `(false, false, true)` phân tách chúng **(S26, S41)**.
-- **Kiểm tra hợp lệ đầu vào phải đi trước nhánh chính sách:** kiểm tra `gpa >= 9.0` trước `gpa < 0 || gpa > 10` sẽ chấp nhận cả đầu vào ngoài miền như `12.0`; tương tự, kiểm tra `hasA` trước `hasA && hasB` sẽ che mất kết quả `"both"` **(S18, S29, S35, S37)**.
-- **Ca kiểm thử vượt qua chỉ là bằng chứng, chưa phải chứng minh:** bộ kiểm thử chỉ xác nhận hành vi trên các đầu vào đã thử; tính đúng phổ quát đòi hỏi lập luận đầy đủ/tương đương trên toàn miền đầu vào cho phép, còn kiểm tra tính chất (như tính đơn điệu theo GPA) giúp phát hiện cả lớp lỗi biên **(S32–S33, S37)**.
+- **"Mọi dòng đã chạy, vậy là đã kiểm thử."** Một toán tử sai vẫn có thể sống sót qua độ phủ dòng đầy đủ (S3, S21).
+- **`=` và `==`.** `if (x = 0)` là phép gán và cho giá trị sai (S13).
+- **`&&` gắn chặt hơn `||`.** Hãy viết dấu ngoặc mà quy định cần (S10, S31).
+- **Thứ tự trong `&&` là quan trọng** khi vế trái canh giữ vế phải (S12).
+- **Kiểm thử không phải là chứng minh.** Một phản ví dụ bác bỏ; một bảng chân trị trên mọi đầu vào chứng minh (S32, S27).
+- **Thứ tự các nhánh là quan trọng.** Kiểm tra dữ liệu không hợp lệ trước, và kiểm tra "cả hai" trước "chỉ A" (S18, S35).
+- **Quy định bằng lời thì mơ hồ.** Hãy hỏi người sở hữu quy định thay vì đoán (S5, S40).
 
 ## Tóm tắt
 
-- **Đặc tả và phép so sánh (S5–S8):** làm rõ các điểm nhập nhằng ngôn ngữ tự nhiên trước khi lập trình; dùng `==`, biên quan hệ và ngoặc nhọn `{ }`, đồng thời kiểm thử dưới, đúng tại và trên mọi ngưỡng biên.
-- **Toán tử logic và đoản mạch (S9–S13):** đặt ngoặc đơn tường minh cho `&&` và `||`, đặt điều kiện bảo vệ tiền điều kiện bên trái `&&`, và không gán giá trị bên trong điều kiện `if`.
-- **Cài đặt chính sách (S14–S19, S28–S30):** kiểm tra đọc luồng và miền số học trước tiên, quy định rõ quy tắc làm tròn ngưỡng dấu phẩy động, tránh tác dụng phụ trong vị từ, và đặt tên vị từ trung gian (`hasAcademicRoute`) để dễ đọc.
-- **Bảng quyết định và ảnh hưởng điều kiện (S20–S25):** liệt kê điều kiện bằng bảng quyết định và ghép cặp ca kiểm thử mà chỉ một nhân tố Boolean đổi giá trị làm đảo đầu ra (`110`, `010`, `100`, `101` cho $A \land (B \lor C)$).
-- **Tính tương đương, tính đầy đủ và tổng hợp (S26–S27, S31–S42):** vận dụng bảng chân trị, định luật De Morgan, phản ví dụ tối tiểu, tính chất đơn điệu, và chuỗi `if / else if / else` loại trừ lẫn nhau (`enum class Result`) để xây dựng và bảo vệ các quyết định nhiều kết quả chính xác.
+| Ý chính | Code hoặc quy tắc | Slide |
+| --- | --- | --- |
+| Đặc tả trước | xác định dữ liệu hợp lệ và kết quả cho từng trường hợp | S5 |
+| Biên | kiểm thử ngay dưới, tại và ngay trên mỗi ngưỡng | S8, S21 |
+| Logic | `&&` cả hai, `\|\|` ít nhất một, `!` phủ định; `&&` trước `\|\|` | S9–S10 |
+| Ngắn mạch | `n != 0 && total / n > 2` canh giữ phép chia | S11–S12 |
+| Quy định dạng Boolean | `C && !D && (G \|\| A)` với các phần có tên | S14–S15, S19 |
+| Kiểm tra hợp lệ trước | dữ liệu không hợp lệ trước điều kiện | S16, S18, S29 |
+| Bảng quyết định | điều kiện là cột, trường hợp là hàng | S20 |
+| Ảnh hưởng độc lập | các cặp kiểm thử chỉ đổi một yếu tố và lật kết quả | S22–S24 |
+| Tương đương | tìm một phản ví dụ, hoặc chứng minh bằng bảng chân trị đầy đủ | S26–S27, S41 |
+| Tính chất | ví dụ: GPA cao hơn không bao giờ làm mất điều kiện | S33 |
+| Rẽ nhánh đầy đủ | `cả hai` → `A` → `B` → `không` | S35, S37 |
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **specification** (đặc tả) | phát biểu chính xác đầu vào nào hợp lệ và mỗi đầu vào phải cho kết quả gì |
+| **boundary value** (giá trị biên) | giá trị đúng tại, hoặc sát cạnh, một ngưỡng |
+| **truth table** (bảng chân trị) | bảng liệt kê mọi tổ hợp đầu vào Boolean và kết quả |
+| **short-circuit evaluation** (tính ngắn mạch) | dừng `&&`/`\|\|` ngay khi đã biết kết quả |
+| **guard** (điều kiện canh giữ) | điều kiện được kiểm tra trước để một phép toán sau đó an toàn |
+| **decision table** (bảng quyết định) | bảng các điều kiện và kết quả mong đợi cho những trường hợp được chọn |
+| **coverage** (độ phủ) | các lần kiểm thử chạm tới bao nhiêu phần hành vi của chương trình |
+| **masking** (che khuất) | khi các điều kiện khác khiến một điều kiện không ảnh hưởng tới kết quả |
+| **equivalent** (tương đương) | cho cùng kết quả với mọi đầu vào có thể |
+| **counterexample** (phản ví dụ) | một đầu vào cho thấy một khẳng định là sai |
+| **De Morgan's law** (định luật De Morgan) | `!(a \|\| b)` = `!a && !b`, và `!(a && b)` = `!a \|\| !b` |
+| **side effect** (tác dụng phụ) | một thay đổi mà hàm gây ra ngoài việc trả về kết quả |
+| **property** (tính chất) | một quy tắc chương trình phải luôn tôn trọng, như "GPA cao hơn không bao giờ thiệt" |
 
 ## Câu hỏi ôn tập
 
-1. Với `bool grant(bool A, bool B, bool C)` trả về `A && (B || C)`, tại sao `(1, 1, 0)` và `(0, 0, 0)` không phát hiện được đột biến `B || C -> B`, và ca kiểm thử nào làm lộ lỗi **(S3, S24)**?
-2. Đưa ra một cặp giá trị kiểm thử phân biệt `gpa >= 8.0` với `gpa > 8.0`, và giải thích vì sao chỉ thử `7.9` và `8.1` là chưa đủ **(S8, S21)**.
-3. So sánh `n != 0 && total / n > 2` với `total / n > 2 && n != 0` khi `n == 0` **(S11–S12)**.
-4. Trong `int x = 1; if (x = 0) { ... } else { ... }`, nhánh nào chạy và giá trị của `x` sau đó là bao nhiêu **(S13)**?
-5. Tìm một phản ví dụ tối tiểu (có ít biến `true` nhất) chứng minh `x && (y || z)` không tương đương với `(x && y) || z` **(S26, S41)**.
-6. Dùng định luật De Morgan để chứng tỏ `accept = conductGood && !discipline` bằng `!reject` với `reject = !conductGood || discipline` **(S27)**.
-7. Trong `bool ok(bool good, bool award, bool disciplined) { return good && !disciplined || award; }`, tại sao ứng viên bị kỷ luật nhưng có giải thưởng vẫn đạt, và thêm ngoặc đơn sửa thế nào **(S31)**?
-8. Hàm `bool eligible(double gpa) { return gpa >= 8.0 && gpa < 9.0; }` vi phạm tính chất chính sách nào, và cặp giá trị GPA nào làm bằng chứng **(S33)**?
-9. Trong quyết định tuyển sinh của Lab 2 (`hasA`, `hasB`), tại sao `if (hasA && hasB)` phải đứng trước `else if (hasA)` trong chứng minh tính đầy đủ nhánh **(S35, S37)**?
+1. Vì sao 49, 50 và 51 là các trường hợp kiểm thử tốt cho "đậu nếu điểm ≥ 50"?
+2. Giải thích khác biệt giữa `award || gpa >= 9 && good` và `(award || gpa >= 9) && good`.
+3. Vì sao `n != 0 && total / n > 2` an toàn còn `total / n > 2 && n != 0` thì không?
+4. Chuyện gì xảy ra trong `int x = 1; if (x = 0) …`?
+5. Viết quy định học bổng thành một biểu thức Boolean.
+6. Cho bốn trường hợp kiểm thử của D = A && (B || C) cho thấy ảnh hưởng độc lập của A, B và C.
+7. Chứng minh `conductGood && !discipline` bằng `!(!conductGood || discipline)`.
+8. Vì sao `return gpa >= 8.0 && gpa < 9.0;` vi phạm "GPA cao hơn không bao giờ làm mất điều kiện"?
+9. Trong bài thực hành tuyển sinh, vì sao phải kiểm tra `hasA && hasB` trước `hasA`?
 
 > [!question]- Đáp án ngắn
-> 1. Cả `(1, 1, 0)` và `(0, 0, 0)` cho kết quả giống hệt nhau dưới `A && (B || C)` và `A && B` (`true` và `false`, đạt độ phủ dòng 100%) vì `C` đều bằng `0`. Ca kiểm thử `(1, 0, 1)` trả về `true` cho đặc tả và `false` cho bản đột biến, làm lộ lỗi.
-> 2. Thử GPA `8.0` (với `award == true, conduct == true, discipline == false`) cho `Eligible` với `>= 8.0` và `Ineligible` với `> 8.0` (ghép cặp cùng `7.99` ở phía bên kia biên). Chỉ thử `7.9` và `8.1` cho kết quả giống hệt nhau dưới cả hai toán tử.
-> 3. Biểu thức đầu kiểm tra `n != 0` (`false`) rồi đoản mạch, trả về `false` an toàn mà không thực hiện phép chia. Biểu thức sau tính `total / 0` trước, gây hành vi không xác định (chia cho 0 ở số nguyên).
-> 4. Nhánh `else` chạy vì `x = 0` gán `0` (`false`) cho `x`; sau đó `x == 0`.
-> 5. `(x = false, y = false, z = true)`: `x && (y || z)` cho `false`, còn `(x && y) || z` cho `true`. Chỉ có một biến mang giá trị `true`.
-> 6. Theo định luật De Morgan, `!( !conductGood || discipline )` bằng `!!conductGood && !discipline`, rút gọn thành `conductGood && !discipline == accept`.
-> 7. Thứ tự ưu tiên nhóm `&&` chặt hơn `||`: `(good && !disciplined) || award`, nên `award == true` bỏ qua `!disciplined`. Khi gom ngoặc rõ ràng (ví dụ `(good || award) && !disciplined`, hoặc `good && award && !disciplined` tùy chính sách), `disciplined == true` luôn trả về `false`.
-> 8. Vi phạm **tính đơn điệu** ("GPA cao hơn không bao giờ làm mất tư cách đủ điều kiện"): `eligible(8.5)` là `true`, nhưng `eligible(9.0)` là `false`.
-> 9. Vì `(T, T)` thỏa mãn cả `hasA && hasB` lẫn `hasA`. Đặt `if (hasA)` trước sẽ chặn mất `(T, T)` khiến nhánh `"both"` không bao giờ chạy được, phá vỡ tính đầy đủ của các nhánh.
+> 1. 50 là biên, 49 và 51 là hai giá trị kề nó; chỉ 50 phân biệt được `>=` với `>` (S8).
+> 2. Biểu thức đầu là `award || (gpa >= 9 && good)`; chúng khác nhau khi có giải và hạnh kiểm không tốt (S10).
+> 3. Nhờ tính ngắn mạch: ở biểu thức đầu, phép chia bị bỏ qua khi `n` bằng 0; biểu thức sau thì chia trước (S11–S12).
+> 4. `x` thành 0, điều kiện sai, và thân bị bỏ qua (S13).
+> 5. `conductGood && !discipline && (gpa >= 9.0 || (nationalAward && gpa >= 8.0))` (S15).
+> 6. 110 → 1, 010 → 0, 100 → 0, 101 → 1 (S24).
+> 7. Bằng một bảng chân trị trên bốn tổ hợp, hoặc bằng định luật De Morgan (S27).
+> 8. 8.5 đủ điều kiện nhưng 9.0 thì không (S33).
+> 9. Nếu không, một người có cả hai suất sẽ khớp `hasA` trước và bị báo là "chỉ A" (S35, S37).
 
 ## Tài liệu tham khảo
 
-- Slide bài giảng: `CS160_Topic2_Updated.pdf` ("Decisions in C++: Boolean logic, branches, policy rules, and tests", slide 1–43, tài liệu môn học riêng tư, không xuất bản).
-- Đề cương môn học CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 Kế hoạch giảng dạy (Chủ đề 3: Selective execution) và §7 Giáo trình (tài liệu riêng tư).
-- Stephen Prata, *C++ Primer Plus*, ấn bản lần 6, SAMS, 2011 — Chương 6, "Branching Statements and Logical Operators" (trình bày `if`, `if else`, toán tử logic `&&`, `||`, `!` và thứ tự ưu tiên; nhận xét đối chiếu với đề cương §7).
-- Walter Savitch, *Absolute C++*, ấn bản lần 6, Addison Wesley — Chương 2, "Flow of Control" (biểu thức Boolean, rẽ nhánh và đánh giá đoản mạch; nhận xét đối chiếu với đề cương §7).
+- Slide chủ đề: `CS160_Topic2_Updated.pdf` (*Topic 2 · Boolean logic, branches, policy rules, and tests*, slide 1–43), môn CS160 Nhập môn Khoa học máy tính (tài liệu môn học, không đăng lên trang).
+- Đề cương CS160: `APCS_CS160_Course syllabus_2025.pdf`, §5 kế hoạch giảng dạy.
+- Stephen Prata, *C++ Primer Plus*, 6th ed., chương 6.
+- Walter Savitch, *Absolute C++*, 6th ed., chương 2.
 
-Bài trước: [[vi/Courses/CS160/Topic-1-Values-Types-and-Representation|Chủ đề 1]] · Môn học: [[vi/Courses/CS160/index|CS160]]
+Bài trước: [[vi/Courses/CS160/Lecture-3-1-Conditional-Statements|Bài 3.1]] · Bài sau: [[vi/Courses/CS160/Lecture-3-2-Repetition-and-Loops|Bài 3.2]] · Môn học: [[vi/Courses/CS160/index|CS160]]

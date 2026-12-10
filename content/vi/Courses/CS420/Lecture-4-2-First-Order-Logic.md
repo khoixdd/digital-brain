@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapters 8–9"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "8b693faaf99a"
+source_revision: "de79f7473cd5"
 tags: [cs420, logic, first-order-logic, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-4-1-Propositional-Logic|Bài 4.1]]: model, entailment, CNF, resolution, forward và backward chaining trong logic mệnh đề.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Logic mệnh đề ([[vi/Courses/CS420/Lecture-4-1-Propositional-Logic|Bài 4.1]]) cần một ký hiệu riêng cho mỗi sự kiện: "có hố ở ô 1,2", "có hố ở ô 1,3", v.v., và không có cách nói "mọi ô kề một cái hố đều có gió" trong một câu. **Logic vị từ bậc nhất (first-order logic, FOL)** thêm **đối tượng**, **quan hệ**, **hàm** và các lượng từ **với mọi (∀)** và **tồn tại (∃)**, nên các luật tổng quát chỉ cần viết một lần. Bài này nói về cú pháp và ngữ nghĩa của FOL, cách dịch câu tiếng Anh sang FOL cho đúng, và cách suy luận với nó: thế lượng từ, **hợp nhất (unification)** (tìm phép thế làm hai biểu thức khớp nhau), **Modus Ponens tổng quát** cho suy diễn tiến và lùi, và **hợp giải** sau khi đổi sang CNF với **Skolem hóa**. Các câu thi hay gặp: dịch câu sang FOL, tìm bộ hợp nhất tổng quát nhất, và chứng minh một mục tiêu bằng suy diễn tiến hay hợp giải (ví dụ tội phạm, "Did Curiosity kill the cat?").
 
 Đề cương ghép bài này với Bài 4.1 trong chủ đề "Logical inference with propositional logic and first-order logic" (§5, tuần 5). Logic mệnh đề cần một câu cho mỗi ô để nói "các ô cạnh hố thì có gió". **Logic vị từ bậc một (first-order logic, FOL)** nói về **đối tượng và quan hệ** và có thể nói điều đó một lần, nhờ biến và lượng từ. Bài giảng gồm (S2): nhìn lại biểu diễn; cú pháp và ngữ nghĩa FOL; viết câu FOL; suy luận bậc một (instantiation, propositionalization); unification và lifting; forward và backward chaining; resolution.
 
@@ -39,6 +42,19 @@ publish: true
 - tính most general unifier, kể cả trường hợp thất bại do occur check;
 - áp dụng Generalized Modus Ponens trong forward và backward chaining;
 - chuyển câu FOL sang CNF (với Skolem hóa) và chứng minh mục tiêu bằng resolution refutation.
+
+**Lộ trình.**
+
+1. Vì sao cần một cách biểu diễn phong phú hơn (§1).
+2. Cú pháp và ngữ nghĩa: mô hình, diễn giải, hạng thức, lượng từ (§2).
+3. Viết câu FOL: các tình huống mẫu (§3).
+4. Suy diễn bậc nhất: thế lượng từ với mọi và tồn tại, mệnh đề hóa (§4).
+5. Hợp nhất và nâng (§5).
+6. Suy diễn tiến và lùi với Modus Ponens tổng quát (§6).
+7. Hợp giải: CNF với Skolem hóa, luật hợp giải, một chứng minh đầy đủ (§7).
+8. Code Python (§8, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-4-1-Propositional-Logic|Bài 4.1]] (hệ quả logic, CNF, hợp giải, suy diễn tiến và lùi).
 
 ## 1. Nhìn lại biểu diễn
 
@@ -147,6 +163,11 @@ Vị từ: $Pet(x)$, $Dog(x)$, $Cat(x)$, $Larger(x, y)$. Hãy viết: (1) Nếu 
 >
 > Lưu ý các mẫu: $\forall$ … $\Rightarrow$ và $\exists$ … $\land$; "ít nhất hai" cần đến đẳng thức.
 
+> [!question]- Tự kiểm tra — viết câu FOL
+> - Dịch "mọi sinh viên học AI đều giỏi" và "có một sinh viên trượt". *∀x Student(x) ∧ Takes(x, AI) ⇒ Smart(x); ∃x Student(x) ∧ Failed(x) (S21–S25).*
+> - ∀x Student(x) ∧ Smart(x) sai ở đâu? *Nó nói mọi thứ đều là sinh viên giỏi; ∀ đi với ⇒ (S21–S22).*
+> - ∀x ∃y Loves(x, y) có giống ∃y ∀x Loves(x, y) không? *Không: câu đầu nói ai cũng yêu một người nào đó; câu sau nói có một người được mọi người yêu (S23–S25).*
+
 ## 4. Suy luận bậc một
 
 ### 4.1 Universal và existential instantiation
@@ -240,6 +261,11 @@ Slide 50–51 chạy thuật toán trên $P(a, x, f(g(y)))$ và $P(z, f(z), f(w)
 > 5. $x = f(y)$; $f(z) = y$: **$\{y/f(z), x/f(f(z))\}$**.
 >
 > Cả năm đã được kiểm tra bằng code UNIFY ở Mục 8.
+
+> [!question]- Tự kiểm tra — thế lượng từ và hợp nhất
+> - Thế lượng từ với mọi và tồn tại được áp dụng bao nhiêu lần? *UI bao nhiêu lần cũng được với bất kỳ hạng thức nền nào; EI một lần, với một hằng Skolem mới (S37–S39).*
+> - Tìm MGU của Knows(John, x) và Knows(y, Mother(y)). *{y/John, x/Mother(John)} (S45–S49).*
+> - Vì sao Knows(John, x) với Knows(x, Elizabeth) thất bại, và sửa thế nào? *x phải vừa là John vừa là Elizabeth; tách biến (đổi tên x thứ hai) để được {x/Elizabeth, x₂/John} (S45–S49).*
 
 ## 6. Forward và backward chaining
 
@@ -347,6 +373,10 @@ Cùng KB với Quiz 03. Tìm mọi lời giải của $Parent(Tom, x)$, $Father(
 > - $Father(f, s)$: cùng luật với $f$ tự do: $\{f/Tom, s/John\}$, $\{f/Tom, s/Fred\}$.
 > - $Sibling(a, b)$: luật 2 cần $Father(x, a) \land Father(x, b)$; cả hai thỏa với $x = Tom$ và $a, b \in \{John, Fred\}$: bốn lời giải, kể cả $Sibling(John, John)$ và $Sibling(Fred, Fred)$ không mong muốn.
 
+> [!question]- Tự kiểm tra — suy diễn tiến và lùi
+> - Phát biểu Modus Ponens tổng quát. *Từ p₁', …, pₙ' và (p₁ ∧ … ∧ pₙ ⇒ q), với một phép thế θ sao cho SUBST(θ, pᵢ') = SUBST(θ, pᵢ) với mọi i, suy ra SUBST(θ, q) (S54–S56).*
+> - Khi nào suy diễn tiến dừng? *Luôn dừng với Datalog (không có ký hiệu hàm); có hàm thì có thể chạy mãi với truy vấn không phải hệ quả (S57–S67).*
+
 ## 7. Resolution
 
 ### 7.1 CNF cho logic bậc một
@@ -408,6 +438,10 @@ KB: Ai được Mary yêu thì là ngôi sao bóng đá. Sinh viên nào không 
 > **Mệnh đề:** (1) $\neg Loves(Mary, x) \lor Star(x)$; (2) $\neg Student(x) \lor Pass(x) \lor \neg Play(x)$; (3) $Student(John)$; (4) $\neg Student(x) \lor Study(x) \lor \neg Pass(x)$; (5) $Play(x) \lor \neg Star(x)$. Mục tiêu đã phủ định: (6) $\neg Study(John)$, (7) $Loves(Mary, John)$.
 >
 > **Resolution:** 7 + 1 $\{x/John\}$ → $Star(John)$; + 5 → $Play(John)$; + 2 → $\neg Student(John) \lor Pass(John)$; + 3 → $Pass(John)$; + 4 → $\neg Student(John) \lor Study(John)$; + 3 → $Study(John)$; + 6 → **mệnh đề rỗng**. Vậy mục tiêu được entail.
+
+> [!question]- Tự kiểm tra — hợp giải
+> - Skolem hóa ∀x ∃y Loves(y, x). *∀x Loves(F(x), x): nhân chứng phụ thuộc x, nên là hàm Skolem, không phải hằng (S75–S78).*
+> - Các bước đổi FOL sang CNF là gì? *Khử ⇔ và ⇒, đưa ¬ vào trong, chuẩn hóa biến, Skolem hóa, bỏ ∀, phân phối ∨ qua ∧ (S75–S78).*
 
 ## 8. Bổ sung — unification và chaining bằng Python
 
@@ -564,6 +598,17 @@ for query in [("Parent", "Tom", "x"), ("Father", "f", "s"), ("Father", "Tom", "s
 # BC Sibling(a, b): [{'a': 'John', 'b': 'John'}, {'a': 'John', 'b': 'Fred'}, {'a': 'Fred', 'b': 'John'}, {'a': 'Fred', 'b': 'Fred'}]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Vì sao cần FOL**: đối tượng, quan hệ, hàm, lượng từ so với logic mệnh đề (S4–S8).
+> - **Mô hình và diễn giải**; hạng thức, câu nguyên tử và câu phức (S10–S20).
+> - **Dịch câu sang FOL** với ∀ ⇒ và ∃ ∧, thứ tự lượng từ, phép bằng (S21–S35).
+> - **UI và EI**; mệnh đề hóa và tính nửa quyết định (S37–S43).
+> - **Tìm MGU**, tách biến; kiểm tra xuất hiện (occur check) (S45–S52).
+> - **Modus Ponens tổng quát**; **suy diễn tiến và lùi** trên ví dụ tội phạm (S54–S73).
+> - **Đổi sang CNF với Skolem hóa** và **chứng minh bằng hợp giải bác bỏ** (S75–S84).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **$\forall$ đi với $\Rightarrow$, $\exists$ đi với $\land$.** Đổi chỗ chúng cho ra các câu quá mạnh hoặc quá yếu (S21–S22).
@@ -583,6 +628,21 @@ for query in [("Parent", "Tom", "x"), ("Father", "f", "s"), ("Father", "Tom", "s
 - Unification tìm phép thế tổng quát nhất làm hai biểu thức trùng nhau; Generalized Modus Ponens nâng Modus Ponens lên FOL.
 - Forward chaining (hướng dữ liệu, complete với definite clause, dừng với Datalog) và backward chaining (hướng mục tiêu, theo chiều sâu, nền tảng của lập trình logic) làm việc trên definite clause bậc một.
 - Resolution cùng chuyển đổi CNF (kể cả Skolem hóa) là phương pháp bác bỏ complete cho FOL.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **first-order logic (FOL)** (logic vị từ bậc nhất) | logic có đối tượng, quan hệ, hàm và lượng từ |
+| **constant / predicate / function** (hằng / vị từ / hàm) | gọi tên một đối tượng / phát biểu một quan hệ / ánh xạ các đối tượng tới một đối tượng |
+| **term / atomic sentence** (hạng thức / câu nguyên tử) | biểu thức chỉ một đối tượng / một vị từ áp dụng lên các hạng thức |
+| **∀ / ∃** | với mọi / tồn tại |
+| **interpretation** (diễn giải) | các ký hiệu chỉ tới đối tượng, quan hệ và hàm nào |
+| **Universal / Existential Instantiation** (thế lượng từ với mọi / tồn tại) | thay biến ∀ bằng một hạng thức nền bất kỳ / thay biến ∃ bằng một hằng mới |
+| **unifier / MGU** (bộ hợp nhất / bộ hợp nhất tổng quát nhất) | phép thế làm hai biểu thức giống nhau / phép thế tổng quát nhất |
+| **standardizing apart** (tách biến) | đổi tên biến để hai câu không có biến chung |
+| **Generalized Modus Ponens** (Modus Ponens tổng quát) | Modus Ponens có hợp nhất |
+| **Skolemization** (Skolem hóa) | thay biến ∃ bằng hằng hoặc hàm mới |
 
 ## Câu hỏi ôn tập
 

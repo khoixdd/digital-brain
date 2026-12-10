@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "b50ee3edf932"
+source_revision: "e698a9a1dd86"
 tags: [cs419, ir, image-retrieval, bag-of-features, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, tính toán minh họa và code được thêm vào để hỗ trợ việc học; chúng không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]]: điểm đặc trưng cục bộ (local keypoints) và vector mô tả đặc trưng (feature descriptors, như SIFT, SURF).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+[[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]] đã biến mỗi ảnh thành hàng trăm bộ mô tả SIFT. So từng bộ mô tả của ảnh truy vấn với từng bộ mô tả của một triệu ảnh trong cơ sở dữ liệu là quá chậm. Bài này mượn công cụ truy xuất văn bản của [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]]: gom các bộ mô tả giống nhau thành **từ thị giác (visual word)** bằng $k$-means, mô tả mỗi ảnh bằng một **histogram** các từ thị giác (một "túi đặc trưng"), đánh trọng số các từ bằng **TF-IDF**, và tìm ứng viên bằng **tệp chỉ mục ngược (inverted file)**. Sau đó là hai cải tiến: **cây từ vựng (vocabulary tree)** làm cho một bộ từ vựng khổng lồ vẫn nhanh, và **so khớp kim tự tháp không gian (spatial pyramid matching)** đưa lại một phần thông tin bố cục mà cái túi đã bỏ đi.
 
 Trong kế hoạch giảng dạy của đề cương (§5), Buổi S06 ("Bag of visual features", suy ra theo tên tệp slide `CS419-w3-Bag of Features.pdf`) nối tiếp trực tiếp phần đặc trưng cục bộ ở [[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]] để trả lời câu hỏi: **làm sao biến hàng nghìn vector mô tả cục bộ của mỗi ảnh thành một biểu diễn gọn nhẹ có thể mở rộng cho các bộ sưu tập ảnh lớn?**
 
@@ -40,6 +43,17 @@ Bài giảng đi từ kiến trúc truy vấn ảnh dựa trên nội dung (CBIR
 - tính trọng số TF-IDF cho các từ thị giác và giải thích cách inverted file khai thác tính thưa của histogram để truy vấn ứng viên mà không cần quét toàn bộ cơ sở dữ liệu;
 - giải thích cách Vocabulary Tree ($k$-means phân cấp) giải quyết vấn đề kích thước từ điển và chi phí lượng tử hóa, bao gồm gán trọng số node theo entropy/IDF, tính điểm theo chuẩn $L_1$, và inverted file nhúng;
 - giải thích vì sao BoF chuẩn bỏ qua bố cục không gian và cách Spatial Pyramid Matching kết hợp histogram lưới đa phân giải với trọng số pyramid match kernel.
+
+**Lộ trình.**
+
+1. Từ nhận dạng tới truy xuất ảnh dựa trên nội dung (CBIR): danh sách ứng viên, rồi xếp hạng lại (§1).
+2. Bag of Features qua bốn bước: trích xuất, học bộ từ vựng, lượng tử hóa, đếm (§2).
+3. Trọng số TF-IDF và tệp chỉ mục ngược cho ảnh (§3).
+4. Kích thước bộ từ vựng và cây từ vựng (§4).
+5. So khớp kim tự tháp không gian (§5).
+6. Code Python cho tìm kiếm bằng túi từ thị giác (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Bài 2]] (TF-IDF, chỉ mục ngược, cosine) và [[vi/Courses/CS419/Lecture-3-1-Local-Features|Bài 3.1]] (bộ mô tả SIFT). Sẽ dễ hơn nếu bạn biết $k$-means: lặp lại việc gán mỗi điểm vào tâm gần nhất và dời mỗi tâm về trung bình các điểm của nó.
 
 ## 1. Nhận dạng ảnh, truy vấn ảnh và kiến trúc CBIR
 
@@ -99,6 +113,10 @@ flowchart LR
 > q(x) = \arg\min_{j \in \{1, \dots, K\}} \|x - c_j\|_2.
 > $$
 > Về mặt hình học, mỗi visual word $c_j$ sở hữu một **ô Voronoi (Voronoi cell)** trong $\mathbb{R}^D$, và mọi vector mô tả rơi vào ô đó sẽ tăng thêm 1 cho cột thứ $j$ trong BoVW histogram $K$ chiều của ảnh. Vì histogram bỏ qua tọa độ không gian của mảnh ảnh, mọi ảnh — bất kể độ phân giải hay số lượng điểm đặc trưng — đều được đưa về các vector có cùng số chiều $K$.
+
+> [!question]- Tự kiểm tra — Bag of Features
+> - Nêu bốn bước của Bag of Features. *Trích đặc trưng cục bộ (ví dụ SIFT); học bộ từ vựng thị giác bằng $k$-means; gán mỗi bộ mô tả vào từ thị giác gần nhất (lượng tử hóa vectơ); đếm các từ thành histogram (S12–S15).*
+> - Cái gì đóng vai "từ" và cái gì đóng vai "tài liệu"? *Một tâm cụm trong không gian bộ mô tả là một từ; một ảnh là một tài liệu (S8–S11).*
 
 ## 3. Trọng số TF-IDF và tệp đảo (inverted file)
 
@@ -162,6 +180,10 @@ $$
   - *Ưu điểm*: hoạt động rất tốt cho các vật thể phẳng, giàu kết cấu như **bìa đĩa CD (CD covers)** và **áp phích phim (movie posters)**; có thể đạt tốc độ thời gian thực (cơ sở dữ liệu **40,000 bìa CD** trong Nistér et al., 2006).
 - **Ví dụ truy vấn BoF** (S24): truy vấn một ảnh chụp ba cột đền La Mã trả về các ảnh khớp đúng cụm cột đó dưới nhiều góc chụp, điều kiện ánh sáng, phần cắt khung hình và nền trời khác nhau.
 
+> [!question]- Tự kiểm tra — TF-IDF và tệp chỉ mục ngược
+> - Vì sao giảm trọng số một từ thị giác xuất hiện trong gần như mọi ảnh? *Nó không giúp phân biệt các ảnh, giống như từ "the" trong văn bản; IDF $= 1 + \log(N/df)$ của nó nhỏ (S16).*
+> - Vì sao tệp chỉ mục ngược nhanh với histogram ảnh? *Mỗi histogram có rất ít bin khác 0 (khoảng 1.000 trên 100.000), nên chỉ những ảnh có chung từ với truy vấn mới được duyệt (S17–S21).*
+
 ## 4. Vấn đề của từ điển thị giác và Vocabulary Tree
 
 ### 4.1 Chọn kích thước từ điển và k-means phân cấp
@@ -210,6 +232,9 @@ $$
 > - **Chi phí lượng tử hóa**: Một codebook phẳng gồm $K = k^L$ từ (ví dụ $k = 10, L = 6 \implies K = 1{,}000{,}000$ visual words) đòi hỏi $k^L = 10^6$ phép so sánh khoảng cách cho mỗi vector mô tả. Một vocabulary tree có hệ số phân nhánh $k$ và độ sâu $L$ chỉ cần $k \cdot L = 60$ phép so sánh cho mỗi vector mô tả — nhanh hơn bốn bậc độ lớn.
 > - **Cách hiểu $s(q, d)$**: Vì $s(q, d) = \|\hat{q} - \hat{d}\|_1$ với $\hat{q} = q/\|q\|_1$ và $\hat{d} = d/\|d\|_1$ đo *khoảng cách*, giá trị $s(q, d)$ **càng nhỏ** thì độ tương đồng **càng cao**. Do $\sum_i \hat{q}_i = \sum_i \hat{d}_i = 1$ với các vector không âm, ta có $\|\hat{q} - \hat{d}\|_1 = 2 - 2\sum_i \min(\hat{q}_i, \hat{d}_i)$, nên cực tiểu hóa hiệu $L_1$ tương đương với cực đại hóa phần giao histogram $\sum_i \min(\hat{q}_i, \hat{d}_i)$ trên các node chung — nhờ vậy việc tích lũy điểm chỉ cần duyệt các mục trùng khớp trong inverted file.
 
+> [!question]- Tự kiểm tra — cây từ vựng
+> Một cây có hệ số phân nhánh $k = 10$ và độ sâu $L = 6$ có $10^6$ lá (từ thị giác). Lượng tử hóa một bộ mô tả cần bao nhiêu phép tính khoảng cách? *Khoảng $k \cdot L = 60$, thay vì $10^6$ với bộ từ vựng phẳng (S25–S28).* Bộ từ vựng quá lớn thì sao? *Các mảnh gần như giống hệt nhau rơi vào các từ khác nhau (lỗi lượng tử hóa) và mô hình bị quá khớp (S25).*
+
 ## 5. Spatial Pyramid Matching
 
 ### 5.1 Hạn chế của Bag of Features
@@ -243,6 +268,9 @@ Vì BoF biểu diễn ảnh như một túi từ thị giác không thứ tự, 
 > \kappa^L(X, Y) = \frac{1}{2^L} \mathcal{I}(H_0^X, H_0^Y) + \sum_{\ell=1}^{L} \frac{1}{2^{L - \ell + 1}} \mathcal{I}(H_\ell^X, H_\ell^Y).
 > $$
 > Thay $L = 2$ ta thu được bộ trọng số $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$ lần lượt cho các tầng $0, 1, 2$ — khớp hoàn toàn với slide 37. Với codebook kích thước $M$ và $L$ tầng kim tự tháp, tổng số chiều của vector đặc trưng là $M \sum_{\ell=0}^L 4^\ell = M \frac{4^{L+1} - 1}{3}$.
+
+> [!question]- Tự kiểm tra — kim tự tháp không gian
+> Túi đặc trưng thông thường đánh mất thông tin gì, và kim tự tháp không gian lấy lại một phần như thế nào? *Vị trí của các đặc trưng; kim tự tháp còn đếm từ trong các lưới 1 × 1, 2 × 2 và 4 × 4 (21 ô) và cho các mức mịn hơn trọng số lớn hơn (1/4, 1/4, 1/2) (S35–S38).*
 
 ## 6. Bổ sung — Bag of Visual Features và truy vấn bằng inverted file trong Python
 
@@ -342,6 +370,15 @@ print("SPM dimensions (L=2, M=3):", spm_dims)
 # SPM dimensions (L=2, M=3): 63
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Kiến trúc CBIR**: tệp chỉ mục, danh sách ứng viên, xếp hạng lại (S5–S7).
+> - **Bốn bước của Bag of Features** và phép tương tự với văn bản (từ thị giác ↔ từ, ảnh ↔ tài liệu) (S8–S15).
+> - **TF-IDF cho từ thị giác** và **vì sao tệp chỉ mục ngược hiệu quả** (tính thưa) (S16–S21).
+> - **Đánh đổi về kích thước bộ từ vựng**; **cây từ vựng**: $k$-means phân cấp, chi phí $k \cdot L$, trọng số nút $w_i = \log(N/N_i)$, điểm số chuẩn hóa $L_1$ (càng nhỏ càng gần) (S25–S34).
+> - **Hạn chế của BoF** (không có bố cục không gian) và **so khớp kim tự tháp không gian**: các lưới, trọng số từng mức (S35–S38).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Visual word là tâm cụm học được, không phải nhãn ngữ nghĩa cố định.** Dù visual word được kỳ vọng mang ý nghĩa cục bộ nhất định (S10), chúng thực chất là các tâm cụm $k$-means trong không gian vector mô tả (ví dụ không gian SIFT 128 chiều), không phải khái niệm gán nhãn thủ công như "mắt" hay "bánh xe".
@@ -357,6 +394,20 @@ print("SPM dimensions (L=2, M=3):", spm_dims)
 - **Trọng số TF-IDF** ($\mathrm{TF}(j,I) \cdot (1 + \log(N/\mathrm{df}_j))$) hạ thấp trọng số các từ phổ biến, trong khi **inverted file** khai thác độ thưa ~99% của histogram để truy hồi nhanh các ảnh ứng viên trùng khớp (S16–S24).
 - **Vocabulary Trees** (Nistér et al., 2006) dùng $k$-means phân cấp để lượng tử hóa vector mô tả trong $O(kL)$ bước, gán trọng số node theo entropy/IDF $w_i = \log(N/N_i)$, tính điểm bằng hiệu chuẩn hóa $L_1$, và nhúng inverted file ngay trong các node cây (S25–S34).
 - **Spatial Pyramid Matching** (Lazebnik et al., 2006) khắc phục điểm mù không gian của BoF bằng cách gộp histogram từ thị giác trên các lưới $1\times 1$, $2\times 2$, $4\times 4$ với trọng số $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$ (S35–S38).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **CBIR** (truy xuất ảnh dựa trên nội dung) | tìm ảnh bằng chính điểm ảnh, không bằng chú thích |
+| **visual word** (từ thị giác) | một tâm cụm các bộ mô tả cục bộ; đóng vai một từ |
+| **visual vocabulary / codebook** (bộ từ vựng thị giác) | tập mọi từ thị giác, học bằng $k$-means |
+| **vector quantization** (lượng tử hóa vectơ) | thay một bộ mô tả bằng từ thị giác gần nhất |
+| **Bag of Features (BoF / BoVW)** (túi đặc trưng) | ảnh là một histogram số lần xuất hiện các từ thị giác, bỏ qua vị trí |
+| **inverted file** (tệp chỉ mục ngược) | với mỗi từ thị giác, danh sách các ảnh chứa nó |
+| **shortlist / re-ranking** (danh sách ứng viên / xếp hạng lại) | một lượt nhanh để lấy ứng viên, rồi một cách sắp xếp chậm hơn nhưng chính xác hơn |
+| **vocabulary tree** (cây từ vựng) | các từ thị giác tổ chức bằng $k$-means phân cấp để tra nhanh |
+| **spatial pyramid** (kim tự tháp không gian) | histogram trên các lưới ngày càng mịn, kết hợp bằng trọng số |
 
 ## Câu hỏi ôn tập
 

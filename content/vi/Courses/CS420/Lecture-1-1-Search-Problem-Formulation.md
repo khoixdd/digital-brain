@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4–5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.1–3.3)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "9896e0701ad2"
+source_revision: "642a48d474c4"
 tags: [cs420, search, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nguồn.** Slide bài giảng `2025-CS420-Lecture1-P1-SearchProblemFormulation.pdf` (môn CS420 *Artificial Intelligence*, phần "Problem Solving by Search"). Ký hiệu **(S12)** nghĩa là slide số 12.
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code được thêm vào để hỗ trợ việc học; chúng không có trong slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Nhiều bài toán AI trông khác nhau bề ngoài (tìm đường giữa các thành phố, giải 8-puzzle, đặt 8 quân hậu lên bàn cờ) nhưng có chung một cấu trúc: có các trạng thái, các hành động chuyển giữa các trạng thái, một trạng thái xuất phát và một mục tiêu. Khi một bài toán được viết theo dạng này, cùng các **thuật toán tìm kiếm** giải được tất cả. Bài này dạy bước đầu tiên và quan trọng nhất: **phát biểu** một bài toán thành bài toán tìm kiếm với sáu thành phần, chọn một **trừu tượng hóa** tốt, và hiểu thuật toán tìm kiếm khám phá nó bằng cách dựng một **cây tìm kiếm** với **frontier** và bảng **reached**. Mọi bài tìm kiếm sau (tìm kiếm mù, heuristic, cục bộ, đối kháng, CSP) đều dựa trên các định nghĩa này.
 
 Bài này mở đầu Phần I của CS420, *Problem Solving by Search* (giải quyết vấn đề bằng tìm kiếm). Đề cương môn học xếp nó vào tuần 1 với chủ đề "Problem solving by Search: Problem Formulation" (đề cương §5). Bài trả lời ba câu hỏi:
 
@@ -44,6 +47,14 @@ Các bài tiếp theo đều dùng lại mọi định nghĩa ở đây: tìm ki
 - lần theo (trace) thuật toán tổng quát **best-first search** và mô tả cấu trúc dữ liệu của một node;
 - giải thích redundant path và so sánh tree search, graph search với cycle checking;
 - nêu bốn tiêu chí đánh giá thuật toán tìm kiếm và ý nghĩa của $b$, $d$, $m$.
+
+**Lộ trình.**
+
+1. Agent giải quyết vấn đề: ví dụ Romania, bốn giai đoạn, sáu thành phần, trừu tượng hóa (§1).
+2. Các bài toán ví dụ: thế giới máy hút bụi, 8-puzzle, 8 quân hậu, bài toán "4" của Knuth, bài toán thực tế (§2).
+3. Tìm lời giải: cây tìm kiếm, frontier và reached, tìm kiếm best-first, đường đi dư thừa, các tiêu chí đánh giá (§3).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-0-Introduction-to-AI|Bài 0]] (agent). Bạn cần ý niệm về đồ thị (đỉnh và cạnh) và hàng đợi.
 
 ## 1. Problem-solving agent
 
@@ -115,6 +126,11 @@ Slide 14 minh họa bằng hình một khuôn mặt được vẽ với ngày c�
 
 > [!tip] Bổ sung — kiểm tra tính hợp lệ trong thực tế
 > Với Romania, hành động trừu tượng *ToSibiu* là hợp lệ vì từ bất kỳ vị trí thật nào ở Arad cũng có cách thật để lái xe tới một vị trí thật nào đó ở Sibiu. Nó hữu ích vì lái xe giữa hai thành phố kề nhau là bài toán dễ hơn nhiều (với người lái) so với lập kế hoạch cho cả chuyến đi.
+
+> [!question]- Tự kiểm tra — phát biểu bài toán
+> - Nêu sáu thành phần của một bài toán tìm kiếm. *Không gian trạng thái, trạng thái đầu, các trạng thái đích, Actions(s), Result(s, a), Action-Cost(s, a, s') (S8–S10).*
+> - Bốn giai đoạn của agent giải quyết vấn đề là gì? *Xác định mục tiêu, phát biểu bài toán, tìm kiếm, thực thi (S5–S7).*
+> - Khi nào một trừu tượng hóa là hợp lệ, khi nào là hữu ích? *Hợp lệ: mọi lời giải trừu tượng đều mở rộng được thành lời giải thật; hữu ích: thực hiện các hành động trừu tượng dễ hơn bài toán gốc (S12–S14).*
 
 ## 2. Các bài toán ví dụ
 
@@ -241,6 +257,11 @@ Slide yêu cầu phát biểu bài toán Tower of Hanoi (Tháp Hà Nội) với 
 > - **Transition model:** đĩa $i$ được chuyển có $p_i = Y$; các đĩa khác giữ nguyên.
 > - **Goal state:** $(C, C, C)$ — mọi đĩa ở cọc đích.
 > - **Action cost:** 1 cho mỗi lần chuyển. Lời giải tối ưu có $2^3 - 1 = 7$ bước.
+
+> [!question]- Tự kiểm tra — các bài toán ví dụ
+> - Thế giới máy hút bụi hai ô có bao nhiêu trạng thái? *2 vị trí của agent × 2 × 2 trạng thái bụi = 8.*
+> - 8-puzzle có bao nhiêu trạng thái đạt tới được? *9!/2 = 181.440 (S19–S20).*
+> - Vì sao cách phát biểu thứ hai của bài toán 8 quân hậu giúp ích? *Đặt hậu theo từng cột và chỉ vào ô không bị tấn công làm không gian giảm từ khoảng 1,8 × 10¹⁴ chuỗi xuống 2.057 trạng thái (S21–S23).*
 
 ## 3. Tìm kiếm lời giải
 
@@ -498,6 +519,23 @@ Vẽ hai mức đầu tiên của search tree cho bài toán Tháp Hà Nội v�
 >
 > Lưu ý $(C, A)$ và $(B, A)$ xuất hiện hai lần trong cây: search tree lặp lại trạng thái dù state space chỉ chứa mỗi trạng thái một lần.
 
+> [!question]- Tự kiểm tra — tìm kiếm
+> - Trạng thái và nút khác nhau thế nào? *Trạng thái là một cấu hình của thế giới; nút là một bản ghi trong cây tìm kiếm chứa trạng thái, nút cha, hành động và chi phí đường đi. Nhiều nút có thể cùng một trạng thái.*
+> - Reached và expanded khác nhau thế nào? *Reached = expanded ∪ frontier; một nút trong frontier đã được sinh nhưng chưa được mở rộng (S32–S35).*
+> - Nêu bốn tiêu chí đánh giá và ý nghĩa của b, d, m. *Tính đầy đủ, tối ưu chi phí, độ phức tạp thời gian và không gian; b = hệ số phân nhánh, d = độ sâu lời giải nông nhất, m = độ sâu tối đa (S45).*
+
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Phát biểu một bài toán** (ví dụ tháp Hà Nội, máy hút bụi, 8-puzzle) với đủ sáu thành phần (S8–S10, S17–S28).
+> - **Trừu tượng hóa**: vì sao, và thế nào là hợp lệ, hữu ích (S12–S14).
+> - **Kích thước không gian trạng thái** của một cách phát biểu, và cách phát biểu tốt hơn làm nó nhỏ đi thế nào (8 quân hậu) (S19–S23).
+> - **Không gian trạng thái và cây tìm kiếm**; **trạng thái và nút**; **expanded, generated, frontier, reached** (S30–S35).
+> - **Tìm kiếm best-first**: mã giả, các trường của nút, khi nào kiểm tra đích (S38–S41).
+> - **Đường đi dư thừa**: tree search, graph search, kiểm tra chu trình (S42–S44).
+> - **Các tiêu chí đánh giá**: đầy đủ, tối ưu chi phí, thời gian, không gian; ý nghĩa của b, d, m (S45).
+> - **Vẽ cây tìm kiếm** cho một bài toán nhỏ (Quiz 02, S46).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **State và node.** State là một cấu hình của thế giới; node là cấu trúc ghi chép trong search tree, lưu thêm node cha, hành động và path cost. Nhiều node có thể cùng một state.
@@ -516,6 +554,23 @@ Vẽ hai mức đầu tiên của search tree cho bài toán Tháp Hà Nội v�
 - Thuật toán tìm kiếm xây dựng **search tree** trên state space nhờ **frontier** và bảng **reached**; **best-first search** với evaluation function $f$ là khuôn mẫu tổng quát.
 - Redundant path được xử lý bằng **tree search**, **graph search** hoặc **cycle checking**.
 - Các thuật toán được so sánh theo **completeness, cost optimality, time complexity và space complexity**, biểu diễn qua $b$, $d$ và $m$.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **state** (trạng thái) | một cấu hình có thể có của thế giới |
+| **state space** (không gian trạng thái) | mọi trạng thái và các hành động nối chúng (một đồ thị) |
+| **initial state / goal state** (trạng thái đầu / đích) | nơi agent bắt đầu / trạng thái mà nhiệm vụ đã xong |
+| **Actions(s), Result(s, a)** | các hành động làm được ở s / trạng thái đạt được khi làm a ở s |
+| **action cost** (chi phí hành động) | chi phí (dương) của một hành động; chi phí đường đi cộng dồn |
+| **abstraction** (trừu tượng hóa) | bỏ chi tiết không liên quan khỏi mô tả bài toán |
+| **search tree** (cây tìm kiếm) | cây các đường đi mà thuật toán khám phá từ trạng thái đầu |
+| **node** (nút) | bản ghi trong cây tìm kiếm: trạng thái, cha, hành động, chi phí đường đi |
+| **frontier** | các nút đã sinh đang chờ được mở rộng |
+| **reached** | mọi trạng thái đã được sinh (expanded ∪ frontier) |
+| **best-first search** | luôn mở rộng nút frontier có giá trị đánh giá f(n) nhỏ nhất |
+| **b, d, m** | hệ số phân nhánh, độ sâu lời giải nông nhất, độ sâu tối đa |
 
 ## Câu hỏi ôn tập
 

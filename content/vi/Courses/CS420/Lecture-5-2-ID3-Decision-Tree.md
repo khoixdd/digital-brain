@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.2–19.3"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "4735f1466e0a"
+source_revision: "58a20369c4b2"
 tags: [cs420, machine-learning, decision-tree, id3, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, giá trị tính lại và code không có trên slide.
 > **Đính chính.** Khi tính lại, ghi chú phát hiện ba chỗ sai trên slide: hai giá trị của Patrons ở S28 và S32 bị đảo cho nhau, S29 dùng số đếm của Price không khớp với bảng dữ liệu, và S35 có một lỗi đánh máy trong công thức. Mỗi lỗi được ghi chú ngay tại chỗ. Không lỗi nào làm thay đổi thuộc tính được chọn.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+**Cây quyết định (decision tree)** là loại mô hình học được dễ đọc nhất: một lưu đồ các câu hỏi ("Có khách không? Phải chờ lâu không?") kết thúc bằng một quyết định ("chờ" hay "đi"). Bài này làm rõ học có giám sát (tìm một giả thuyết h xấp xỉ hàm chưa biết f từ các ví dụ, và ưu tiên giả thuyết đơn giản nhất mà vẫn tổng quát hóa tốt) và chỉ cách thuật toán **ID3** xây cây từ dữ liệu: ở mỗi nút nó chọn câu hỏi tách các lớp tốt nhất, đo bằng **entropy** và **độ lợi thông tin (information gain)**. Xây tay một cây ID3 nhỏ, với đủ các phép tính entropy, là một trong những câu hỏi thi phổ biến nhất ở phần học máy của môn học.
 
 Đây là thuật toán học đầu tiên của **Phần III — Học máy**. Chuẩn đầu ra G2.5 của đề cương yêu cầu sinh viên "minh họa cây quyết định ID3 và multi-layer perceptron trên các bộ dữ liệu cho trước" (đề cương §4, §5). Bài này phụ trách phần ID3; Bài 6.1 phụ trách multi-layer perceptron.
 
@@ -44,6 +47,19 @@ Bài giảng đi qua ba bước:
 - lần theo LEARN-DECISION-TREE, kể cả bốn trường hợp của thuật toán;
 - tính entropy, entropy trung bình và độ lợi thông tin, rồi dùng chúng để chọn thuộc tính để chia;
 - tự tay xây cây ID3 cho một bộ dữ liệu nhỏ (nhà hàng, thời tiết, câu đố).
+
+**Lộ trình.**
+
+1. Học có giám sát một cách chính xác: giả thuyết, tính nhất quán, dao cạo Ockham, tổng quát hóa (§1).
+2. Cây quyết định và bài toán nhà hàng (§2).
+3. Thuật toán LEARN-DECISION-TREE và bốn trường hợp của nó (§3).
+4. Cây thu được và những gì nó cho biết (§4).
+5. Entropy và độ lợi thông tin (§5).
+6. Chọn gốc cho bài toán nhà hàng (§6).
+7. Ví dụ thứ hai: dữ liệu thời tiết, và một quiz (§7).
+8. ID3 bằng Python, và giới hạn của ID3 đơn thuần (§8–§9, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Bài 5.1]] (học có giám sát, phân loại). Bạn cần $\log_2$ và phân số.
 
 ## 1. Học có giám sát, phát biểu chính xác
 
@@ -160,6 +176,10 @@ flowchart TD
   A -->|yes| C4["case 4: PLURALITY-VALUE(examples)"]
   A -->|no| C1["case 1: pick A by IMPORTANCE, recurse on each value"]
 ```
+
+> [!question]- Tự kiểm tra — thuật toán
+> - Nêu bốn trường hợp của LEARN-DECISION-TREE. *(1) Ví dụ lẫn lộn và còn thuộc tính: tách theo thuộc tính quan trọng nhất; (2) mọi ví dụ cùng lớp: trả về lớp đó; (3) không còn ví dụ: trả về lớp đa số của nút cha; (4) không còn thuộc tính: trả về lớp đa số hiện tại (S12–S16).*
+> - Vì sao ưu tiên cây nhất quán đơn giản nhất? *Dao cạo Ockham: giả thuyết đơn giản hơn thường tổng quát hóa tốt hơn với ví dụ chưa thấy (S2–S7).*
 
 ## 4. Cây học được và điều nó cho ta biết
 
@@ -281,6 +301,11 @@ $$AE_{Patrons} = \tfrac{2}{12}\cdot 0 + \tfrac{4}{12}\cdot 0 + \tfrac{6}{12}\Big
 > **Type = Thai** có $\{x_2, x_4\}$. Fri/Sat, Raining và WaitEstimate đều tách hai ví dụ này hoàn toàn. Fri/Sat đứng trước theo thứ tự thuộc tính.
 >
 > **Patrons = Full, Hungry = No** có $\{x_5, x_9\}$. Cả hai đều âm, nên đây là trường hợp 2 và lá là No.
+
+> [!question]- Tự kiểm tra — entropy và độ lợi thông tin
+> - Entropy của một tập có 6 ví dụ dương và 6 âm là bao nhiêu? 4 dương và 0 âm? 9 dương và 5 âm? *1; 0; khoảng 0,940 (S20–S21).*
+> - Tập nhà hàng (6+, 6−) được Patrons tách thành None (0+, 2−), Some (4+, 0−), Full (2+, 4−). Tính entropy trung bình và độ lợi thông tin. *AE = 2/12·0 + 4/12·0 + 6/12·H(2, 4) = 0,5 × 0,918 = 0,459; IG = 1 − 0,459 = 0,541 (S22–S32).*
+> - IG lớn nhất có luôn ứng với entropy trung bình nhỏ nhất không? *Có, tại cùng một nút: H(S) như nhau với mọi thuộc tính, nên IG = H(S) − AE xếp hạng chúng y hệt.*
 
 ## 7. Ví dụ số thứ hai: dữ liệu thời tiết
 
@@ -548,6 +573,16 @@ Các ý sau vượt ra ngoài slide. Chúng dựa theo Russell & Norvig §19.3.4
 - **Quá khớp (overfitting).** Phát triển cây đến khi mọi lá đều thuần nhất có thể khớp cả nhiễu (trường hợp 4 cho thấy nhiễu có tồn tại). **Cắt tỉa (pruning)** loại bỏ các phép kiểm tra có độ lợi không có ý nghĩa thống kê.
 - **Lịch sử.** ID3 do Quinlan đề xuất (1979, 1986). Thuật toán kế nhiệm **C4.5** (Quinlan, 1993) bổ sung gain ratio, thuộc tính số, giá trị thiếu và cắt tỉa.
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Thuật ngữ học có giám sát**: không gian giả thuyết, tính nhất quán, dao cạo Ockham, tổng quát hóa, tập kiểm thử (S2–S7).
+> - **Đọc một cây quyết định** và nêu quyết định cho một ví dụ (S8–S11).
+> - **Bốn trường hợp** của LEARN-DECISION-TREE, nhất là trường hợp 3 (đa số của cha) và trường hợp 4 (đa số hiện tại) (S12–S16).
+> - **Tính entropy, entropy trung bình và độ lợi thông tin** cho mỗi thuộc tính và **chọn thuộc tính để tách** (S20–S32).
+> - **Xây tay một cây ID3 đầy đủ** trên một tập dữ liệu nhỏ (thời tiết, quiz S41) (S33–S41).
+> - Vì sao **cây thu được** khác cây "thật", và nó có thể sai thế nào với trường hợp chưa thấy (S17–S19).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **IG lớn nhất = AE nhỏ nhất**, tại cùng một nút: cả hai xếp hạng các thuộc tính như nhau, vì $H(S)$ chung cho tất cả. Slide dùng lúc cái này lúc cái kia (ví dụ nhà hàng báo cả hai, ví dụ thời tiết chỉ báo AE).
@@ -569,6 +604,21 @@ Các ý sau vượt ra ngoài slide. Chúng dựa theo Russell & Norvig §19.3.4
   4. dùng đa số hiện tại nếu hết thuộc tính.
 - ID3 đo mức quan trọng bằng độ lợi thông tin: $IG(A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$, trong đó entropy $H = -\sum_k P(v_k)\log_2 P(v_k)$ bằng 0 ở nút thuần nhất và cực đại khi các lớp trộn đều.
 - Gốc của bài nhà hàng là Patrons (IG 0.541). Gốc của bài thời tiết là outlook (AE 0.694), tiếp theo là humidity cho ngày nắng và windy cho ngày mưa.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **hypothesis h** (giả thuyết) | hàm học được, cần xấp xỉ hàm thật f |
+| **consistent hypothesis** (giả thuyết nhất quán) | khớp với mọi ví dụ huấn luyện |
+| **Ockham's razor** (dao cạo Ockham) | ưu tiên giả thuyết đơn giản nhất nhất quán với dữ liệu |
+| **generalization** (tổng quát hóa) | làm tốt trên các ví dụ chưa thấy khi huấn luyện |
+| **decision tree** (cây quyết định) | cây các phép kiểm tra thuộc tính, kết thúc bằng quyết định ở lá |
+| **plurality value** (giá trị đa số) | lớp phổ biến nhất trong một tập ví dụ |
+| **entropy H** | độ bất định của nhãn lớp: 0 khi thuần nhất, 1 khi hai lớp chia đều |
+| **average (remaining) entropy** (entropy trung bình còn lại) | entropy có trọng số của các nhánh sau khi tách |
+| **information gain** (độ lợi thông tin) | entropy trước khi tách trừ entropy trung bình sau khi tách |
+| **ID3** | thuật toán cây quyết định tách theo độ lợi thông tin cao nhất |
 
 ## Câu hỏi ôn tập
 

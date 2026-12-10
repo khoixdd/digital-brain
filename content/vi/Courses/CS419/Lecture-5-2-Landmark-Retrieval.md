@@ -12,11 +12,11 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "b454c58f0ea9"
+source_revision: "8c51a55f5325"
 tags: [cs419, ir, image-retrieval, landmark-retrieval, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại nội dung bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** (và Mục 7) chứa phần giải thích, công thức và code Python chạy được nhằm hỗ trợ việc học; chúng không nằm trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]] (CBIR, Bag of Visual Features, tệp đảo và shortlist + re-ranking) và [[vi/Courses/CS419/Lecture-5-1-Feature-Matching|Bài 5.1]] (so khớp đặc trưng cục bộ và kiểm chứng hình học).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Giả sử bạn chụp một đài phun nước nổi tiếng và muốn tìm mọi bức ảnh khác của chính đài phun nước đó trong một bộ sưu tập hàng triệu ảnh. Bài ngắn này (12 slide) ghép các mảnh trước đó thành một hệ thống **truy xuất địa danh (landmark retrieval)** thực sự. Một giai đoạn đầu nhanh (tra cơ sở dữ liệu, hoặc một CNN huấn luyện trên các địa danh có nhãn) trả về một **danh sách ứng viên (shortlist)** khoảng 100 ảnh; một giai đoạn sau chậm hơn **xếp hạng lại (re-rank)** chúng bằng cách kiểm tra, với phép so khớp đặc trưng cục bộ của [[vi/Courses/CS419/Lecture-5-1-Feature-Matching|Bài 5.1]], xem hình học có thực sự khớp không. Bài cũng cho thấy, qua bộ dữ liệu Google Landmarks Dataset v2, vì sao việc này khó: thay đổi góc nhìn, ngày và đêm, các mùa, tranh vẽ và hội họa, và những góc nhìn rất khác nhau của cùng một nơi.
 
 Trong kế hoạch giảng dạy của đề cương CS419 (§5), Buổi S10 ("Image retrieval systems", ghép theo tên tệp với `CS419-w5-Feature Matching.pdf` và `CS419-w5-Landmark Retrieval.pdf`) áp dụng các khái niệm truy vấn ảnh và so khớp cục bộ vào một bài toán quy mô lớn cụ thể: **truy vấn địa danh (landmark retrieval)**. Cho một ảnh truy vấn chụp một địa danh, hệ thống phải tìm lại toàn bộ ảnh trong cơ sở dữ liệu chụp cùng địa danh vật lý đó—xuyên qua các biến đổi mạnh về góc nhìn, ánh sáng, mùa, phương thức thể hiện và tỷ lệ—từ hàng triệu ảnh ứng viên.
 
@@ -41,6 +44,18 @@ Bài giảng bắt đầu với kiến trúc tổng quát hai giai đoạn **sho
 - giải thích cách dữ liệu huấn luyện có nhãn cho phép dùng mạng CNN phân loại/trích xuất đặc trưng để tạo shortlist, và vì sao đặc trưng sâu toàn cục vẫn gặp khó khăn với các ca khớp cấp thực thể;
 - giải thích vì sao việc ghép tầng shortlist bằng CNN với **Local Feature Matching** ở tầng tái xếp hạng giúp giải quyết bài toán kiểm chứng thực thể tinh;
 - cài đặt một quy trình thu nhỏ hoàn chỉnh gồm tính điểm bằng tệp đảo, tái xếp hạng bằng kiểm chứng hình học và mở rộng truy vấn (query expansion) trong Python.
+
+**Lộ trình.**
+
+1. Hệ thống hai giai đoạn: danh sách ứng viên, rồi xếp hạng lại (§1).
+2. Google Landmarks Dataset v2: quy mô, các tác vụ, đuôi dài (§2).
+3. Thay đổi về diện mạo: góc nhìn, ánh sáng, ngày và đêm, các mùa (§3).
+4. Huấn luyện CNN bằng dữ liệu có nhãn để tạo danh sách ứng viên (§4).
+5. Các trường hợp khó vượt ra ngoài diện mạo toàn cục (§5).
+6. Thiết kế lai: danh sách ứng viên từ CNN cộng so khớp đặc trưng cục bộ (§6).
+7. Một quy trình truy xuất thu nhỏ bằng Python (§7, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS419/Lecture-3-2-Bag-of-Visual-Features|Bài 3.2]] (danh sách ứng viên và tệp chỉ mục ngược) và [[vi/Courses/CS419/Lecture-5-1-Feature-Matching|Bài 5.1]] (RANSAC, kiểm chứng hình học). Ở đây có thể xem CNN như một hàm biến một bức ảnh thành một vectơ.
 
 ## 1. Hệ thống truy vấn ảnh hai giai đoạn
 
@@ -91,6 +106,10 @@ Hai hình vẽ trên slide 4 tóm tắt các đặc tính cấu trúc của GLDv
 > *(Nhận xét tham khảo bài báo gốc của GLDv2: Weyand et al., CVPR 2020.)*
 > - **Nhận dạng địa danh (Landmark recognition)** trả lời câu hỏi: *ảnh truy vấn này thuộc nhãn địa danh nào đã biết (hay là "không phải địa danh")?* Bài toán này dựa trực tiếp vào nhãn phân loại.
 > - **Truy vấn địa danh (Landmark retrieval)** trả lời câu hỏi: *cho một ảnh truy vấn, những ảnh nào trong cơ sở dữ liệu chụp đúng cùng một thực thể địa danh đó?* Truy vấn vẫn phải hoạt động ngay cả khi một địa danh chỉ có vài ảnh hoặc hầu như không xuất hiện lúc huấn luyện, khiến bộ phân loại đóng tập (closed-set) thuần túy không đủ cho phần đuôi dài.
+
+> [!question]- Tự kiểm tra — hai giai đoạn
+> - Mỗi giai đoạn làm gì, và vì sao cần hai giai đoạn? *Giai đoạn danh sách ứng viên nhanh và trả về khoảng 100 ứng viên; xếp hạng lại chậm hơn nhưng chính xác, đưa các ảnh khớp thật lên trên các ảnh gây nhiễu trông giống. Chạy phép kiểm tra chậm trên cả cơ sở dữ liệu sẽ quá tốn kém (S3).*
+> - Nêu hai sự kiện về GLDv2. *Khoảng 5 triệu ảnh và 200.000 nhãn địa danh, cùng một tập kiểm thử 118.000 ảnh cho truy xuất và nhận dạng; phân bố đuôi dài, tập trung ở châu Âu và Bắc Mỹ (S4).*
 
 ## 3. Các biến đổi ngoại hình trong truy vấn địa danh
 
@@ -187,6 +206,9 @@ Các slide 10–11 khảo sát hai ví dụ địa danh đẩy cả độ tươn
 > - **Vì sao huấn luyện CNN có giám sát giúp ích:** Mạng huấn luyện trên các cụm có nhãn của GLDv2 có thể học cách kéo các góc nhìn rất khác nhau của cùng địa điểm (như ảnh chụp từ trên cao mùa tuyết so với mùa hè của Goryokaku, hay ngoại thất ngày và đêm của Teatro Español) lại gần nhau hơn trong không gian embedding so với các mô tả SIFT không giám sát thô.
 > - **Giới hạn của cả đặc trưng toàn cục lẫn so khớp cục bộ:** Một ảnh khán giả bên trong rạp hát (S10) hoặc một bông hoa anh đào cận cảnh (S11) không chia sẻ cấu trúc hình học đồng quan sát nào với mặt tiền bên ngoài hay ảnh pháo đài từ trên cao—nghĩa là cả so khớp hình học cục bộ lẫn embedding theo ngoại hình đều không thể tự ghép chúng nếu thiếu ngữ cảnh bổ sung (siêu dữ liệu văn bản, GPS hoặc mở rộng truy vấn qua ảnh trung gian).
 
+> [!question]- Tự kiểm tra — điều gì làm bài toán khó
+> Nêu ba loại thay đổi diện mạo trong bài, kèm địa danh minh họa mỗi loại. *Góc nhìn và ánh sáng (Đài phun nước Trevi, S5); ngày–đêm và bản in đơn sắc (Palazzo delle Esposizioni, S6); các mùa (nhà thờ All Saints, S7); tranh vẽ, hội họa và nội thất (Teatro Español, S10); ảnh chụp từ trên cao và chi tiết công viên (Goryokaku, S11).*
+
 ## 6. Thiết kế hệ thống lai: Shortlist bằng CNN + So khớp đặc trưng cục bộ
 
 ### 6.1 Kiến trúc hai giai đoạn hoàn chỉnh
@@ -231,6 +253,9 @@ flowchart LR
 > $$
 >
 > Mở rộng truy vấn giúp bắc cầu qua các biến đổi ngoại hình khó hơn (ví dụ tìm ra ảnh ban đêm hoặc góc nhìn chéo thông qua một ảnh ban ngày đã được kiểm chứng).
+
+> [!question]- Tự kiểm tra — thiết kế lai
+> Vì sao kết hợp danh sách ứng viên từ CNN với so khớp đặc trưng cục bộ? *Vectơ toàn cục của CNN nhanh và bền khi tìm ứng viên nhưng có thể nhầm các tòa nhà trông giống nhau; so khớp đặc trưng cục bộ kiểm tra chi tiết nhỏ và hình học, nên xác nhận đúng thực thể (S8–S12).*
 
 ## 7. Bổ sung — Quy trình truy vấn địa danh thu nhỏ bằng Python
 
@@ -358,6 +383,16 @@ print("Stage 3 (After Query Expansion):", [(k, round(v, 3)) for k, v in qe_ranke
 # Stage 3 (After Query Expansion): [('img_tower_lake', 0.872), ('img_tower_night', 0.648), ('img_pagoda', 0.538), ('img_temple', 0.263)]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Quy trình hai giai đoạn**: giai đoạn danh sách ứng viên và giai đoạn xếp hạng lại làm gì, và vì sao (S3).
+> - **Các sự kiện về GLDv2**: quy mô, các tác vụ (truy xuất và nhận dạng), đuôi dài, thiên lệch địa lý (S4).
+> - **Các thách thức về diện mạo**, mỗi loại một ví dụ (S5–S7, S10–S11).
+> - **Vai trò của dữ liệu có nhãn và CNN** trong giai đoạn danh sách ứng viên; vì sao chỉ đặc trưng toàn cục là chưa đủ để xếp hạng lại (S8–S9).
+> - **Thiết kế lai**: danh sách ứng viên từ CNN + so khớp đặc trưng cục bộ (S12).
+> - Dễ nhầm: **truy xuất và phân loại**; **cùng địa danh ≠ góc nhìn chồng lấn**.
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Truy vấn địa danh không đồng nhất với phân loại ảnh tập đóng.** Dù việc huấn luyện CNN trên các thực thể có nhãn tạo ra đặc trưng rất mạnh (S8–S9), GLDv2 có 200k lớp phân phối đuôi dài trong đó nhiều địa danh địa phương chỉ có vài ảnh (S4). Hệ thống truy vấn phải khớp đúng từng *thực thể* địa danh—kể cả các địa danh hiếm hoặc chưa từng thấy—thay vì chỉ chọn nhãn lớp top-1.
@@ -371,6 +406,20 @@ print("Stage 3 (After Query Expansion):", [(k, round(v, 3)) for k, v in qe_ranke
 - **Google Landmarks Dataset v2 (GLDv2)** gồm **5 triệu ảnh** thuộc **200k nhãn thực thể phân biệt**, cùng **tập kiểm thử 118k ảnh** có nhãn chuẩn cho cả truy vấn và nhận dạng, với **phân phối lớp đuôi dài** rõ rệt và độ phủ tập trung mạnh tại châu Âu và Bắc Mỹ (S4).
 - Truy vấn địa danh phải đối mặt với biến đổi mạnh về **góc nhìn, ánh sáng và hướng ảnh** (Trevi Fountain, S5), **chênh lệch ngày–đêm và bản in đơn sắc** (Palazzo delle Esposizioni, S6), **biến đổi theo mùa và thời tiết** (All Saints church, S7), **khác biệt phương thức/cảnh nội thất** (Teatro Español, S10) và **đa dạng nội tại cao** (Goryokaku, S11).
 - Dữ liệu huấn luyện có nhãn cho phép huấn luyện một mạng **CNN** (`Category` / biểu diễn sâu) để truy xuất shortlist (S8–S9), trong khi **Local Feature Matching** đảm nhiệm tái xếp hạng chính xác ở cấp độ thực thể trên shortlist (S12).
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **landmark retrieval** (truy xuất địa danh) | tìm ảnh của cùng tòa nhà hay địa điểm với ảnh truy vấn |
+| **instance-level retrieval** (truy xuất mức thực thể) | tìm chính vật thể đó, không chỉ cùng loại vật thể |
+| **shortlist** (danh sách ứng viên) | tập nhỏ ứng viên do giai đoạn đầu nhanh trả về |
+| **re-ranking** (xếp hạng lại) | sắp xếp lại danh sách ứng viên bằng một phép kiểm tra chậm hơn, chính xác hơn |
+| **geometric verification** (kiểm chứng hình học) | kiểm tra các điểm khóa đã khớp có cùng tuân theo một phép biến đổi không (ví dụ RANSAC) |
+| **GLDv2** | Google Landmarks Dataset v2: khoảng 5 triệu ảnh, 200 nghìn địa danh |
+| **long-tailed distribution** (phân bố đuôi dài) | vài lớp có rất nhiều ảnh, phần lớn lớp có rất ít |
+| **distractor** (ảnh gây nhiễu) | ảnh trông giống nhưng chụp nơi khác |
+| **global feature (CNN)** (đặc trưng toàn cục) | một vectơ cho cả bức ảnh, do mạng nơ-ron tạo ra |
 
 ## Câu hỏi ôn tập
 

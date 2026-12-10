@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 6"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "bd02705d0727"
+source_revision: "e109840ae590"
 tags: [cs420, csp, search, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (DFS, backtracking) và [[vi/Courses/CS420/Lecture-1-3-Local-Search|Bài 1.3]] (local search, các bước kiểu min-conflicts).
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Nhiều bài toán thực tế là **gán giá trị theo các quy tắc**: tô màu bản đồ sao cho các vùng kề nhau khác màu, xếp các môn thi vào khung giờ sao cho không sinh viên nào thi hai môn cùng lúc, điền Sudoku. Xem mỗi cấu hình đầy đủ là một trạng thái "hộp đen" (như ở [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]]) sẽ bỏ phí cấu trúc của các quy tắc. Một **bài toán thỏa mãn ràng buộc (CSP)** mô tả bài toán bằng các **biến**, **miền giá trị** của chúng và các **ràng buộc** giữa chúng, cho phép các thuật toán tổng quát cắt bỏ những phần rất lớn của không gian tìm kiếm: **nhất quán cung (AC-3)** loại các giá trị không thể trước khi tìm, và **tìm kiếm quay lui** với các heuristic chọn thứ tự thông minh (MRV, bậc, LCV) cùng suy diễn (forward checking, MAC) nhanh chóng tìm được lời giải. Đề thi thường yêu cầu phát biểu một CSP, chạy tay AC-3 hay forward checking, và áp dụng MRV/LCV trên bản đồ nước Úc.
 
 Tuần 4 của đề cương (§5) học về bài toán thỏa mãn ràng buộc (CSP). Đến giờ, một trạng thái là **hộp đen** đối với thuật toán tìm kiếm. CSP mở chiếc hộp đó ra: một trạng thái là một tập **biến có giá trị**, và mục tiêu được mô tả bằng **ràng buộc**. Nhờ đó các thuật toán tổng quát có thể cắt tỉa những phần rất lớn của không gian tìm kiếm (S3–S4, S13). Nội dung (S2): phát biểu CSP; lan truyền ràng buộc (suy luận); backtracking search; local search cho CSP (tự học); cấu trúc của bài toán (tự học).
 
@@ -38,6 +41,18 @@ Tuần 4 của đề cương (§5) học về bài toán thỏa mãn ràng buộ
 - thực hiện node consistency và arc consistency, và chạy tay AC-3;
 - chạy backtracking search với MRV, degree, LCV, forward checking và MAC;
 - áp dụng local search min-conflicts và khai thác cấu trúc bài toán (bài toán con độc lập, cây, tính đối xứng).
+
+**Lộ trình.**
+
+1. Biểu diễn phân rã: phát biểu, tô màu bản đồ, xếp lịch job-shop, các loại ràng buộc, bài toán mật mã số học (§1).
+2. Lan truyền ràng buộc: nhất quán nút và nhất quán cung, AC-3 (§2).
+3. Tìm kiếm quay lui: heuristic thứ tự và suy diễn (§3).
+4. Độ mạnh của từng loại suy diễn (§4).
+5. Tìm kiếm cục bộ cho CSP: min-conflicts (§5, tự học).
+6. Cấu trúc bài toán: bài toán con độc lập, cây, tập cắt (§6, tự học).
+7. Code Python (§7, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]] (DFS, ý tưởng quay lui) và [[vi/Courses/CS420/Lecture-1-3-Local-Search|Bài 1.3]] (tìm kiếm cục bộ, cho §5).
 
 ## 1. Từ trạng thái nguyên tử đến biểu diễn phân rã
 
@@ -130,6 +145,11 @@ $TWO + TWO = FOUR$: mỗi chữ cái là một chữ số khác nhau (S17–S18)
 
 > [!example] Bổ sung — một lời giải
 > $734 + 734 = 1468$: $T = 7$, $W = 3$, $O = 4$, $F = 1$, $U = 6$, $R = 8$. Kiểm tra: $O + O = 8 = R$, $C_1 = 0$; $W + W = 6 = U$, $C_2 = 0$; $T + T = 14$, nên $O = 4$, $C_3 = 1 = F$.
+
+> [!question]- Tự kiểm tra — phát biểu
+> - Ba thành phần của một CSP là gì, và thế nào là lời giải? *Biến X, miền D, ràng buộc C; lời giải là một phép gán đầy đủ và nhất quán (S6–S7).*
+> - Phát biểu bài toán tô màu bản đồ nước Úc. *Biến WA, NT, Q, NSW, V, SA, T; miền {red, green, blue}; ràng buộc: các vùng kề nhau khác màu, ví dụ WA ≠ NT (S8–S9).*
+> - Nêu các loại ràng buộc. *Một ngôi, hai ngôi, bậc cao (toàn cục, ví dụ Alldiff), và ràng buộc ưu tiên (tạo ra bài toán tối ưu ràng buộc) (S14–S19).*
 
 ## 2. Lan truyền ràng buộc: suy luận trong CSP
 
@@ -224,6 +244,11 @@ tạo thành ma phương với hằng số $3(p + q)$ khi $0 < q < z < p$ và $z
 >
 > Mọi hàng, cột và đường chéo đều có tổng 15 (lời giải duy nhất, đã kiểm tra bằng cách liệt kê).
 
+> [!question]- Tự kiểm tra — nhất quán cung
+> - Khi nào X → Y là nhất quán cung? *Với mỗi giá trị của X đều có một giá trị của Y thỏa ràng buộc giữa chúng (S21–S27).*
+> - Nhất quán cung có đối xứng không? *Không: SA → NSW có thể nhất quán trong khi NSW → SA thì không (S25).*
+> - Nếu AC-3 để lại mọi miền khác rỗng, có chắc có lời giải không? *Không chắc; nhất quán cung chỉ cắt tỉa. Một miền rỗng thì chứng minh là không có lời giải.*
+
 ## 3. Backtracking search cho CSP
 
 ### 3.1 CSP như một bài toán tìm kiếm
@@ -311,6 +336,11 @@ Sau $Q = green$, NT và SA đều là $\{blue\}$ và kề nhau — đã là ngõ
 > 2. FC cho B (A đã được gán): các biến lân cận chưa gán của B là **C, E**.
 > 3. Arc consistency lan truyền xa hơn các biến lân cận: **B, C, D, E, F** (E qua B, F qua C).
 > 4. Sau khi gán B: **C, E, F** (F qua C). D chỉ nối với A đã được gán, nên không thể thay đổi.
+
+> [!question]- Tự kiểm tra — quay lui
+> - MRV, heuristic bậc và LCV chọn gì? *MRV: biến còn ít giá trị hợp lệ nhất; bậc: phá thế hòa của MRV bằng biến tham gia nhiều ràng buộc nhất với các biến chưa gán; LCV: thử trước giá trị loại bỏ ít giá trị nhất của các biến kề (S36–S38).*
+> - Trong bài toán tô màu nước Úc khi chưa gán gì, heuristic bậc chọn biến nào đầu tiên? *SA, có 5 vùng kề (S36–S38).*
+> - Forward checking và MAC khác nhau thế nào? *FC chỉ loại giá trị không nhất quán ở các biến kề với biến vừa gán; MAC chạy nhất quán cung đầy đủ sau mỗi phép gán và phát hiện thất bại sớm hơn (S39–S42).*
 
 ## 4. Tóm tắt độ mạnh của suy luận
 
@@ -464,6 +494,17 @@ print("assignments:", 3 ** 5, "->", 2 ** 5, f"({1 - 2 ** 5 / 3 ** 5:.0%} fewer)"
 # assignments: 243 -> 32 (87% fewer)
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Phát biểu một CSP** (X, D, C) và vẽ đồ thị ràng buộc: tô màu bản đồ, xếp lịch, mật mã số học, các câu đố kiểu Sudoku (S6–S19, quiz S28–S30).
+> - **Phân loại ràng buộc**: một ngôi, hai ngôi, bậc cao, toàn cục (Alldiff), ưu tiên (S14–S19).
+> - **Nhất quán nút và cung**; **chạy tay AC-3**; độ phức tạp $O(cd^3)$ (S21–S27).
+> - **Tìm kiếm quay lui** với **MRV, bậc, LCV**; **forward checking** và **MAC**; lần vết trên bản đồ nước Úc (S32–S45).
+> - **Vì sao có $d^n$ lá chứ không phải $n! d^n$** (tính giao hoán) (S32–S35).
+> - Tìm kiếm cục bộ **min-conflicts** (S47–S52).
+> - **Cấu trúc**: bài toán con độc lập, CSP dạng cây trong $O(nd^2)$, điều kiện hóa theo tập cắt (S54–S59).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Consistent ≠ complete.** Lời giải cần cả hai.
@@ -481,6 +522,22 @@ print("assignments:", 3 ** 5, "->", 2 ** 5, f"({1 - 2 ** 5 / 3 ** 5:.0%} fewer)"
 - Backtracking search gán một biến mỗi mức ($d^n$ lá), được dẫn dắt bởi MRV, degree và LCV, và đan xen với forward checking hoặc MAC.
 - Local search min-conflicts, cùng plateau/tabu search và constraint weighting, giải được các CSP khổng lồ và sửa lịch trực tuyến.
 - Cấu trúc giúp ích: bài toán con độc lập (tuyến tính theo $n$), CSP dạng cây ($O(nd^2)$), cutset conditioning, tree decomposition và phá đối xứng.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **CSP (X, D, C)** (bài toán thỏa mãn ràng buộc) | các biến, miền giá trị của chúng, và ràng buộc giữa chúng |
+| **assignment** (phép gán) | giá trị được gán cho một số hoặc mọi biến |
+| **consistent / complete assignment** (phép gán nhất quán / đầy đủ) | không vi phạm ràng buộc nào / mọi biến đều có giá trị |
+| **constraint graph** (đồ thị ràng buộc) | biến là đỉnh, ràng buộc hai ngôi là cạnh |
+| **global constraint** (ràng buộc toàn cục) | ràng buộc trên nhiều biến, ví dụ Alldiff |
+| **node / arc consistency** (nhất quán nút / cung) | mọi giá trị thỏa ràng buộc một ngôi / mọi giá trị có giá trị hỗ trợ ở mỗi biến kề |
+| **AC-3** | thuật toán chuẩn làm cho mọi cung nhất quán |
+| **backtracking search** (tìm kiếm quay lui) | DFS gán từng biến một và quay lui khi thất bại |
+| **MRV / degree / LCV** | ít giá trị còn lại nhất / nhiều ràng buộc nhất / giá trị ít ràng buộc nhất |
+| **forward checking / MAC** | cắt tỉa biến kề của biến vừa gán / duy trì nhất quán cung đầy đủ |
+| **min-conflicts** | tìm kiếm cục bộ đổi một biến đang xung đột sang giá trị ít xung đột nhất |
 
 ## Câu hỏi ôn tập
 

@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022 (cited on slide 2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, feature-matching, nndr, homography, dlt, ransac, image-retrieval, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** contain explanations, worked calculations, textbook comparisons, and runnable Python code added for study; they are not part of the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Syllabus context.** Session S10 ("Image Retrieval Systems", inferred from the deck title; syllabus §5), following [[Courses/CS419/Lecture-4-Evaluation-of-IR-Systems|Lecture 4]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+[[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]] found keypoints and SIFT descriptors in each image. This lecture answers the next question: which keypoint in image A is the same physical point as which keypoint in image B? Naively taking the closest descriptor fails on repeated patterns such as windows or tiles, so we use the **ratio test (NNDR)**; we measure how good a matcher is with **ROC curves**; we speed up the search with approximate nearest-neighbour structures; and, because some wrong matches always survive, we fit a geometric model (a **homography**) with **RANSAC**, which keeps only the matches that agree with each other. The result is a reliable check that two photos show the same object, which [[Courses/CS419/Lecture-5-2-Landmark-Retrieval|Lecture 5.2]] uses to re-rank search results.
 
 Once an image retrieval or vision system detects local keypoints and extracts invariant descriptors (such as SIFT), the central problem becomes **matching features across two images** and **verifying that the resulting correspondences are geometrically consistent**. Even well-designed descriptors produce ambiguous matches on repetitive textures and false matches ("outliers") under viewpoint, illumination, or clutter changes.
 
@@ -39,6 +42,19 @@ This lecture traces the complete feature-matching and geometric-verification pip
 - contrast exact **K-D tree** search (and its $>20$-D limitation) with **Best-Bin-First**, **hierarchical $k$-means trees**, **FLANN**, and **FAISS**;
 - formulate a 2D **homography** ($3 \times 3$ matrix) and compute it from $\ge 4$ point correspondences using **Direct Linear Transform (DLT)** and SVD;
 - trace **RANSAC** for line fitting, 2D translation alignment, and homography estimation, including final least-squares refinement over all inliers.
+
+**Roadmap.**
+
+1. Why local features, and exhaustive matching (§1).
+2. Measuring descriptor distance: SSD and the ratio test (§2).
+3. Evaluating a matcher: true and false positives, ROC curves (§3).
+4. Matching strategies and fast nearest-neighbour search (§4).
+5. The homography and how to compute it with DLT (§5).
+6. Removing wrong matches with RANSAC (§6).
+7. Applications: object matching, panoramas, AR, image search (§7).
+8. Python code for NNDR, ROC and RANSAC (§8, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-3-1-Local-Features|Lecture 3.1]] (keypoints and SIFT). You need the squared distance between two vectors and a 3×3 matrix times a vector.
 
 ## 1. Motivation and local feature matching
 
@@ -86,6 +102,9 @@ where $f_2$ is the best SSD match to $f_1$ in $I_2$ and $f_2'$ is the second-bes
 > - On a **distinctive** landmark patch where the second-best patch has $\mathrm{SSD}(f_1, f_2') = 0.6100$, the ratio is $0.0010 / 0.6100 \approx 0.002 \ll 0.7$ (accepted).
 > - On a **repetitive** fence picket where the second-best picket has $\mathrm{SSD}(f_1, f_2') = 0.0012$, the ratio is $0.0010 / 0.0012 \approx 0.833 \ge 0.7$ (rejected as ambiguous).
 
+> [!question]- Check yourself — the ratio test
+> A query descriptor has SSD 20 to its nearest neighbour and 50 to the second nearest. What is the NNDR, and is the match kept with a threshold of 0.7? *20/50 = 0.4 < 0.7: kept, because the best match is clearly better than the runner-up. With 45 and 50 the ratio is 0.9: rejected as ambiguous (S8, S12).*
+
 ## 3. Evaluating a feature matcher
 
 ### 3.1 Fixed thresholds, true positives, and false positives
@@ -126,6 +145,9 @@ Slide 11 illustrates first a single operating point at $(\mathrm{FPR} = 0.1,\ \m
 > - At threshold $t = 110$: $TP = 3, FP = 0 \implies (\mathrm{FPR}, \mathrm{TPR}) = (0.00, 0.75)$.
 > - At threshold $t = 160$: $TP = 4, FP = 1 \implies (\mathrm{FPR}, \mathrm{TPR}) = (0.33, 1.00)$.
 > - At threshold $t = 240$: $TP = 4, FP = 3 \implies (\mathrm{FPR}, \mathrm{TPR}) = (1.00, 1.00)$.
+
+> [!question]- Check yourself — evaluating a matcher
+> Define TPR and FPR. What does one point of an ROC curve represent? *TPR = TP / (TP + FN), the fraction of true matches accepted; FPR = FP / (FP + TN), the fraction of false matches accepted. Each point is one distance threshold; sweeping the threshold draws the curve (S9–S11).*
 
 ## 4. Matching strategies, fast nearest-neighbor search, and outliers
 
@@ -170,6 +192,9 @@ Slides 14–15 illustrate this on a two-camera hallway pair (`Camera A`, `Camera
 > - **Best-Bin-First (BBF)** (Beis & Lowe, 1997) modifies K-D tree search by maintaining a priority queue of unexplored branches ordered by distance to their splitting hyperplanes and stopping after a fixed budget of leaf checks (matching `checks = 50` in FLANN on S34).
 > - **Hierarchical $k$-means trees** (as in Vocabulary Trees / FLANN) cluster along the actual data manifold rather than coordinate axes.
 > - In large-scale image retrieval systems, **Locality-Sensitive Hashing (LSH)** and inverted/PQ indexes (as used in FAISS) offer complementary ANN indexing when exact distances are not required before geometric verification.
+
+> [!question]- Check yourself — fast search
+> Why not use an exact K-D tree for 128-D SIFT descriptors? *Exact K-D trees lose their advantage above about 20 dimensions; approximate methods (Best-Bin-First, hierarchical $k$-means trees, FLANN, FAISS) are used instead (S13).*
 
 ## 5. Homography estimation and Direct Linear Transform (DLT)
 
@@ -243,6 +268,9 @@ Slides 18–20 show two classic applications of homography transformations (S18�
 
 - **Perspective removal / correction** (S18, credited to Hartley & Zisserman): mapping the four corners of a tilted brick building facade onto an upright rectangle rectifies the facade into a fronto-parallel view.
 - **Camera pose estimation from coplanar points for augmented reality (AR)** (S19–S20): detecting coplanar checkerboard corners or a square fiducial marker lets a system recover the planar homography / camera pose and overlay a 3D virtual character anchored onto the marker surface in live video.
+
+> [!question]- Check yourself — homography
+> How many unknowns does a homography have, and how many point correspondences are needed? *A 3×3 matrix defined up to scale has 8 degrees of freedom; each correspondence gives 2 equations, so at least 4 correspondences (S16–S17).* Why is DLT alone not enough? *It uses every correspondence, so a single bad match can ruin $H$ (S17, S21).*
 
 ## 6. Outlier rejection with RANSAC
 
@@ -348,6 +376,9 @@ img3 = cv2.drawMatches(img1, kp1, img2, kp2, good, None, **draw_params)
 
 - **Descriptor extraction & ANN matching (S34):** `cv2.SIFT_create()` detects keypoints and computes 128-D descriptors; `FlannBasedMatcher` uses `trees = 5` randomized K-D trees and `checks = 50` leaf visits to retrieve the $k = 2$ nearest neighbors `(m, n)` for each query descriptor; Lowe's ratio test keeps matches with `m.distance < 0.7 * n.distance`.
 - **Geometric verification & localization (S35):** if at least `MIN_MATCH_COUNT = 10` matches survive NNDR, `cv2.findHomography(..., cv.RANSAC, 5.0)` estimates the $3 \times 3$ homography `M` with a $5.0$-pixel reprojection error threshold and returns the binary inlier mask `mask`. Transforming the four corners of `img1` with `cv2.perspectiveTransform` outlines the detected object (the *Bastoncini* box) inside the cluttered target scene, and `cv2.drawMatches` draws only the green RANSAC inliers (S35).
+
+> [!question]- Check yourself — RANSAC
+> List the RANSAC loop. *Pick a minimal random sample (2 points for a line, 1 match for a translation, 4 for a homography); fit the model; count the inliers within a tolerance; keep the model with the most inliers; finally refit on all its inliers with least squares (S21–S35).*
 
 ## 7. Object matching and real-world applications
 
@@ -526,6 +557,16 @@ print(f"Homography RANSAC: {len(best_h_inl)}/{len(hom_pairs)} inliers, row0={[ro
 # Homography RANSAC: 6/9 inliers, row0=[1.1, 0.08, 25.0]
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Why SSD matching is ambiguous** on repeated structures, and **the ratio test (NNDR)**: compute it and say whether to accept (S6–S8, S12).
+> - **TP, FP, TPR, FPR and ROC curves** (S9–S11).
+> - **Matching strategies** (fixed threshold, nearest neighbour, NNDR) and **fast approximate search** (S12–S13).
+> - **The homography**: 3×3, 8 degrees of freedom, at least 4 correspondences; the idea of **DLT** with SVD (S16–S17).
+> - **RANSAC step by step** for a line, a translation and a homography; minimal sample sizes; final least-squares refit (S21–S35).
+> - Easy to confuse: **small NNDR = reliable**; **passing NNDR ≠ geometric inlier**; **DLT vs RANSAC** (DLT fits, RANSAC removes outliers).
+
 ## Common misconceptions and important distinctions
 
 - **Small NNDR means *distinctive*, not *ambiguous*.** Because $\mathrm{NNDR} = \mathrm{SSD}(f_1, f_2) / \mathrm{SSD}(f_1, f_2')$ divides the closest distance by the second-closest distance, a *small* ratio (e.g., $< 0.7$) means the best match is much closer than any runner-up (reliable match), whereas an ambiguous repetitive match gives a ratio near $1.0$ (S8, S12, S34).
@@ -541,6 +582,21 @@ print(f"Homography RANSAC: {len(best_h_inl)}/{len(hom_pairs)} inliers, row0={[ro
 - Matcher thresholds trade off True Positives against False Positives, summarized across all thresholds by **ROC curves** ($\mathrm{TPR}$ vs. $\mathrm{FPR}$) (S9–S11).
 - Scaling matching to large keypoint sets requires approximate nearest-neighbor structures (K-D trees with Best-Bin-First, hierarchical $k$-means trees, FLANN, FAISS), because exact K-D trees degrade beyond $\sim 20$ dimensions (S13).
 - Even after NNDR, outliers remain (S13–S15). Modeling planar/rotational correspondences with a $3 \times 3$ **homography** via **DLT** ($\ge 4$ correspondences, SVD of $A$) inside **RANSAC** isolates geometric inliers and refines $H$ using least squares over all inliers (S16–S35), enabling object detection, SfM, tracking, panorama stitching, AR, and content-based web image search (S36–S41).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **correspondence / match** | a pair of keypoints believed to show the same physical point |
+| **SSD** | sum of squared differences between two descriptors |
+| **NNDR (ratio test)** | distance to the nearest neighbour divided by distance to the second nearest |
+| **TPR / FPR** | fraction of true matches accepted / fraction of false matches accepted |
+| **ROC curve** | TPR against FPR as the threshold changes |
+| **K-D tree, FLANN, FAISS** | data structures and libraries for fast (approximate) nearest-neighbour search |
+| **homography** | a 3×3 matrix mapping points of one plane view to another view |
+| **DLT** | Direct Linear Transform: solve for the homography from correspondences with SVD |
+| **outlier / inlier** | a wrong match / a match that agrees with the fitted model |
+| **RANSAC** | repeatedly fit a model to random minimal samples and keep the one with most inliers |
 
 ## Review questions
 

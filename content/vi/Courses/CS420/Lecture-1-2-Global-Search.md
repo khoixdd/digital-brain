@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 3 (§3.4–3.6)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "0eea0a8155ee"
+source_revision: "dbc506b9c980"
 tags: [cs420, search, lecture]
 publish: true
 ---
@@ -26,8 +26,11 @@ publish: true
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích, lời giải mẫu và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
 > **Kiến thức cần có.** [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]]: search problem, search tree, frontier, bảng reached, BEST-FIRST-SEARCH, và các đại lượng $b$, $d$, $m$.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+[[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]] biến bài toán thành bài toán tìm kiếm và cho một khuôn mẫu chung, tìm kiếm best-first. Bài này lấp khuôn mẫu đó bằng các chiến lược cụ thể và so sánh chúng. Các chiến lược **không có thông tin (uninformed)** không biết gì về vị trí đích: tìm theo chiều rộng, chi phí đều, theo chiều sâu, giới hạn độ sâu, sâu dần và hai chiều. Các chiến lược **có thông tin (informed)** dùng một **heuristic**, ước lượng chi phí còn lại: tìm kiếm tham lam best-first và **A\***, thuật toán quan trọng nhất của môn học. Với mỗi chiến lược, bạn phải lần vết được bằng tay trên một đồ thị nhỏ, nêu thứ tự mở rộng và đường đi trả về, và cho biết nó có đầy đủ và tối ưu chi phí không, tốn bao nhiêu thời gian và bộ nhớ. Những bài lần vết bằng tay này là dạng câu hỏi thi phổ biến nhất về tìm kiếm.
 
 Đề cương xếp bài này cùng với local search vào tuần 2, chủ đề "Problem solving by Search: Global search and Local search" (đề cương §5). Bài 1.1 đưa ra một khuôn mẫu duy nhất, BEST-FIRST-SEARCH, lặp lại việc mở rộng node trong frontier có giá trị evaluation function $f(n)$ nhỏ nhất. Bài này cho thấy phần lớn các chiến lược tìm kiếm cổ điển chỉ là **những cách chọn $f$ hoặc cấu trúc dữ liệu frontier khác nhau** (S2):
 
@@ -48,6 +51,14 @@ publish: true
 - giải thích early goal test và late goal test, và vì sao UCS và A* chỉ được dừng khi goal được **pop**;
 - định nghĩa heuristic, admissible heuristic và consistent heuristic, và kiểm tra chúng trên ví dụ;
 - giải thích vì sao A* với admissible heuristic là cost-optimal, và weighted A* đánh đổi điều gì.
+
+**Lộ trình.**
+
+1. Tìm kiếm không có thông tin: BFS, UCS, DFS, DLS, IDS, tìm kiếm hai chiều, và so sánh (§1).
+2. Tìm kiếm có thông tin: heuristic, tìm kiếm tham lam best-first, A\*, tính chấp nhận được và nhất quán, đường đồng mức, A\* có trọng số, tìm kiếm giới hạn bộ nhớ (§2).
+3. Code Python cho mọi chiến lược (§3, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Bài 1.1]] (frontier, reached, tìm kiếm best-first, b, d, m). Bạn cần hàng đợi (FIFO), ngăn xếp (LIFO) và hàng đợi ưu tiên.
 
 ## 1. Tìm kiếm không có thông tin (uninformed search)
 
@@ -343,6 +354,12 @@ flowchart LR
 >
 > Mọi đáp án đều đã được kiểm tra bằng code Python ở Mục 3.
 
+> [!question]- Tự kiểm tra — tìm kiếm không có thông tin
+> - Mỗi chiến lược dùng frontier nào? *BFS: hàng đợi FIFO; DFS: ngăn xếp LIFO; UCS: hàng đợi ưu tiên theo chi phí đường đi g (S6–S45).*
+> - Vì sao UCS chỉ được dừng khi lấy đích ra, không phải khi sinh đích? *Có thể còn một đường rẻ hơn tới đích trong frontier; trên đồ thị ví dụ G được sinh lần đầu với chi phí 10 trong khi vẫn còn các nút rẻ hơn (S33).*
+> - Vì sao IDS không lãng phí? *Với b = 10, d = 5, BFS sinh 111.110 nút còn IDS 123.450: các mức trên bị lặp lại chỉ thêm khoảng 1/b (S47–S54).*
+> - Chiến lược không có thông tin nào tốn ít bộ nhớ nhất, và vì sao nó có thể lặp vô hạn? *DFS, O(bm): nó không giữ bảng reached, nên có thể quay lại trạng thái cũ (S39–S45).*
+
 ## 2. Tìm kiếm có thông tin (informed / heuristic search)
 
 ### 2.1 Heuristic function
@@ -498,6 +515,12 @@ Slide 87: với 8-puzzle, heuristic nào là admissible? $h_1$ = số ô sai v�
 >
 > **Admissible heuristic** (S87): $h_1$ có, $h_2$ có, $h_3 = 0$ có (hiển nhiên), $h_4 = 1$ **không** (tại goal $h^* = 0 < 1$), $h_5 = h^*$ có, $h_6 = \min(2, h^*)$ có (không bao giờ vượt $h^*$), $h_7 = \max(2, h^*)$ **không** (tại goal hoặc cách goal một bước, nó vượt quá $h^*$).
 
+> [!question]- Tự kiểm tra — tìm kiếm có thông tin
+> - GBFS và A\* cực tiểu hóa cái gì? *GBFS: f = h; A\*: f = g + h (S64–S72).*
+> - Định nghĩa heuristic chấp nhận được và nhất quán. *Chấp nhận được: h(n) ≤ h\*(n), không bao giờ ước lượng quá; nhất quán: h(n) ≤ c(n, a, n') + h(n'); nhất quán kéo theo chấp nhận được (S73–S79).*
+> - h(A) = 7, cạnh A → B có chi phí 2, h(B) = 4. Có nhất quán không? *Không: 7 > 2 + 4 = 6.*
+> - A\* có trọng số (f = g + W·h, W > 1) đánh đổi điều gì? *Ít nút được mở rộng hơn để lấy một lời giải có thể đắt hơn tối ưu (S83–S84).*
+
 ## 3. Bổ sung — mọi chiến lược bằng Python
 
 > [!example] Bổ sung — cài đặt tham khảo chạy được
@@ -606,6 +629,17 @@ print("IDS :", iterative_deepening("Start", "Goal"))
 # IDS : (1, ['Start', 'D', 'Goal'])
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Lần vết BFS, UCS, DFS, DLS, IDS, GBFS và A\*** trên một đồ thị nhỏ: nội dung frontier, thứ tự mở rộng, đường đi trả về và chi phí (S6–S87, các quiz S19, S37, S46, S67, S86–S87).
+> - **Bảng so sánh**: tính đầy đủ, tối ưu chi phí, thời gian và không gian của từng chiến lược không có thông tin, và dưới điều kiện nào (S58).
+> - **Kiểm tra đích sớm và muộn**; vì sao UCS và A\* chỉ dừng khi lấy đích ra (S33).
+> - **Heuristic**: chấp nhận được và nhất quán; kiểm tra trên một đồ thị; nhất quán ⇒ chấp nhận được (S60–S79).
+> - **Vì sao A\* với heuristic chấp nhận được là tối ưu chi phí**; đường đồng mức; hiệu quả tối ưu (S73–S82).
+> - **Tính trội**: heuristic chấp nhận được lớn hơn thì mở rộng ít nút hơn.
+> - **A\* có trọng số** và các biến thể **giới hạn bộ nhớ** (IDA\*, RBFS, SMA\*, beam search) (S83–S85).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **"BFS tìm ra đường đi rẻ nhất."** Chỉ đúng khi mọi hành động cùng chi phí. Trên đồ thị ví dụ, BFS trả về S → e → r → f → G (chi phí 14) trong khi UCS tìm được chi phí 10.
@@ -625,6 +659,23 @@ print("IDS :", iterative_deepening("Start", "Goal"))
 - Các chiến lược informed dùng heuristic $h(n)$: GBFS ($f = h$) nhanh nhưng không tối ưu; A* ($f = g + h$) complete, cost-optimal với $h$ admissible, và optimally efficient.
 - Admissible: $h(n) \le h^*(n)$. Consistent: $h(n) \le c(n, a, n') + h(n')$; consistent ⇒ admissible.
 - Weighted A* ($f = g + W h$) đánh đổi một chút chất lượng lời giải lấy khối lượng tìm kiếm ít hơn nhiều; các biến thể giới hạn bộ nhớ (IDA*, RBFS, SMA*, beam search) giải quyết vấn đề bộ nhớ của A*.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **uninformed (blind) search** (tìm kiếm mù) | tìm kiếm không có thông tin gì về vị trí đích |
+| **BFS** | mở rộng nút nông nhất trước (hàng đợi FIFO) |
+| **UCS** | mở rộng nút có chi phí đường đi g(n) thấp nhất trước |
+| **DFS** | mở rộng nút sâu nhất trước (ngăn xếp LIFO) |
+| **DLS / IDS** | DFS có giới hạn độ sâu / lặp DLS với giới hạn 0, 1, 2, … |
+| **bidirectional search** (tìm kiếm hai chiều) | tìm xuôi từ đầu và ngược từ đích cho tới khi gặp nhau |
+| **heuristic h(n)** | ước lượng chi phí từ n tới đích gần nhất |
+| **GBFS** | mở rộng nút có h(n) nhỏ nhất |
+| **A\*** | mở rộng nút có f(n) = g(n) + h(n) nhỏ nhất |
+| **admissible** (chấp nhận được) | không bao giờ ước lượng quá chi phí còn lại thật |
+| **consistent** (nhất quán) | h(n) ≤ c(n, a, n') + h(n') với mọi cạnh |
+| **weighted A\*** (A\* có trọng số) | f = g + W·h với W > 1: nhanh hơn, có thể không tối ưu |
 
 ## Câu hỏi ôn tập
 

@@ -1,8 +1,11 @@
-# Digital Brain — bilingual lecture notes
+# khoixdd — notes from a Computer Science degree
 
-A lecture-notes website for Computer Science courses at the University of Science,
-VNU-HCM. Notes are Markdown files; the site is generated with
-[Quartz 5.5.0](https://quartz.jzhao.xyz/) and can be deployed to GitHub Pages.
+A personal site with lecture notes for Computer Science courses at the University of Science,
+VNU-HCM, and personal writing. Notes are Markdown files; the site is generated with
+[Quartz 5.5.0](https://quartz.jzhao.xyz/) and deployed to GitHub Pages at
+<https://khoixdd.github.io/digital-brain/>.
+
+**Adding content (owner or AI agent): follow [docs/runbook.md](docs/runbook.md).**
 
 - English is the primary language; every page can have a Vietnamese version.
 - An **EN / VI** switch on every page keeps you on the equivalent page, remembers your choice
@@ -40,27 +43,28 @@ Other commands:
 ## Repository layout
 
 ```
-content/                 published notes (English)
+content/                 published notes (English): Courses/, Writing/, home, About
 content/vi/              Vietnamese translations, same relative paths
-templates/{en,vi}/       note templates (lecture, course, exam-prep); not published
+templates/{en,vi}/       note templates (lecture, course, exam-prep, post); not published
 plugins/                 two small local Quartz plugins (language switcher, recent notes)
 scripts/                 validation, translation bookkeeping, privacy audit, tests
-docs/                    architecture, bilingual design, workflow, deployment, validation report
+docs/                    runbook, workflow, progress, architecture, deployment, validation report
 quartz/                  Quartz 5.5.0 source (upstream, MIT)
 quartz.config.yaml       site configuration (extends quartz.config.default.yaml)
 .github/workflows/       CI build + gated GitHub Pages deployment
 ```
 
-## Adding notes
+## Adding notes and posts
 
-See [docs/workflow.md](docs/workflow.md). In short: copy a template from `templates/en/`,
+See [docs/runbook.md](docs/runbook.md) (new semester, new materials, posts, publishing) and
+[docs/workflow.md](docs/workflow.md) (one lecture note in detail). In short: copy a template from `templates/en/`,
 write the English note, copy `templates/vi/` for the translation, run
 `npm run i18n -- sync vi/<path>.md`, then `npm run verify`.
 
 ## Deployment
 
-Deployment is prepared but **disabled**. See [docs/deployment.md](docs/deployment.md) for
-enabling GitHub Pages at `<username>.github.io` or `<username>.github.io/digital-brain`.
+Every push to `main` validates, builds and deploys the site to GitHub Pages; every page is
+marked `noindex` so search engines do not list it. See [docs/deployment.md](docs/deployment.md).
 
 ## License
 

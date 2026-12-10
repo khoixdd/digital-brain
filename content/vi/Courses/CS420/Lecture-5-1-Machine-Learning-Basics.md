@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §2, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 19 (§19.1–19.2)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "ab93ada2c393"
+source_revision: "a8034de9f034"
 tags: [cs420, machine-learning, lecture]
 publish: true
 ---
@@ -25,8 +25,11 @@ publish: true
 > **Nguồn.** Slide bài giảng `2025-CS420-Lecture5-P1-MachineLearning.pdf`. **(S12)** = slide 12. Một số slide là hình ảnh, giới thiệu nghiên cứu hoặc video (S9, S13–S14, S16, S19); ở đây chỉ được tóm tắt.
 > **Nội dung gốc và nội dung bổ sung.** Các đoạn văn thường trình bày lại bài giảng kèm số slide. Các khối có tiêu đề **Bổ sung (Supplementary)** là phần giải thích và code không có trên slide.
 > **Trạng thái duyệt.** Được tạo từ slide, chủ sở hữu ghi chú chưa duyệt lại.
+> **Trọng tâm thi.** Mục **Trọng tâm thi** ở gần cuối liệt kê những gì đề thi dễ hỏi và những ý dễ nhầm lẫn.
 
-## Tổng quan
+## Vì sao bài này quan trọng
+
+Hai phần đầu của môn học xây dựng trí tuệ bằng tay: chúng ta viết bài toán tìm kiếm, heuristic, các luật hay các xác suất. **Học máy (machine learning)** cho agent tự xây những thứ đó **từ dữ liệu**: một bộ lọc thư rác học từ các email đã được gán nhãn, một hệ gợi ý học từ những gì người dùng đã bấm. Bài ngắn này vẽ bản đồ của lĩnh vực trước các thuật toán ở những bài sau: học là gì và vì sao agent cần học, các bối cảnh chính (học **có giám sát**, **không giám sát**, **bán giám sát**, **tăng cường**), các loại tác vụ chính (**hồi quy** và **phân loại**, nhị phân, đa lớp và đa nhãn, phân cụm và giảm chiều), và vị trí của học máy bên cạnh thống kê, khoa học dữ liệu và AI. Đề thi thường yêu cầu xếp một tác vụ được mô tả vào đúng bối cảnh và loại.
 
 Bài ngắn này mở đầu **Phần III — Học máy**, trong đó "các kỹ thuật như decision tree và neural network giúp agent hoạt động tự chủ" (đề cương §2). Đề cương ghi chủ đề "Machine learning: basic concepts" với chuẩn đầu ra G2.4, "giải thích các khái niệm nền tảng của học máy" (§5). Bài định nghĩa học máy, giải thích vì sao agent cần học, và điểm qua bốn nhóm — học có giám sát, không giám sát, bán giám sát và học tăng cường — trước Bài 5.2 (cây quyết định) và Bài 6.1 (mạng nơ-ron).
 
@@ -37,6 +40,17 @@ Bài ngắn này mở đầu **Phần III — Học máy**, trong đó "các k�
 - phân biệt hồi quy (regression) với phân loại (classification), phân loại nhị phân với đa lớp, và đơn nhãn với đa nhãn;
 - kể tên các tác vụ không giám sát phổ biến (phân cụm, giảm chiều, phân tích kết hợp) và ứng dụng của chúng;
 - xác định vị trí của học máy so với thống kê, khoa học dữ liệu và trí tuệ nhân tạo.
+
+**Lộ trình.**
+
+1. Học máy là gì, và vì sao agent nên học (§1).
+2. Học có giám sát: hồi quy và phân loại (§2).
+3. Học không giám sát: phân cụm, giảm chiều, phân tích kết hợp (§3).
+4. Học bán giám sát và học tăng cường (§4).
+5. Toàn cảnh: học máy, thống kê, khoa học dữ liệu, AI (§5).
+6. Code Python (§6, bổ sung).
+
+**Trước khi bắt đầu:** [[vi/Courses/CS420/Lecture-0-Introduction-to-AI|Bài 0]] (agent). Không cần kiến thức học máy nào khác.
 
 ## 1. Học máy là gì?
 
@@ -76,6 +90,10 @@ Slide 9 giới thiệu các ứng dụng nghiên cứu của các nhóm tại HC
 > [!example] Bổ sung — một bài hồi quy và một bài phân loại bằng số
 > *Hồi quy:* khớp đường thẳng bình phương tối thiểu với $(1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8), (5, 10.1)$ cho $y \approx 1.99x + 0.05$, nên dự đoán tại $x = 6$ khoảng 11.99 — một con số. *Phân loại:* bộ phân loại 1-láng giềng gần nhất huấn luyện trên (khối lượng, đường kính) của táo và nho gán nhãn một trái cây mới (160 g, 7.2 cm) là *Apple* — một lớp. Cả hai đều có giám sát: dữ liệu huấn luyện mang sẵn đáp án. (Code ở Mục 6.)
 
+> [!question]- Tự kiểm tra — học có giám sát
+> - Hồi quy hay phân loại? (a) dự đoán giá nhà; (b) quyết định một email có phải thư rác không; (c) nhận dạng chữ số viết tay 0–9. *(a) hồi quy (đầu ra liên tục); (b) phân loại nhị phân; (c) phân loại đa lớp (S4–S8).*
+> - Đa lớp và đa nhãn khác nhau thế nào? *Đa lớp: đúng một nhãn trong nhiều nhãn; đa nhãn: nhiều nhãn cùng lúc, ví dụ một bức ảnh được gắn cả "bãi biển" và "hoàng hôn" (S4–S8).*
+
 ## 3. Học không giám sát (unsupervised learning)
 
 Mô hình không giám sát học từ **các ví dụ không có nhãn** để mô tả quy luật và hiểu biết trong dữ liệu (S10). Slide 11: dữ liệu không nhãn được mô hình đã huấn luyện nhóm thành các nhóm (Group 1, 2, 3) mà không ai đặt tên từ trước.
@@ -107,6 +125,10 @@ Slide 14 giới thiệu một phân tích Twitter và YouTube trong bầu cử M
 > | Không giám sát | không có | các nhóm, biểu diễn ít chiều, các luật |
 > | Bán giám sát | đáp án cho một ít đầu vào | một bộ dự đoán tận dụng cả dữ liệu không nhãn |
 > | Tăng cường | phần thưởng sau khi hành động, có thể bị trễ | một policy: trạng thái → hành động |
+
+> [!question]- Tự kiểm tra — các bối cảnh khác
+> - Bối cảnh nào? (a) nhóm khách hàng theo hành vi mua sắm, không có nhãn; (b) một robot học đi nhờ phần thưởng; (c) 100 ảnh có nhãn và 10.000 ảnh không nhãn. *(a) không giám sát (phân cụm); (b) học tăng cường; (c) bán giám sát (S10–S18).*
+> - Nêu hai ứng dụng của giảm chiều. *Trực quan hóa dữ liệu nhiều chiều; nén đặc trưng trước khi đưa vào thuật toán khác (S10–S14).*
 
 ## 5. Bức tranh tổng thể
 
@@ -144,6 +166,15 @@ print("clusters:", groups, "centers:", centers)
 # clusters: [[1.0, 1.5, 2.0], [8.0, 8.5, 9.0]] centers: [1.5, 8.5]
 ```
 
+## Trọng tâm thi
+
+> [!tip] Những gì đề thi dễ hỏi
+> - **Định nghĩa học máy** và nêu lý do agent nên học (S2–S3).
+> - **Xếp một tác vụ** vào học có giám sát, không giám sát, bán giám sát hay tăng cường, dựa vào dữ liệu và phản hồi (S4–S18).
+> - **Hồi quy và phân loại**; nhị phân, đa lớp và đa nhãn (S4–S8).
+> - **Các tác vụ không giám sát**: phân cụm, giảm chiều, phân tích kết hợp, phát hiện ngoại lai, mỗi loại một ví dụ (S10–S14).
+> - **Học máy liên hệ thế nào** với thống kê, khoa học dữ liệu và AI (S20–S22).
+
 ## Những hiểu lầm thường gặp và các phân biệt quan trọng
 
 - **Hồi quy hay phân loại là do kiểu đầu ra** (liên tục hay phân loại), không do thuật toán: cây quyết định và mạng nơ-ron đều làm được cả hai.
@@ -159,6 +190,20 @@ print("clusters:", groups, "centers:", centers)
 - Học không giám sát mô tả dữ liệu không nhãn: phân cụm, giảm chiều, phân tích kết hợp, phát hiện ngoại lai.
 - Học bán giám sát kết hợp ít nhãn với nhiều dữ liệu không nhãn; học tăng cường học từ phần thưởng qua tương tác.
 - Học máy là một phần của AI và là công cụ then chốt của khoa học dữ liệu, cùng với thống kê và tri thức miền.
+
+## Thuật ngữ chính
+
+| Thuật ngữ | Nghĩa bằng lời thường |
+| --- | --- |
+| **machine learning** (học máy) | làm tốt hơn một việc nhờ kinh nghiệm (dữ liệu) thay vì lập trình tường minh |
+| **supervised learning** (học có giám sát) | học từ các ví dụ có đáp án đúng (nhãn) |
+| **regression / classification** (hồi quy / phân loại) | dự đoán một con số / dự đoán một loại |
+| **binary / multi-class / multi-label** (nhị phân / đa lớp / đa nhãn) | hai lớp / một trong nhiều lớp / nhiều nhãn cùng lúc |
+| **unsupervised learning** (học không giám sát) | tìm cấu trúc trong dữ liệu không có nhãn |
+| **clustering** (phân cụm) | gom các ví dụ giống nhau |
+| **dimensionality reduction** (giảm chiều) | mô tả dữ liệu bằng ít đặc trưng hơn |
+| **semi-supervised learning** (học bán giám sát) | học từ ít ví dụ có nhãn và nhiều ví dụ không nhãn |
+| **reinforcement learning** (học tăng cường) | học bằng cách hành động và nhận phần thưởng |
 
 ## Câu hỏi ôn tập
 

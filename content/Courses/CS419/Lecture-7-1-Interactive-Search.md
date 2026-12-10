@@ -12,7 +12,7 @@ sources:
   - "APCS_CS419.pdf (course syllabus, §5)"
 reading: "Richard Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 2022; Manning, Raghavan & Schütze, Introduction to Information Retrieval, Chapter 9"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs419, interactive-search, relevance-feedback, rocchio, composed-image-retrieval, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture content with slide references. Blocks titled **Supplementary** add explanations, worked calculations, textbook context, and runnable code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Syllabus context.** Sessions S13–S14 ("Query Operations; Interactive Search", inferred from deck title; syllabus §5), following [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]].
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+Users rarely type the perfect query on the first try. **Relevance feedback** turns search into a conversation: the system shows results, the user marks some as relevant or not relevant, and the system rewrites the query and searches again. In the vector space model of [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] this rewriting is simple arithmetic: move the query vector towards the relevant documents and away from the non-relevant ones (**Rocchio** and **Ide** formulas). The lecture then explains why web engines rarely ask users for this, how **pseudo-relevance feedback** does it automatically (and how it can drift off topic), and how image search lets users give feedback in **natural language** ("like this, but in red"), over one or several turns.
 
 In single-shot retrieval, a user submits one query—a keyword string or a query image—and receives a static ranked list. When the initial query only roughly captures the user's intent, or when low-level visual descriptors fail to match high-level semantics, a single retrieval pass often mixes relevant results with false positives. **Interactive search** puts the user inside a multi-pass retrieval loop so the system can refine the query from feedback and re-rank the collection (S3–S5).
 
@@ -42,6 +45,17 @@ This lecture develops interactive search across three paradigms:
 - explain why explicit relevance feedback is not widely deployed in large-scale search engines and how **pseudo/blind relevance feedback** operates (including **query drift**);
 - describe why pre-trained CLIP features alone are insufficient for **image retrieval with text feedback**, and summarize how compositional architectures (**CLIP4Cir**, **Additive Attention**, **CoSMo**, **FashionVLP**) fuse reference images with modification text;
 - explain how **multi-turn dialog-based** and **conversational image retrieval** systems maintain state across interaction turns.
+
+**Roadmap.**
+
+1. The relevance feedback loop, for text and images (§1).
+2. Rewriting the query in vector space: optimal query, Rocchio, Ide (§2).
+3. Practical limits and pseudo (blind) relevance feedback (§3).
+4. Image retrieval with natural-language feedback: CLIP4Cir, additive attention, CoSMo, FashionVLP (§4).
+5. Multi-turn, dialog-based image retrieval (§5).
+6. Python code for relevance feedback (§6, supplementary).
+
+**Before you start:** [[Courses/CS419/Lecture-2-Boolean-and-Vector-Space-Retrieval|Lecture 2]] (query and document vectors) and [[Courses/CS419/Lecture-6-Image-Encoding|Lecture 6]] (CLIP). You need vector addition, scaling and the average (centroid) of several vectors.
 
 ## 1. Relevance Feedback and the Interactive Retrieval Loop
 
@@ -92,6 +106,9 @@ Slides 6–9 walk through a visual demonstration using an **Image Analysis Tool*
 - **1st iteration (S7):** Checking the `Relevance Feedback` toggle exposes a `Relevance` checkbox beneath each thumbnail. The user selects positive mountain/green-valley scenes and leaves horses, flowers, sunsets, and airplanes unchecked. After re-ranking, green landscapes move up into the top two rows while airplanes and horses are pushed downward (S7).
 - **2nd iteration (S8):** The user marks additional positive landscape images in the top rows (11 checked in rows 1–2 plus 1 in row 3). Nearly all thumbnails in the top two rows are now green mountain/valley landscapes (S8).
 - **3rd iteration (S9):** Marking 13 relevant landscapes across the top three rows further concentrates mountain and green-meadow scenes at the top of the ranking, pushing sunsets, airplanes, and unrelated objects to the bottom (S9).
+
+> [!question]- Check yourself — the feedback loop
+> Why does relevance feedback help image retrieval in particular? *Image features are low-level (colours, gradients) while users think in high-level concepts; each round of feedback tells the system which features matter for this user (the semantic gap) (S3–S9).*
 
 ## 2. Query Reformulation in Vector Space
 
@@ -189,6 +206,9 @@ where $\alpha, \beta, \gamma$ are tunable weights for the initial query, relevan
 >
 > All three practical methods pull $D_3$ into the top-3 and demote $D_2$ below all relevant documents. Section 6 verifies every number in Python.
 
+> [!question]- Check yourself — Rocchio
+> Query $\vec q = (1, 0, 0)$; relevant documents $(0, 1, 0)$ and $(0, 1, 1)$; one non-relevant document $(1, 0, 1)$. With $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.25$, Rocchio gives $\vec q' = \vec q + 0.75 \cdot (0, 1, 0.5) - 0.25 \cdot (1, 0, 1) = (0.75, 0.75, 0.125)$ (S13). What changes in **Ide Regular**? *No division by the number of relevant / non-relevant documents: the sums are used directly (S14).* In **Ide "Dec Hi"**? *Only the single highest-ranked non-relevant document is subtracted (S15).* Why can the optimal query not be used directly? *It needs the full set of relevant documents, which is unknown at search time (S12).*
+
 ## 3. Practical Limitations and Pseudo/Blind Relevance Feedback
 
 ### 3.1 Why Explicit Feedback Is Not Widely Used
@@ -224,6 +244,9 @@ Empirical findings and caveats (S19):
 - PRF was found to **improve retrieval performance on TREC ad-hoc retrieval tasks** (S19).
 - It works even better when top-ranked documents must also satisfy **additional Boolean constraints** before being admitted into the feedback set (S19).
 - **Query drift risk:** if the initial top-$m$ documents are skewed toward a narrow subtopic or false positive, PRF amplifies that bias. For example, if the query is about **`copper mines`** and the top several retrieved documents all happen to be about **mines in Chile**, the expanded query can **drift** toward documents about **Chile** rather than copper mining in general (S19).
+
+> [!question]- Check yourself — pseudo-relevance feedback
+> How does pseudo (blind) relevance feedback work, and what is query drift? *The system assumes the top $m$ results are relevant and expands the query from them, without asking the user; if those results are off topic (e.g. "mines in Chile" for "copper mines"), the expanded query drifts away from the real need (S17–S19).* Give two reasons explicit feedback is rare in web search. *Users do not want to give it; expanded queries are longer and slower; the reformulated results are hard to explain (S16).*
 
 ## 4. Image Retrieval with Natural-Language Feedback
 
@@ -289,6 +312,9 @@ Why not simply add pre-trained CLIP image and text embeddings? Slide 22 explains
   - The target image passes through the shared ResNet to yield $f^{\text{spat}}_{\text{whole}}, f^{\text{spat}}_{\text{crop}}, f^{\text{spat}}_{\text{lmk}}$ (S26).
   - Trainable (randomly initialized) **Positional Attention** produces $f^{\text{glob}}_{\text{whole}}, f^{\text{glob}}_{\text{crop}}$, **Landmark Attention** produces $f^{\text{glob}}_{\text{lmk}}$, and **Contextual Attention** + **Projection** fuse them into $f_{\text{fused}} \to f_{\text{tar}}$ (S26).
 - Retrieval ranks candidates by **Cosine Similarity** between $f_{\text{ref}}$ and $f_{\text{tar}}$ (S26).
+
+> [!question]- Check yourself — text feedback for images
+> Why is pre-trained CLIP alone not enough for "this dress, but with long sleeves"? *CLIP matches an image with a description, but the feedback describes a **change** to a reference image; the system must learn to combine the reference image and the modification text (S22–S26).*
 
 ## 5. Multi-Turn Dialog-Based Interactive Image Retrieval
 
@@ -428,6 +454,16 @@ for label, qv in [
 # PRF_m2     : D1:0.832 D2:0.735 D4:0.393 D3:0.368 D6:0.359 D5:0.235
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **Draw the relevance feedback loop** and explain why it helps (S3–S9).
+> - **Term reweighting vs query expansion** (S10–S11).
+> - **Write and apply the formulas**: optimal query, standard Rocchio (with $\alpha = 1$, $\beta = 0.75$, $\gamma = 0.25$), Ide Regular, Ide "Dec Hi"; compute a new query vector (S12–S15).
+> - **Why explicit feedback is rare**; **pseudo-relevance feedback** and **query drift** with an example (S16–S19).
+> - **Image retrieval with text feedback**: why CLIP alone is not enough; the idea of a learned combiner (S20–S26).
+> - **Single-turn vs multi-turn** interactive retrieval; why a dialog system keeps a state (S27–S29).
+
 ## Common misconceptions and important distinctions
 
 - **Optimal Query vs. Standard Rocchio.** The Optimal Query $\vec{q}_{\text{opt}}$ requires knowing the *entire* relevant set $C_r$ across the corpus, which is unavailable at search time (S12). Standard Rocchio approximates it using only the user-labeled feedback sets $D_r$ and $D_n$ anchored to the initial query $\vec{q}$ (S13).
@@ -443,6 +479,21 @@ for label, qv in [
 - Vector-space reformulation achieves both **term reweighting** and **query expansion** via linear combinations of $\vec{q}$, $D_r$, and $D_n$: **Standard Rocchio** averages centroids with recommended $(\alpha,\beta,\gamma)=(1,0.75,0.25)$, **Ide Regular** drops normalization by $|D_r|, |D_n|$, and **Ide "Dec Hi"** subtracts only the highest-ranked non-relevant document (S10–S15).
 - Explicit feedback is rare in web search due to user reluctance, expanded-query latency, and poor interpretability; **pseudo/blind feedback** automates expansion from top-$m$ results at the risk of **query drift** (S16–S19).
 - **Image retrieval with text feedback** moves beyond binary clicks by learning multimodal compositors (**CLIP4Cir Combiner**, **Additive Attention**, **CoSMo** content-style modulation, **FashionVLP**), while **multi-turn interactive search** adds recurrent state tracking and cross-turn comparison (**Dialog Manager**, **Conversational Fashion Retrieval**) (S20–S29).
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **relevance feedback** | the user marks results as relevant or not, and the system improves the query |
+| **term reweighting** | changing the weights of the query's existing terms |
+| **query expansion** | adding new terms to the query |
+| **centroid** | the average of a set of vectors |
+| **Rocchio** | new query = old query + β × centroid of relevant − γ × centroid of non-relevant |
+| **Ide Regular / Dec Hi** | Rocchio without averaging / subtracting only the top non-relevant document |
+| **pseudo (blind) relevance feedback** | assume the top results are relevant, without asking the user |
+| **query drift** | the expanded query moves away from what the user wanted |
+| **composed image retrieval** | searching with a reference image plus text describing a change |
+| **multi-turn retrieval** | refining the search over several rounds of feedback, keeping a history |
 
 ## Review questions
 

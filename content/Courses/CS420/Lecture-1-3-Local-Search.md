@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Chapter 4 (§4.1)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, search, local-search, lecture]
@@ -24,8 +24,11 @@ publish: true
 > **Original vs. supplementary.** Normal paragraphs restate the lecture with slide references. Blocks titled **Supplementary** add explanations, worked answers and code that are not on the slides.
 > **Review status.** Generated from the slides and not yet reviewed by the note owner.
 > **Prerequisites.** [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]] (8-queens formulations) and [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] (systematic search, heuristics, beam search).
+> **Exam focus.** The **Exam focus** section near the end lists what an exam is likely to ask and which ideas are easy to confuse.
 
-## Overview
+## Why this lecture matters
+
+For some problems the path does not matter, only the final state: placing 8 queens so that none attack each other, scheduling exams, designing a circuit layout. The systematic search of [[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]] would need far too much memory for such huge spaces. **Local search** keeps only one (or a few) current states and repeatedly moves to a better neighbour. It uses almost no memory and often finds good solutions quickly, but it can get stuck. This lecture covers **hill climbing** and why it gets stuck (local maxima, ridges, plateaus), the remedies (sideways moves, random restarts), **simulated annealing**, **local beam search** and **genetic algorithms**. Typical exam tasks: compute h for a queens board, do one hill-climbing step, apply the annealing acceptance formula, and compute selection probabilities.
 
 The syllabus groups this lecture with global search under "Problem solving by Search: Global search and Local search" (syllabus §5). The global strategies of Lecture 1.2 explore the state space **systematically** and return a **path**. This lecture drops both requirements: when only the final state matters, an algorithm can keep a single current state (or a few) and move to neighbouring states (S2–S4). Contents (S2): local search and optimization problems; local search algorithms (hill climbing and its variants, simulated annealing, local beam search); evolutionary algorithms.
 
@@ -36,6 +39,17 @@ The syllabus groups this lecture with global search under "Problem solving by Se
 - explain local maxima, ridges and plateaus, and the remedies: sideways moves, stochastic, first-choice and random-restart hill climbing;
 - state the simulated annealing acceptance rule $e^{\Delta E/T}$ and the role of the schedule;
 - describe local beam search, stochastic beam search and the components of a genetic algorithm, and compute fitness-proportional selection probabilities.
+
+**Roadmap.**
+
+1. Local search and optimization problems (§1).
+2. Hill climbing, its failure modes and remedies (§2).
+3. Simulated annealing (§3).
+4. Local beam search (§4).
+5. Evolutionary (genetic) algorithms (§5).
+6. Python code (§6, supplementary).
+
+**Before you start:** [[Courses/CS420/Lecture-1-1-Search-Problem-Formulation|Lecture 1.1]] (states, the 8-queens problem). For §3 you need the exponential function $e^x$.
 
 ## 1. Local search and optimization problems
 
@@ -118,6 +132,11 @@ The start state has all four queens in the top row. Apply hill climbing with $h$
 >
 > Exploring every tie-breaking choice, steepest descent from this start always ends in one of the two 4-queens solutions, $(3, 1, 4, 2)$ or $(2, 4, 1, 3)$ (checked by program). Other tie-breaking rules give the same number of steps or a different solution, so state your rule in an exam answer.
 
+> [!question]- Check yourself — hill climbing
+> - What does steepest-ascent hill climbing do, and when does it stop? *Move to the best neighbour; stop when no neighbour is better (a peak, which may be only local) (S6).*
+> - Plateau vs local maximum? *On a plateau (shoulder) progress is possible further on, so sideways moves help; at a flat local maximum no neighbour is better anywhere nearby (S8–S10).*
+> - Why does random-restart hill climbing almost always succeed eventually? *Each restart is an independent try; with success probability p per try, the expected number of tries is 1/p (S11–S12).*
+
 ## 3. Simulated annealing
 
 **Idea** (S14): combine hill climbing with a **random walk** to obtain both efficiency and completeness. The name comes from annealing in metallurgy (steel making): a metal is heated and then cooled gradually so it settles into a low-energy structure.
@@ -160,6 +179,10 @@ The algorithm quickly abandons unfruitful searches and moves its resources to wh
 
 > [!note] Supplementary — beam search vs. $k$ random restarts
 > With $k$ independent restarts, a run stuck on a poor hill keeps its share of the work. In beam search, if one state produces several excellent successors and another produces only poor ones, the next generation is filled mostly from the first — the search concentrates on promising regions.
+
+> [!question]- Check yourself — annealing and beam search
+> - A move worsens the value by ΔE = −2. With the acceptance probability $e^{\Delta E/T}$, what is it at T = 4 and at T = 1? *$e^{-0.5} \approx 0.61$; $e^{-2} \approx 0.14$: bad moves become rarer as T falls (S14–S15).*
+> - Is local beam search with k states the same as k random restarts? *No: the k states share one pool of successors, so effort moves to the most promising regions (S17–S19).*
 
 ## 5. Evolutionary algorithms
 
@@ -238,6 +261,11 @@ function REPRODUCE(parent1, parent2) returns an individual
 >
 > Total fitness $2 + 3 + 1 + 0 = 6$; each probability is $Fit / 6$, so S4 can never be selected. Example check for S1, pair (1,4): rows 2 and 1 differ by 1 but the columns differ by 3, so they do not attack. All values were checked by program.
 
+> [!question]- Check yourself — genetic algorithms
+> - Four individuals have fitness 24, 23, 20 and 11. What are their selection probabilities with fitness-proportional selection? *Total 78: about 31%, 29%, 26% and 14% (S22–S29).*
+> - For 8 queens, how is GA fitness related to the hill-climbing cost h? *Fitness = number of non-attacking pairs = C(8, 2) − h = 28 − h.*
+> - Name the components of a GA. *Population of individuals, fitness function, selection, crossover (recombination), mutation (S22–S29).*
+
 ## 6. Supplementary — hill climbing and fitness in Python
 
 ```python
@@ -300,6 +328,17 @@ for max_sideways in (0, 100):
 # max_sideways=100: 94.4% solved
 ```
 
+## Exam focus
+
+> [!tip] What an exam is likely to ask
+> - **When to use local search**, and what it gives up (completeness, the path) (S3–S5).
+> - **Compute h** (attacking pairs) for an n-queens state and its best successor; do a hill-climbing step (S7, quiz S13).
+> - **Local maxima, ridges, plateaus**; remedies: sideways moves, stochastic, first-choice, random-restart (S8–S12).
+> - **Simulated annealing**: the acceptance rule $e^{\Delta E/T}$, the role of the temperature schedule (S14–S15).
+> - **Local beam search vs stochastic beam search** (S17–S19).
+> - **Genetic algorithms**: representation, fitness, selection probabilities, crossover point, mutation (S20–S30, quiz S28).
+> - Distinguish **fitness (higher is better)** from **cost h (lower is better)**.
+
 ## Common misconceptions and important distinctions
 
 - **Local search is not "bad search".** It is the right tool when the path does not matter and the space is huge; it trades completeness for memory and speed.
@@ -317,6 +356,21 @@ for max_sideways in (0, 100):
 - Simulated annealing accepts worsening moves with probability $e^{\Delta E/T}$, with $T$ decreasing over time.
 - Local beam search keeps the $k$ best of all successors; stochastic beam search samples them to keep diversity.
 - Genetic algorithms add a population, fitness-proportional selection, crossover and mutation; they need little domain knowledge but many parameters, and are not shown to beat random-restart hill climbing in general.
+
+## Key terms
+
+| Term | Plain meaning |
+| --- | --- |
+| **local search** | keep one or a few current states and move to neighbours |
+| **objective function** | the value to maximize (or a cost to minimize) |
+| **hill climbing** | always move to the best neighbour; stop at a peak |
+| **local maximum** | a state better than all its neighbours but not the best overall |
+| **plateau / shoulder / ridge** | flat area / flat area with an uphill exit / narrow rising area hard to follow step by step |
+| **random-restart hill climbing** | run hill climbing many times from random starts |
+| **simulated annealing** | sometimes accept worse moves, less often as the temperature falls |
+| **local beam search** | keep the k best states among all successors |
+| **genetic algorithm** | evolve a population with selection, crossover and mutation |
+| **fitness** | how good an individual is (higher is better) |
 
 ## Review questions
 
