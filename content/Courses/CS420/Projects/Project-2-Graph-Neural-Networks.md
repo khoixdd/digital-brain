@@ -10,7 +10,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5: graph neural network topic)"
 reading: "Kipf & Welling (ICLR 2017); Hamilton, Ying & Leskovec (NeurIPS 2017); Veličković et al. (ICLR 2018); Li, Han & Wu (AAAI 2018)"
 created: 2026-12-09
-modified: 2026-12-09
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 tags: [cs420, project, graph-neural-network, gcn, node-classification]
@@ -96,7 +96,7 @@ flowchart LR
 
 ### 1.3 Datasets
 
-The three graphs come from the Planetoid benchmark (spec §1.3, ref. [2]). A node is a scientific paper, an edge is a citation, the features are a bag-of-words vector and the label is the paper's topic.
+The three graphs come from the Planetoid benchmark (spec §1.3, ref. [2]). A node is a scientific paper, an edge is a citation, the features are a bag-of-words vector and the label is the paper's topic. The underlying collections are older: Cora and CiteSeer come from Sen et al. (2008), PubMed from Namata et al. (2012).
 
 | Dataset | Nodes | Features | Classes | Train | Validation | Test |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -131,16 +131,25 @@ $$
 \bar d = \frac{1}{n}\sum_i d_i = \frac{2\lvert E\rvert}{n}.
 $$
 
-Citation graphs have a **heavy-tailed degree distribution**: most papers have a handful of links and a few are cited very often. On a log–log plot such a distribution looks roughly like a straight line over part of its range; with a linear axis everything is squeezed into the first bin.
+Count unique unordered pairs $\{i, j\}$ (and drop self-loops) rather than copying a number from a paper. The raw Planetoid files list some citations twice, or in both directions (paper $a$ cites $b$ and $b$ cites $a$), and these collapse into a single undirected edge in PyG. That is why the edge counts in Kipf & Welling's dataset table are slightly higher than what you compute from `edge_index`.
+
+Citation graphs have a **heavy-tailed degree distribution**: most papers have a handful of links and a few are cited very often. On a log–log plot such a distribution looks roughly like a straight line over part of its range; with a linear axis everything is squeezed into the first bin. The usual explanation is **preferential attachment**: a paper that is already well cited is more likely to be cited again (Barabási & Albert, 1999).
+
+Two cautions when you describe the plot:
+
+- A roughly straight line on a log–log plot is **not proof** of a power law; deciding that needs a proper fit and test (Clauset, Shalizi & Newman, 2009). "Heavy-tailed" is the safe word.
+- The shape matters for the model. When most nodes have degree 1 or 2, most nodes see only one or two neighbours, and GCNs are measurably less accurate on such low-degree nodes (Tang et al., 2020; see §10.3).
 
 A **connected component** is a maximal set of nodes joined by paths. An **isolated node** has no edge. Information in a GCN moves only along edges, so a node can only be influenced by nodes in its own component, and at most $L$ hops away.
 
 > [!note] Supplementary — an isolated node in a GCN is an MLP
 > For an isolated node $i$, $\tilde d_i = 1$ and the only nonzero in row $i$ of $\hat A$ is $\hat A_{ii} = 1$. Each layer therefore computes $h_i' = \sigma(W h_i)$: exactly the MLP computation. The GCN does not "fail" on isolated nodes; it falls back to the features. Its weights, however, were trained on mostly connected nodes whose representations are neighbourhood averages, so an isolated node's input lies somewhat outside the distribution the weights were fitted to.
 
+**The 2-hop picture.** The specification asks for a drawing of one node's 2-hop neighbourhood, coloured by label. That neighbourhood is exactly the receptive field of a 2-layer GCN (§8.1): everything the model can use to classify the centre node. The colours show, for that one node, how much of the field agrees with its label. One node is an anecdote; the edge homophily ratio (§3.2) asks the same question over the whole graph.
+
 ### 3.2 Edge homophily
 
-**Homophily** ("love of the same") is the tendency of linked nodes to share a label. The **edge homophily ratio** (spec §2.1) is the fraction of edges whose endpoints have the same label:
+**Homophily** ("love of the same") is the tendency of linked nodes to share a label; the term comes from sociology (McPherson et al., 2001). The **edge homophily ratio** (spec §2.1; Zhu et al., 2020) is the fraction of edges whose endpoints have the same label:
 
 $$
 h = \frac{\big\lvert \{(i,j) \in E : y_i = y_j\} \big\rvert}{\lvert E\rvert} \in [0, 1].
@@ -153,8 +162,13 @@ How to read it:
 - $h$ close to 1: neighbours almost always share the label, so averaging over a neighbourhood mostly averages **same-class evidence**. It reduces noise and the graph should help.
 - $h$ low: averaging mixes classes and can **blur** the boundary that the features alone would draw; plain GCNs are known to struggle on such **heterophilous** graphs.
 - A useful reference point is the value expected if edges were placed at random: $\sum_c p_c^2$, where $p_c$ is the fraction of nodes in class $c$. Seven equal classes give $1/7 \approx 0.14$, so an $h$ of 0.8 is far above chance.
+- **Class imbalance inflates $h$.** The chance level is higher with fewer classes or one dominant class: three equal classes give $1/3 \approx 0.33$. The same $h$ therefore means less on a 3-class graph than on a 7-class one. Lim et al. (2021) propose a class-insensitive homophily measure for this reason; comparing $h$ with $\sum_c p_c^2$ is the simple version of the same correction.
 
-The **node homophily** $h_i$ is the same fraction computed over the neighbours of one node $i$. It helps to explain individual errors (§10.3).
+**Per-class homophily** is the same fraction computed only over edges that start at a node of class $c$, one value per class. A class far below the overall $h$ is one whose papers often cite other topics: neighbourhood averaging pulls its nodes toward other classes, so it is a natural place to look when the confusion matrix shows errors (§10.1).
+
+The **node homophily** $h_i$ is the same fraction computed over the neighbours of one node $i$. It helps to explain individual errors (§10.3); it is the measure used by Pei et al. (2020).
+
+Low homophily does not automatically make a GCN fail: Ma et al. (2022) show that a GCN can still do well when nodes of the same class have similar *mixes* of neighbour labels. The Planetoid graphs are homophilous, so this matters only if you are asked about heterophily.
 
 ## 4. Supplementary — the GCN layer explained
 
@@ -428,6 +442,8 @@ The improvement of a GCN over an MLP on a dataset is expected to grow with the *
 - **"More layers capture more context, so deeper is better."** More hops also means more smoothing; accuracy usually drops after two or three layers (over-smoothing).
 - **"Edges in `edge_index` = undirected edges."** PyG lists each undirected edge twice.
 - **"Edge homophily 0.8 means 80% accuracy."** It describes the graph, not a model; it says how much neighbourhood averaging can be trusted.
+- **"A straight line on a log–log plot proves a power law."** It is suggestive at best; say heavy-tailed unless you fit and test a distribution.
+- **"The same $h$ means the same on every dataset."** Compare it with the chance level $\sum_c p_c^2$, which is higher when there are fewer or unbalanced classes.
 - **"A GCN can't classify an isolated node."** It can: with a self-loop it computes the MLP function on that node's features.
 - **Validation vs. test.** Every choice (hyperparameters, early stopping, model) uses validation; test is used once.
 - **One run vs. mean ± std.** With 20 labels per class, a single run can mislead; compare means over the same fixed seeds.
@@ -457,6 +473,8 @@ The improvement of a GCN over an MLP on a dataset is expected to grow with the *
 10. How do GAT's neighbour weights differ from GCN's?
 11. Why should test accuracy not be printed while tuning hyperparameters?
 12. In a t-SNE plot, two class clusters are far apart. What can you conclude, and what can you not?
+13. Why can the number of undirected edges you compute from PyG differ from the number in a paper's dataset table?
+14. Two graphs both have $h = 0.75$. One has two equal classes, the other six. On which does the graph carry more information about the labels?
 
 > [!question]- Short answers
 > 1. All nodes, edges and features (including test nodes) are used during training — transductive — while only a small labelled subset (20 per class) supplies the loss and the rest is unlabelled — semi-supervised.
@@ -471,6 +489,8 @@ The improvement of a GCN over an MLP on a dataset is expected to grow with the *
 > 10. GCN fixes them from degrees ($1/\sqrt{\tilde d_i\tilde d_j}$); GAT learns them per edge from the features with attention and a softmax over the neighbourhood.
 > 11. Any decision made after seeing test accuracy fits the test set, so the reported test accuracy becomes an optimistic estimate.
 > 12. That the classes are locally well separated in the representation. Not that they are "more different" than closer clusters, nor anything from the cluster sizes; t-SNE does not preserve global distances.
+> 13. The raw files contain repeated and reciprocal citations; PyG merges each pair into one undirected edge (and stores it in both directions). Count unique unordered pairs without self-loops.
+> 14. Chance levels are $2 \times (1/2)^2 = 0.5$ and $6 \times (1/6)^2 \approx 0.17$. An $h$ of 0.75 is only 0.25 above chance on the first graph but about 0.58 above it on the second, so the graph is far more informative on the six-class graph.
 
 ## References
 
@@ -481,6 +501,16 @@ The improvement of a GCN over an MLP on a dataset is expected to grow with the *
 - P. Veličković, G. Cucurull, A. Casanova, A. Romero, P. Liò and Y. Bengio, "Graph attention networks," *ICLR*, 2018 (spec ref. [3]).
 - W. L. Hamilton, R. Ying and J. Leskovec, "Inductive representation learning on large graphs," *NeurIPS*, 2017 (spec ref. [4]).
 - Q. Li, Z. Han and X.-M. Wu, "Deeper insights into graph convolutional networks for semi-supervised learning," *AAAI*, 2018 (GCN as Laplacian smoothing; over-smoothing).
+- P. Sen, G. Namata, M. Bilgic, L. Getoor, B. Gallagher and T. Eliassi-Rad, "Collective classification in network data," *AI Magazine* 29(3), 2008 (origin of Cora and CiteSeer).
+- G. Namata, B. London, L. Getoor and B. Huang, "Query-driven active surveying for collective classification," *Workshop on Mining and Learning with Graphs (MLG)*, 2012 (origin of PubMed).
+- M. McPherson, L. Smith-Lovin and J. M. Cook, "Birds of a feather: homophily in social networks," *Annual Review of Sociology* 27, 2001.
+- A.-L. Barabási and R. Albert, "Emergence of scaling in random networks," *Science* 286(5439), 1999.
+- A. Clauset, C. R. Shalizi and M. E. J. Newman, "Power-law distributions in empirical data," *SIAM Review* 51(4), 2009.
+- X. Tang et al., "Investigating and mitigating degree-related biases in graph convolutional networks," *CIKM*, 2020.
+- J. Zhu, Y. Yan, L. Zhao, M. Heimann, L. Akoglu and D. Koutra, "Beyond homophily in graph neural networks: current limitations and effective designs," *NeurIPS*, 2020 (the edge homophily ratio).
+- H. Pei, B. Wei, K. C.-C. Chang, Y. Lei and B. Yang, "Geom-GCN: geometric graph convolutional networks," *ICLR*, 2020 (node homophily).
+- D. Lim et al., "Large scale learning on non-homophilous graphs: new benchmarks and strong simple methods," *NeurIPS*, 2021 (class-insensitive homophily).
+- Y. Ma, X. Liu, N. Shah and J. Tang, "Is homophily a necessity for graph neural networks?," *ICLR*, 2022.
 - L. van der Maaten and G. Hinton, "Visualizing data using t-SNE," *Journal of Machine Learning Research* 9, 2008.
 - PyTorch Geometric documentation: `torch_geometric.datasets.Planetoid`, `torch_geometric.nn.GCNConv`, `SAGEConv`, `GATConv`.
 

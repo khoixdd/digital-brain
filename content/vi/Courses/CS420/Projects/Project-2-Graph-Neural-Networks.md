@@ -10,11 +10,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §5: graph neural network topic)"
 reading: "Kipf & Welling (ICLR 2017); Hamilton, Ying & Leskovec (NeurIPS 2017); Veličković et al. (ICLR 2018); Li, Han & Wu (AAAI 2018)"
 created: 2026-12-09
-modified: 2026-12-09
+modified: 2026-12-10
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "d302884b12e4"
+source_revision: "cfd3589e2a02"
 tags: [cs420, project, graph-neural-network, gcn, node-classification]
 publish: true
 ---
@@ -99,7 +99,7 @@ flowchart LR
 
 ### 1.3 Các tập dữ liệu
 
-Ba đồ thị đến từ benchmark Planetoid (spec §1.3, tài liệu [2]). Mỗi node là một bài báo khoa học, mỗi cạnh là một quan hệ trích dẫn, feature là vector bag-of-words và nhãn là chủ đề của bài báo.
+Ba đồ thị đến từ benchmark Planetoid (spec §1.3, tài liệu [2]). Mỗi node là một bài báo khoa học, mỗi cạnh là một quan hệ trích dẫn, feature là vector bag-of-words và nhãn là chủ đề của bài báo. Các bộ dữ liệu gốc có từ trước: Cora và CiteSeer từ Sen et al. (2008), PubMed từ Namata et al. (2012).
 
 | Dataset | Nodes | Features | Classes | Train | Validation | Test |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -134,16 +134,25 @@ $$
 \bar d = \frac{1}{n}\sum_i d_i = \frac{2\lvert E\rvert}{n}.
 $$
 
-Citation graph có **phân bố bậc đuôi nặng** (heavy-tailed): phần lớn bài báo chỉ có vài liên kết, một số ít được trích dẫn rất nhiều. Trên biểu đồ log–log, phân bố như vậy trông gần như một đường thẳng trên một phần miền giá trị; với trục tuyến tính thì gần như mọi thứ dồn vào cột đầu tiên.
+Hãy đếm các cặp không thứ tự $\{i, j\}$ phân biệt (và bỏ self-loop) thay vì chép một con số từ bài báo. File Planetoid gốc liệt kê một số trích dẫn hai lần, hoặc theo cả hai chiều (bài $a$ trích dẫn $b$ và $b$ trích dẫn $a$), và trong PyG chúng gộp thành một cạnh vô hướng duy nhất. Vì thế số cạnh trong bảng dataset của Kipf & Welling hơi cao hơn số bạn tính được từ `edge_index`.
+
+Citation graph có **phân bố bậc đuôi nặng** (heavy-tailed): phần lớn bài báo chỉ có vài liên kết, một số ít được trích dẫn rất nhiều. Trên biểu đồ log–log, phân bố như vậy trông gần như một đường thẳng trên một phần miền giá trị; với trục tuyến tính thì gần như mọi thứ dồn vào cột đầu tiên. Cách giải thích thường gặp là **preferential attachment** (gắn kết ưu tiên): bài báo đã được trích dẫn nhiều thì càng dễ được trích dẫn tiếp (Barabási & Albert, 1999).
+
+Hai điều cần cẩn thận khi mô tả biểu đồ:
+
+- Một đường gần thẳng trên biểu đồ log–log **không chứng minh** được đó là power law; muốn kết luận phải fit và kiểm định đúng cách (Clauset, Shalizi & Newman, 2009). Nói "đuôi nặng" (heavy-tailed) là an toàn.
+- Hình dạng phân bố ảnh hưởng đến mô hình. Khi phần lớn node có bậc 1 hoặc 2, phần lớn node chỉ thấy một hai hàng xóm, và GCN kém chính xác hơn rõ rệt trên các node bậc thấp như vậy (Tang et al., 2020; xem §10.3).
 
 Một **thành phần liên thông** (connected component) là tập node lớn nhất mà giữa hai node bất kỳ đều có đường đi. Một **node cô lập** (isolated node) không có cạnh nào. Trong GCN thông tin chỉ đi theo cạnh, nên một node chỉ bị ảnh hưởng bởi các node cùng thành phần, và cách nó tối đa $L$ hop.
 
 > [!note] Supplementary — với node cô lập, GCN chính là MLP
 > Với node cô lập $i$, $\tilde d_i = 1$ và phần tử khác 0 duy nhất ở hàng $i$ của $\hat A$ là $\hat A_{ii} = 1$. Do đó mỗi layer tính $h_i' = \sigma(W h_i)$: đúng phép tính của MLP. GCN không "bó tay" với node cô lập; nó quay về dùng feature. Tuy vậy trọng số được huấn luyện chủ yếu trên các node có liên kết, mà representation của chúng là trung bình theo vùng lân cận, nên đầu vào của một node cô lập nằm hơi lệch so với phân bố mà trọng số đã được fit.
 
+**Hình 2-hop.** Đề bài yêu cầu vẽ vùng lân cận 2-hop của một node, tô màu theo nhãn. Vùng đó chính là receptive field (vùng tiếp nhận) của GCN 2 layer (§8.1): toàn bộ những gì mô hình dùng được để phân loại node trung tâm. Màu sắc cho thấy, với riêng node đó, bao nhiêu phần của vùng này cùng nhãn với nó. Một node chỉ là một ví dụ; edge homophily ratio (§3.2) đặt cùng câu hỏi đó cho toàn bộ đồ thị.
+
 ### 3.2 Edge homophily
 
-**Homophily** ("ưa người giống mình") là xu hướng các node có liên kết mang cùng nhãn. **Edge homophily ratio** (spec §2.1) là tỉ lệ cạnh có hai đầu cùng nhãn:
+**Homophily** ("ưa người giống mình") là xu hướng các node có liên kết mang cùng nhãn; thuật ngữ này đến từ xã hội học (McPherson et al., 2001). **Edge homophily ratio** (spec §2.1; Zhu et al., 2020) là tỉ lệ cạnh có hai đầu cùng nhãn:
 
 $$
 h = \frac{\big\lvert \{(i,j) \in E : y_i = y_j\} \big\rvert}{\lvert E\rvert} \in [0, 1].
@@ -156,8 +165,13 @@ Cách đọc:
 - $h$ gần 1: hàng xóm gần như luôn cùng nhãn, nên lấy trung bình trên vùng lân cận chủ yếu là gộp **bằng chứng của cùng một lớp**. Nhiễu giảm và đồ thị sẽ có ích.
 - $h$ thấp: lấy trung bình sẽ trộn các lớp và có thể **làm nhòe** ranh giới mà riêng feature đã vẽ được; GCN thuần được biết là gặp khó trên các đồ thị **heterophilous** như vậy.
 - Một mốc so sánh hữu ích là giá trị kỳ vọng nếu các cạnh được đặt ngẫu nhiên: $\sum_c p_c^2$, với $p_c$ là tỉ lệ node thuộc lớp $c$. Bảy lớp bằng nhau cho $1/7 \approx 0.14$, nên $h$ bằng 0.8 cao hơn hẳn mức ngẫu nhiên.
+- **Mất cân bằng lớp làm $h$ cao lên.** Mức ngẫu nhiên cao hơn khi có ít lớp hoặc có một lớp áp đảo: ba lớp bằng nhau cho $1/3 \approx 0.33$. Vì vậy cùng một giá trị $h$ có ý nghĩa yếu hơn trên đồ thị 3 lớp so với đồ thị 7 lớp. Lim et al. (2021) đề xuất một độ đo homophily không phụ thuộc lớp (class-insensitive) vì lý do này; so sánh $h$ với $\sum_c p_c^2$ là phiên bản đơn giản của cùng phép hiệu chỉnh đó.
 
-**Node homophily** $h_i$ là cùng tỉ lệ đó nhưng tính trên các hàng xóm của một node $i$. Nó giúp giải thích từng lỗi cụ thể (§10.3).
+**Homophily theo lớp** (per-class homophily) là cùng tỉ lệ đó nhưng chỉ tính trên các cạnh xuất phát từ node thuộc lớp $c$, mỗi lớp một giá trị. Một lớp thấp hơn hẳn $h$ chung là lớp mà các bài báo hay trích dẫn chủ đề khác: phép lấy trung bình theo vùng lân cận kéo các node của nó về phía lớp khác, nên đây là chỗ nên xem khi confusion matrix cho thấy lỗi (§10.1).
+
+**Node homophily** $h_i$ là cùng tỉ lệ đó nhưng tính trên các hàng xóm của một node $i$. Nó giúp giải thích từng lỗi cụ thể (§10.3); đây là độ đo mà Pei et al. (2020) sử dụng.
+
+Homophily thấp không tự động khiến GCN thất bại: Ma et al. (2022) chỉ ra rằng GCN vẫn có thể làm tốt khi các node cùng lớp có *tổ hợp* nhãn hàng xóm giống nhau. Các đồ thị Planetoid có homophily cao, nên điều này chỉ quan trọng nếu bạn bị hỏi về heterophily.
 
 ## 4. Supplementary — giải thích GCN layer
 
@@ -431,6 +445,8 @@ Mức cải thiện của GCN so với MLP trên một dataset được kỳ v�
 - **"Nhiều layer thì thấy nhiều ngữ cảnh hơn, nên càng sâu càng tốt."** Nhiều hop hơn cũng nghĩa là làm trơn nhiều hơn; accuracy thường giảm sau hai hoặc ba layer (over-smoothing).
 - **"Số cạnh trong `edge_index` = số cạnh vô hướng."** PyG liệt kê mỗi cạnh vô hướng hai lần.
 - **"Edge homophily 0.8 nghĩa là accuracy 80%."** Nó mô tả đồ thị, không phải mô hình; nó cho biết có thể tin vào phép lấy trung bình theo vùng lân cận đến mức nào.
+- **"Một đường thẳng trên biểu đồ log–log chứng minh power law."** Nhiều nhất chỉ là gợi ý; hãy nói "đuôi nặng" trừ khi bạn đã fit và kiểm định một phân bố.
+- **"Cùng một $h$ có ý nghĩa như nhau trên mọi dataset."** Hãy so với mức ngẫu nhiên $\sum_c p_c^2$, vốn cao hơn khi có ít lớp hoặc các lớp không cân bằng.
 - **"GCN không phân loại được node cô lập."** Được: nhờ self-loop, nó tính hàm MLP trên feature của node đó.
 - **Validation và test.** Mọi lựa chọn (hyperparameter, dừng sớm, mô hình) dùng validation; test chỉ dùng một lần.
 - **Một lần chạy và mean ± std.** Với 20 nhãn mỗi lớp, một lần chạy có thể gây hiểu lầm; hãy so sánh trung bình qua cùng bộ seed cố định.
@@ -460,6 +476,8 @@ Mức cải thiện của GCN so với MLP trên một dataset được kỳ v�
 10. Trọng số hàng xóm của GAT khác của GCN thế nào?
 11. Vì sao không nên in test accuracy trong lúc tune hyperparameter?
 12. Trên biểu đồ t-SNE, hai cụm lớp nằm cách xa nhau. Bạn kết luận được gì, và không kết luận được gì?
+13. Vì sao số cạnh vô hướng bạn tính từ PyG có thể khác số trong bảng dataset của một bài báo?
+14. Hai đồ thị cùng có $h = 0.75$. Một đồ thị có hai lớp bằng nhau, đồ thị kia có sáu. Trên đồ thị nào cấu trúc mang nhiều thông tin về nhãn hơn?
 
 > [!question]- Đáp án ngắn
 > 1. Mọi node, cạnh và feature (kể cả node test) đều được dùng khi train — transductive — trong khi chỉ một tập con nhỏ có nhãn (20 mỗi lớp) tạo ra loss, phần còn lại không có nhãn — semi-supervised.
@@ -474,6 +492,8 @@ Mức cải thiện của GCN so với MLP trên một dataset được kỳ v�
 > 10. GCN cố định chúng theo bậc ($1/\sqrt{\tilde d_i\tilde d_j}$); GAT học chúng cho từng cạnh từ feature bằng attention và softmax trên vùng lân cận.
 > 11. Mọi quyết định đưa ra sau khi thấy test accuracy đều fit vào tập test, nên test accuracy báo cáo trở thành ước lượng lạc quan.
 > 12. Rằng các lớp tách biệt tốt về mặt cục bộ trong representation. Không thể kết luận chúng "khác nhau hơn" so với các cụm gần nhau, cũng không suy ra gì từ kích thước cụm; t-SNE không bảo toàn khoảng cách toàn cục.
+> 13. File gốc chứa các trích dẫn lặp lại và trích dẫn hai chiều; PyG gộp mỗi cặp thành một cạnh vô hướng (và lưu nó theo cả hai chiều). Hãy đếm các cặp không thứ tự phân biệt, không tính self-loop.
+> 14. Mức ngẫu nhiên là $2 \times (1/2)^2 = 0.5$ và $6 \times (1/6)^2 \approx 0.17$. $h$ bằng 0.75 chỉ cao hơn mức ngẫu nhiên 0.25 trên đồ thị thứ nhất nhưng khoảng 0.58 trên đồ thị thứ hai, nên đồ thị sáu lớp mang nhiều thông tin hơn hẳn.
 
 ## Tài liệu tham khảo
 
@@ -484,6 +504,16 @@ Mức cải thiện của GCN so với MLP trên một dataset được kỳ v�
 - P. Veličković, G. Cucurull, A. Casanova, A. Romero, P. Liò and Y. Bengio, "Graph attention networks," *ICLR*, 2018 (spec ref. [3]).
 - W. L. Hamilton, R. Ying and J. Leskovec, "Inductive representation learning on large graphs," *NeurIPS*, 2017 (spec ref. [4]).
 - Q. Li, Z. Han and X.-M. Wu, "Deeper insights into graph convolutional networks for semi-supervised learning," *AAAI*, 2018 (GCN như Laplacian smoothing; over-smoothing).
+- P. Sen, G. Namata, M. Bilgic, L. Getoor, B. Gallagher and T. Eliassi-Rad, "Collective classification in network data," *AI Magazine* 29(3), 2008 (nguồn gốc Cora và CiteSeer).
+- G. Namata, B. London, L. Getoor and B. Huang, "Query-driven active surveying for collective classification," *Workshop on Mining and Learning with Graphs (MLG)*, 2012 (nguồn gốc PubMed).
+- M. McPherson, L. Smith-Lovin and J. M. Cook, "Birds of a feather: homophily in social networks," *Annual Review of Sociology* 27, 2001.
+- A.-L. Barabási and R. Albert, "Emergence of scaling in random networks," *Science* 286(5439), 1999.
+- A. Clauset, C. R. Shalizi and M. E. J. Newman, "Power-law distributions in empirical data," *SIAM Review* 51(4), 2009.
+- X. Tang et al., "Investigating and mitigating degree-related biases in graph convolutional networks," *CIKM*, 2020.
+- J. Zhu, Y. Yan, L. Zhao, M. Heimann, L. Akoglu and D. Koutra, "Beyond homophily in graph neural networks: current limitations and effective designs," *NeurIPS*, 2020 (edge homophily ratio).
+- H. Pei, B. Wei, K. C.-C. Chang, Y. Lei and B. Yang, "Geom-GCN: geometric graph convolutional networks," *ICLR*, 2020 (node homophily).
+- D. Lim et al., "Large scale learning on non-homophilous graphs: new benchmarks and strong simple methods," *NeurIPS*, 2021 (homophily không phụ thuộc lớp).
+- Y. Ma, X. Liu, N. Shah and J. Tang, "Is homophily a necessity for graph neural networks?," *ICLR*, 2022.
 - L. van der Maaten and G. Hinton, "Visualizing data using t-SNE," *Journal of Machine Learning Research* 9, 2008.
 - Tài liệu PyTorch Geometric: `torch_geometric.datasets.Planetoid`, `torch_geometric.nn.GCNConv`, `SAGEConv`, `GATConv`.
 
