@@ -122,7 +122,7 @@ Missing (in the syllabus, no dedicated deck available): S02 Web crawling, S07 In
 ## CS300 — Elements of Software Engineering
 
 Syllabus: `CS300 – Elements of Software Engineering - Syllabus.pdf`, read before the decks.
-Primary sources: the current semester's `SE/slides/LN01–LN09` (505 slides total).
+Primary sources: the current semester's `SE/slides/LN01–LN10` (554 slides total).
 Each deck was read in PDF order; diagrams and image-only material were additionally rendered
 and inspected. Notes are paired EN/VI and remain `review_status: unreviewed`.
 
@@ -137,13 +137,16 @@ and inspected. Notes are paired EN/VI and remain `review_status: unreviewed`.
 | 7 | `LN07 - UML and C4 Introduction.pdf` | 52 | done |
 | 8 | `LN08 - Software Verification and Validation.pdf` | 28 | done |
 | 9 | `LN09 - Software Testing.pdf` | 109 | done |
+| 10 | `LN10 - Agile Methods.pdf` | 49 | done |
+
+**LN10 addition (2026-12-11):** added bilingual `Lecture-10-Agile-Methods.md` (EN+VI) from `LN10 - Agile Methods.pdf` (49 slides: Agile Manifesto, XP 12 practices, Scrum concepts/roles/ceremonies, Kanban board/principles/WIP/CFD, suitability, plus a runnable Kanban WIP-limit cycle-time simulation). Updated `CS300/index.md` (mapping Topic 3's Agile portion to LN10, inferred), `Lecture-9` navigation links, and `Exam-Preparation.md`.
 
 **Beginner rewrite (2026-12-10):** the nine CS300 notes (EN+VI) were rewritten from the current slide folder (all page counts match): "Why this lecture matters", roadmap, "Before you start", full lecture content in plain words with tables and Mermaid diagrams, collapsed "Check yourself" questions, "Exam focus", "Key terms" and review questions. Image-only slides were rendered and read. The old Python arithmetic blocks were replaced by verified worked numbers; LN08 has a clang-verified static-analysis example and LN09 a runnable mutation-score example. The exam page gained practice problems with answers and an "Easily confused pairs" table. Labs and project assignments are described, not solved.
 
 A bilingual `Exam-Preparation.md` provides supplementary study prompts and a formula sheet,
 without actual exam content or assessment logistics. Course and home navigation are updated.
-Dedicated decks for the full Agile/Gen AI and User Interface Design syllabus topics are not
-available; scattered related material is not presented as full coverage. LN07/LN08-to-syllabus
+Dedicated decks for the Gen AI for software engineering subtopic and User Interface Design syllabus topic are not
+available; scattered related material is not presented as full coverage. LN07/LN08/LN10-to-syllabus
 mapping is explicitly inferred. Older slide collections, cheat sheets, project assignments
 and lab solutions were not used to fill missing topics.
 

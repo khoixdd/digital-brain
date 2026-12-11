@@ -11,13 +11,13 @@ sources:
   - "LN09 - Software Testing.pdf (slides 1–109)"
 reading: "Ian Sommerville, Software Engineering, 10th ed., Chapter 8; ISTQB Certified Tester Foundation Level syllabus v4.0"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-11
 content_status: complete
 review_status: unreviewed
 tags: [cs300, lecture]
 publish: true
 translation_status: current
-source_revision: "11e5af224559"
+source_revision: "5b34bdec3e92"
 ---
 
 > [!info] Cách đọc ghi chú này
@@ -25,7 +25,7 @@ source_revision: "11e5af224559"
 > - **Bài giảng và phần hỗ trợ thêm.** Văn bản thường giải thích những gì slide nói. Các khối **Bổ sung (Supplementary)** thêm ví dụ không có trên slide; ví dụ Python đã được chạy và kết quả thật được hiển thị. **Trọng tâm thi** liệt kê những gì đề thi dễ hỏi.
 > - **Trạng thái.** Chủ trang chưa đối chiếu từng dòng với slide.
 
-[[vi/Courses/CS300/Lecture-8-Verification-and-Validation|Bài trước]] · [[vi/Courses/CS300/index|CS300]] · [[vi/Courses/CS300/Exam-Preparation|Ôn thi]]
+[[vi/Courses/CS300/Lecture-8-Verification-and-Validation|Bài trước]] · [[vi/Courses/CS300/index|CS300]] · [[vi/Courses/CS300/Lecture-10-Agile-Methods|Bài tiếp]]
 
 ## Vì sao bài này quan trọng
 
@@ -652,4 +652,4 @@ Một **báo cáo lỗi** tốt (S103): ID và tiêu đề, môi trường, mứ
 - N. Alshahwan et al., "Automated Unit Test Improvement using Large Language Models at Meta", FSE 2024 (được dẫn trên S86).
 - OWASP Top 10:2025, owasp.org/Top10.
 
-[[vi/Courses/CS300/Lecture-8-Verification-and-Validation|Bài trước]] · [[vi/Courses/CS300/index|CS300]] · [[vi/Courses/CS300/Exam-Preparation|Ôn thi]]
+[[vi/Courses/CS300/Lecture-8-Verification-and-Validation|Bài trước]] · [[vi/Courses/CS300/index|CS300]] · [[vi/Courses/CS300/Lecture-10-Agile-Methods|Bài tiếp]]

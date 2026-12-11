@@ -8,17 +8,17 @@ semester: 2026-2027-HK1
 sources:
   - "CS300 – Elements of Software Engineering - Syllabus.pdf (course syllabus)"
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-11
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "fc4c4671ea88"
+source_revision: "4a47e2ae539b"
 tags: [cs300, course]
 publish: true
 ---
 
 > [!info] Phạm vi nguồn và trạng thái duyệt
-> Cấu trúc môn học theo syllabus. Ghi chú song ngữ bao phủ chín bộ slide hiện có (LN01–LN09, 505 slide); tất cả chưa được chủ ghi chú duyệt. Chưa có slide riêng đầy đủ cho chủ đề Agile/Gen AI và User Interface Design trong syllabus, nên trang môn học vẫn là draft. Không khẳng định đã bao phủ hết những chủ đề còn thiếu.
+> Cấu trúc môn học theo syllabus. Ghi chú song ngữ bao phủ mười bộ slide hiện có (LN01–LN10, 554 slide); tất cả chưa được chủ ghi chú duyệt. Chưa có slide riêng đầy đủ cho phần Gen AI cho công nghệ phần mềm và chủ đề User Interface Design trong syllabus, nên trang môn học vẫn là draft. Không khẳng định đã bao phủ những chủ đề còn thiếu.
 
 ## Tổng quan môn học
 
@@ -45,7 +45,7 @@ Các chủ đề theo lịch giảng trong đề cương (§5). Slide được g
 | --- | --- | --- | --- | --- |
 | 1 | Introduction to software engineering | `LN01 - Introduction.pdf` | Ch. 1 (RT2), IEEE code of ethics | [[vi/Courses/CS300/Lecture-1-Introduction\|Bài 1]] |
 | 2 | Software processes: traditional methods | `LN02 - Software Processes.pdf` | Ch. 2 (RT2) | [[vi/Courses/CS300/Lecture-2-Software-Processes\|Bài 2]] |
-| 3 | Agile software development; Gen AI for software engineering | — | Ch. 3 (RT2) | Ngữ cảnh một phần ở [[vi/Courses/CS300/Lecture-1-Introduction\|Bài 1]], [[vi/Courses/CS300/Lecture-2-Software-Processes\|Bài 2]] |
+| 3 | Agile software development; Gen AI for software engineering | `LN10 - Agile Methods.pdf` (chưa có slide Gen AI riêng) | Ch. 3 (RT2) | [[vi/Courses/CS300/Lecture-10-Agile-Methods\|Bài 10]] (ngữ cảnh Agile cũng có ở [[vi/Courses/CS300/Lecture-1-Introduction\|Bài 1]], [[vi/Courses/CS300/Lecture-2-Software-Processes\|Bài 2]]) |
 | 4 | Project management | `LN03 - Project Management.pdf` | Ch. 22 (RT2) | [[vi/Courses/CS300/Lecture-3-Project-Management\|Bài 3]] |
 | 5 | Requirements engineering | `LN04 - Software Requirements.pdf`, `LN05 - Requirements Engineering.pdf` | Ch. 4 (RT2) | [[vi/Courses/CS300/Lecture-4-Software-Requirements\|Bài 4]], [[vi/Courses/CS300/Lecture-5-Requirements-Engineering\|Bài 5]] |
 | 6 | Software analysis and design | `LN07 - UML and C4 Introduction.pdf` | — | [[vi/Courses/CS300/Lecture-7-UML-and-C4\|Bài 7]] |
@@ -55,7 +55,7 @@ Các chủ đề theo lịch giảng trong đề cương (§5). Slide được g
 | 10 | Software testing | `LN09 - Software Testing.pdf` | — | [[vi/Courses/CS300/Lecture-9-Software-Testing\|Bài 9]] |
 | 11 | Ôn tập | — | — | [[vi/Courses/CS300/Exam-Preparation\|Ôn tập]] |
 
-Việc ghép LN07 với chủ đề 6 và LN08 với chủ đề 9 là suy luận từ tên slide.
+Việc ghép LN07 với chủ đề 6, LN08 với chủ đề 9, và LN10 với chủ đề 3 (Agile software development) là suy luận từ tên slide.
 
 ## Ghi chú bài giảng
 
@@ -68,10 +68,11 @@ Việc ghép LN07 với chủ đề 6 và LN08 với chủ đề 9 là suy luậ
 - [[vi/Courses/CS300/Lecture-7-UML-and-C4|Bài 7 — UML và C4]]
 - [[vi/Courses/CS300/Lecture-8-Verification-and-Validation|Bài 8 — Software Verification và Validation]]
 - [[vi/Courses/CS300/Lecture-9-Software-Testing|Bài 9 — Software Testing]]
+- [[vi/Courses/CS300/Lecture-10-Agile-Methods|Bài 10 — Các phương pháp Agile]]
 
 ## Bài tập và ví dụ có lời giải
 
-Ví dụ nằm trong từng bài: chọn process và RACI (LN02); scheduling và tính Risk Exposure (LN03); requirements đo được (LN04); textual use case nhỏ (LN05); architectural decision và pipeline diagram (LN06); class model (LN07); tình huống inspection (LN08); kiểm tra BVA, pairwise, coverage, MC/DC và mutation chạy được (LN09). Ví dụ bổ sung ghi rõ Supplementary. Không đưa PA0–PA5, lời giải lab hoặc tài liệu mật.
+Ví dụ nằm trong từng bài: chọn process và RACI (LN02); scheduling và tính Risk Exposure (LN03); requirements đo được (LN04); textual use case nhỏ (LN05); architectural decision và pipeline diagram (LN06); class model (LN07); tình huống inspection (LN08); kiểm tra BVA, pairwise, coverage, MC/DC và mutation chạy được (LN09); mô phỏng giới hạn WIP và cycle time trong Kanban chạy được (LN10). Ví dụ bổ sung ghi rõ Supplementary. Không đưa PA0–PA5, lời giải lab hoặc tài liệu mật.
 
 ## Ôn thi
 

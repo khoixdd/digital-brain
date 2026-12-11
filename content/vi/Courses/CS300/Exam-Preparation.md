@@ -15,18 +15,19 @@ sources:
   - "LN07 - UML and C4 Introduction.pdf"
   - "LN08 - Software Verification and Validation.pdf"
   - "LN09 - Software Testing.pdf"
+  - "LN10 - Agile Methods.pdf"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-11
 content_status: complete
 review_status: unreviewed
 tags: [cs300, exam-prep]
 publish: true
 translation_status: current
-source_revision: "ff8b904d4b22"
+source_revision: "70fe66355928"
 ---
 
 > [!info] Tài liệu học tập, không phải đề thi
-> Đây là phần ôn tập bổ sung cho chín bộ slide hiện có. Không có câu hỏi đề thi thật, ngày thi, hình thức, điểm, dự đoán hoặc lời giải assignment/lab. Chủ đề syllabus thiếu slide riêng vẫn chưa được bổ sung; hướng dẫn chính thức xem syllabus riêng tư và tài liệu môn được cho phép. Mọi ghi chú chưa được duyệt.
+> Đây là phần ôn tập bổ sung cho mười bộ slide hiện có. Không có câu hỏi đề thi thật, ngày thi, hình thức, điểm, dự đoán hoặc lời giải assignment/lab. Các phần syllabus thiếu slide riêng (Gen AI cho công nghệ phần mềm và User Interface Design) vẫn chưa được bổ sung; hướng dẫn chính thức xem syllabus riêng tư và tài liệu môn được cho phép. Mọi ghi chú chưa được duyệt.
 
 ## Cách sử dụng
 
@@ -161,6 +162,21 @@ Mỗi ghi chú bài giảng kết thúc bằng một khung **Trọng tâm thi**;
 > [!question]- Supplementary — gợi ý trả lời
 > Outcome đã chạy có thể assertion yếu và thiếu boundary hoặc atomic condition outcome. Mutant và input suy từ specification có thể lộ khoảng trống (LN09 S55–S58, S71–S75).
 
+## LN10 — Agile methods
+
+[[vi/Courses/CS300/Lecture-10-Agile-Methods|Đọc bài giảng]]
+
+- [ ] Phát biểu bốn cặp giá trị Tuyên ngôn Agile và nối tình huống với mười hai nguyên lý.
+- [ ] Giải thích Planning Game của XP, Small Releases, unit vs functional test, đánh đổi Pair Programming, vòng CI và tuần 40 giờ.
+- [ ] Phân biệt vai trò Scrum, Product Backlog và Sprint Backlog, Daily Scrum, Sprint Review và Sprint Retrospective.
+- [ ] Giải thích bốn nguyên lý Kanban, giới hạn WIP, Cumulative Flow Diagram, cycle time và nơi Agile hiệu quả nhất hay gặp khó.
+
+> [!note] Supplementary — câu hỏi luyện tập
+> Vì sao Pair Programming nói giảm cycle time nhưng tăng effort, và vì sao giới hạn WIP trong Kanban rút ngắn cycle time trung bình?
+
+> [!question]- Supplementary — gợi ý trả lời
+> Pair Programming dùng giờ–người của hai lập trình viên (tăng effort) nhưng tích hợp review liên tục nên xong tính năng trong ít ngày theo đồng hồ hơn (giảm cycle time, LN10 S16). Giới hạn WIP ngăn làm dở dang nhiều việc cùng lúc, giảm chuyển ngữ cảnh và giúp việc đang chạy chạm Done sớm hơn (LN10 S40, S42).
+
 ## Bài tập luyện tập
 
 Đây là các bài tập bổ sung theo kiểu ví dụ trong bài giảng, để làm bằng tay. Đáp án được thu gọn.
@@ -231,6 +247,9 @@ Mỗi ghi chú bài giảng kết thúc bằng một khung **Trọng tâm thi**;
 | độ bao phủ và điểm đột biến | những gì đã chạy và những gì test sẽ phát hiện | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 | TDD và BDD | lập trình viên viết test trước ở mức đơn vị và kịch bản hành vi Given–When–Then | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 | mức nghiêm trọng và độ ưu tiên | tác động và độ cấp bách | [[vi/Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| Product Backlog và Sprint Backlog | yêu cầu sản phẩm ưu tiên và các mục/tác vụ phân cho Sprint hiện tại | [[vi/Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
+| Sprint Review và Sprint Retrospective | demo sản phẩm trực tiếp với stakeholder và nhìn lại quy trình riêng trong nhóm | [[vi/Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
+| Scrum và Kanban | các Sprint độ dài cố định cùng vai trò/nghi thức định sẵn và luồng liên tục có giới hạn WIP | [[vi/Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
 
 ## Bảng công thức
 
@@ -268,3 +287,4 @@ Dùng đơn vị tương thích cho risk; nêu mẫu số coverage; chỉ loại
 - `LN07 - UML and C4 Introduction.pdf`, S1–S52.
 - `LN08 - Software Verification and Validation.pdf`, S1–S28.
 - `LN09 - Software Testing.pdf`, S1–S109.
+- `LN10 - Agile Methods.pdf`, S1–S49.

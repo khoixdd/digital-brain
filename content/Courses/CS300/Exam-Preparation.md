@@ -15,8 +15,9 @@ sources:
   - "LN07 - UML and C4 Introduction.pdf"
   - "LN08 - Software Verification and Validation.pdf"
   - "LN09 - Software Testing.pdf"
+  - "LN10 - Agile Methods.pdf"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-11
 content_status: complete
 review_status: unreviewed
 tags: [cs300, exam-prep]
@@ -24,7 +25,7 @@ publish: true
 ---
 
 > [!info] Study guide, not an exam document
-> This is a supplementary review of the nine available lecture decks. It contains no real exam questions, dates, format, grading, predictions or assignment/lab solutions. Missing dedicated syllabus topics remain missing; use the private syllabus and authorized course materials for official instructions. All notes are unreviewed.
+> This is a supplementary review of the ten available lecture decks. It contains no real exam questions, dates, format, grading, predictions or assignment/lab solutions. Missing dedicated syllabus subtopics (Gen AI for software engineering and User Interface Design) remain missing; use the private syllabus and authorized course materials for official instructions. All notes are unreviewed.
 
 ## How to use this page
 
@@ -159,6 +160,21 @@ Every lecture note ends with an **Exam focus** box; read those first. Then, for 
 > [!question]- Supplementary — suggested answer
 > Executed outcomes may have weak assertions and omit boundary values or atomic condition outcomes. Mutants and specification-based inputs can reveal those gaps (LN09 S55–S58, S71–S75).
 
+## LN10 — Agile methods
+
+[[Courses/CS300/Lecture-10-Agile-Methods|Read the lecture]]
+
+- [ ] State the four Agile Manifesto value pairs and connect scenarios to the twelve principles.
+- [ ] Explain XP's Planning Game, Small Releases, Unit vs Functional tests, Pair Programming trade-offs, CI loop and 40-hour week.
+- [ ] Contrast Scrum roles, Product vs Sprint Backlog, Daily Scrum, Sprint Review and Sprint Retrospective.
+- [ ] Explain Kanban's four principles, explicit WIP limits, Cumulative Flow Diagrams, cycle time and where Agile works best or struggles.
+
+> [!note] Supplementary — practice prompt
+> Why does Pair Programming say it decreases cycle time while increasing effort, and why do Kanban WIP limits shorten average cycle time?
+
+> [!question]- Supplementary — suggested answer
+> Pair Programming spends two developers' person-hours (higher effort) but integrates continuous inspection so features finish in fewer calendar days (lower cycle time, LN10 S16). Limiting WIP stops developers from juggling many unfinished items at once, reducing context switching and letting active items reach Done sooner (LN10 S40, S42).
+
 ## Practice problems
 
 These are supplementary exercises in the style of the lecture examples, for working by hand. Answers are collapsed.
@@ -229,6 +245,9 @@ These are supplementary exercises in the style of the lecture examples, for work
 | coverage vs mutation score | what ran vs what the tests would notice | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 | TDD vs BDD | developer test-first at unit level vs Given–When–Then behaviour scenarios | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
 | severity vs priority | impact vs urgency | [[Courses/CS300/Lecture-9-Software-Testing\|LN09]] |
+| Product Backlog vs Sprint Backlog | prioritized product requirements vs items/tasks allocated to the current Sprint | [[Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
+| Sprint Review vs Sprint Retrospective | live product demo with stakeholders vs team-only process reflection | [[Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
+| Scrum vs Kanban | fixed-length Sprints and prescribed roles/events vs continuous flow with WIP limits | [[Courses/CS300/Lecture-10-Agile-Methods\|LN10]] |
 
 ## Formula sheet
 
@@ -266,3 +285,4 @@ Use compatible units for risk; define coverage denominators; exclude only justif
 - `LN07 - UML and C4 Introduction.pdf`, S1–S52.
 - `LN08 - Software Verification and Validation.pdf`, S1–S28.
 - `LN09 - Software Testing.pdf`, S1–S109.
+- `LN10 - Agile Methods.pdf`, S1–S49.

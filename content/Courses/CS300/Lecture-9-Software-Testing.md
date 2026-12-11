@@ -11,7 +11,7 @@ sources:
   - "LN09 - Software Testing.pdf (slides 1–109)"
 reading: "Ian Sommerville, Software Engineering, 10th ed., Chapter 8; ISTQB Certified Tester Foundation Level syllabus v4.0"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-11
 content_status: complete
 review_status: unreviewed
 tags: [cs300, lecture]
@@ -23,7 +23,7 @@ publish: true
 > - **Lecture vs. extra help.** Plain paragraphs explain what the slides say. Blocks titled **Supplementary** add examples that are not on the slides; the Python example was run and its real output is shown. **Exam focus** lists what an exam is likely to ask.
 > - **Status.** Not yet reviewed line by line by the owner.
 
-[[Courses/CS300/Lecture-8-Verification-and-Validation|Previous lecture]] · [[Courses/CS300/index|CS300]] · [[Courses/CS300/Exam-Preparation|Exam preparation]]
+[[Courses/CS300/Lecture-8-Verification-and-Validation|Previous lecture]] · [[Courses/CS300/index|CS300]] · [[Courses/CS300/Lecture-10-Agile-Methods|Next lecture]]
 
 ## Why this lecture matters
 
@@ -650,4 +650,4 @@ A good **bug report** (S103): ID and title, environment, severity and priority, 
 - N. Alshahwan et al., "Automated Unit Test Improvement using Large Language Models at Meta", FSE 2024 (cited on S86).
 - OWASP Top 10:2025, owasp.org/Top10.
 
-[[Courses/CS300/Lecture-8-Verification-and-Validation|Previous lecture]] · [[Courses/CS300/index|CS300]] · [[Courses/CS300/Exam-Preparation|Exam preparation]]
+[[Courses/CS300/Lecture-8-Verification-and-Validation|Previous lecture]] · [[Courses/CS300/index|CS300]] · [[Courses/CS300/Lecture-10-Agile-Methods|Next lecture]]
