@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-12
 content_status: draft
 review_status: unreviewed
 tags: [cs420, exam-prep]
@@ -16,11 +16,11 @@ publish: true
 ---
 
 > [!warning] Incomplete
-> This page grows with the lecture notes. It currently covers Lectures 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2 and 6.1. It contains study material, not information about exam dates, formats or grading.
+> This page grows with the lecture notes. It currently covers Lectures 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1 and CNN (site label 7.1). It contains study material, not information about exam dates, formats or grading.
 
 ## How to use this page
 
-Every lecture note ends with an **Exam focus** box; read those first. Then, for each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Each item links back to the section of the lecture note that explains it.
+Start with each note’s summary and review questions, and its **Exam focus** box where present. These are study aids, not predictions about an examination. Then, for each lecture: check every item of the checklist without looking at the notes, then answer the practice questions on paper. Each item links back to the section of the lecture note that explains it.
 
 ## Lecture 1.1 — Search Problem Formulation
 
@@ -321,6 +321,33 @@ Notes: [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Lecture 6.1]]
 > 1. $0.5 + 0.5 - 0.7 \ge 0$ only for $(1, 1)$: AND. For $x = (1, 0)$: $0.5 - 0.7 < 0$ gives $Y = 0$ and $e = Y - Y_d = -1$, so $w_1 \leftarrow 0.5 - 0.1 \cdot 1 \cdot (-1) = 0.6$ and $w_2$ stays 0.5.
 > 2. $\delta_k = (0.8 - 1)(0.8)(0.2) = -0.032$; $\partial E/\partial w_{jk} = \delta_k a_j = -0.016$.
 
+## Lecture 7.1 — Convolutional Neural Networks (site label)
+
+Notes: [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|CNN]]; source: `2026-CS420-Lecture5-P4-CNN.pdf`, S1–S38. The site's “7.1” follows MLP; the source filename uses `5-P4`.
+
+> [!note] Supplementary — self-study scope
+> These are practice prompts derived from the lecture, not claims about examination content or requirements. The note separates added examples and corrections from the original slides.
+
+**Checklist**
+
+- [ ] Trace a sliding filter through every position; sum across input channels before adding one bias per filter.
+- [ ] Distinguish stride, dilation and padding; calculate spatial output dimensions using a floor for complete windows.
+- [ ] Count convolution and FC parameters, and explain why ordinary pooling has none.
+- [ ] Trace receptive fields through stacked layers; distinguish filter size from original-input coverage.
+- [ ] Explain ReLU, pooling, flatten, softmax and cross-entropy as separate operations; identify the S23–S25 formula corrections.
+- [ ] Compare AlexNet, VGG and residual connections, then distinguish frozen feature extraction from fine-tuning.
+
+**Supplementary practice questions**
+
+1. On input 8×8×3, apply four 3×3 filters with stride 1 and no padding, then 2×2 max pooling with stride 2, flatten, and an FC layer with three outputs. Give each shape and the total number of learned parameters, including biases.
+2. Compute the receptive field after two 3×3 layers with strides 1 then 1. Repeat with strides 2 then 1.
+3. With target y=0 and predicted class-1 probability p=0.25, calculate binary cross-entropy. What is wrong with the printed S24 softmax denominator?
+
+> [!question]- Supplementary — answers
+> 1. Conv 6×6×4 with 112 parameters; pooling 3×3×4 with 0; flatten 36 with 0; FC 3 with 111. Total 223. A following softmax adds 0 parameters.
+> 2. R=5, then R=7 for the second stride configuration. The first stride-2 layer still sees a 3×3 patch, but neighboring responses are two original-input cells apart.
+> 3. $-\ln(0.75)\approx0.287682$. Binary cross-entropy negates both weighted log terms. Softmax must divide by the sum of exponentials, not the sum of raw scores.
+
 ## Easily confused pairs
 
 | Pair | The difference | Lecture |
@@ -352,6 +379,9 @@ Notes: [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Lecture 6.1]]
 | case 3 vs case 4 of ID3 | no examples: parent plurality vs no attributes: current plurality | [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|L5.2]] |
 | perceptron vs MLP | one linear boundary vs hidden layers (learns XOR) | [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|L6.1]] |
 | epoch vs iteration | one pass over the data vs one weight update | [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|L6.1]] |
+| stride vs dilation | window-position step vs spacing within one filter window | [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
+| parameter vs activation | learned shared value vs input-dependent response | [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
+| frozen vs fine-tuned | pretrained weights unchanged vs selected pretrained weights updated | [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
 
 ## Formula sheet
 
@@ -402,5 +432,19 @@ $$
 $$
 \Delta w_i = \eta\, x_i\, (Y - Y_d), \qquad g'(z) = g(z)\big(1 - g(z)\big), \qquad \delta_k = (a_k - t_k)\, g_k'(z_k), \qquad \delta_j = g_j'(z_j) \sum_k \delta_k w_{jk}, \qquad w \leftarrow w - \eta\, \delta\, a_{\text{in}}
 $$
+
+> [!note] Supplementary — CNN calculation reference
+> For a non-dilated convolution with complete windows and biases enabled (S18–S21). For dilation, replace F with the effective filter width. The last two formulas correct S24–S25; see the CNN note for the source comparison and ELU correction.
+>
+> $$
+> O=\left\lfloor\frac{I-F+P_{\mathrm{start}}+P_{\mathrm{end}}}{S}\right\rfloor+1,\qquad
+> N_{\mathrm{conv}}=(F^2C+1)K,\qquad N_{\mathrm{FC}}=(N_{\mathrm{in}}+1)N_{\mathrm{out}}.
+> $$
+>
+> $$
+> R_k=1+\sum_{j=1}^{k}(F_j-1)\prod_{i=0}^{j-1}S_i,\quad S_0=1,\qquad
+> p_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad
+> L=-\left[y\ln p+(1-y)\ln(1-p)\right].
+> $$
 
 Back to [[Courses/CS420/index|CS420]].

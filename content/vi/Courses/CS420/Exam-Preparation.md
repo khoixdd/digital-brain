@@ -8,21 +8,21 @@ semester: 2026-2027-HK1
 sources:
   - "Lecture notes of this site (see links below)"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-12
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "54d94bdc7d4b"
+source_revision: "6996a66b88c4"
 tags: [cs420, exam-prep]
 publish: true
 ---
 
 > [!warning] Chưa hoàn thiện
-> Trang này được bổ sung dần theo các ghi chú bài giảng. Hiện tại bao gồm Bài 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2 và 6.1. Trang chứa tài liệu ôn tập, không chứa thông tin về lịch thi, hình thức thi hay cách chấm điểm.
+> Trang này được bổ sung dần theo các ghi chú bài giảng. Hiện tại bao gồm Bài 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1 và CNN (nhãn website 7.1). Trang chứa tài liệu ôn tập, không chứa thông tin về lịch thi, hình thức thi hay cách chấm điểm.
 
 ## Cách dùng trang này
 
-Mỗi ghi chú bài giảng kết thúc bằng một khung **Trọng tâm thi**; hãy đọc chúng trước. Sau đó, với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Mỗi mục đều dẫn về phần tương ứng trong ghi chú bài giảng.
+Bắt đầu với phần tóm tắt và câu hỏi ôn tập của từng ghi chú, cùng khung **Trọng tâm thi** nếu có. Đây là công cụ tự học, không phải dự đoán nội dung thi. Sau đó, với mỗi bài: tự kiểm tra từng mục trong danh sách mà không nhìn ghi chú, sau đó trả lời các câu hỏi luyện tập trên giấy. Mỗi mục đều dẫn về phần tương ứng trong ghi chú bài giảng.
 
 ## Bài 1.1 — Phát biểu bài toán tìm kiếm
 
@@ -323,6 +323,33 @@ Ghi chú: [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Bài 6.1]]
 > 1. $0.5 + 0.5 - 0.7 \ge 0$ chỉ với $(1, 1)$: AND. Với $x = (1, 0)$: $0.5 - 0.7 < 0$ cho $Y = 0$ và $e = Y - Y_d = -1$, nên $w_1 \leftarrow 0.5 - 0.1 \cdot 1 \cdot (-1) = 0.6$ và $w_2$ giữ nguyên 0.5.
 > 2. $\delta_k = (0.8 - 1)(0.8)(0.2) = -0.032$; $\partial E/\partial w_{jk} = \delta_k a_j = -0.016$.
 
+## Bài 7.1 — Convolutional Neural Networks (nhãn website)
+
+Ghi chú: [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|CNN]]; nguồn: `2026-CS420-Lecture5-P4-CNN.pdf`, S1–S38. Nhãn “7.1” của website nằm sau MLP; tên file nguồn dùng `5-P4`.
+
+> [!note] Supplementary — phạm vi tự học
+> Đây là câu hỏi luyện tập dựa trên bài giảng, không phải khẳng định về nội dung hay yêu cầu thi. Ghi chú phân biệt ví dụ và đính chính bổ sung với slide gốc.
+
+**Danh sách kiểm tra**
+
+- [ ] Tính filter trượt qua từng vị trí; cộng các input channel trước khi thêm một bias cho mỗi filter.
+- [ ] Phân biệt stride, dilation và padding; tính kích thước output không gian bằng floor cho cửa sổ đầy đủ.
+- [ ] Đếm parameter của convolution và FC; giải thích vì sao pooling thông thường không có parameter.
+- [ ] Tính receptive field qua nhiều layer; phân biệt kích thước filter với vùng bao phủ trên input gốc.
+- [ ] Giải thích ReLU, pooling, flatten, softmax và cross-entropy như các thao tác riêng; nhận diện các đính chính công thức S23–S25.
+- [ ] So sánh AlexNet, VGG và residual connection, rồi phân biệt frozen feature extraction với fine-tuning.
+
+**Câu hỏi luyện tập Supplementary**
+
+1. Trên input 8×8×3, dùng bốn filter 3×3 với stride 1, không padding, rồi max pooling 2×2 với stride 2, flatten và FC layer ba output. Cho shape từng bước và tổng parameter được học, tính cả bias.
+2. Tính receptive field sau hai layer 3×3 có stride lần lượt 1 rồi 1. Tính lại với stride 2 rồi 1.
+3. Với target y=0 và xác suất dự đoán class-1 p=0.25, tính binary cross-entropy. Mẫu số softmax được in trên S24 sai ở đâu?
+
+> [!question]- Supplementary — đáp án
+> 1. Conv 6×6×4 với 112 parameter; pooling 3×3×4 với 0; flatten 36 với 0; FC 3 với 111. Tổng 223. Softmax theo sau thêm 0 parameter.
+> 2. R=5, rồi R=7 cho cấu hình stride thứ hai. Layer stride-2 đầu tiên vẫn nhìn patch 3×3, nhưng hai phản hồi kề nhau cách hai ô input gốc.
+> 3. $-\ln(0.75)\approx0.287682$. Binary cross-entropy lấy âm cả hai số hạng log có trọng số. Softmax phải chia cho tổng các hàm mũ, không phải tổng score thô.
+
 ## Các cặp dễ nhầm lẫn
 
 | Cặp | Khác nhau ở đâu | Bài |
@@ -354,6 +381,9 @@ Ghi chú: [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Bài 6.1]]
 | trường hợp 3 và 4 của ID3 | không còn ví dụ: đa số của cha và không còn thuộc tính: đa số hiện tại | [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|B5.2]] |
 | perceptron và MLP | một biên tuyến tính và có lớp ẩn (học được XOR) | [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|B6.1]] |
 | epoch và iteration | một lượt qua dữ liệu và một lần cập nhật trọng số | [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|B6.1]] |
+| stride và dilation | bước đặt cửa sổ và khoảng cách bên trong một cửa sổ filter | [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
+| parameter và activation | giá trị dùng chung được học và phản hồi phụ thuộc input | [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
+| frozen và fine-tuned | giữ nguyên trọng số pretrained và cập nhật các trọng số pretrained được chọn | [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
 
 ## Bảng công thức
 
@@ -404,5 +434,19 @@ $$
 $$
 \Delta w_i = \eta\, x_i\, (Y - Y_d), \qquad g'(z) = g(z)\big(1 - g(z)\big), \qquad \delta_k = (a_k - t_k)\, g_k'(z_k), \qquad \delta_j = g_j'(z_j) \sum_k \delta_k w_{jk}, \qquad w \leftarrow w - \eta\, \delta\, a_{\text{in}}
 $$
+
+> [!note] Supplementary — công thức tính CNN
+> Cho convolution không dilation, lấy cửa sổ đầy đủ và có bias (S18–S21). Với dilation, thay F bằng chiều rộng filter hiệu dụng. Hai công thức cuối đính chính S24–S25; xem bài CNN để đối chiếu nguồn và đọc đính chính ELU.
+>
+> $$
+> O=\left\lfloor\frac{I-F+P_{\mathrm{start}}+P_{\mathrm{end}}}{S}\right\rfloor+1,\qquad
+> N_{\mathrm{conv}}=(F^2C+1)K,\qquad N_{\mathrm{FC}}=(N_{\mathrm{in}}+1)N_{\mathrm{out}}.
+> $$
+>
+> $$
+> R_k=1+\sum_{j=1}^{k}(F_j-1)\prod_{i=0}^{j-1}S_i,\quad S_0=1,\qquad
+> p_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad
+> L=-\left[y\ln p+(1-y)\ln(1-p)\right].
+> $$
 
 Quay lại [[vi/Courses/CS420/index|CS420]].

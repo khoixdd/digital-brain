@@ -8,11 +8,11 @@ semester: 2026-2027-HK1
 sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus)"
 created: 2026-12-08
-modified: 2026-12-09
+modified: 2026-12-12
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "ccc10b7a0aa9"
+source_revision: "b70965f6e58d"
 tags: [cs420, course]
 publish: true
 ---
@@ -61,10 +61,12 @@ Các chủ đề theo thứ tự kế hoạch giảng dạy trong đề cương 
 | 5.1 | Machine learning: basic concepts | `2025-CS420-Lecture5-P1-MachineLearning.pdf` | [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|Bài 5.1]] |
 | 5.2 | ID3 decision tree | `2025-CS420-Lecture5-P2-ID3.pdf` | [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|Bài 5.2]] |
 | 6.1 | Multi-layer perceptron | `2025-CS420-Lecture6-P1-MLP.pdf` | [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|Bài 6.1]] |
-| — | Convolutional neural network | chưa có slide | — |
+| 7.1 (website) | Convolutional neural network | `2026-CS420-Lecture5-P4-CNN.pdf` | [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
 | — | Graph neural network | chưa có slide; xem ghi chú lý thuyết Project 2 | [[vi/Courses/CS420/Projects/Project-2-Graph-Neural-Networks\|Project 2]] |
 | — | Reinforcement learning | chưa có slide | — |
 | — | Recent advances in AI; ôn tập | chưa có slide | — |
+
+Việc ghép slide CNN với chủ đề được suy ra từ tiêu đề và đề cương §5. “7.1” là nhãn thứ tự đọc sau MLP trên website, không phải số bài chính thức; tên file nguồn dùng `5-P4`.
 
 ## Ghi chú bài giảng
 
@@ -82,6 +84,7 @@ Các chủ đề theo thứ tự kế hoạch giảng dạy trong đề cương 
 - [[vi/Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Bài 5.1 — Học máy: các khái niệm cơ bản]]
 - [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Bài 5.2 — Cây quyết định ID3]]
 - [[vi/Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Bài 6.1 — Perceptron nhiều lớp]]
+- [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|Bài 7.1 — Convolutional Neural Networks]]
 
 ## Bài tập và ví dụ có lời giải
 
@@ -100,6 +103,7 @@ Bài tập nằm ngay trong từng ghi chú bài giảng, cạnh phần kiến t
 - Bài 5.1: hồi quy, phân loại và k-means trên các bộ dữ liệu nhỏ bằng Python.
 - Bài 5.2: entropy và độ lợi thông tin cho mọi thuộc tính của bài nhà hàng (kèm giá trị slide đã sửa), cây thời tiết theo từng tầng, Quiz 01 (tệp nhiễm virus), ID3 bằng Python.
 - Bài 6.1: huấn luyện perceptron cho AND từng bước, mạng XOR của Quiz 03, lan truyền tiến và ngược trên mạng 3-2-3 của các câu đố, kiểm tra gradient và huấn luyện XOR bằng Python.
+- Bài 7.1 (nhãn website): tính convolution bằng tay, phép tính nhiều channel được tô trên S8, kiểm tra shape/parameter và receptive field, forward pass Python hoàn chỉnh, cùng các đính chính rõ ràng cho công thức ELU, softmax và binary cross-entropy.
 
 ## Đồ án (Projects)
 

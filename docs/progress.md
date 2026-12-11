@@ -27,10 +27,13 @@ Syllabus: `2025-CS420-Artificial Intelligence-24TT.pdf` (readable). Slides: `AI/
 | 5.1 | `2025-CS420-Lecture5-P1-MachineLearning.pdf` | 24 | done |
 | 5.2 | `2025-CS420-Lecture5-P2-ID3.pdf` | 42 | done |
 | 6.1 | `2025-CS420-Lecture6-P1-MLP.pdf` | 57 | done |
+| 7.1 (site) | `2026-CS420-Lecture5-P4-CNN.pdf` | 38 | done |
 
 **Beginner/exam pass (2026-12-10):** every CS420 lecture note (EN+VI) gained "Why this lecture matters", a roadmap, "Before you start", collapsed "Check yourself" questions with computed answers, an "Exam focus" box and a "Key terms" glossary; the original content (already detailed and checked against the current slide folder: all 14 page counts match) was kept. The exam page gained an "Easily confused pairs" table.
 
-Missing (in the syllabus, no deck available): CNN, GNN, reinforcement learning, recent advances.
+**CNN addition (2026-12-12):** read the syllabus and all 38 slides of the newly available CNN deck, including rendered figures. Added paired beginner notes covering convolution, channels, dilation, pooling, shapes/parameters, receptive fields, activations, classification loss, AlexNet/VGG/ResNet and transfer learning. Three Python programs per language check the S8 trace, a complete forward pass and the worked arithmetic. Updated course navigation, MLP next links and study review. “7.1” is a site reading-order label after MLP, not a source lecture number; the deck filename uses `5-P4`, and its mapping to syllabus §5 is inferred.
+
+Missing (in the syllabus, no deck available): GNN, reinforcement learning, recent advances.
 
 Projects (theory notes only, no solutions; `Courses/CS420/Projects/`):
 
@@ -59,6 +62,8 @@ Notes on sources:
   (= a·tanh(bX/2)). The slides mix the error conventions e = Y − Yd (S15, S25–S34) and
   e = Yd − Y (tables on S16/S35, momentum rule on S47); the note explains both. Quiz
   weights use w_kj (output index first) while the derivation uses w_jk.
+
+- CNN (site 7.1): S18 omits the floor needed when the final window is incomplete; the note states the whole-window convention. S23 prints an incorrect general ELU max expression and overstates differentiability for alpha much smaller than 1; the standard piecewise formula is cited and the zero-point condition explained. S24's softmax denominator must sum exponentials. S25's binary cross-entropy needs a negative sign on both weighted log terms. Each correction is explicitly Supplementary and numerically checked. S27's invariance wording and S30's underspecified AlexNet sizing are qualified rather than silently assumed.
 
 ## CS160 — Introduction to Computer Science
 

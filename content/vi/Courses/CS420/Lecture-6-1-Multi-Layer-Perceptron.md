@@ -12,11 +12,11 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.6.2, §19.6.4, §21.1; Negnevitsky, Artificial Intelligence: A Guide to Intelligent Systems, Chapter 6"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-12
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "a206f2df3e80"
+source_revision: "d00cb3d3bfaa"
 tags: [cs420, machine-learning, neural-network, perceptron, backpropagation, lecture]
 publish: true
 ---
@@ -664,4 +664,4 @@ for seed in (1, 4):
   - §21.1 "Simple Feedforward Networks", gồm §21.1.2 "Gradients and learning".
 - Các công trình được slide trích dẫn để đọc thêm: Shynk (1990), Shynk và Bershad (1992), Caudill (1991), Jacobs (1988), Stubbs (1990), Guyon (1991), Rumelhart et al. (1986).
 
-Bài trước: [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Bài 5.2]] · Môn học: [[vi/Courses/CS420/index|CS420]] · Ôn thi: [[vi/Courses/CS420/Exam-Preparation|Ôn thi CS420]]
+Bài trước: [[vi/Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Bài 5.2]] · Bài tiếp: [[vi/Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|CNN]] · Môn học: [[vi/Courses/CS420/index|CS420]] · Ôn thi: [[vi/Courses/CS420/Exam-Preparation|Ôn thi CS420]]

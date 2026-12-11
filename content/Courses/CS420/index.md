@@ -8,7 +8,7 @@ semester: 2026-2027-HK1
 sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus)"
 created: 2026-12-08
-modified: 2026-12-09
+modified: 2026-12-12
 content_status: draft
 review_status: unreviewed
 tags: [cs420, course]
@@ -59,10 +59,12 @@ Topics in the order of the syllabus teaching plan (§5). Slide decks are the fil
 | 5.1 | Machine learning: basic concepts | `2025-CS420-Lecture5-P1-MachineLearning.pdf` | [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics\|Lecture 5.1]] |
 | 5.2 | ID3 decision tree | `2025-CS420-Lecture5-P2-ID3.pdf` | [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree\|Lecture 5.2]] |
 | 6.1 | Multi-layer perceptron | `2025-CS420-Lecture6-P1-MLP.pdf` | [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron\|Lecture 6.1]] |
-| — | Convolutional neural network | no slide deck available | — |
+| 7.1 (site) | Convolutional neural network | `2026-CS420-Lecture5-P4-CNN.pdf` | [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks\|CNN]] |
 | — | Graph neural network | no slide deck available; see the Project 2 theory note | [[Courses/CS420/Projects/Project-2-Graph-Neural-Networks\|Project 2]] |
 | — | Reinforcement learning | no slide deck available | — |
 | — | Recent advances in AI; review | no slide deck available | — |
+
+The CNN deck-to-topic mapping is inferred from its title and syllabus §5. “7.1” is the site's reading-order label after MLP, not an official lecture number; the source filename uses `5-P4`.
 
 ## Lecture notes
 
@@ -80,6 +82,7 @@ Topics in the order of the syllabus teaching plan (§5). Slide decks are the fil
 - [[Courses/CS420/Lecture-5-1-Machine-Learning-Basics|Lecture 5.1 — Machine Learning: Basic Concepts]]
 - [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Lecture 5.2 — ID3 Decision Tree]]
 - [[Courses/CS420/Lecture-6-1-Multi-Layer-Perceptron|Lecture 6.1 — Multi-Layer Perceptron]]
+- [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|Lecture 7.1 — Convolutional Neural Networks]]
 
 ## Exercises and worked examples
 
@@ -98,6 +101,7 @@ Exercises are kept inside each lecture note, next to the material they practise:
 - Lecture 5.1: regression, classification and k-means on small datasets in Python.
 - Lecture 5.2: entropy and information gain for every restaurant attribute (with corrected slide values), the weather tree level by level, Quiz 01 (virus files), ID3 in Python.
 - Lecture 6.1: perceptron training on AND step by step, the XOR network of Quiz 03, forward and backward passes on the 3-2-3 quiz network, a gradient check and XOR training in Python.
+- Lecture 7.1 (site label): convolution by hand, the highlighted S8 multi-channel calculation, shape/parameter and receptive-field checks, a complete Python forward pass, and explicit corrections to the ELU, softmax and binary cross-entropy formulas.
 
 ## Projects
 

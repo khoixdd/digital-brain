@@ -12,7 +12,7 @@ sources:
   - "2025-CS420-Artificial Intelligence-24TT.pdf (course syllabus, §4, §5)"
 reading: "Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., §19.6.2, §19.6.4, §21.1; Negnevitsky, Artificial Intelligence: A Guide to Intelligent Systems, Chapter 6"
 created: 2026-12-08
-modified: 2026-12-10
+modified: 2026-12-12
 content_status: complete
 review_status: unreviewed
 tags: [cs420, machine-learning, neural-network, perceptron, backpropagation, lecture]
@@ -662,4 +662,4 @@ Reading the output:
   - §21.1 "Simple Feedforward Networks", including §21.1.2 "Gradients and learning".
 - Works cited on the slides as further reading: Shynk (1990), Shynk and Bershad (1992), Caudill (1991), Jacobs (1988), Stubbs (1990), Guyon (1991), Rumelhart et al. (1986).
 
-Previous: [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Lecture 5.2]] · Course: [[Courses/CS420/index|CS420]] · Exam preparation: [[Courses/CS420/Exam-Preparation|CS420 exam preparation]]
+Previous: [[Courses/CS420/Lecture-5-2-ID3-Decision-Tree|Lecture 5.2]] · Next: [[Courses/CS420/Lecture-7-1-Convolutional-Neural-Networks|CNN]] · Course: [[Courses/CS420/index|CS420]] · Exam preparation: [[Courses/CS420/Exam-Preparation|CS420 exam preparation]]
