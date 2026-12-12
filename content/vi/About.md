@@ -1,20 +1,20 @@
 ---
-title: "Về Digital Brain"
-note_id: "about"
-lang: "vi"
-type: "page"
-description: "Mục đích, cách biên tập, nguồn và trạng thái rà soát."
-created: "2026-12-12"
-modified: "2026-12-12"
-content_status: "complete"
-review_status: "unreviewed"
-source_type: "independent"
-copyright_review: "cleared"
-rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
-visibility: "default"
+title: Về Digital Brain
+note_id: about
+lang: vi
+type: page
+description: Mục đích, cách biên tập, nguồn và trạng thái rà soát.
+created: 2026-12-12
+modified: 2026-12-12
+content_status: complete
+review_status: unreviewed
+source_type: independent
+copyright_review: cleared
+rights_basis: New editorial text and original examples written for this library; no restricted source text or figures reproduced.
+visibility: default
 publish: true
 translation_status: current
-source_revision: "e393efff1cc9"
+source_revision: b535516949b8
 ---
 
 ## Về Digital Brain
@@ -33,7 +33,7 @@ Lời giải thích hữu ích cần chính xác, rõ ràng và đủ chi tiết
 
 Tài liệu tham khảo cần chỉ rõ sách, bài báo, documentation hay tài nguyên giáo dục mở công khai làm căn cứ, kèm chương, trang hoặc mục khi cần. Trích dẫn nguyên văn, hình được điều chỉnh và nội dung có giấy phép cần được ghi công phù hợp, đồng thời tuân thủ điều kiện sử dụng. Tài liệu giảng dạy riêng không trở thành nguồn công khai chỉ vì được nhắc trong ghi chú.
 
-Nội dung bám sát bài giảng, assignment hay nguồn bị hạn chế khác được giữ ngoài bản xuất bản cho đến khi việc sử dụng lại được rà soát. Nếu ghi công đúng cách sẽ làm lộ tài liệu mật, ghi chú được tạm giữ thay vì xuất bản bằng cách che nguồn. Đổi tên file hay diễn đạt lại không giải quyết vấn đề quyền sử dụng.
+Ghi chú dựa trên bài giảng giữ thông tin nguồn và dẫn chiếu slide. Nguồn được giữ cục bộ được ghi rõ; tên file chính xác được lưu trong sổ nguồn cục bộ. Chủ sở hữu đã yêu cầu khôi phục bộ sưu tập trước đây. Trạng thái chờ rà soát vẫn được ghi lại, không tự động làm bài bị gỡ. Đổi tên hay diễn đạt lại không xác lập quyền sử dụng; bài được khôi phục không vì thế trở thành nội dung độc lập.
 
 ## Hỗ trợ từ AI
 
@@ -41,12 +41,12 @@ Công cụ AI có thể hỗ trợ viết nháp, tổ chức nội dung, giải 
 
 ## Trạng thái rà soát
 
-- **Bản nháp** (`content_status: draft` hoặc `stub`) là nội dung chưa hoàn thiện, không được đưa lên website.
+- **Bản nháp** (`content_status: draft` hoặc `stub`) là nội dung chưa hoàn thiện. Chủ sở hữu có thể giữ bài hiển thị cùng thông báo chưa hoàn thiện hoặc tạm thời.
 - **Chưa rà soát** (`review_status: unreviewed`) nghĩa là tác giả chưa hoàn thành việc đọc và kiểm tra nội dung. Một bản nháp đã viết xong vẫn có thể mang trạng thái này và đủ điều kiện xuất bản khác.
 - **Tác giả đã rà soát** (`review_status: reviewed`) chỉ do tác giả đặt sau khi đọc và kiểm tra bài. Đây không phải peer review.
 - **Đã kiểm tra kỹ thuật** chỉ nói đến phép kiểm tra cụ thể được ghi trong báo cáo bảo trì, như chạy một chương trình và so output. Nó không bảo chứng toàn bộ các nhận định.
 
-Rà soát quyền sử dụng là việc riêng: ghi chú phải có căn cứ quyền được ghi lại và `copyright_review: cleared` trước khi xuất bản. Trạng thái đó không chứng nhận độ chính xác học thuật. Nội dung dựa trên bài giảng đang chờ rà soát không được giới thiệu như nội dung tự viết độc lập.
+Rà soát quyền sử dụng tách biệt với rà soát nội dung và quyết định xuất bản. `copyright_review: pending` nghĩa là quá trình chuyển đổi chưa xác lập quyền nguồn, không phải kết luận vi phạm. `publish` ghi quyết định hiển thị của chủ sở hữu. Khôi phục bài không đồng nghĩa đã rà soát hay được cấp quyền. Chỉ ẩn bài khi chủ sở hữu yêu cầu rõ.
 
 ## Tính độc lập và liêm chính học thuật
 

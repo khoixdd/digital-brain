@@ -32,6 +32,7 @@ const CONTENT_STATUS = ["complete", "draft", "stub"]
 const REVIEW_STATUS = ["unreviewed", "reviewed"]
 const TRANSLATION_STATUS = ["current", "outdated"]
 
+let reviewPending = 0
 const errors = []
 const warnings = []
 const error = (file, msg) => errors.push(`${file}: ${msg}`)
@@ -81,10 +82,12 @@ for (const [rel, { data, body, raw }] of notes) {
   if (data.publish === true && !canPublish(data))
     error(
       rel,
-      "publication denied: complete content, cleared rights and a documented rights_basis are required",
+      "publication metadata is invalid; publish is the owner-controlled visibility flag, while review/completeness remain informational",
     )
   if (
     data.publish === true &&
+    data.type === "article" &&
+    data.content_status !== "stub" &&
     data.source_type !== "independent" &&
     (!Array.isArray(data.sources) || data.sources.length === 0)
   )
@@ -104,9 +107,22 @@ for (const [rel, { data, body, raw }] of notes) {
     if (data[key] !== undefined)
       error(rel, `legacy or conflicting field "${key}"; use subject and the publication policy`)
   }
-  for (const f of governanceFindings(rel + "\n" + JSON.stringify(data) + "\n" + body)) {
-    error(rel, `publication review required (${f.name}) near line ${f.line} [value redacted]`)
+  const identity = {
+    path: rel,
+    title: data.title,
+    note_id: data.note_id,
+    subject: data.subject,
+    tags: data.tags,
   }
+  for (const f of governanceFindings(JSON.stringify(identity)))
+    error(rel, `public identity metadata needs correction (${f.name}); inspect locally`)
+  const reviewFindings = governanceFindings(body + "\n" + JSON.stringify(data.sources ?? []))
+  if (reviewFindings.length)
+    warn(
+      rel,
+      `${reviewFindings.length} provenance/identity reference(s) need manual review; no automatic withholding`,
+    )
+  if (data.copyright_review !== "cleared") reviewPending++
 
   // Blog posts live in Blog/ (and vi/Blog/), dated and described.
   const inBlog = /^(vi\/)?Blog\//.test(rel)
@@ -235,6 +251,10 @@ const enCount = files.filter((f) => langOfPath(f) === "en").length
 console.log(
   `Checked ${files.length} notes (${enCount} English, ${files.length - enCount} Vietnamese).`,
 )
+if (reviewPending)
+  console.log(
+    `Source review pending for ${reviewPending} notes; publication follows explicit publish flags.`,
+  )
 for (const w of warnings) console.log(`warning: ${w}`)
 for (const e of errors) console.error(`error: ${e}`)
 if (errors.length > 0) {

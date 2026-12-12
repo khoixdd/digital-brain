@@ -7,8 +7,8 @@ Read [AGENTS.md](../AGENTS.md), [publication.md](publication.md) and [workflow.m
 1. Check that real material exists and choose a descriptive, discipline-oriented slug.
 2. Copy `templates/en/subject.md` and `templates/vi/subject.md` into matching `Library/<slug>/index.md` paths.
 3. Write an honest overview and prerequisite sequence. Do not copy a private syllabus, invent lecture requirements or create empty topic trees.
-4. Link only approved published articles. Add the subject to both library indexes.
-5. Keep incomplete work unpublished. Check the translation, sync, validate and preview.
+4. Link published articles. Add the subject to both library indexes.
+5. Keep new unrequested drafts unpublished. Preserve existing owner-published draft/stub status with a visible notice. Check the translation, sync, validate and preview.
 
 ## Add or revise an article
 
@@ -16,7 +16,7 @@ Read [AGENTS.md](../AGENTS.md), [publication.md](publication.md) and [workflow.m
 2. Use `templates/en/article.md`; explain the concept independently with genuine references, original examples and explicit adaptations.
 3. Run code and recompute numbers. Record exact checks; do not claim author review.
 4. Write the Vietnamese mirror, preserve formulas/code/references and run the targeted i18n sync.
-5. Clear copyright review only with a documented rights basis. Set `publish: true` only for complete content, after the publication conditions are satisfied. Both languages must agree.
+5. Record copyright review honestly; clear it only with a documented rights basis. The owner controls publication with `publish`; pending review and incomplete status never automatically hide an existing note. Both languages must agree.
 6. Add links to the subject overview and related articles. No links to withheld drafts.
 
 ## Blog
@@ -36,4 +36,4 @@ Review the complete diff. After staging the intended changes, run `npm run audit
 
 ## Existing local study archive
 
-The identity migration preserved every original note with SHA-256 hashes, plus private provenance and review records. Follow [migration.md](migration.md) before restoring anything. Recover one article at a time into a private working draft; review sources and rights before creating a public version. Never bulk-publish or bulk-label the archive independent.
+The identity migration preserved every original note with SHA-256 hashes. The owner subsequently requested restoration of the complete study collection under descriptive subject paths. Keep the restored notes visible; only hide articles when the owner asks. Preserve local exact-filename provenance and honest pending/unreviewed metadata. Never bulk-label the restored collection independent or cleared. See [restoration-report.md](restoration-report.md).

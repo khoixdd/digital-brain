@@ -1,23 +1,28 @@
 ---
-title: "Tính convolution và pooling"
-note_id: "convolution-arithmetic"
-lang: "vi"
-type: "article"
-description: "Ví dụ độc lập có thể thực thi về filter trượt, pooling và cách tính shape."
-created: "2026-12-12"
-modified: "2026-12-12"
-content_status: "complete"
-review_status: "unreviewed"
-source_type: "independent"
-copyright_review: "cleared"
-rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
-visibility: "default"
+title: Tính convolution và pooling
+note_id: convolution-arithmetic
+lang: vi
+type: article
+description: Ví dụ độc lập có thể thực thi về filter trượt, pooling và cách tính shape.
+created: 2026-12-12
+modified: 2026-12-12
+content_status: complete
+review_status: unreviewed
+source_type: independent
+copyright_review: cleared
+rights_basis: New editorial text and original examples written for this library; no restricted source text or figures reproduced.
+visibility: default
 publish: true
-subject: "artificial-intelligence"
-sources: ["https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html", "https://www.tensorflow.org/api_docs/python/tf/nn/convolution"]
-tags: ["artificial-intelligence", "convolution", "worked-example"]
+subject: artificial-intelligence
+sources:
+  - https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html
+  - https://www.tensorflow.org/api_docs/python/tf/nn/convolution
+tags:
+  - artificial-intelligence
+  - convolution
+  - worked-example
 translation_status: current
-source_revision: "e9743beb458a"
+source_revision: e9743beb458a
 ---
 
 > [!info] Trạng thái rà soát

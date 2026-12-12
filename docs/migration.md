@@ -1,3 +1,5 @@
+> **Superseded visibility decision (2026-12-12):** the owner requested restoration of the full study collection. The notes are now restored under the new subject paths. Keep the original snapshot untouched; do not automatically withhold pending/unreviewed content. See [restoration-report.md](restoration-report.md).
+
 # Identity and URL migration
 
 The public structure moves from institutional/term-based course folders to `Library/<descriptive-subject>/`. Titles, tags, note identities and navigation in the active library use subject names. This is a breaking URL migration: old course paths and their case variants are deliberately not redirected or emitted as aliases. Do not add them back merely to retain search discovery.
@@ -21,4 +23,4 @@ The snapshot/content tree retains the original vault-relative links for private 
 5. Preserve source credit. If it would expose confidential material, keep the article withheld.
 6. Translate, check code/numbers, validate links and metadata, then request author review and publication approval.
 
-Do not restore the whole legacy corpus into content/ and mark it independent. The exact migration map remains local because publishing it in the repository would expose the identifiers this migration removes from the active tree.
+Restoring the complete collection was explicitly authorized by the owner. Retain lecture-derived/pending metadata; do not mark the collection independent. The exact migration map remains local because publishing it in the repository would expose the identifiers this migration removes from the active tree.

@@ -13,11 +13,11 @@ export function canPublish(data) {
     data.note_id.trim().length > 0 &&
     ["en", "vi"].includes(data.lang) &&
     ["home", "index", "page", "subject", "article", "post"].includes(data.type) &&
-    data.content_status === "complete" &&
-    data.copyright_review === "cleared" &&
+    ["complete", "draft", "stub"].includes(data.content_status) &&
+    COPYRIGHT_REVIEWS.includes(data.copyright_review) &&
     SOURCE_TYPES.includes(data.source_type) &&
-    typeof data.rights_basis === "string" &&
-    data.rights_basis.trim().length >= 20 &&
+    (data.copyright_review !== "cleared" ||
+      (typeof data.rights_basis === "string" && data.rights_basis.trim().length >= 20)) &&
     ["unreviewed", "reviewed"].includes(data.review_status) &&
     VISIBILITIES.includes(data.visibility)
   )

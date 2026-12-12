@@ -1,3 +1,5 @@
+> **Historical record:** this describes the earlier refactor. Its bulk-withholding decision was superseded by the owner’s explicit restoration request on 2026-12-12. Current behavior and checks are in [restoration-report.md](restoration-report.md).
+
 # Identity, publication and integrity refactor
 
 ## Scope and baseline

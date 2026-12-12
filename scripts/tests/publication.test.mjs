@@ -26,15 +26,11 @@ const article = {
   description: "An original example.",
 }
 
-test("publication requires complete, eligible metadata; publish alone never overrides review", () => {
+test("publication follows the owner flag and keeps review/completeness informational", () => {
   assert.equal(canPublish(article), true)
   for (const patch of [
     { publish: "true" },
     { publish: false },
-    { content_status: "draft" },
-    { content_status: "stub" },
-    { copyright_review: "pending" },
-    { copyright_review: "restricted" },
     { copyright_review: undefined },
     { rights_basis: "" },
     { source_type: "unknown" },
@@ -42,21 +38,36 @@ test("publication requires complete, eligible metadata; publish alone never over
     { visibility: "unknown" },
   ])
     assert.equal(canPublish({ ...article, ...patch }), false, JSON.stringify(patch))
+  for (const patch of [
+    { content_status: "draft" },
+    { content_status: "stub" },
+    { copyright_review: "pending", rights_basis: undefined },
+    { copyright_review: "restricted", rights_basis: undefined },
+  ])
+    assert.equal(canPublish({ ...article, ...patch }), true)
   assert.equal(canPublish(undefined), false)
 })
-test("Quartz gate rejects forced pending/draft publication and unapproved assets", () => {
+test("Quartz gate respects published pending/draft notes and fails explicitly on unsafe metadata", () => {
   const gate = PublicationGate()
   const file = (data) => [{}, { data: { relativePath: "Library/example.md", frontmatter: data } }]
   assert.equal(gate.shouldPublish({}, file(article)), true)
   assert.equal(
     gate.shouldPublish({}, file({ ...article, copyright_review: "pending", publish: true })),
-    false,
+    true,
   )
   assert.equal(
     gate.shouldPublish({}, file({ ...article, content_status: "draft", publish: true })),
-    false,
+    true,
   )
-  assert.equal(gate.shouldPublish({}, file({ ...article, title: ["CS", "420"].join("") })), false)
+  assert.throws(() => gate.shouldPublish({}, file({ ...article, title: ["CS", "420"].join("") })))
+  assert.throws(() =>
+    gate.shouldPublish(
+      {},
+      file({ ...article, description: ["privacy-probe", "example.test"].join("@") }),
+    ),
+  )
+  assert.equal(gate.shouldPublish({}, file({ ...article, publish: false })), false)
+  assert.throws(() => gate.shouldPublish({}, file({ ...article, title: undefined })))
   assert.equal(
     gate.shouldPublish({}, [{}, { data: { relativePath: "private/source.pdf" } }]),
     false,
@@ -75,10 +86,7 @@ test("all three indexing modes respect eligibility and explicit unlisted status"
       isIndexable({ ...article, visibility: "unlisted", review_status: "reviewed" }, mode),
       false,
     )
-    assert.equal(
-      isIndexable({ ...article, visibility: "indexable", copyright_review: "restricted" }, mode),
-      false,
-    )
+    assert.equal(isIndexable({ ...article, visibility: "indexable", publish: false }, mode), false)
   }
   assert.equal(isIndexable({ ...article, visibility: "indexable" }, "B"), false)
   assert.equal(
@@ -87,12 +95,15 @@ test("all three indexing modes respect eligibility and explicit unlisted status"
   )
   assert.throws(() => robotsFor(article, "invalid"))
 })
-test("sitemap and RSS never contain draft, restricted or non-indexable articles", () => {
+test("sitemap and RSS respect indexing mode and explicit unpublished decisions", () => {
   const pages = [
     { slug: "index", data: { ...article, type: "home" } },
     { slug: "Library/visible", data: { ...article, title: "A & B", review_status: "reviewed" } },
-    { slug: "Library/draft", data: { ...article, content_status: "draft" } },
-    { slug: "Library/restricted", data: { ...article, copyright_review: "restricted" } },
+    { slug: "Library/draft", data: { ...article, content_status: "draft", publish: false } },
+    {
+      slug: "Library/restricted",
+      data: { ...article, copyright_review: "restricted", publish: false },
+    },
     { slug: "Library/unreviewed", data: article },
   ]
   const b = feedDocuments(pages, "example.invalid/library", "B")

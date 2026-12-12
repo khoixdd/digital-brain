@@ -1,17 +1,17 @@
 ---
-title: "About Digital Brain"
-note_id: "about"
-lang: "en"
-type: "page"
-description: "Purpose, editorial approach, sources and review status."
-created: "2026-12-12"
-modified: "2026-12-12"
-content_status: "complete"
-review_status: "unreviewed"
-source_type: "independent"
-copyright_review: "cleared"
-rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
-visibility: "default"
+title: About Digital Brain
+note_id: about
+lang: en
+type: page
+description: Purpose, editorial approach, sources and review status.
+created: 2026-12-12
+modified: 2026-12-12
+content_status: complete
+review_status: unreviewed
+source_type: independent
+copyright_review: cleared
+rights_basis: New editorial text and original examples written for this library; no restricted source text or figures reproduced.
+visibility: default
 publish: true
 ---
 
@@ -31,7 +31,7 @@ Useful explanations need accuracy and clarity, with enough detail for a reader t
 
 References should identify the public book, paper, documentation or open educational resource supporting a claim, with a chapter, page or section where useful. Quotations, adapted figures and licensed material need appropriate attribution and compliance with their terms. Private teaching documents are not public references merely because notes mention them.
 
-Material derived closely from lectures, assignments or other restricted sources stays out of publication until its reuse can be reviewed. If appropriate credit would expose confidential material, the affected note is withheld rather than published with its source concealed. Renaming files or paraphrasing does not resolve a permission problem.
+Study notes derived from lectures retain their attribution and slide references. Locally held sources are labelled as such; their exact filenames are recorded in a local provenance register. The owner has requested restoration of the earlier collection. Pending source review remains visible metadata rather than an automatic removal rule. Renaming files or paraphrasing does not establish permission, and material is not relabelled independent merely because it has been restored.
 
 ## AI assistance
 
@@ -39,12 +39,12 @@ AI tools may assist with drafting, organization, explanations, translation and e
 
 ## Review status
 
-- **Draft** (`content_status: draft` or `stub`) means incomplete work; it is excluded from the site.
+- **Draft** (`content_status: draft` or `stub`) means incomplete work. The owner may keep it visible with an explicit incomplete/provisional notice.
 - **Unreviewed** (`review_status: unreviewed`) means the author has not completed a substantive review. This can describe a finished draft that is otherwise eligible for publication.
 - **Author-reviewed** (`review_status: reviewed`) is set only by the author after reading and checking the article. It is not peer review.
 - **Technically verified** refers only to named checks recorded in maintenance reports, such as executing a particular program and comparing its output. It is not a blanket endorsement of every claim.
 
-Copyright review is separate: a note must have a documented rights basis and `copyright_review: cleared` before publication. That status does not certify academic accuracy. Existing lecture-derived material awaiting review is not presented as independently authored content.
+Copyright review is separate from factual review and publication. `copyright_review: pending` means source permissions have not been established by the migration; it is not a claim of infringement. `publish` records the owner’s visibility decision. Restoring a note does not mark it reviewed or grant permission. Articles are withheld when the owner explicitly requests it.
 
 ## Independence and academic integrity
 

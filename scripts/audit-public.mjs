@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
-import { listNotes, parseNote, ROOT } from "./lib/notes.mjs"
+import { listNotes, parseNote, ROOT, stripCode } from "./lib/notes.mjs"
 import { scan } from "./lib/privacy.mjs"
 import { governanceFindings } from "./lib/governance.mjs"
 import { publicationConfig } from "./lib/publication.mjs"
@@ -25,6 +25,7 @@ const PUBLIC = path.join(ROOT, "public")
 const TEXT = /\.(html|json|xml|js|css|txt|md|ya?ml|mjs|ts|tsx)$/i
 const FORBIDDEN_FILE = /(^|\/)(\.env(\..*)?|.*\.(pem|key)|.*\.secret\..*)$/i
 const ORIGINAL_DOC = /\.(pdf|pptx?|docx?|xlsx?|zip)$/i
+const reviewWarnings = []
 const findings = []
 const report = (where, msg) => findings.push(`${where}: ${msg}`)
 
@@ -55,7 +56,7 @@ for (const rel of built) {
   if (!TEXT.test(rel)) continue
   const text = fs.readFileSync(path.join(PUBLIC, rel), "utf8")
   for (const f of governanceFindings(rel + "\n" + text))
-    report(`public/${rel}:${f.line}`, `${f.name} [value redacted]`)
+    reviewWarnings.push(`${f.name} in public/${rel}`)
   if (rel.endsWith(".html")) {
     const tags = crawlerMetaTags(text)
     const expected = robotsFor(notes.get(rel.replace(/\.html$/, "")), mode)
@@ -83,13 +84,17 @@ for (const rel of listNotes()) {
 const indexPath = path.join(PUBLIC, "static/contentIndex.json")
 const index = JSON.parse(fs.readFileSync(indexPath, "utf8"))
 const generatedTags = new Set(["tags/index"])
-for (const data of notes.values())
-  if (canPublish(data))
-    for (const tag of data.tags ?? []) {
-      const parts = String(tag).split("/")
-      for (let i = 1; i <= parts.length; i++)
-        generatedTags.add("tags/" + parts.slice(0, i).join("/"))
-    }
+for (const rel of listNotes()) {
+  const { data, body } = parseNote(rel)
+  if (!canPublish(data)) continue
+  // Quartz also turns inline hashtags in prose into generated tag pages.
+  const inline = [...stripCode(body).matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map((m) => m[1])
+  for (const tag of [...(data.tags ?? []), ...inline]) {
+    const parts = String(tag).split("/")
+    for (let i = 1; i <= parts.length; i++)
+      generatedTags.add(publicSlug("tags/" + parts.slice(0, i).join("/")))
+  }
+}
 for (const [slug, entry] of Object.entries(index)) {
   const source = notes.get(slug)
   if (source ? !canPublish(source) : !generatedTags.has(slug))
@@ -97,7 +102,7 @@ for (const [slug, entry] of Object.entries(index)) {
       `contentIndex:${slug}`,
       "index entry is not an eligible published source or derived tag page",
     )
-  if (entry.filePath && /private|draft|withheld/i.test(entry.filePath))
+  if (entry.filePath && /(^|\/)(private|withheld(?:-[^/]+)?)(\/|$)/i.test(entry.filePath))
     report(`contentIndex:${slug}`, "private source path")
 }
 for (const [slug, data] of notes)
@@ -129,13 +134,12 @@ for (const dir of ["content", "docs", "templates"]) {
   for (const rel of walk(path.join(ROOT, dir))) {
     if (!TEXT.test(rel)) continue
     const text = fs.readFileSync(path.join(ROOT, dir, rel), "utf8")
-    for (const f of governanceFindings(text))
-      report(`${dir}/${rel}:${f.line}`, `${f.name} [value redacted]`)
+    for (const f of governanceFindings(text)) reviewWarnings.push(`${f.name} in ${dir}/${rel}`)
   }
 }
 for (const file of ["README.md", "AGENTS.md", "quartz.config.yaml"]) {
   for (const f of governanceFindings(fs.readFileSync(path.join(ROOT, file), "utf8")))
-    report(`${file}:${f.line}`, `${f.name} [value redacted]`)
+    reviewWarnings.push(`${f.name} in ${file}`)
 }
 
 // 3. Files tracked or staged in Git
@@ -171,7 +175,7 @@ if (process.argv.includes("--require-git")) {
     for (const f of scan(text)) report(`${rel}:${f.line} (staged)`, `${f.name} [value redacted]`)
     if (/^(?:content|docs|templates)\//.test(rel) || ["README.md", "AGENTS.md"].includes(rel)) {
       for (const f of governanceFindings(rel + "\n" + text))
-        report(`${rel}:${f.line} (staged)`, `${f.name} [value redacted]`)
+        reviewWarnings.push(`${f.name} in staged ${rel}`)
     }
   }
   console.log(
@@ -179,6 +183,10 @@ if (process.argv.includes("--require-git")) {
   )
 }
 
+if (reviewWarnings.length)
+  console.log(
+    `${reviewWarnings.length} provenance/identity reference match(es) flagged for manual review; none withheld automatically.`,
+  )
 for (const f of findings) console.error(`finding: ${f}`)
 if (findings.length) {
   console.error(

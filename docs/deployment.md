@@ -14,6 +14,6 @@ Mode B is the conservative default in publication.config.json. See [publication.
 
 ## Approval and rollback
 
-Review source eligibility, the full diff, staged audit and generated artifacts before approving publication. A prior approval for a specific lesson does not approve an unrelated identity migration. No refactor deployment, history rewrite or visibility change is performed by local editing. A rollback must preserve publication gates and must not silently restore material awaiting rights review.
+Review source eligibility, the full diff, staged audit and generated artifacts before approving publication. A prior approval for a specific lesson does not approve an unrelated identity migration. No refactor deployment, history rewrite or visibility change is performed by local editing. A corrective restoration must preserve the new subject names, truthful review metadata and privacy checks. The owner explicitly requested full study-note restoration on 2026-12-12; pending review does not automatically withhold those notes.
 
 To disable future deployment, the owner can change PAGES_ENABLED; this task does not change remote settings. Disabling deployment does not remove an existing site. Old URLs, caches, public Git history and artifacts may remain accessible after a new deployment. Any remote remediation requires separate approval.

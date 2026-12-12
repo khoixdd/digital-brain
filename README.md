@@ -6,7 +6,7 @@ An independent, evolving personal knowledge library maintained by **kyoobsidian*
 - Author: [kyoobsidian on GitHub](https://github.com/khoixdd)
 - Feedback, corrections and attribution concerns: [GitHub Issues](https://github.com/khoixdd/digital-brain/issues). Do not attach confidential documents.
 
-**Start with [the runbook](docs/runbook.md).** The library is organized by subject, not academic term. Earlier source-derived study notes are preserved locally but withheld pending source and publication review. A public repository and its history remain discoverable independently of the website.
+**Start with [the runbook](docs/runbook.md).** The library is organized by subject, not academic term. The earlier study-note collection is restored under descriptive subjects, with original references and honest review metadata. A public repository and its history remain discoverable independently of the website.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ English is canonical. EN/VI switching preserves the current article, remembers p
 
 [publication.config.json](publication.config.json) defaults to **Mode B**, public but unlisted. Mode A permits normal indexing; Mode C indexes editorial pages and approved independent articles selectively. [Publication policy](docs/publication.md) defines the rules and metadata. Changing indexing never authorizes restricted material.
 
-`publish: true` alone is insufficient: content must be complete, rights cleared and documented. Draft, pending and restricted material is filtered even when Quartz is invoked directly. Public search indexes contain published text, so no sensitive or unauthorized content belongs in `content/`, including files marked `publish: false`. Keep source documents and confidential evidence outside Git or in ignored local storage.
+The owner controls visibility with `publish`. Draft, provisional, unreviewed and source-review-pending notes stay visible when explicitly published; those labels never cause automatic bulk withholding. Hide an article only at the owner’s request by setting `publish: false`. Restoring a note does not establish permission or change its author-review status. Public search indexes contain published text, so no sensitive or unauthorized content belongs in `content/`, including files marked `publish: false`. Keep source documents and confidential evidence outside Git or in ignored local storage.
 
 ## Maintenance
 
@@ -39,7 +39,7 @@ English is canonical. EN/VI switching preserves the current article, remembers p
 | --- | --- |
 | `npm run validate` | Schema, publication rules, identifiers, links, bilingual consistency and privacy |
 | `npm run test:site` | Language, indexing, publication-gate and leak regression tests |
-| `npm run test:publication` | Actual A/C/B Quartz builds with withheld-content canaries; resets artifacts to mode B |
+| `npm run test:publication` | Actual indexing-mode builds proving published pending/draft notes remain visible and explicitly hidden notes stay absent |
 | `npm run check:code` | Run every Python example in the active notes and compare checked output |
 | `npm run i18n` | Translation status |
 | `npm run i18n -- sync vi/<path>.md` | Record a translation after checking it against English |

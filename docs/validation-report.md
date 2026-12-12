@@ -1,3 +1,5 @@
+> **Historical record:** this describes the earlier refactor. Its bulk-withholding decision was superseded by the owner’s explicit restoration request on 2026-12-12. Current behavior and checks are in [restoration-report.md](restoration-report.md).
+
 # Identity refactor validation
 
 Executed on 2026-12-12 using pinned Node 24.22.2. These results describe named technical checks, not author review, legal permission or universal factual accuracy.

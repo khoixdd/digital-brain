@@ -18,9 +18,9 @@ plugins/localized-recent-notes/     existing language-aware recent pages
 scripts/                            validation, code execution, i18n and artifact audit
 ```
 
-Subject overviews organize existing areas of study. No empty subtopic hierarchy is generated. Blog and About remain separate. Old institutional URL aliases are not generated. The original lecture-derived corpus is preserved in ignored local storage and is not automatically treated as independent knowledge.
+Subject overviews organize existing areas of study. No empty subtopic hierarchy is generated. Blog and About remain separate. Old institutional URL aliases are not generated. The original lecture-derived corpus is restored under descriptive Library paths. Its source type and pending review metadata remain honest; the untouched local snapshot is retained.
 
-PublicationGate adds a conservative filter alongside ExplicitPublish. IndexingPolicy uses Quartz's additionalHead hook. PublicationFeeds uses the filtered source metadata, and ordinary core sitemap/RSS emission is disabled through supported YAML settings. These hooks also work in preview. The postbuild safeguard is idempotent and the public audit checks actual outputs.
+PublicationGate respects the explicit publish flag alongside ExplicitPublish; review/completeness do not hide owner-published notes. Critical privacy findings fail the build explicitly. IndexingPolicy uses Quartz's additionalHead hook. PublicationFeeds uses the filtered source metadata, and ordinary core sitemap/RSS emission is disabled through supported YAML settings. These hooks also work in preview. The postbuild safeguard is idempotent and the public audit checks actual outputs.
 
 Search still uses Quartz's content index. The bilingual client keeps one active-language entry per logical note and falls back to English; notes share note_id. Backlinks are built from localized links. The existing graph remains disabled; its language-aware index is retained without adding graph features.
 

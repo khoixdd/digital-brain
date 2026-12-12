@@ -4,6 +4,34 @@
     {
       "value": "j.zhao2k19@gmail.com",
       "reason": "Public Quartz upstream author attribution retained in package.json; not the site owner or a private teaching contact."
+    },
+    {
+      "value": "24748552",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "24415124",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "24752411",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "24415411",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "24742411",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "24415417",
+      "reason": "Synthetic 8-queens chromosome in the restored Local Search worked examples; not a student identifier."
+    },
+    {
+      "value": "21474837",
+      "reason": "INT_MAX / 100 + 1 in the restored integer-overflow example; not a student identifier."
     }
   ]
 }
