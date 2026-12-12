@@ -1,0 +1,5 @@
+{
+  "mode": "B",
+  "approved_assets": [],
+  "description": "A: discoverable, B: public unlisted, C: selective indexing. See docs/publication.md."
+}

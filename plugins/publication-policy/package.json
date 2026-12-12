@@ -1,0 +1,30 @@
+{
+  "name": "publication-policy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "quartz": {
+    "name": "publication-policy",
+    "displayName": "Publication policy",
+    "category": [
+      "filter",
+      "transformer",
+      "emitter"
+    ],
+    "version": "1.0.0",
+    "quartzVersion": ">=5.5.0",
+    "defaultEnabled": true,
+    "defaultOrder": 95,
+    "defaultOptions": {}
+  },
+  "types": "./dist/index.d.ts"
+}

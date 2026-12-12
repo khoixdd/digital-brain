@@ -1,16 +1,20 @@
 ---
-title: Blog
-note_id: blog
-lang: en
-type: index
-description: Posts on studying Computer Science — experience, lessons and opinions.
-created: 2026-12-09
-modified: 2026-12-09
-content_status: draft
-review_status: unreviewed
+title: "Blog"
+note_id: "blog"
+lang: "en"
+type: "index"
+description: "Personal writing by kyoobsidian."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
 ---
 
-Course notes record what was taught. The blog records what I learned *around* the courses: how a semester actually went, what worked when studying, what I would tell someone taking the same course next year.
+The Blog is for personal reflections and technical exploration written by kyoobsidian. Posts will appear here when the author has written and approved them. No posts are published yet.
 
-Posts are personal opinions, dated, and listed below with the newest first. They follow the same rules as the rest of the site: no exam content, no assignment solutions, and nothing private about other students.
+For explanations and worked examples, explore the [[Library/index|Knowledge Library]]. See [[About|About Digital Brain]] for sources, AI assistance and editorial standards.

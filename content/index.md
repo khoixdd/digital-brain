@@ -1,38 +1,32 @@
 ---
-title: Notes from a Computer Science degree
-note_id: home
-lang: en
-type: home
-description: Lecture notes and a blog by a Computer Science student at the University of Science, VNU-HCM.
-created: 2026-12-08
-modified: 2026-12-09
-content_status: draft
-review_status: unreviewed
+title: "Digital Brain"
+note_id: "home"
+lang: "en"
+type: "home"
+description: "An independent personal knowledge library by kyoobsidian."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
 ---
 
-I study Computer Science at the **University of Science, VNU-HCM**. This site is my working notebook: complete notes for every course I take, written from the original lectures, and a blog about what I learn along the way. It is public so that students who take these courses after me can start from a good set of notes instead of a blank page.
+Digital Brain is an independent, evolving knowledge library maintained by **kyoobsidian**, a Computer Science student. It records learning, technical exploration and the work of turning an idea into an explanation that can be checked.
 
-## What is here
+## Explore
 
-- **[[Courses/index|Courses]]** — One page per course, organized by the official syllabus, with a note for every lecture and an exam-preparation page.
-- **[[Blog/index|Blog]]** — Personal posts: how a semester went, study methods that worked, advice for the next cohort.
-- **[[About|About this site]]** — Who writes it, how the notes are made, and how far you can trust them.
+- **[[Library/index|Knowledge Library]]** — explanations and study guides organized by subject.
+- **[[Blog/index|Blog]]** — a place for the author's personal writing.
+- **[[About|About Digital Brain]]** — editorial approach, sources, AI assistance and review status.
 
-## This semester — HK1, 2026–2027
+## Reading the library
 
-- **[[Courses/CS420/index|CS420 · Artificial Intelligence]]** — lectures, project theory, exam preparation
-- **[[Courses/CS418/index|CS418 · Natural Language Processing]]** — seminar presentations and review, Coursera lectures
-- **[[Courses/CS419/index|CS419 · Introduction to Information Retrieval]]** — lectures, exam preparation
-- **[[Courses/CS300/index|CS300 · Elements of Software Engineering]]** — lectures, exam preparation
-- **[[Courses/CS160/index|CS160 · Introduction to Computer Science]]** — lectures, topic summaries, exam preparation
-- **[[Courses/Political-Economy/index|Political Economy]]** — not started
+English is the primary language; Vietnamese supports learning and comprehension. Use **EN / VI** to switch the current page. Your choice is remembered; a missing translation falls back to English with a notice.
 
-## How the notes are made
+The library is being reorganized around subjects rather than academic terms. Earlier lecture-derived notes are withheld while attribution, reuse permissions and content boundaries are reviewed. Withholding is a publication decision, not a statement that the underlying academic ideas are restricted.
 
-1. **Sources first.** Every statement in a lecture note comes from the lecture and cites its slide, written **(S12)**.
-2. **Clear boundaries.** Explanations, worked solutions and code that go beyond the lecture sit in callouts marked **Supplementary**.
-3. **Checked.** Every code example is run and every number is recomputed; mistakes found in the slides are flagged, not copied.
-4. **Two languages.** Each page exists in English and Vietnamese with the same structure, formulas and code. Switch with **EN / VI** at the top of the page.
-
-Notes marked *unreviewed* have not yet been checked against the slides line by line; read them with care. Search everything with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>.
+Start with [[Library/artificial-intelligence/convolution-arithmetic|Convolution and pooling arithmetic]], an independent worked example with executable code. Search published pages with Ctrl/⌘ + K.

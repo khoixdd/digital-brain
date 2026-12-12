@@ -1,157 +1,47 @@
 # Instructions for agents
 
-The owner's personal site (name: `pageTitle` in `quartz.config.yaml`): bilingual (English
-primary, Vietnamese secondary) **lecture notes** for university courses plus the owner's
-**Blog** (personal posts), built with **Quartz 5.5.0** on Node 24.22.2 (`.node-version`). Read README.md and
-docs/ before structural changes. Configuration is `quartz.config.yaml` (YAML, extends the
-default); never use Quartz 4 TypeScript configuration examples. Keep the upstream MIT license.
+Digital Brain is kyoobsidian's independent bilingual knowledge library and Blog, built with Quartz **5.5.0**, YAML configuration and Node **24.22.2**. Read README.md, docs/runbook.md and docs/publication.md before structural or publication changes. Preserve the upstream MIT license, theme, language support and pinned dependencies. Do not use Quartz 4 TypeScript configuration examples.
 
-**Start with [docs/runbook.md](docs/runbook.md)**: the order of work for a new semester, new
-materials, a new post, checks and publishing. The rules below always apply.
+## Scope and organization
 
-## Current scope
+Use `content/Library/<subject-slug>/index.md` for subject overviews and descriptive article filenames below them. `content/vi/` mirrors English paths. Blog posts belong in `Blog/YYYY-MM-DD-Title.md`. Do not organize public content by institutions, course codes, academic terms or cohorts. Do not create empty subtopic pages or claim coverage that does not exist. Preserve meaningful prerequisite order.
 
-In scope: Markdown lecture notes, personal posts in `Blog/`, course navigation, EN/VI modes, full-text search, math and
-code highlighting, GitHub Pages deployment, a clean responsive interface.
+The graph remains disabled; do not expand it, add a backend, mastery tracking, AI search, schedules or unnecessary dependencies. Do not redesign the site for an editorial task.
 
-Deferred — do not build or extend: knowledge graph (the graph plugin is disabled), concept
-databases or standalone concept pages, mastery tracking, spaced repetition, AI search,
-academic management (grades, deadlines, schedules). Prefer writing notes over writing software.
+## Sources and academic integrity
 
-## Content layout
+Write around underlying concepts, not a source's slide-by-slide structure. Distinguish your reasoning, original synthetic examples and adapted material. Cite genuine public textbooks, papers, official documentation and open educational resources precisely. Never fabricate citations, permission, authorship, verification or qualifications. AI output is a draft, not an authoritative source.
 
-```
-content/
-  index.md, About.md
-  Courses/index.md
-  Courses/<CODE>/index.md               course page (overview, objectives, TOC, …)
-  Courses/<CODE>/Lecture-<n>-<m>-<Slug>.md
-  Courses/<CODE>/Exam-Preparation.md
-  Blog/index.md
-  Blog/<YYYY-MM-DD>-<Slug>.md            personal post (type: post)
-  vi/…                                  Vietnamese mirror, same relative paths
-```
+Do not relabel lecture-derived material as independent, remove legitimate credit to hide its provenance, or assume paraphrasing resolves copyright. If source permission or attribution cannot be established, preserve the original locally and withhold the article. Do not publish examination content, confidential assignments, project solutions or personal information. A public repository exposes source files even if they are not deployed. Original documents, private filenames, permission evidence and internal mappings stay outside Git or under ignored `private/`; never stage that folder.
 
-- English notes are canonical. The Vietnamese note for `content/<path>.md` is
-  `content/vi/<path>.md`, with the same `note_id`, `type`, `course`, sections, formulas, code
-  blocks and link targets.
-- Links are root-relative wikilinks: `[[Courses/CS420/index|CS420]]` in English notes,
-  `[[vi/Courses/CS420/index|CS420]]` in Vietnamese notes. Link resolution is `absolute`.
-- Templates: `templates/en/*.md`, `templates/vi/*.md` (lecture, course, exam-prep, post).
+The immutable local snapshot and review register for the identity migration are under `private/refactor-2026-12-12/`. Do not overwrite them. They preserve original notes and citations; removal from the public working tree is not deletion from Git history. Do not rewrite history without explicit approval.
 
-## Organizing a course
+## Educational writing
 
-1. Use the **official syllabus** for the course overview, learning objectives, lecture
-   sequence and references. Cite syllabus sections (e.g. "syllabus §5").
-2. If no syllabus has been supplied, the course page stays a provisional stub. Never invent a
-   course structure, examination requirement, deadline or lecturer statement.
-3. Each course page has: Course overview, Learning objectives, Table of contents (lecture
-   sequence with source deck names), Lecture notes, Exercises and worked examples, Exam
-   preparation, References.
-4. When matching slide decks to syllabus topics by file name, say that the mapping is inferred.
+A beginner should follow the motivation, definition, mechanism and smallest useful example before optional depth. Open with why the topic matters, a roadmap and prerequisites. Define terms at first use. Include a step-by-step trace or diagram where useful, misconceptions, a Summary table, Key terms and review questions with collapsed answers. Distinguish supplementary interpretations from cited claims. Avoid filler and unnecessary proofs beyond the subject.
 
-## Writing a lecture note
+Run complete code examples and recompute stated numbers. Python blocks may end with `# ...` comments recording real expected output. Compile C++ examples with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined`. Do not display raw addresses as stable output. Technical checks do not set `review_status: reviewed`; only the author does that. Blog posts express the author's words and experiences: proofread, translate or format, but do not invent opinions.
 
-When the user provides a syllabus, slides or other materials:
+## Metadata and languages
 
-1. Read the syllabus first, then every relevant deck **in the original order**, all slides.
-   Render slides as images when text extraction loses formulas, superscripts or figures.
-2. Write a **comprehensive** note, not a slide summary: preserve the original terminology,
-   definitions, formulas, algorithms and teaching sequence; explain motivation and how topics
-   connect.
-3. Cite sources: list the files in `sources:` and reference slides inline as **(S12)** or
-   pages as **(p. 12)**.
-4. Put everything that is not in the source — explanations, worked solutions, code, extra
-   examples — in callouts titled **Supplementary** (`> [!note] Supplementary — …`). Label
-   comparisons with textbooks as observations.
-5. Add worked examples, step-by-step explanations, pseudocode, diagrams (Mermaid) and
-   implementation details where they help. **Run every code example** and recompute every
-   number you state.
-6. Include "Common misconceptions and important distinctions", "Summary", "Review questions"
-   (answers in a collapsed `> [!question]-` callout) and "References".
-7. Keep notes per lecture; avoid fragmenting a lecture into many small concept pages and
-   avoid filler and repetition.
-8. New notes: `review_status: unreviewed`. Only the user sets `reviewed`.
-9. Never publish an assignment, lab or project solution, exam content, or a restricted
-   original. In-lecture exercises may get worked answers inside a collapsed Supplementary
-   callout.
+Required: `title`, stable `note_id`, `lang`, `type` (`home|index|page|subject|article|post`), `content_status` (`complete|draft|stub`), `review_status` (`unreviewed|reviewed`), boolean `publish`, `source_type`, `copyright_review`, `visibility`. A published page also needs a meaningful `rights_basis`. See docs/publication.md for exact semantics. Subject and article pages add `subject`; posts add `description` and `created`. A stub starts with a visible warning and is unpublished.
 
-## Writing for beginners
+English is canonical; Vietnamese is natural explanatory prose with standard English technical terms. Paired notes share metadata, math, code (English comments), diagrams, references and heading structure. Links are absolute-in-vault wikilinks: `[[Library/artificial-intelligence/index|Artificial Intelligence]]` and the corresponding `vi/` target. Do not use old aliases or redirects.
 
-The owner's standard (2026-12-09): a first-year student who has never seen the topic should
-understand the note as well as if they had attended the class. Model:
-`content/Courses/CS160/Lecture-7-1-Pointers-and-Dynamic-Memory.md`.
+Update English first. After checking the translation, run `npm run i18n -- sync vi/<path>.md`. If it is not updated, run `npm run i18n -- mark-outdated`. Missing translations use the existing explicit English fallback. Do not sync merely to silence validation.
 
-- Open with **Why this lecture matters** (the problem it solves, linked to what the reader
-  already knows), a numbered roadmap, and **Before you start** (prerequisite notes).
-- For each idea, in this order: plain words → the slide's term and definition (cited) → the
-  smallest example → a step-by-step trace or diagram → a collapsed `> [!question]- Check
-  yourself`.
-- Define every term at first use; short sentences; no unexplained jargon (say "does
-  nothing", not "no-op"). Analogies go in Supplementary callouts.
-- Optional depth goes in collapsed `> [!example]- Going further — …` callouts; leave out
-  material far beyond the course (proofs, research topics, tools in another language).
-- Code: small, complete programs in the course's language; compile and run them
-  (`g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` for C++) and show the real
-  output. Never print raw addresses as if they were stable.
-- End with Common misconceptions, a **Summary** table, a **Key terms** glossary (the
-  Vietnamese note adds Vietnamese glosses), Review questions with collapsed answers, and
-  References.
+## Publication and checks
 
-## Translating
+A complete page is publishable only when rights are cleared and documented; pending/restricted pages and drafts are blocked by both validation and the Quartz filter. `review_status` and copyright review are separate. Indexing mode B is the default; modes A/C are configured in publication.config.json. Noindex is not authentication. Preserve the gates and artifact checks.
 
-1. Write or update the English note first.
-2. Write the Vietnamese note: natural Vietnamese for explanations, standard English technical
-   terms kept (optionally with a Vietnamese gloss on first use). Do not add or drop claims.
-3. Keep identical: formulas, code blocks (comments in English), Mermaid diagrams, numbers,
-   heading structure, link targets, references.
-4. Run `npm run i18n -- sync vi/<path>.md` **only after** the translation matches the
-   current English note. This records the English revision in `source_revision`.
-5. When English changes and the translation is not updated in the same change, run
-   `npm run i18n -- mark-outdated`; the site then shows an "outdated translation" notice.
-6. A missing translation is allowed: the site shows the English page with a notice.
-
-## Frontmatter
-
-Required: `title`, `note_id` (stable, language-independent), `lang` (`en`/`vi`, must match
-the folder), `type` (`home|index|page|course|lecture|exam-prep|post`), `content_status`
-(`complete|draft|stub`), `review_status` (`unreviewed|reviewed`), `publish` (boolean).
-Course notes add `course`, `semester`; lectures add `lecture`, `order`, `sources`.
-Posts live in `Blog/` and add `description`; `created` is the publication date. Posts are
-the owner's own words: translate, proofread or format them, never invent experiences or
-opinions.
-Vietnamese notes add `translation_status` (`current|outdated`) and `source_revision`.
-Dates: `created`, `modified` (Quartz reads `modified` as "last updated").
-A `stub` must begin with a visible `> [!warning]` notice.
-
-## Privacy and publication
-
-- If slide content (e.g. an 8-digit puzzle state) trips the privacy scanner, add the exact
-  string with a reason to `scripts/privacy-allowlist.json`; never weaken a pattern.
-- Original course materials (slides, syllabi, books, assignments) stay **outside** the
-  repository (or under ignored `private/`). Never copy them into `content/` or commit them;
-  `.gitignore` blocks PDF/PPTX/DOCX/XLSX.
-- Never publish student IDs, grades, schedules, exam details, meeting links, team
-  information, credentials, or assignment/project solutions.
-- `publish: true` makes a note part of the built site. The site is live on GitHub Pages:
-  every push to `main` deploys it (docs/deployment.md), and every page carries a `noindex`
-  robots tag (`scripts/noindex.mjs`), which must stay. Ask the user about publication rights
-  when unclear.
-
-## Validation (before finishing any change)
+Before finishing:
 
 ```bash
-npm run validate          # frontmatter, pairing, links, translation sync, privacy in sources
-npm run test:site         # unit tests for the bilingual layer and scripts
-npm run check:code        # run every ```python block in the notes; trailing "# …" lines = expected output
-npm run verify            # validate + production build + audit of public/
-npm run audit:public -- --require-git   # before any commit: tracked/staged files
+npm run validate
+npm run test:site
+npm run check:code
+npm run verify
+npm run audit:public -- --require-git  # audit the intended staged tree before a commit
 ```
 
-Report failures truthfully. Do not overwrite unrelated changes; review the diff first.
-
-## Git and deployment
-
-Keep commits focused and descriptive. Do not commit, push (a push to `main` publishes),
-create a repository, change visibility or deploy without the user's approval. Do not run `quartz sync` (it commits
-and pushes). Do not commit `quartz.lock.json` (it stores absolute local paths).
+Review the diff and report failures honestly. Preserve unrelated changes. If the staged tree still contains retired material, the staged audit should fail until the intended migration is staged; do not weaken the audit. No commit, push, deployment, visibility change, repository creation or history rewrite without the user's explicit approval. Approval for one specific commit does not authorize later refactor publication. Do not run `quartz sync`. Never commit quartz.lock.json or private archives.

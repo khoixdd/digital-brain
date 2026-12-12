@@ -1,50 +1,61 @@
 ---
-title: Về trang này
-note_id: about
-lang: vi
-type: page
-description: Ai viết trang này, ghi chú được làm thế nào, và có thể tin chúng đến mức nào.
-created: 2026-12-08
-modified: 2026-12-09
-content_status: complete
-review_status: unreviewed
-translation_status: current
-source_revision: "d7ba0e1fc3ab"
+title: "Về Digital Brain"
+note_id: "about"
+lang: "vi"
+type: "page"
+description: "Mục đích, cách biên tập, nguồn và trạng thái rà soát."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
+translation_status: current
+source_revision: "e393efff1cc9"
 ---
 
-## Ai viết
+## Về Digital Brain
 
-Một sinh viên Khoa học Máy tính tại Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM, xuất bản dưới tên **kyoobsidian** ([GitHub](https://github.com/khoixdd)). Trang có hai phần:
+Digital Brain là kho tri thức cá nhân ghi lại quá trình học, tìm hiểu kỹ thuật và phát triển tư duy của **kyoobsidian**. Tôi là sinh viên Computer Science, xuất bản dưới tên này tại [github.com/khoixdd](https://github.com/khoixdd).
 
-- **[[vi/Courses/index|Môn học]]** — ghi chú học tập cho mọi môn, theo từng học kỳ.
-- **[[vi/Blog/index|Blog]]** — bài viết cá nhân: trải nghiệm, bài học và suy nghĩ.
+## Mục đích
 
-Mục tiêu rất đơn giản: để lại một bộ ghi chú đầy đủ, chính xác và dễ tra cứu, để khóa sau không phải bắt đầu từ con số không.
+Mục tiêu là xây dựng bộ sưu tập dễ tiếp cận, được bổ sung theo thời gian, gồm giải thích kỹ thuật, ghi chú học tập, ví dụ thực hành và suy ngẫm cá nhân. [[vi/Library/index|Thư viện tri thức]] đi theo chủ đề và kiến thức nền cần có. [[vi/Blog/index|Blog]] dành cho trải nghiệm và ý kiến do chính tác giả viết.
 
-## Ghi chú được làm thế nào
+## Cách biên tập
 
-### Nguồn tài liệu
+Lời giải thích hữu ích cần chính xác, rõ ràng và đủ chi tiết để người đọc truy lại căn cứ của một nhận định hoặc tái hiện phép tính. Build thành công chỉ kiểm tra hành vi phần mềm; nó không chứng minh lập luận đúng hay việc sử dụng lại đã được cho phép. Hiểu độc lập nghĩa là có thể tự giải thích cơ chế, giả định và giới hạn bằng lập luận của mình.
 
-- Cấu trúc môn học lấy từ **đề cương chính thức (syllabus)** của từng môn. Môn nào chưa có đề cương được đánh dấu *tạm thời (provisional)* và không có cấu trúc tự đặt ra.
-- Ghi chú bài giảng được viết từ **slide bài giảng**, theo đúng trình tự giảng dạy. Mỗi mục ghi nguồn slide dưới dạng **(S12)** = slide 12 của tệp nguồn ghi ở đầu ghi chú.
-- Tài liệu gốc của môn học (slide, đề cương, bài tập) **không** được xuất bản ở đây. Lời giải bài tập và đồ án, nội dung thi và thông tin của sinh viên khác không bao giờ được xuất bản.
+## Nguồn và ghi công
 
-### Nội dung bài giảng và phần bổ sung
+Tài liệu tham khảo cần chỉ rõ sách, bài báo, documentation hay tài nguyên giáo dục mở công khai làm căn cứ, kèm chương, trang hoặc mục khi cần. Trích dẫn nguyên văn, hình được điều chỉnh và nội dung có giấy phép cần được ghi công phù hợp, đồng thời tuân thủ điều kiện sử dụng. Tài liệu giảng dạy riêng không trở thành nguồn công khai chỉ vì được nhắc trong ghi chú.
 
-- Các đoạn văn thường trình bày lại nội dung bài giảng, kèm số slide.
-- Các khối callout có tiêu đề **Bổ sung (Supplementary)** thêm phần giải thích, lời giải mẫu, code và ví dụ *không* có trong slide.
-- Những nhận xét so sánh slide với giáo trình được ghi rõ là nhận xét.
-- Khi slide có lỗi, ghi chú đưa ra giá trị đúng và nói rõ điều đó.
+Nội dung bám sát bài giảng, assignment hay nguồn bị hạn chế khác được giữ ngoài bản xuất bản cho đến khi việc sử dụng lại được rà soát. Nếu ghi công đúng cách sẽ làm lộ tài liệu mật, ghi chú được tạm giữ thay vì xuất bản bằng cách che nguồn. Đổi tên file hay diễn đạt lại không giải quyết vấn đề quyền sử dụng.
 
-### Kiểm tra
+## Hỗ trợ từ AI
 
-Mọi ví dụ code trong ghi chú đều được chạy trước khi xuất bản và kết quả in ra được ghi ngay dưới code. Các con số trong ví dụ có lời giải được tính lại chứ không chép lại.
+Công cụ AI có thể hỗ trợ viết nháp, tổ chức nội dung, giải thích, dịch và biên tập. Kết quả là bản nháp làm việc, không phải nguồn học thuật có thẩm quyền. Tài liệu tham khảo phải được kiểm tra; code và phép tính được tạo cần được xác minh phù hợp. Tác giả vẫn chịu trách nhiệm quyết định xuất bản.
 
-## Có thể tin ghi chú đến mức nào
+## Trạng thái rà soát
 
-Ghi chú được soạn từ slide với sự hỗ trợ của AI, sau đó được tác giả kiểm tra. `review_status: unreviewed` nghĩa là tác giả chưa đối chiếu ghi chú với slide từng dòng; hãy xem đó là một bản nháp tốt, và lấy slide làm căn cứ.
+- **Bản nháp** (`content_status: draft` hoặc `stub`) là nội dung chưa hoàn thiện, không được đưa lên website.
+- **Chưa rà soát** (`review_status: unreviewed`) nghĩa là tác giả chưa hoàn thành việc đọc và kiểm tra nội dung. Một bản nháp đã viết xong vẫn có thể mang trạng thái này và đủ điều kiện xuất bản khác.
+- **Tác giả đã rà soát** (`review_status: reviewed`) chỉ do tác giả đặt sau khi đọc và kiểm tra bài. Đây không phải peer review.
+- **Đã kiểm tra kỹ thuật** chỉ nói đến phép kiểm tra cụ thể được ghi trong báo cáo bảo trì, như chạy một chương trình và so output. Nó không bảo chứng toàn bộ các nhận định.
+
+Rà soát quyền sử dụng là việc riêng: ghi chú phải có căn cứ quyền được ghi lại và `copyright_review: cleared` trước khi xuất bản. Trạng thái đó không chứng nhận độ chính xác học thuật. Nội dung dựa trên bài giảng đang chờ rà soát không được giới thiệu như nội dung tự viết độc lập.
+
+## Tính độc lập và liêm chính học thuật
+
+Digital Brain là sáng kiến cá nhân độc lập, không liên kết, không được bảo trợ và không đại diện cho bất kỳ cơ sở giáo dục nào. Website không đăng assignment mật, lời giải project, nội dung thi hay thông tin cá nhân của sinh viên khác.
+
+## Góp ý và đính chính
+
+Báo lỗi, cách giải thích chưa rõ, vấn đề ghi công hay sở hữu trí tuệ qua [GitHub Issues](https://github.com/khoixdd/digital-brain/issues). Nêu trang và đoạn liên quan, kèm nguồn công khai làm căn cứ nếu có. Không đính kèm tài liệu riêng tư hay thông tin cá nhân vào issue công khai.
 
 ## Ngôn ngữ
 
-Tiếng Anh là ngôn ngữ chính. Mỗi trang có một bản tiếng Việt với cùng cấu trúc, công thức, code và tài liệu tham khảo; phần tiếng Việt giữ nguyên các thuật ngữ kỹ thuật tiếng Anh chuẩn. Nếu một trang chưa có bản tiếng Việt, trang web hiển thị bản tiếng Anh kèm thông báo. Ngôn ngữ bạn chọn được ghi nhớ khi chuyển trang và ở các lần truy cập sau.
+English là bản chuẩn; tiếng Việt hỗ trợ hiểu kiến thức và giữ thuật ngữ kỹ thuật English thông dụng khi phù hợp. Hai phiên bản dùng cùng định danh ổn định, cấu trúc, ký hiệu toán, code và tài liệu tham khảo. Bộ chuyển ngôn ngữ nhớ lựa chọn qua các lần truy cập và thông báo rõ khi cần dùng bản English vì chưa có bản dịch.

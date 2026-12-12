@@ -1,71 +1,54 @@
-# khoixdd — notes from a Computer Science degree
+# Digital Brain
 
-A personal site with lecture notes for Computer Science courses at the University of Science,
-VNU-HCM, and personal writing. Notes are Markdown files; the site is generated with
-[Quartz 5.5.0](https://quartz.jzhao.xyz/) and deployed to GitHub Pages at
-<https://khoixdd.github.io/digital-brain/>.
+An independent, evolving personal knowledge library maintained by **kyoobsidian**, a Computer Science student. It brings together technical explanations, reproducible examples and personal writing. It is not affiliated with or endorsed by an educational institution.
 
-**Adding content (owner or AI agent): follow [docs/runbook.md](docs/runbook.md).**
+- Website: [Digital Brain](https://khoixdd.github.io/digital-brain/)
+- Author: [kyoobsidian on GitHub](https://github.com/khoixdd)
+- Feedback, corrections and attribution concerns: [GitHub Issues](https://github.com/khoixdd/digital-brain/issues). Do not attach confidential documents.
 
-- English is the primary language; every page can have a Vietnamese version.
-- An **EN / VI** switch on every page keeps you on the equivalent page, remembers your choice
-  across pages and visits, and falls back to English (with a notice) when no translation exists.
-- Search, explorer and tag pages show only the active language.
-- Math (KaTeX), syntax highlighting, Mermaid diagrams, callouts, light/dark mode, table of
-  contents, backlinks, breadcrumbs, responsive layout.
+**Start with [the runbook](docs/runbook.md).** The library is organized by subject, not academic term. Earlier source-derived study notes are preserved locally but withheld pending source and publication review. A public repository and its history remain discoverable independently of the website.
 
-## Requirements
+## Run locally
 
-- Node.js **24.22.2** (see `.node-version`; e.g. `nvm install 24.22.2 && nvm use 24.22.2`)
-- npm 11 (bundled with Node 24)
-
-## Quick start
+Use the pinned **Node 24.22.2** and npm 11:
 
 ```bash
+nvm install 24.22.2
 nvm use 24.22.2
-npm ci                 # install pinned dependencies
-npm run preview        # build and serve at http://localhost:8080 (rebuilds on change)
+npm ci
+npm run preview
 ```
 
-Other commands:
+The preview listens on http://localhost:8080. If another preview uses the WebSocket port, stop that process or pass `--wsPort 3002`. Stop your preview when finished. `npm run build` writes `public/`; `npm run verify` validates, builds and audits the result.
+
+## Library and features
+
+`content/Library/` holds subject overviews and approved articles. Programming and algorithms, software engineering, AI, NLP and information retrieval retain their logical reading direction. No empty subtopic hierarchy or fabricated coverage is added. `content/Blog/` holds the author's own posts. `content/vi/` mirrors English paths.
+
+English is canonical. EN/VI switching preserves the current article, remembers preference and gives an explicit English fallback. Search and navigation follow the active language. Quartz 5.5.0 supplies math, code highlighting, Mermaid, backlinks, responsive layout and light/dark modes. The graph remains disabled as before; its existing language support is retained.
+
+## Publication
+
+[publication.config.json](publication.config.json) defaults to **Mode B**, public but unlisted. Mode A permits normal indexing; Mode C indexes editorial pages and approved independent articles selectively. [Publication policy](docs/publication.md) defines the rules and metadata. Changing indexing never authorizes restricted material.
+
+`publish: true` alone is insufficient: content must be complete, rights cleared and documented. Draft, pending and restricted material is filtered even when Quartz is invoked directly. Public search indexes contain published text, so no sensitive or unauthorized content belongs in `content/`, including files marked `publish: false`. Keep source documents and confidential evidence outside Git or in ignored local storage.
+
+## Maintenance
 
 | Command | Purpose |
 | --- | --- |
-| `npm run validate` | Check frontmatter, EN/VI pairing, links, translation sync, private data in notes |
-| `npm run i18n` | Show translation status of every page |
-| `npm run i18n -- mark-outdated` | Mark Vietnamese pages whose English source changed |
-| `npm run i18n -- sync vi/<path>.md` | Record that a Vietnamese page matches its English source |
-| `npm run build` | Production build into `public/` |
-| `npm run verify` | validate + build + privacy audit of `public/` |
-| `npm run test:site` | Unit tests for the bilingual layer and scripts |
-| `npm run audit:public -- --require-git` | Privacy audit of files tracked/staged in Git |
+| `npm run validate` | Schema, publication rules, identifiers, links, bilingual consistency and privacy |
+| `npm run test:site` | Language, indexing, publication-gate and leak regression tests |
+| `npm run test:publication` | Actual A/C/B Quartz builds with withheld-content canaries; resets artifacts to mode B |
+| `npm run check:code` | Run every Python example in the active notes and compare checked output |
+| `npm run i18n` | Translation status |
+| `npm run i18n -- sync vi/<path>.md` | Record a translation after checking it against English |
+| `npm run i18n -- mark-outdated` | Mark changed English sources for translation maintenance |
+| `npm run verify` | Validate, production build and artifact audit |
+| `npm run audit:public -- --require-git` | Audit generated files and the tracked/staged tree before a commit |
 
-## Repository layout
-
-```
-content/                 published notes (English): Courses/, Writing/, home, About
-content/vi/              Vietnamese translations, same relative paths
-templates/{en,vi}/       note templates (lecture, course, exam-prep, post); not published
-plugins/                 two small local Quartz plugins (language switcher, recent notes)
-scripts/                 validation, translation bookkeeping, privacy audit, tests
-docs/                    runbook, workflow, progress, architecture, deployment, validation report
-quartz/                  Quartz 5.5.0 source (upstream, MIT)
-quartz.config.yaml       site configuration (extends quartz.config.default.yaml)
-.github/workflows/       CI build + gated GitHub Pages deployment
-```
-
-## Adding notes and posts
-
-See [docs/runbook.md](docs/runbook.md) (new semester, new materials, posts, publishing) and
-[docs/workflow.md](docs/workflow.md) (one lecture note in detail). In short: copy a template from `templates/en/`,
-write the English note, copy `templates/vi/` for the translation, run
-`npm run i18n -- sync vi/<path>.md`, then `npm run verify`.
-
-## Deployment
-
-Every push to `main` validates, builds and deploys the site to GitHub Pages; every page is
-marked `noindex` so search engines do not list it. See [docs/deployment.md](docs/deployment.md).
+See [architecture](docs/architecture.md), [authoring](docs/workflow.md), [deployment](docs/deployment.md), [migration](docs/migration.md) and [the implementation report](docs/refactor-report.md). The repository description now reads “Independent bilingual knowledge library and personal writing by kyoobsidian.” Local edits do not automatically update remote settings.
 
 ## License
 
-Quartz is MIT-licensed (`LICENSE.txt`). Course materials are not included in this repository.
+Keep Quartz's upstream MIT license in [LICENSE.txt](LICENSE.txt). It covers Quartz software; it does not grant rights to third-party teaching materials. Follow each cited source's license and permission terms. Do not imply a blanket license or independent authorship for material whose provenance has not been established.

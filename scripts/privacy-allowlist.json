@@ -1,45 +1,9 @@
 {
-  "_comment": "Exact strings that match a privacy pattern but are known to be safe. Add an entry only after checking it, with the reason. Never add a real student ID, e-mail or credential.",
+  "_comment": "Reviewed exact public upstream attribution; no private contacts, credentials or inactive teaching examples.",
   "entries": [
     {
-      "value": "noreply@anthropic.com",
-      "reason": "commit attribution address"
-    },
-    {
       "value": "j.zhao2k19@gmail.com",
-      "reason": "Quartz author address inside bundled upstream code"
-    },
-    {
-      "value": "24748552",
-      "reason": "8-queens state in a genetic-algorithm example (CS420 Lecture 1.3, slide 21)"
-    },
-    {
-      "value": "24415124",
-      "reason": "8-queens state in a genetic-algorithm example (CS420 Lecture 1.3, slide 21)"
-    },
-    {
-      "value": "24752411",
-      "reason": "8-queens offspring in a genetic-algorithm example (CS420 Lecture 1.3, slide 21)"
-    },
-    {
-      "value": "24415411",
-      "reason": "8-queens offspring in a genetic-algorithm example (CS420 Lecture 1.3, slide 21)"
-    },
-    {
-      "value": "24742411",
-      "reason": "8-queens crossover result in a review question (CS420 Lecture 1.3)"
-    },
-    {
-      "value": "24415417",
-      "reason": "mutated 8-queens offspring in a genetic-algorithm example (CS420 Lecture 1.3, slide 21)"
-    },
-    {
-      "value": "28590733",
-      "reason": "digits inside the translation hash source_revision \"fa28590733a8\" of vi/Courses/CS420/Lecture-4-3-Bayesian-Networks.md, not a student ID"
-    },
-    {
-      "value": "21474837",
-      "reason": "INT_MAX / 100 + 1: the smallest n for which n * 100 overflows a 32-bit int (CS160 Topic 1, slide 43 synthesis challenge), not a student ID"
+      "reason": "Public Quartz upstream author attribution retained in package.json; not the site owner or a private teaching contact."
     }
   ]
 }

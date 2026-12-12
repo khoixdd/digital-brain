@@ -37,8 +37,10 @@ jobs:
         env:
           PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
         run: node scripts/set-base-url.mjs
-      - name: Unit tests for the bilingual layer
-        run: npm run test:site
+      - name: Publication and bilingual regression tests
+        run: npm run test:site && npm run check:code
+      - name: Test publication gates and indexing modes with real builds
+        run: npm run test:publication
       - name: Validate notes, build, audit the site and tracked files
         run: npm run verify && npm run audit:public -- --require-git
       - name: Upload Pages artifact

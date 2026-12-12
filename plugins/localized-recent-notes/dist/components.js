@@ -1,6 +1,7 @@
 import { h } from "preact"
 import { resolveRelative } from "@quartz-community/utils"
 import { langOfSlug, UI } from "../../shared/lang.js"
+import { canPublish } from "../../shared/publication.js"
 
 const HOME = new Set(["index", "vi/index"])
 
@@ -11,7 +12,11 @@ const dateOf = (file) => {
 }
 
 const isListable = (slug) =>
-  slug && !HOME.has(slug) && !slug.endsWith("/index") && slug !== "index" && !slug.startsWith("tags/")
+  slug &&
+  !HOME.has(slug) &&
+  !slug.endsWith("/index") &&
+  slug !== "index" &&
+  !slug.startsWith("tags/")
 
 /** Recently updated notes in the language of the current home page. */
 export const LocalizedRecentNotes = (opts = {}) => {
@@ -21,8 +26,12 @@ export const LocalizedRecentNotes = (opts = {}) => {
     if (!HOME.has(slug)) return null
     const lang = langOfSlug(slug)
     const notes = allFiles
-      .filter((f) => isListable(f.slug) && langOfSlug(f.slug) === lang)
-      .sort((a, b) => dateOf(b) - dateOf(a) || String(a.frontmatter?.title).localeCompare(String(b.frontmatter?.title)))
+      .filter((f) => canPublish(f.frontmatter) && isListable(f.slug) && langOfSlug(f.slug) === lang)
+      .sort(
+        (a, b) =>
+          dateOf(b) - dateOf(a) ||
+          String(a.frontmatter?.title).localeCompare(String(b.frontmatter?.title)),
+      )
       .slice(0, limit)
     const locale = lang === "vi" ? "vi-VN" : "en-US"
     const fmt = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "2-digit" })
@@ -44,7 +53,9 @@ export const LocalizedRecentNotes = (opts = {}) => {
                   { href: resolveRelative(slug, f.slug), class: "internal" },
                   f.frontmatter?.title ?? f.slug,
                 ),
-                dateOf(f) ? h("span", { class: "recent-date" }, " · ", fmt.format(new Date(dateOf(f)))) : null,
+                dateOf(f)
+                  ? h("span", { class: "recent-date" }, " · ", fmt.format(new Date(dateOf(f))))
+                  : null,
               ),
             ),
           ),

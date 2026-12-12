@@ -1,40 +1,34 @@
 ---
-title: Ghi chép từ chương trình Khoa học Máy tính
-note_id: home
-lang: vi
-type: home
-description: Ghi chú bài giảng và blog của một sinh viên Khoa học Máy tính, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.
-created: 2026-12-08
-modified: 2026-12-09
-content_status: draft
-review_status: unreviewed
-translation_status: current
-source_revision: "e58d97130914"
+title: "Digital Brain"
+note_id: "home"
+lang: "vi"
+type: "home"
+description: "Thư viện tri thức cá nhân độc lập của kyoobsidian."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
+translation_status: current
+source_revision: "0cc0c170a713"
 ---
 
-Mình học Khoa học Máy tính tại **Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM**. Trang này là sổ tay làm việc của mình: ghi chú đầy đủ cho mọi môn mình học, viết từ bài giảng gốc, cùng một blog về những gì mình học được trên đường đi. Trang được công khai để các bạn học những môn này sau mình có thể bắt đầu từ một bộ ghi chú tốt thay vì một trang giấy trắng.
+Digital Brain là thư viện tri thức cá nhân độc lập, được **kyoobsidian**, một sinh viên Computer Science, duy trì và bổ sung theo thời gian. Website ghi lại quá trình học, tìm hiểu kỹ thuật và biến một ý tưởng thành lời giải thích có thể kiểm tra.
 
-## Ở đây có gì
+## Khám phá
 
-- **[[vi/Courses/index|Môn học]]** — Mỗi môn một trang, sắp xếp theo đề cương chính thức, có ghi chú cho từng bài giảng và một trang ôn thi.
-- **[[vi/Blog/index|Blog]]** — Bài viết cá nhân: một học kỳ đã diễn ra thế nào, cách học hiệu quả, lời khuyên cho khóa sau.
-- **[[vi/About|Về trang này]]** — Ai viết, ghi chú được làm thế nào, và có thể tin chúng đến mức nào.
+- **[[vi/Library/index|Thư viện tri thức]]** — giải thích và tài liệu tự học theo chủ đề.
+- **[[vi/Blog/index|Blog]]** — nơi dành cho bài viết cá nhân của tác giả.
+- **[[vi/About|Về Digital Brain]]** — cách biên tập, nguồn tham khảo, hỗ trợ AI và trạng thái rà soát.
 
-## Học kỳ này — HK1, 2026–2027
+## Cách đọc thư viện
 
-- **[[vi/Courses/CS420/index|CS420 · Trí tuệ nhân tạo]]** — bài giảng, lý thuyết đồ án, ôn thi
-- **[[vi/Courses/CS418/index|CS418 · Xử lý ngôn ngữ tự nhiên]]** — các bài seminar và ôn tập, bài giảng Coursera
-- **[[vi/Courses/CS419/index|CS419 · Nhập môn truy xuất thông tin]]** — bài giảng, ôn thi
-- **[[vi/Courses/CS300/index|CS300 · Nhập môn Công nghệ phần mềm]]** — bài giảng, ôn thi
-- **[[vi/Courses/CS160/index|CS160 · Nhập môn Khoa học máy tính]]** — bài giảng, tóm tắt theo chủ đề, ôn thi
-- **[[vi/Courses/Political-Economy/index|Kinh tế chính trị]]** — chưa bắt đầu
+English là ngôn ngữ chính; tiếng Việt hỗ trợ việc học và hiểu kiến thức. Dùng **EN / VI** để chuyển phiên bản của trang đang đọc. Lựa chọn được ghi nhớ; nếu chưa có bản dịch, website hiển thị bản English kèm thông báo.
 
-## Ghi chú được làm thế nào
+Thư viện đang được tổ chức lại theo chủ đề thay vì học kỳ. Các ghi chú trước đây dựa trên bài giảng được tạm giữ ngoài bản xuất bản để rà soát nguồn, quyền sử dụng và ranh giới nội dung. Đây là quyết định xuất bản, không phải khẳng định rằng bản thân các ý tưởng học thuật bị hạn chế.
 
-1. **Nguồn trước tiên.** Mọi nội dung trong ghi chú bài giảng đều lấy từ bài giảng và ghi số slide, dạng **(S12)**.
-2. **Ranh giới rõ ràng.** Phần giải thích, lời giải mẫu và code vượt ra ngoài bài giảng nằm trong các callout **Bổ sung (Supplementary)**.
-3. **Có kiểm tra.** Mọi ví dụ code đều được chạy và mọi con số đều được tính lại; lỗi phát hiện trong slide được ghi chú rõ, không chép lại.
-4. **Hai ngôn ngữ.** Mỗi trang có bản tiếng Anh và tiếng Việt với cùng cấu trúc, công thức và code. Chuyển bằng nút **EN / VI** ở đầu trang.
-
-Ghi chú đánh dấu *unreviewed* chưa được đối chiếu từng dòng với slide; hãy đọc một cách thận trọng. Tìm kiếm mọi thứ bằng <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>.
+Bắt đầu với [[vi/Library/artificial-intelligence/convolution-arithmetic|Tính convolution và pooling]], một ví dụ được viết độc lập với code có thể thực thi. Tìm trong các trang đã xuất bản bằng Ctrl/⌘ + K.

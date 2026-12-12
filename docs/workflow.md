@@ -1,69 +1,32 @@
-# Workflow: adding and updating notes
+# Authoring and bilingual maintenance
 
-For the overall order of work (new semester, new materials, posts, publishing) see
-[runbook.md](runbook.md). This page details a single lecture note.
+Follow [the runbook](runbook.md) and [publication policy](publication.md). Templates are safe unpublished drafts by default.
 
-All commands assume Node 24.22.2 (`nvm use 24.22.2`) and the repository root.
+## A note
 
-## Add a lecture note
+Create `content/Library/<subject>/<topic>.md` from the English article template. Write motivation, prerequisites, definitions, mechanism, an original small example, limitations, misconceptions, summary, glossary, review questions and references. Explain why an approach works, not just what a source says. Sources and adapted material need precise, legitimate credit and permission where appropriate. Do not translate a restricted deck and call it an independent article.
 
-1. **Collect the sources.** Keep slides and syllabi outside the repository (for example in
-   your course folder). Note the exact file names; they are cited in the note.
-2. **Copy the template.**
-   ```bash
-   cp templates/en/lecture.md content/Courses/CS420/Lecture-1-2-Global-Search.md
-   ```
-   Fill in the frontmatter (`note_id`, `course`, `lecture`, `order`, `sources`, dates).
-3. **Write the English note** in slide order, with slide references `(S12)` and
-   `Supplementary` callouts for anything not in the slides (see AGENTS.md).
-4. **Link it** from the course page table of contents and the "Lecture notes" list:
-   `[[Courses/CS420/Lecture-1-2-Global-Search|Lecture 1.2]]` (inside a table, escape the pipe:
-   `\|`).
-5. **Translate.**
-   ```bash
-   cp templates/vi/lecture.md content/vi/Courses/CS420/Lecture-1-2-Global-Search.md
-   ```
-   Same `note_id`, same sections, formulas, code and link targets, with `vi/` links:
-   `[[vi/Courses/CS420/Lecture-1-2-Global-Search|Bài 1.2]]`. Update the Vietnamese course page
-   too.
-6. **Record the sync** (only when the translation matches the English note):
-   ```bash
-   npm run i18n -- sync vi/Courses/CS420/Lecture-1-2-Global-Search.md vi/Courses/CS420/index.md
-   ```
-7. **Publish flag.** Set `publish: true` in both files when the note should be part of the
-   site.
-8. **Check and preview.**
-   ```bash
-   npm run verify
-   npm run preview          # http://localhost:8080
-   ```
+Use `note_id: <stable-topic-id>` and `subject: <subject-slug>`. Do not put institutional codes, original internal filenames, private links or academic terms into public paths, metadata, tags or prose. Do not hide necessary confidential attribution; withhold the affected content instead. Public textbook authors and publishers remain legitimate citations.
 
-## Update an English note
+`content_status` measures completeness, `review_status` records author review, and `copyright_review` controls source-rights eligibility. Technical verification is recorded as named checks in a maintenance report. None substitutes for the others. A source-derived draft stays in ignored local storage until a public source and rights basis can be established.
 
-- Update the Vietnamese note in the same change and run `npm run i18n -- sync vi/<path>.md`, or
-- run `npm run i18n -- mark-outdated` to flag the translation; the Vietnamese page then shows
-  an "outdated translation" notice until it is updated and synced.
+## Translation
 
-`npm run validate` fails if an English note changed while its translation is still marked
-`current`, so a stale translation cannot slip through unnoticed.
+English is the source of truth. Create the Vietnamese note at `content/vi/<same-relative-path>`. Keep `note_id`, `type`, `subject`, publication fields, formulas, code, diagrams, numbers, references and heading levels consistent. Translate explanations naturally; keep English technical terms where useful.
 
-## Organize a new course
+Use root-relative wikilinks, e.g. `[[Library/artificial-intelligence/index|Artificial Intelligence]]` and `[[vi/Library/artificial-intelligence/index|Artificial Intelligence]]`. Escape the pipe in Markdown tables. Do not add aliases for retired URLs.
 
-1. Read the syllabus. Copy `templates/en/course.md` to `content/Courses/<CODE>/index.md` and
-   fill overview, objectives, the lecture sequence (with deck names), references.
-2. Add the course to `content/index.md` and `content/Courses/index.md`.
-3. Translate to `content/vi/…`, then sync.
-4. Without a syllabus, keep `content_status: stub` and the warning notice; do not guess the
-   structure.
+After a faithful translation:
 
-## Working with an AI agent
+```bash
+npm run i18n -- sync vi/Library/<subject>/<topic>.md
+npm run validate
+```
 
-Give the agent the syllabus and slide paths and ask for one lecture at a time, for example:
-"Write CS420 Lecture 1.2 from `…/2025-CS420-Lecture1-P2-GlobalSearch.pdf`, English and
-Vietnamese, following AGENTS.md." Review the result against the slides, then set
-`review_status: reviewed` yourself.
+If English changes without a translation update, run `npm run i18n -- mark-outdated`. The site displays a notice for outdated translations and falls back explicitly to English when a translation is missing. Do not mark a translation current merely to pass checks.
 
-## Using Obsidian
+## Code and media
 
-Open the `content/` folder as a vault. In *Settings → Files and links*, set
-"New link format" to **Absolute path in vault** so links match `[[Courses/…]]`.
+Use small complete programs with real output. `npm run check:code` executes Python blocks and compares trailing comment output. Other languages require their appropriate compiler/runtime checks. Keep code comments and identifiers in English across translations. Test Mermaid in the actual Quartz preview, since parser versions differ.
+
+Only assets listed in `publication.config.json`'s `approved_assets` may pass the publication gate. Review their rights and metadata first; add their exact relative paths. Do not put original teaching documents into the repository. Inline, independently written Mermaid diagrams need no asset entry.

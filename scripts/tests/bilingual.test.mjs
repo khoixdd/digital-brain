@@ -6,29 +6,40 @@ import { scan } from "../lib/privacy.mjs"
 
 test("language of a slug comes from the vi/ prefix", () => {
   assert.equal(langOfSlug("index"), "en")
-  assert.equal(langOfSlug("courses/cs420/index"), "en")
+  assert.equal(langOfSlug("library/artificial-intelligence/index"), "en")
   assert.equal(langOfSlug("vi/index"), "vi")
-  assert.equal(langOfSlug("vi/courses/cs420/index"), "vi")
+  assert.equal(langOfSlug("vi/library/artificial-intelligence/index"), "vi")
   assert.equal(langOfSlug("video/notes"), "en")
 })
 
 test("counterpart slugs map both ways, including the home pages", () => {
-  assert.equal(counterpartSlug("courses/cs420/index", "vi"), "vi/courses/cs420/index")
-  assert.equal(counterpartSlug("vi/courses/cs420/index", "en"), "courses/cs420/index")
+  assert.equal(
+    counterpartSlug("library/artificial-intelligence/index", "vi"),
+    "vi/library/artificial-intelligence/index",
+  )
+  assert.equal(
+    counterpartSlug("vi/library/artificial-intelligence/index", "en"),
+    "library/artificial-intelligence/index",
+  )
   assert.equal(counterpartSlug("index", "vi"), "vi/index")
   assert.equal(counterpartSlug("vi/index", "en"), "index")
   assert.equal(counterpartSlug("about", "en"), "about")
 })
 
 test("folder pages exist when any page lives below them", () => {
-  const slugs = new Set(["vi/courses/cs420/index", "vi/about"])
-  assert.equal(slugExists("vi/courses/index", slugs), true)
-  assert.equal(slugExists("vi/tags/cs420", slugs), false)
+  const slugs = new Set(["vi/library/artificial-intelligence/index", "vi/about"])
+  assert.equal(slugExists("vi/library/index", slugs), true)
+  assert.equal(slugExists("vi/tags/artificial-intelligence", slugs), false)
 })
 
 test("wikilinks are extracted outside code and with escaped table pipes", () => {
-  const body = "See [[Courses/CS420/index|CS420]] and | [[vi/About\\|About]] |\n```\n[[Not/A/Link]]\n```\n> [[Courses/index#x]]"
-  assert.deepEqual(wikilinks(body), ["Courses/CS420/index", "vi/About", "Courses/index"])
+  const body =
+    "See [[Library/artificial-intelligence/index|Artificial Intelligence]] and | [[vi/About\\|About]] |\n```\n[[Not/A/Link]]\n```\n> [[Library/index#x]]"
+  assert.deepEqual(wikilinks(body), [
+    "Library/artificial-intelligence/index",
+    "vi/About",
+    "Library/index",
+  ])
 })
 
 test("code blocks inside callouts and display math are compared verbatim", () => {
@@ -44,7 +55,10 @@ test("revision ignores frontmatter and line endings, but not body text", () => {
 
 test("setFrontmatter rewrites one key and keeps the rest", () => {
   const raw = "---\ntitle: A\ntranslation_status: current\n---\nBody"
-  assert.equal(setFrontmatter(raw, { translation_status: "outdated" }), "---\ntitle: A\ntranslation_status: outdated\n---\nBody")
+  assert.equal(
+    setFrontmatter(raw, { translation_status: "outdated" }),
+    "---\ntitle: A\ntranslation_status: outdated\n---\nBody",
+  )
 })
 
 test("privacy scan flags student IDs and e-mails, not dates or counts", () => {
@@ -58,6 +72,8 @@ test("privacy scan flags student IDs and e-mails, not dates or counts", () => {
 
 test("an all-digit revision survives a YAML round trip when quoted", async () => {
   const YAML = (await import("yaml")).default
-  const raw = setFrontmatter("---\nsource_revision: none\n---\n", { source_revision: '"406357173564"' })
+  const raw = setFrontmatter("---\nsource_revision: none\n---\n", {
+    source_revision: '"406357173564"',
+  })
   assert.equal(YAML.parse(raw.split("---")[1]).source_revision, "406357173564")
 })

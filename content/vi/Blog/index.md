@@ -1,18 +1,22 @@
 ---
-title: Blog
-note_id: blog
-lang: vi
-type: index
-description: Các bài blog về việc học Khoa học Máy tính — trải nghiệm, bài học và suy nghĩ.
-created: 2026-12-09
-modified: 2026-12-09
-content_status: draft
-review_status: unreviewed
-translation_status: current
-source_revision: "0e336216927b"
+title: "Blog"
+note_id: "blog"
+lang: "vi"
+type: "index"
+description: "Bài viết cá nhân của kyoobsidian."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
+translation_status: current
+source_revision: "2d14a0469e6b"
 ---
 
-Ghi chú môn học ghi lại những gì được dạy. Blog ghi lại những gì mình học được *xung quanh* các môn học: một học kỳ thực sự diễn ra thế nào, cách học nào hiệu quả, và mình sẽ nói gì với người học cùng môn đó vào năm sau.
+Blog dành cho suy ngẫm cá nhân và việc tìm hiểu kỹ thuật do kyoobsidian viết. Bài viết sẽ xuất hiện khi tác giả đã viết và chấp thuận. Hiện chưa có bài được xuất bản.
 
-Các bài blog là quan điểm cá nhân, có ghi ngày, và được liệt kê bên dưới, mới nhất ở trên. Chúng tuân theo cùng quy tắc với phần còn lại của trang: không có nội dung thi, không có lời giải bài tập, và không có thông tin riêng tư của sinh viên khác.
+Để đọc giải thích và ví dụ thực hành, xem [[vi/Library/index|Thư viện tri thức]]. Xem [[vi/About|Về Digital Brain]] để biết cách dùng nguồn, hỗ trợ AI và tiêu chuẩn biên tập.

@@ -2,7 +2,7 @@
 //
 // Convention: English (canonical) notes live at the content root; the Vietnamese
 // translation of `content/<path>.md` lives at `content/vi/<path>.md`.
-// Both files share the same `concept_id`.
+// Both files share the same stable `note_id`.
 
 export const DEFAULT_LANG = "en"
 export const LANGS = ["en", "vi"]

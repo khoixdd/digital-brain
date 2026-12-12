@@ -1,48 +1,59 @@
 ---
-title: About this site
-note_id: about
-lang: en
-type: page
-description: Who writes this site, how the notes are made, and how far to trust them.
-created: 2026-12-08
-modified: 2026-12-09
-content_status: complete
-review_status: unreviewed
+title: "About Digital Brain"
+note_id: "about"
+lang: "en"
+type: "page"
+description: "Purpose, editorial approach, sources and review status."
+created: "2026-12-12"
+modified: "2026-12-12"
+content_status: "complete"
+review_status: "unreviewed"
+source_type: "independent"
+copyright_review: "cleared"
+rights_basis: "New editorial text and original examples written for this library; no restricted source text or figures reproduced."
+visibility: "default"
 publish: true
 ---
 
-## Who writes it
+## About Digital Brain
 
-A Computer Science student at the University of Science, VNU-HCM, publishing as **kyoobsidian** ([GitHub](https://github.com/khoixdd)). The site has two parts:
+Digital Brain is a personal knowledge base documenting **kyoobsidian**'s learning, technical exploration and intellectual development. I am a Computer Science student, publishing at [github.com/khoixdd](https://github.com/khoixdd).
 
-- **[[Courses/index|Courses]]** — study notes for every course, semester by semester.
-- **[[Blog/index|Blog]]** — personal posts: experience, lessons and opinions.
+## Purpose
 
-The goal is simple: leave behind a set of notes that is complete, accurate and easy to navigate, so that the next cohort does not have to start from zero.
+The aim is an accessible, evolving collection of technical explanations, study notes, practical examples and personal reflections. The [[Library/index|Knowledge Library]] follows subjects and their prerequisites. The [[Blog/index|Blog]] is reserved for the author's own experiences and opinions.
 
-## How the notes are made
+## Editorial approach
 
-### Sources
+Useful explanations need accuracy and clarity, with enough detail for a reader to trace a claim or reproduce a calculation. A passing build checks software behavior; it does not establish that an argument is correct or that reuse is permitted. Independent understanding means being able to explain the mechanism, assumptions and limits in one's own reasoning.
 
-- Course structure comes from each course's **official syllabus**. Courses without a syllabus are marked *provisional* and have no invented structure.
-- Lecture notes are written from the **lecture slides**, in the original teaching sequence. Every section cites slides as **(S12)** = slide 12 of the source file named at the top of the note.
-- Original course files (slides, syllabi, assignments) are **not** published here. Assignment and project solutions, exam content and other students' details are never published.
+## Sources and attribution
 
-### Lecture content vs. supplementary material
+References should identify the public book, paper, documentation or open educational resource supporting a claim, with a chapter, page or section where useful. Quotations, adapted figures and licensed material need appropriate attribution and compliance with their terms. Private teaching documents are not public references merely because notes mention them.
 
-- Normal paragraphs restate what the lecture says, with slide references.
-- Callout blocks titled **Supplementary** add explanations, worked solutions, code and examples that are *not* in the slides.
-- Remarks that compare the slides with a textbook are labelled as observations.
-- When a slide contains a mistake, the note gives the correct value and says so.
+Material derived closely from lectures, assignments or other restricted sources stays out of publication until its reuse can be reviewed. If appropriate credit would expose confidential material, the affected note is withheld rather than published with its source concealed. Renaming files or paraphrasing does not resolve a permission problem.
 
-### Checking
+## AI assistance
 
-Every code example in the notes is executed before publication and its printed output is shown under the code. Numbers in worked examples are recomputed rather than copied.
+AI tools may assist with drafting, organization, explanations, translation and editorial refinement. Their output is a working draft, not an authoritative academic source. References must be checked, and generated code or calculations need appropriate verification. The author remains responsible for publication decisions.
 
-## How far to trust the notes
+## Review status
 
-Notes are drafted with AI assistance from the slides, then checked by the author. `review_status: unreviewed` means the author has not yet compared the note with the slides line by line; treat such notes as a good draft, and use the slides as the authority.
+- **Draft** (`content_status: draft` or `stub`) means incomplete work; it is excluded from the site.
+- **Unreviewed** (`review_status: unreviewed`) means the author has not completed a substantive review. This can describe a finished draft that is otherwise eligible for publication.
+- **Author-reviewed** (`review_status: reviewed`) is set only by the author after reading and checking the article. It is not peer review.
+- **Technically verified** refers only to named checks recorded in maintenance reports, such as executing a particular program and comparing its output. It is not a blanket endorsement of every claim.
+
+Copyright review is separate: a note must have a documented rights basis and `copyright_review: cleared` before publication. That status does not certify academic accuracy. Existing lecture-derived material awaiting review is not presented as independently authored content.
+
+## Independence and academic integrity
+
+Digital Brain is an independent personal initiative. It is not affiliated with, endorsed by or representative of any educational institution. It does not publish confidential assignments, project solutions, examination material or other students' personal information.
+
+## Feedback and corrections
+
+Report an error, unclear explanation, attribution concern or intellectual property issue through [GitHub Issues](https://github.com/khoixdd/digital-brain/issues). Include the page and the passage involved, with a public supporting reference when available. Do not attach private documents or personal information to a public issue.
 
 ## Languages
 
-English is the primary language. Each page has a Vietnamese version with the same structure, formulas, code and references; Vietnamese text keeps standard English technical terms. If a Vietnamese page does not exist yet, the site shows the English page with a notice. The language you choose is remembered across pages and visits.
+English is canonical; Vietnamese supports comprehension and keeps standard English technical terminology where appropriate. Paired pages share a stable identity, structure, mathematical notation, code and references. The language switcher preserves the selected language across visits and uses an explicit English fallback when a translation is missing.

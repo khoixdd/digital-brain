@@ -1,6 +1,6 @@
 {
   "name": "@jackyzha0/quartz",
-  "description": "🌱 publish your digital garden and notes as a website",
+  "description": "Independent bilingual knowledge library and personal writing by kyoobsidian",
   "private": true,
   "version": "5.5.0",
   "type": "module",
@@ -19,7 +19,7 @@
     "test": "tsx --test",
     "profile": "0x -D prof ./quartz/bootstrap-cli.mjs build --concurrency=1",
     "install-plugins": "npx tsx ./quartz/plugins/loader/install-plugins.ts",
-    "prebuild": "npm run install-plugins",
+    "prebuild": "npm run validate && npm run install-plugins",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "build": "node quartz/bootstrap-cli.mjs build",
@@ -31,7 +31,9 @@
     "typecheck": "tsc --noEmit",
     "i18n": "node scripts/i18n.mjs",
     "test:site": "node --test \"scripts/tests/*.test.mjs\"",
-    "check:code": "python3 scripts/run-note-code.py"
+    "check:code": "python3 scripts/run-note-code.py",
+    "prepreview": "npm run prebuild",
+    "test:publication": "npm run install-plugins && node scripts/test-publication-build.mjs"
   },
   "engines": {
     "npm": ">=10.9.2",
