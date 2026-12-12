@@ -68,11 +68,11 @@ Topics in the order of the syllabus teaching plan (§5). Slide decks are the fil
 | 5.2 | ID3 decision tree | `Lecture5-P2-ID3 (local teaching source)` | [[Library/artificial-intelligence/id3-decision-tree\|Lecture 5.2]] |
 | 6.1 | Multi-layer perceptron | `Lecture6-P1-MLP (local teaching source)` | [[Library/artificial-intelligence/multi-layer-perceptron\|Lecture 6.1]] |
 | 7.1 (site) | Convolutional neural network | `Lecture5-P4-CNN (local teaching source)` | [[Library/artificial-intelligence/convolutional-neural-networks\|CNN]] |
-| — | Graph neural network | no slide deck available; see the Project 2 theory note | [[Library/artificial-intelligence/project-theory/graph-neural-networks\|Project 2]] |
-| — | Reinforcement learning | no slide deck available | — |
+| 7.2 (site) | Graph Neural Networks | Local lecture | [[Library/artificial-intelligence/graph-neural-networks\|GNN]] |
+| 8 (site) | Reinforcement Learning | Local lecture | [[Library/artificial-intelligence/reinforcement-learning\|RL]] |
 | — | Recent advances in AI; review | no slide deck available | — |
 
-The CNN deck-to-topic mapping is inferred from its title and syllabus §5. “7.1” is the site's reading-order label after MLP, not an official lecture number; the source filename uses `5-P4`.
+The numbers 7.1, 7.2 and 8 indicate the reading order on this site after MLP.
 
 ## Lecture notes
 
@@ -91,6 +91,8 @@ The CNN deck-to-topic mapping is inferred from its title and syllabus §5. “7.
 - [[Library/artificial-intelligence/id3-decision-tree|Lecture 5.2 — ID3 Decision Tree]]
 - [[Library/artificial-intelligence/multi-layer-perceptron|Lecture 6.1 — Multi-Layer Perceptron]]
 - [[Library/artificial-intelligence/convolutional-neural-networks|Lecture 7.1 — Convolutional Neural Networks]]
+- [[Library/artificial-intelligence/graph-neural-networks|Lecture 7.2 — Graph Neural Networks]]
+- [[Library/artificial-intelligence/reinforcement-learning|Lecture 8 — Reinforcement Learning]]
 
 ## Exercises and worked examples
 

@@ -10,7 +10,7 @@ modified: 2026-12-12
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: 0c9067d3cd3d
+source_revision: "8c1f709f9d23"
 tags:
   - artificial-intelligence
   - course
@@ -70,11 +70,11 @@ Các chủ đề theo thứ tự kế hoạch giảng dạy trong đề cương 
 | 5.2 | ID3 decision tree | `Lecture5-P2-ID3 (local teaching source)` | [[vi/Library/artificial-intelligence/id3-decision-tree\|Bài 5.2]] |
 | 6.1 | Multi-layer perceptron | `Lecture6-P1-MLP (local teaching source)` | [[vi/Library/artificial-intelligence/multi-layer-perceptron\|Bài 6.1]] |
 | 7.1 (website) | Convolutional neural network | `Lecture5-P4-CNN (local teaching source)` | [[vi/Library/artificial-intelligence/convolutional-neural-networks\|CNN]] |
-| — | Graph neural network | chưa có slide; xem ghi chú lý thuyết Project 2 | [[vi/Library/artificial-intelligence/project-theory/graph-neural-networks\|Project 2]] |
-| — | Reinforcement learning | chưa có slide | — |
+| 7.2 (website) | Graph Neural Networks | Slide lưu cục bộ | [[vi/Library/artificial-intelligence/graph-neural-networks\|GNN]] |
+| 8 (website) | Reinforcement Learning | Slide lưu cục bộ | [[vi/Library/artificial-intelligence/reinforcement-learning\|RL]] |
 | — | Recent advances in AI; ôn tập | chưa có slide | — |
 
-Việc ghép slide CNN với chủ đề được suy ra từ tiêu đề và đề cương §5. “7.1” là nhãn thứ tự đọc sau MLP trên website, không phải số bài chính thức; tên file nguồn dùng `5-P4`.
+Các số 7.1, 7.2 và 8 biểu thị thứ tự đọc trên website sau MLP.
 
 ## Ghi chú bài giảng
 
@@ -93,6 +93,8 @@ Việc ghép slide CNN với chủ đề được suy ra từ tiêu đề và đ
 - [[vi/Library/artificial-intelligence/id3-decision-tree|Bài 5.2 — Cây quyết định ID3]]
 - [[vi/Library/artificial-intelligence/multi-layer-perceptron|Bài 6.1 — Perceptron nhiều lớp]]
 - [[vi/Library/artificial-intelligence/convolutional-neural-networks|Bài 7.1 — Convolutional Neural Networks]]
+- [[vi/Library/artificial-intelligence/graph-neural-networks|Bài 7.2 — Graph Neural Networks]]
+- [[vi/Library/artificial-intelligence/reinforcement-learning|Bài 8 — Reinforcement Learning]]
 
 ## Bài tập và ví dụ có lời giải
 
