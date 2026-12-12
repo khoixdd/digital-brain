@@ -72,6 +72,11 @@ plugins:
     layout:
       position: beforeBody
       priority: 1
+  - source: "./plugins/reader-stats"
+    enabled: true
+    layout:
+      position: afterBody
+      priority: 10
   - source: "./plugins/localized-recent-notes"
     enabled: true
     options:

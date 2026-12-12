@@ -37,3 +37,13 @@ Review the complete diff. After staging the intended changes, run `npm run audit
 ## Existing local study archive
 
 The identity migration preserved every original note with SHA-256 hashes. The owner subsequently requested restoration of the complete study collection under descriptive subject paths. Keep the restored notes visible; only hide articles when the owner asks. Preserve local exact-filename provenance and honest pending/unreviewed metadata. Never bulk-label the restored collection independent or cleared. See [restoration-report.md](restoration-report.md).
+
+## Reader counters
+
+The local ReaderStats plugin runs on khoixdd.github.io/digital-brain/ only. The home page shows visits across published notes. Articles and posts show views and a one-way Helpful vote. EN and VI share the first 24 hexadecimal digits of SHA-256 of the stable note_id. Renaming a file keeps its totals if the ID stays the same.
+
+On visible Quartz navigation, the browser uses a rolling 30-minute inactivity window for visits and a separate window per article for views. These are opens, not evidence that someone finished reading. Local storage holds timestamps and a vote flag per article. Clearing storage, using another device or blocking storage affects counts. Do Not Track and Global Privacy Control suppress automatic increments. Display requests still contact Abacus.
+
+The browser calls Abacus directly without credentials or a referrer. The service receives the IP address, ordinary HTTP metadata and a public counter key. Counts are approximate, publicly mutable and dependent on the service. A dash means no reliable result. To check visits without incrementing, read [the JSON total](https://abacus.jasoncameron.dev/get/khoixdd-digital-brain/visits). For an article, inspect the data-key on .reader-stats and replace visits with views-KEY or helpful-KEY. Avoid the hit endpoint during checks.
+
+To disable requests, disable ./plugins/reader-stats in quartz.config.yaml and rebuild. Local previews intentionally hide the widget. For browser tests, serve built assets by intercepting the Pages origin and mock the Abacus get and hit routes so tests never change production counters.

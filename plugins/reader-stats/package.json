@@ -1,0 +1,46 @@
+{
+  "name": "reader-stats",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared visit, article view and helpful counters.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "peerDependencies": {
+    "preact": "^10.0.0"
+  },
+  "quartz": {
+    "name": "reader-stats",
+    "displayName": "Reader Stats",
+    "description": "Shared visit, article view and helpful counters.",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.5.0",
+    "dependencies": [],
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "ReaderStats": {
+        "displayName": "Reader Stats",
+        "description": "Shared visit, article view and helpful counters.",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 10
+      }
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ]
+}
