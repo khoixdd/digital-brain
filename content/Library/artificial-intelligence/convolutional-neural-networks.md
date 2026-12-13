@@ -8,7 +8,7 @@ sources:
   - Lecture5-P4-CNN (local teaching source) (slides 1–38)
   - Artificial Intelligence Foundations syllabus (local source) (course syllabus, §5, §8)
 created: 2026-12-12
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: complete
 review_status: unreviewed
 tags:
@@ -595,4 +595,4 @@ S36 relates the strategy to training-set size: small data often motivates freezi
 - K. Simonyan, A. Zisserman, *Very Deep Convolutional Networks for Large-Scale Image Recognition*, 2014 (credited on S31).
 - K. He, X. Zhang, S. Ren, J. Sun, *Deep Residual Learning for Image Recognition*, CVPR 2016 (credited on S32).
 
-[[Library/artificial-intelligence/multi-layer-perceptron|Previous: MLP]] · [[Library/artificial-intelligence/index|Artificial Intelligence Foundations]] · [[Library/artificial-intelligence/study-review|Study review]]
+[[Library/artificial-intelligence/multi-layer-perceptron|Previous: MLP]] · [[Library/artificial-intelligence/index|Artificial Intelligence Foundations]] · [[Library/artificial-intelligence/study-review|Study review]] · [[Library/artificial-intelligence/graph-neural-networks|Next · GNN]]

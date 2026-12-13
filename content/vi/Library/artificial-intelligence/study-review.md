@@ -6,11 +6,11 @@ type: article
 sources:
   - Lecture notes of this site (see links below)
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: 0287c7937e36
+source_revision: "a3e97e9736e2"
 tags:
   - artificial-intelligence
   - exam-prep
@@ -22,7 +22,7 @@ visibility: default
 ---
 
 > [!warning] Chưa hoàn thiện
-> Trang này được bổ sung dần theo các ghi chú bài giảng. Hiện tại bao gồm Bài 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1 và CNN (nhãn website 7.1). Trang chứa tài liệu ôn tập, không chứa thông tin về lịch thi, hình thức thi hay cách chấm điểm.
+> Trang này được bổ sung dần theo các ghi chú bài giảng. Hiện tại bao gồm Bài 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1, CNN (7.1), GNN (7.2) và RL (8). Trang chứa tài liệu ôn tập, không chứa thông tin về lịch thi, hình thức thi hay cách chấm điểm.
 
 ## Cách dùng trang này
 
@@ -353,6 +353,40 @@ Ghi chú: [[vi/Library/artificial-intelligence/convolutional-neural-networks|CNN
 > 1. Conv 6×6×4 với 112 parameter; pooling 3×3×4 với 0; flatten 36 với 0; FC 3 với 111. Tổng 223. Softmax theo sau thêm 0 parameter.
 > 2. R=5, rồi R=7 cho cấu hình stride thứ hai. Layer stride-2 đầu tiên vẫn nhìn patch 3×3, nhưng hai phản hồi kề nhau cách hai ô input gốc.
 > 3. $-\ln(0.75)\approx0.287682$. Binary cross-entropy lấy âm cả hai số hạng log có trọng số. Softmax phải chia cho tổng các hàm mũ, không phải tổng score thô.
+
+## Bài 7.2 — Graph Neural Networks
+
+[[vi/Library/artificial-intelligence/graph-neural-networks|GNN]] · S20–S47, S49–S59
+
+- [ ] Chọn đầu ra ở mức đỉnh, cạnh hay đồ thị trước khi quyết định gộp ở đâu.
+- [ ] Tính hai layer đồng bộ và phân biệt over-squashing với over-smoothing.
+- [ ] Chuẩn hóa trọng số node2vec theo khoảng cách đến đỉnh trước đó.
+
+**Câu hỏi luyện tập Supplementary**
+
+1. Trên đường vô hướng A–B–C, bắt đầu với $(0,6,0)$. Lấy trung bình gồm cả chính đỉnh. Tính hai hàng đầu ra liên tiếp.
+2. Sau A → B, đặt $p=2,q=1$ với trọng số cạnh bằng nhau. Tính xác suất đi tiếp tới C.
+
+> [!question]- Supplementary — đáp án
+> 1. $(3,2,3)$ rồi $(5/2,8/3,5/2)$. Mọi đỉnh đều đọc hàng trước.
+> 2. Trọng số quay lại là $1/2$, đi xa là 1 nên xác suất bằng $1/(1+1/2)=2/3$.
+
+## Bài 8 — Reinforcement Learning
+
+[[vi/Library/artificial-intelligence/reinforcement-learning|RL]] · S14–S35, S40–S54
+
+- [ ] Tính return từng đường rồi lấy trung bình theo xác suất dưới một policy.
+- [ ] Phân biệt hành động tối ưu với giá trị của nó và dùng đúng hệ số chiết khấu.
+- [ ] So sánh greedy, ε-greedy và UCB1 trên cùng các quan sát.
+
+**Câu hỏi luyện tập Supplementary**
+
+1. Một hành động tốn 2 điểm ngay. Với xác suất 0.8, ta nhận 10 điểm sau một bước, nếu không thì kết thúc. Với $\gamma=0.75$, có nên chọn thay cho phương án chắc chắn nhận ngay 5 điểm?
+2. Hai arm có trung bình mẫu bằng nhau sau 4 và 16 lượt thử. So sánh phần cộng UCB1 tại cùng thời điểm.
+
+> [!question]- Supplementary — đáp án
+> 1. Chọn 5. Phương án còn lại có giá trị $-2+0.75(0.8)(10)=4$. Cả hai nhánh đều mất phí.
+> 2. Phần cộng của arm đầu gấp $\sqrt{16/4}=2$ lần arm sau. UCB1 chọn arm đầu.
 
 ## Các cặp dễ nhầm lẫn
 

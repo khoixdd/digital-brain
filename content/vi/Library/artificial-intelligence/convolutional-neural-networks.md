@@ -8,7 +8,7 @@ sources:
   - Lecture5-P4-CNN (local teaching source) (slides 1–38)
   - Artificial Intelligence Foundations syllabus (local source) (course syllabus, §5, §8)
 created: 2026-12-12
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: complete
 review_status: unreviewed
 tags:
@@ -18,7 +18,7 @@ tags:
   - deep-learning
 publish: true
 translation_status: current
-source_revision: 4ca143fc7ceb
+source_revision: "4736d90134aa"
 subject: artificial-intelligence
 source_type: lecture-derived
 copyright_review: pending
@@ -596,4 +596,4 @@ S36 liên hệ chiến lược với kích thước training set: dữ liệu í
 - K. Simonyan, A. Zisserman, *Very Deep Convolutional Networks for Large-Scale Image Recognition*, 2014 (credited on S31).
 - K. He, X. Zhang, S. Ren, J. Sun, *Deep Residual Learning for Image Recognition*, CVPR 2016 (credited on S32).
 
-[[vi/Library/artificial-intelligence/multi-layer-perceptron|Trước: MLP]] · [[vi/Library/artificial-intelligence/index|Artificial Intelligence Foundations]] · [[vi/Library/artificial-intelligence/study-review|Ôn tập]]
+[[vi/Library/artificial-intelligence/multi-layer-perceptron|Trước: MLP]] · [[vi/Library/artificial-intelligence/index|Artificial Intelligence Foundations]] · [[vi/Library/artificial-intelligence/study-review|Ôn tập]] · [[vi/Library/artificial-intelligence/graph-neural-networks|Tiếp · GNN]]

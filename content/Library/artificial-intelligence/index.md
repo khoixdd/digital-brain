@@ -6,7 +6,7 @@ type: subject
 sources:
   - Artificial Intelligence Foundations syllabus (local source) (course syllabus)
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: draft
 review_status: unreviewed
 tags:
@@ -112,6 +112,8 @@ Exercises are kept inside each lecture note, next to the material they practise:
 - Lecture 5.2: entropy and information gain for every restaurant attribute (with corrected slide values), the weather tree level by level, Quiz 01 (virus files), ID3 in Python.
 - Lecture 6.1: perceptron training on AND step by step, the XOR network of Quiz 03, forward and backward passes on the 3-2-3 quiz network, a gradient check and XOR training in Python.
 - Lecture 7.1 (site label): convolution by hand, the highlighted S8 multi-channel calculation, shape/parameter and receptive-field checks, a complete Python forward pass, and explicit corrections to the ELU, softmax and binary cross-entropy formulas.
+- Lecture 7.2 — Trace two message-passing rounds, check permutation equivariance and compute a node loss and node2vec probabilities.
+- Lecture 8 — Check Bellman values against trajectory probabilities, derive UCB1 and simulate a ten-arm bandit in Python.
 
 ## Projects
 

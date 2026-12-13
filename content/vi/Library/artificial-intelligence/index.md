@@ -6,11 +6,11 @@ type: subject
 sources:
   - Artificial Intelligence Foundations syllabus (local source) (course syllabus)
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "8c1f709f9d23"
+source_revision: "59a2375fc34a"
 tags:
   - artificial-intelligence
   - course
@@ -114,6 +114,8 @@ Bài tập nằm ngay trong từng ghi chú bài giảng, cạnh phần kiến t
 - Bài 5.2: entropy và độ lợi thông tin cho mọi thuộc tính của bài nhà hàng (kèm giá trị slide đã sửa), cây thời tiết theo từng tầng, Quiz 01 (tệp nhiễm virus), ID3 bằng Python.
 - Bài 6.1: huấn luyện perceptron cho AND từng bước, mạng XOR của Quiz 03, lan truyền tiến và ngược trên mạng 3-2-3 của các câu đố, kiểm tra gradient và huấn luyện XOR bằng Python.
 - Bài 7.1 (nhãn website): tính convolution bằng tay, phép tính nhiều channel được tô trên S8, kiểm tra shape/parameter và receptive field, forward pass Python hoàn chỉnh, cùng các đính chính rõ ràng cho công thức ELU, softmax và binary cross-entropy.
+- Bài 7.2 — Tính hai vòng message passing, kiểm tra hoán vị, tính loss tại đỉnh và xác suất chuyển của node2vec.
+- Bài 8 — Đối chiếu Bellman với kỳ vọng theo quỹ đạo, suy ra UCB1 và mô phỏng bandit mười arm bằng Python.
 
 ## Đồ án (Projects)
 

@@ -6,7 +6,7 @@ type: article
 sources:
   - Lecture notes of this site (see links below)
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: draft
 review_status: unreviewed
 tags:
@@ -20,7 +20,7 @@ visibility: default
 ---
 
 > [!warning] Incomplete
-> This page grows with the lecture notes. It currently covers Lectures 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1 and CNN (site label 7.1). It contains study material, not information about exam dates, formats or grading.
+> This page grows with the lecture notes. It currently covers Lectures 1.1–1.4, 2.1–2.2, 3, 4.1–4.3, 5.1–5.2, 6.1, CNN (7.1), GNN (7.2) and RL (8). It contains study material, not information about exam dates, formats or grading.
 
 ## How to use this page
 
@@ -351,6 +351,40 @@ Notes: [[Library/artificial-intelligence/convolutional-neural-networks|CNN]]; so
 > 1. Conv 6×6×4 with 112 parameters; pooling 3×3×4 with 0; flatten 36 with 0; FC 3 with 111. Total 223. A following softmax adds 0 parameters.
 > 2. R=5, then R=7 for the second stride configuration. The first stride-2 layer still sees a 3×3 patch, but neighboring responses are two original-input cells apart.
 > 3. $-\ln(0.75)\approx0.287682$. Binary cross-entropy negates both weighted log terms. Softmax must divide by the sum of exponentials, not the sum of raw scores.
+
+## Lecture 7.2 — Graph Neural Networks
+
+[[Library/artificial-intelligence/graph-neural-networks|GNN]] · S20–S47, S49–S59
+
+- [ ] Choose node, edge or graph output before deciding where to pool.
+- [ ] Trace two synchronous layers and distinguish over-squashing from over-smoothing.
+- [ ] Normalize node2vec weights using distance from the previous node.
+
+**Supplementary practice**
+
+1. On the undirected line A–B–C, start with $(0,6,0)$. Take the mean including self. Find two consecutive output rows.
+2. After A → B, set $p=2,q=1$ with equal edge weights. Find the probability of moving to C.
+
+> [!question]- Supplementary — answers
+> 1. $(3,2,3)$ then $(5/2,8/3,5/2)$. All nodes read the previous row.
+> 2. The return weight is $1/2$ and the outward weight is 1, giving $1/(1+1/2)=2/3$.
+
+## Lecture 8 — Reinforcement Learning
+
+[[Library/artificial-intelligence/reinforcement-learning|RL]] · S14–S35, S40–S54
+
+- [ ] Compute one return, then average over the possible paths under a policy.
+- [ ] Distinguish a maximizing action from its value and use the appropriate discount.
+- [ ] Compare greedy, ε-greedy and UCB1 on the same observations.
+
+**Supplementary practice**
+
+1. An action costs 2 now. With probability 0.8 it leads to a reward of 10 one step later, otherwise nothing follows. At $\gamma=0.75$, should you prefer it to a certain immediate 5?
+2. Two arms have equal sample means with 4 and 16 pulls. Compare their UCB1 bonuses at the same round.
+
+> [!question]- Supplementary — answers
+> 1. Choose 5. The alternative has value $-2+0.75(0.8)(10)=4$. The cost applies to both branches.
+> 2. The first bonus is $\sqrt{16/4}=2$ times the second. UCB1 chooses the first arm.
 
 ## Easily confused pairs
 
