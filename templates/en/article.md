@@ -17,6 +17,8 @@ subject: "<subject-slug>"
 sources: []
 ---
 
+<!-- For a lesson based on slides, use lecture.md in this directory and follow AGENTS.md. -->
+
 > [!warning] Draft
 > This article is incomplete and not eligible for publication. Establish its rights basis before changing copyright_review.
 

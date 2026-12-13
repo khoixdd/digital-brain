@@ -19,6 +19,8 @@ translation_status: "outdated"
 source_revision: "<sync only after translating the current English body>"
 ---
 
+<!-- For a lesson based on slides, use lecture.md in this directory and follow AGENTS.md. -->
+
 > [!warning] Bản nháp
 > Bài chưa hoàn thiện và chưa đủ điều kiện xuất bản. Xác định căn cứ quyền trước khi đổi copyright_review.
 

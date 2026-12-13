@@ -4,7 +4,9 @@ Follow [the runbook](runbook.md) and [publication policy](publication.md). Templ
 
 ## A note
 
-Create `content/Library/<subject>/<topic>.md` from the English article template. Write motivation, prerequisites, definitions, mechanism, an original small example, limitations, misconceptions, summary, glossary, review questions and references. Explain why an approach works, not just what a source says. Sources and adapted material need precise, legitimate credit and permission where appropriate. Do not translate a restricted deck and call it an independent article.
+For a slide deck, follow [Writing from slides](../AGENTS.md#writing-from-slides). Start with [lecture.md in English](../templates/en/lecture.md) and mirror it with [lecture.md in Vietnamese](../templates/vi/lecture.md). The lecture is an article with `source_type: lecture-derived`. Preserve the existing publication flag when revising a note. Use the study guide for revision exercises and the general article template for standalone topics.
+
+Create `content/Library/<subject>/<topic>.md` using the appropriate template. Write motivation, prerequisites, definitions, mechanism, an original small example, limitations, misconceptions, summary, glossary, review questions and references. Explain why an approach works, not just what a source says. Sources and adapted material need precise, legitimate credit and permission where appropriate. Do not translate a restricted deck and call it an independent article.
 
 Use `note_id: <stable-topic-id>` and `subject: <subject-slug>`. Do not put institutional codes, original internal filenames, private links or academic terms into public paths, metadata, tags or prose. Do not conceal source attribution. Keep confidential evidence outside Git and report concrete concerns to the owner; do not automatically hide existing articles. Public textbook authors and publishers remain legitimate citations. Body/reference matches are informational review warnings; public paths, titles and tags use descriptive subject identities.
 

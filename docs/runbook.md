@@ -13,7 +13,7 @@ Read [AGENTS.md](../AGENTS.md), [publication.md](publication.md) and [workflow.m
 ## Add or revise an article
 
 1. Establish source availability, license and attribution first. Private sources and internal mappings stay outside Git. Preserve originals before rewriting.
-2. Use `templates/en/article.md`; explain the concept independently with genuine references, original examples and explicit adaptations.
+2. For slides, follow [Writing from slides](../AGENTS.md#writing-from-slides) and the [EN](../templates/en/lecture.md) and [VI](../templates/vi/lecture.md) lecture templates. For a standalone article use `templates/en/article.md`. Credit adaptations and develop original examples.
 3. Run code and recompute numbers. Record exact checks; do not claim author review.
 4. Write the Vietnamese mirror, preserve formulas/code/references and run the targeted i18n sync.
 5. Record copyright review honestly; clear it only with a documented rights basis. The owner controls publication with `publish`; pending review and incomplete status never automatically hide an existing note. Both languages must agree.
