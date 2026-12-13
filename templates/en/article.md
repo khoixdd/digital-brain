@@ -17,7 +17,7 @@ subject: "<subject-slug>"
 sources: []
 ---
 
-<!-- For a lesson based on slides, use lecture.md in this directory and follow AGENTS.md. -->
+<!-- For a full lesson use lecture.md. Follow AGENTS.md for independent theory and practice source choices. Credit adaptations and set source_type to the actual provenance. -->
 
 > [!warning] Draft
 > This article is incomplete and not eligible for publication. Establish its rights basis before changing copyright_review.
@@ -28,7 +28,7 @@ Motivation, a numbered roadmap and prerequisite links.
 
 ## Definition and mechanism
 
-Plain words, precise cited terminology, then the smallest original example and step-by-step trace. Distinguish adapted material and supplementary interpretation. Do not reproduce a restricted source's sequence or exercises.
+Plain words, precise cited terminology, then a small example aligned with the requested source and step-by-step trace. Distinguish adapted material and supplementary interpretation. Do not reproduce a restricted source's sequence or exercises.
 
 > [!question]- Check yourself
 > A question and its worked answer.

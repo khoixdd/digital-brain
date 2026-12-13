@@ -5,7 +5,7 @@ lang: vi
 type: index
 description: Giải thích và tài liệu tự học theo chủ đề.
 created: 2026-12-12
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: complete
 review_status: unreviewed
 source_type: independent
@@ -14,7 +14,7 @@ rights_basis: New editorial text and original examples written for this library;
 visibility: default
 publish: true
 translation_status: current
-source_revision: b239373cb37f
+source_revision: "744171f5f6a8"
 ---
 
 Thư viện được tổ chức theo chủ đề và kiến thức nền thay vì học kỳ. Trang tổng quan nêu hướng học, không phải chương trình chính thức hay khẳng định mọi chủ đề đều đã có bài.
@@ -22,6 +22,7 @@ Thư viện được tổ chức theo chủ đề và kiến thức nền thay v
 ## Chủ đề
 
 - **[[vi/Library/programming-and-algorithms/index|Programming & Algorithmic Thinking — Lập trình và tư duy thuật toán]]** — Computer Science
+- **[[vi/Library/database-systems/index|Database Systems — Hệ cơ sở dữ liệu]]** — Databases
 - **[[vi/Library/software-engineering/index|Software Engineering Foundations — Nền tảng kỹ nghệ phần mềm]]** — Software Engineering
 - **[[vi/Library/artificial-intelligence/index|Artificial Intelligence Foundations — Nền tảng trí tuệ nhân tạo]]** — Artificial Intelligence
 - **[[vi/Library/natural-language-processing/index|Natural Language Processing — Xử lý ngôn ngữ tự nhiên]]** — Natural Language Processing

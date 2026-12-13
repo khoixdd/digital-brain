@@ -5,7 +5,7 @@ lang: en
 type: index
 description: Explanations and study guides organized by subject.
 created: 2026-12-12
-modified: 2026-12-12
+modified: 2026-12-13
 content_status: complete
 review_status: unreviewed
 source_type: independent
@@ -20,6 +20,7 @@ The library is organized by subject and prerequisite knowledge, rather than acad
 ## Subjects
 
 - **[[Library/programming-and-algorithms/index|Programming & Algorithmic Thinking]]** — Computer Science
+- **[[Library/database-systems/index|Database Systems]]** — Databases
 - **[[Library/software-engineering/index|Software Engineering Foundations]]** — Software Engineering
 - **[[Library/artificial-intelligence/index|Artificial Intelligence Foundations]]** — Artificial Intelligence
 - **[[Library/natural-language-processing/index|Natural Language Processing]]** — Natural Language Processing

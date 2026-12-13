@@ -19,7 +19,7 @@ translation_status: "outdated"
 source_revision: "<sync only after translating the current English body>"
 ---
 
-<!-- For a lesson based on slides, use lecture.md in this directory and follow AGENTS.md. -->
+<!-- For a full lesson use lecture.md. Follow AGENTS.md for independent theory and practice source choices. Credit adaptations and set source_type to the actual provenance. -->
 
 > [!warning] Bản nháp
 > Bài chưa hoàn thiện và chưa đủ điều kiện xuất bản. Xác định căn cứ quyền trước khi đổi copyright_review.
@@ -30,7 +30,7 @@ source_revision: "<sync only after translating the current English body>"
 
 ## Định nghĩa và cơ chế
 
-Lời giải thích dễ hiểu, thuật ngữ chính xác có nguồn, rồi ví dụ nhỏ độc lập và các bước tính. Phân biệt nội dung điều chỉnh từ nguồn với diễn giải bổ sung. Không tái hiện trình tự hay bài tập của nguồn bị hạn chế.
+Lời giải thích dễ hiểu, thuật ngữ chính xác có nguồn, rồi ví dụ nhỏ theo nguồn được yêu cầu và các bước tính. Phân biệt nội dung điều chỉnh từ nguồn với diễn giải bổ sung. Không tái hiện trình tự hay bài tập của nguồn bị hạn chế.
 
 > [!question]- Tự kiểm tra
 > Câu hỏi và lời giải từng bước.
