@@ -4,7 +4,7 @@ note_id: natural-language-processing-research-seminars-index
 lang: en
 type: index
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-15
 content_status: draft
 review_status: unreviewed
 tags:
@@ -24,7 +24,7 @@ sources: []
 
 Notes on the group seminar presentations, one note per presentation. Each note explains the presented problem, methods, data and results, and ends with review and possible oral questions. Student names and IDs are omitted.
 
-Start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]]: a one-page summary of all six presentations with questions that connect them.
+Start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]]: a one-page summary of all eight presentations with questions that connect them.
 
 ## Notes
 
@@ -34,5 +34,7 @@ Start with the [[Library/natural-language-processing/research-seminars/review|se
 - [[Library/natural-language-processing/research-seminars/chinese-vietnamese-sentence-alignment|Seminar Chinese–Vietnamese Alignment — Classical Chinese–Vietnamese sentence alignment]]
 - [[Library/natural-language-processing/research-seminars/vietnamese-sense-tagger|Seminar Vietnamese Sense Tagging — Vietnamese sense tagger via English and WordNet]]
 - [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment|Seminar — Improving Hán-Nôm OCR via Quốc Ngữ alignment]]
+- [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt|Seminar Hallucination Mitigation in LLM MT — Detection, decoding-time, and training-time methods]]
+- [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability|Seminar NLP Metric Reliability — Evaluating automatic metrics using synthetic data]]
 
 Back to [[Library/natural-language-processing/index|Natural Language Processing — Natural Language Processing]].

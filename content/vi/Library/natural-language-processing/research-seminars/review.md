@@ -4,11 +4,11 @@ note_id: natural-language-processing-research-seminars-review
 lang: vi
 type: article
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-15
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: bf0d2339994b
+source_revision: "841d8b54bf0b"
 tags:
   - natural-language-processing
   - seminar
@@ -19,13 +19,13 @@ source_type: lecture-derived
 copyright_review: pending
 visibility: default
 sources:
-  - The six research seminar notes linked below, based on locally held presentations.
+  - The eight research seminar notes linked below, based on locally held presentations.
 ---
 
 > [!info] Cách dùng trang này
-> Một trang ôn tập cho cả sáu bài trình bày seminar của các nhóm, tổng hợp từ các ghi chú seminar đầy đủ (mỗi ghi chú được liên kết bên dưới; số slide nằm trong các ghi chú đó). Trang không chứa thông tin chính thức nào về thi cử. Với mỗi seminar: một câu trả lời trong một phút, các thuật ngữ phải định nghĩa được, và các con số đáng nhớ. Mục cuối đặt các câu hỏi nối nhiều seminar với nhau. Mỗi ghi chú đầy đủ cũng kết thúc bằng danh sách câu hỏi ôn tập và câu hỏi vấn đáp có thể gặp, kèm đáp án ngắn.
+> Một trang ôn tập cho cả tám bài trình bày seminar của các nhóm, tổng hợp từ các ghi chú seminar đầy đủ (mỗi ghi chú được liên kết bên dưới; số slide nằm trong các ghi chú đó). Trang không chứa thông tin chính thức nào về thi cử. Với mỗi seminar: một câu trả lời trong một phút, các thuật ngữ phải định nghĩa được, và các con số đáng nhớ. Mục cuối đặt các câu hỏi nối nhiều seminar với nhau. Mỗi ghi chú đầy đủ cũng kết thúc bằng danh sách câu hỏi ôn tập và câu hỏi vấn đáp có thể gặp, kèm đáp án ngắn.
 
-## 1. Sáu seminar trong một bảng
+## 1. Tám seminar trong một bảng
 
 | Seminar | Tác vụ | Tài liệu cốt lõi | Ý tưởng chính | Cách đánh giá |
 | --- | --- | --- | --- | --- |
@@ -35,8 +35,10 @@ sources:
 | [[vi/Library/natural-language-processing/research-seminars/chinese-vietnamese-sentence-alignment\|Chinese–Vietnamese Alignment]] | Dóng hàng câu Hán cổ – Quốc ngữ | AlignAR (2026) | "Ánh xạ dịch" bằng LLM với chỉ số câu `§k§` thay cho embedding + quy hoạch động | Strict F1 trên các cặp dóng hàng (tập Easy và Hard) |
 | [[vi/Library/natural-language-processing/research-seminars/vietnamese-sense-tagger\|Vietnamese Sense Tagging]] | Khử nhập nhằng nghĩa từ tiếng Việt | Tiếng Anh làm cầu nối + Princeton WordNet | Dịch → tách từ → gán nhãn từ loại → dóng hàng → gán synset WordNet | Precision, recall, F1 **và độ phủ (coverage)** trên một tập chuẩn |
 | [[vi/Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Hán Nôm]] | Phát hiện ký tự Hán Nôm kết hợp dóng hàng Quốc ngữ trên nhiều bản chứng | Đề xuất nghiên cứu; EpiAgent, Soft Teacher, DINOv2 làm điểm xuất phát | Suy luận chung dựa trên bằng chứng; giữ các phương án; không bao giờ bịa ra mực | Độ đo riêng cho hình học, nhận dạng, dóng hàng, độ tin cậy; thang ablation A0–A6 |
+| [[vi/Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|Giảm ảo giác MT]] | Phát hiện, giải mã và huấn luyện giảm ảo giác trong dịch máy LLM | Benkirane et al. (2024); Sennrich et al. (2024); Tang et al. (2025) | Phạt token tương phản, Scaled CPO ngoại tuyến, và cổng chọn lọc `Zh -> Vi` đề xuất | MCC nhị phân HalOmi; `chrF2 < 10`, vòng lặp TNG, `chrF++`, `COMET-22`, giám khảo LLM mù |
+| [[vi/Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|Độ tin cậy độ đo NLP]] | Thẩm định độ đo tự động NLP bằng dữ liệu tổng hợp | CheckLists (2021); DEMETR (2022); Hu et al. (2025); Eigler et al. (2026) | Nhiễu có kiểm soát, so sánh điểm neo 1–5 và meta-judge theo cấp hư hại | Meta-correlation với chuẩn người và nghiên cứu chuyển giao WMT MQM đề xuất |
 
-Ba seminar (Table-Based QA, Multi-Hop QA, Prompt Compression) về **hỏi đáp với LLM và truy xuất**; ba seminar (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán Nôm) về **dóng hàng và tài nguyên ngôn ngữ tiếng Việt / Hán Việt**.
+Ba seminar (Table-Based QA, Multi-Hop QA, Prompt Compression) về **hỏi đáp với LLM và truy xuất**; ba seminar (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán Nôm) về **dóng hàng và tài nguyên ngôn ngữ tiếng Việt / Hán Việt**; hai seminar (Giảm ảo giác MT, Độ tin cậy độ đo NLP) tập trung vào **độ tin cậy, giảm thiểu ảo giác và thẩm định độ đo đánh giá**.
 
 ## 2. Table-Based QA — Hỏi đáp trên bảng với LLM
 
@@ -129,25 +131,43 @@ Một âm đọc Quốc ngữ chỉ là **ràng buộc mềm**: đồng âm và 
 
 **Cần nhớ:** năm kênh bằng chứng là phát hiện, mực/ranh giới, bố cục, âm đọc và bản chứng; đúng số lượng ký tự không chứng tỏ phân đoạn đúng.
 
-## 8. Các câu hỏi nối các seminar
+## 8. Giảm ảo giác MT — Phát hiện, giải mã và huấn luyện giảm thiểu ảo giác
+
+**Trả lời trong một phút.** Khác với lược bỏ (rơi ý) hay diễn đạt lại (giữ nguyên nghĩa), ảo giác MT chèn thông tin bịa đặt, vòng lặp dao động (TNG) hoặc chữ nguồn chưa dịch vào câu văn trôi chảy. Ba điểm can thiệp đánh đổi giữa chi phí và độ trễ: **Benkirane et al. (2024)** phát hiện hậu dịch trên HalOmi nhị phân bằng MCC (`Llama3-70B` 0.63 trên HRL, rơi dưới 0.35 trên LRL) nhưng không sửa; **Sennrich et al. (2024)** áp dụng giải mã tương phản theo nguồn và ngôn ngữ tại từng bước token (giảm `67–83%` lỗi nặng và `75–92%` vòng lặp TNG, nhưng chạy song song `3x` và giảm `0.6 chrF2` trên HRL sạch); **Tang et al. (2025)** đẩy khâu khai thác và sửa `Epsilon + LaBSE` (`99,6%` MR trên dev) về ngoại tuyến với **Scaled CPO** (giảm `96%` HR từ `0.127% -> 0.005%` đồng thời trộn `D_alma` để giữ `81,6 COMET`). Quy trình `Zh -> Vi` đề xuất (`VLSP 2022`, `Qwen2.5-3B`) kiểm chứng cổng chọn lọc (`Han leakage OR LaBSE < tau`) + sửa 1 lượt đối chiếu nguồn (`A–D`).
+
+**Cần định nghĩa:** lược bỏ vs. ảo giác vs. diễn đạt lại, MCC nhị phân trên HalOmi, chấm điểm tương phản token, vòng lặp dao động (TNG), Scaled CPO (`L'_P + L_NLL`), cổng chọn lọc (`Han leakage OR LaBSE < tau`).
+
+**Cần nhớ:** `EN -> RU` sạch `96,6%` (lý do thay accuracy bằng MCC); `1` câu tương phản ngẫu nhiên thu được `+1.34 chrF2`; chỉ dùng `L'_P` làm HR tăng ngược (`3.556%` so với `0.005%` đầy đủ); tập `Dev/Test` của `VLSP 2022` mỗi tập `1.000` cặp.
+
+## 9. Độ tin cậy độ đo NLP — Thẩm định độ đo tự động bằng dữ liệu tổng hợp
+
+**Trả lời trong một phút.** Độ đo bề mặt thất bại trước đảo nghĩa (`Overlap F1` nhảy từ `0.471` của câu diễn đạt đúng lên `0.941` khi xóa `"not"`), trong khi chuẩn đánh giá người tốn `1.000 × 10 = 10.000` lượt, cần `22.000` nhãn ở RoSE và khiến tương quan BLEU tụt `0.85 -> 0.58` khi bỏ ngoại lai. Thẩm định bằng dữ liệu tổng hợp có ba hướng: **Nhiễu có kiểm soát** (**CheckLists**, **DEMETR**, nơi ngay cả `COMET-QE` chấm *"Murray won"* cao hơn *"Murray lost"*); **So sánh điểm neo** (`Hu et al., 2025`, ước lượng `3/5` qua so cặp với các neo thang 1–5); và **Synthetic Meta-Judge** (`Eigler et al., 2026`, so sánh thứ tự xếp hạng độ đo theo cấp hư hại `0..5` với chuẩn người). Do độ đồng thuận chuyển giao dao động cực mạnh (`0.956` Czech CUS-QA vs. `0.043` RoSE và `0.032` En→Ha WMT21), nghiên cứu đề xuất ghép chỉnh sửa có kiểm soát với nhãn người **WMT MQM**.
+
+**Cần định nghĩa:** siêu đánh giá (meta-evaluation), tương quan hạng Spearman, nhiễu có kiểm soát (DEMETR), so sánh theo điểm neo, meta-correlation, tính hợp lệ nhãn (label validity), độ phủ lỗi (error coverage), khả năng chuyển giao (transfer).
+
+**Cần nhớ:** `Overlap F1` `0.471` so với `0.941` (bỏ `not`) và `0.588` (`avoid -> drink`); meta-correlation `0.50` khi đổi chỗ hai độ đo đầu; khoảng chuyển giao công bố `0.956` so với `0.043` và `0.032`.
+
+## 10. Các câu hỏi nối các seminar
 
 1. **Vòng lặp LLM.** Multi-Hop QA (các vòng ICI), Prompt Compression (giám khảo + câu hỏi tiếp theo), Chinese–Vietnamese Alignment (tự sửa lỗi) và Hán Nôm (bộ điều phối) đều lặp. Mỗi vòng lặp quyết định điều gì, khi nào dừng, và tốn chi phí gì?
 2. **Mức chi tiết của bằng chứng.** So sánh cách lùi bộ ba → câu → đoạn văn của CIRAG (Multi-Hop QA), việc lọc câu của IterCOMP (Prompt Compression) và việc truy xuất lược đồ/ô của TableRAG (Table-Based QA). Vì sao chọn đúng đơn vị bằng chứng lại quan trọng?
 3. **Dóng hàng ở khắp nơi.** Chinese–Vietnamese Alignment dóng hàng câu, Vietnamese Sense Tagging dóng hàng từ giữa hai ngôn ngữ, Hán Nôm dóng hàng ký tự với âm tiết Quốc ngữ. Điều gì làm mỗi loại dóng hàng khó, và loại nào giải được bằng quy hoạch động (như khoảng cách chỉnh sửa tối thiểu, [[vi/Library/natural-language-processing/coursera/edit-distance|Coursera 1.3]])?
-4. **Cạm bẫy đánh giá.** Khớp chính xác kèm đơn vị (Table-Based QA), EM/F1 kèm tỉ lệ token (Prompt Compression), strict F1 cho dóng hàng (Chinese–Vietnamese Alignment), độ phủ (Vietnamese Sense Tagging), đúng số lượng so với IoU (Hán Nôm). Trong mỗi trường hợp, một độ đo ngây thơ che giấu điều gì?
-5. **Tiếng Việt và bối cảnh ít tài nguyên.** Mỗi seminar xử lý dữ liệu tiếng Việt hoặc Hán Việt ra sao (VIMQA ở Prompt Compression, báo cáo tiếng Việt ở Table-Based QA, OPUS-100 ở Vietnamese Sense Tagging, bộ sử ở Chinese–Vietnamese Alignment, các bản chứng ở Hán Nôm)?
-6. **Không bịa ra bằng chứng.** Prompt Compression trích xuất chứ không viết lại; Hán Nôm cấm bịa ra mực; Table-Based QA thực hiện phép tính tất định. Vì sao mỗi thiết kế tránh để LLM tự sinh ra bằng chứng?
+4. **Cạm bẫy đánh giá.** Khớp chính xác kèm đơn vị (Table-Based QA), EM/F1 kèm tỉ lệ token (Prompt Compression), strict F1 cho dóng hàng (Chinese–Vietnamese Alignment), độ phủ (Vietnamese Sense Tagging), đúng số lượng so với IoU (Hán Nôm), accuracy so với MCC trên HalOmi (Giảm ảo giác MT) và thất bại của `Overlap F1` / meta-correlation (Độ tin cậy độ đo NLP). Trong mỗi trường hợp, một độ đo ngây thơ che giấu điều gì?
+5. **Tiếng Việt và bối cảnh ít tài nguyên.** Mỗi seminar xử lý dữ liệu tiếng Việt hoặc Hán Việt ra sao (VIMQA ở Prompt Compression, báo cáo tiếng Việt ở Table-Based QA, OPUS-100 ở Vietnamese Sense Tagging, bộ sử ở Chinese–Vietnamese Alignment, các bản chứng ở Hán Nôm, VLSP 2022 `Zh -> Vi` ở Giảm ảo giác MT, và ví dụ dịch y khoa Việt–Anh / `En -> Ha` WMT21 ở Độ tin cậy độ đo)?
+6. **Không bịa ra bằng chứng.** Prompt Compression trích xuất chứ không viết lại; Hán Nôm cấm bịa ra mực; Table-Based QA thực hiện phép tính tất định; Giảm ảo giác MT đối chiếu bản nháp với câu nguồn. Vì sao mỗi thiết kế tránh để LLM tự sinh ra bằng chứng không căn cứ?
+7. **Đánh giá đáng tin cậy và giám khảo LLM.** Nhiều đề xuất (giám khảo của Prompt Compression, giám khảo mù `> 8B` của Giảm ảo giác MT, Anchor Comparisons, Meta-Judge) dùng LLM để chấm hoặc tạo nhãn kiểm thử. Những cơ chế phòng ngừa hay thất bại thẩm định nào xuất hiện giữa các thiết kế này?
 
 > [!question]- Đáp án ngắn
 > 1. **ICI** quyết định giữ nhánh và sự kiện nào, tối đa 4 vòng, dùng bộ phân biệt tri thức. **IterCOMP** quyết định bằng chứng đã đủ chưa và hỏi gì tiếp, tối đa 5 vòng; mức tiết kiệm của nó chưa tính chi phí vòng lặp. **Bước tự sửa lỗi của Chinese–Vietnamese Alignment** kiểm tra lại các chỗ dóng hàng đáng ngờ sau khi ánh xạ. **Bộ điều phối Hán Nôm** chọn giả thuyết cần kiểm tra tiếp và dừng khi đủ bằng chứng, không còn bằng chứng mới hoặc hết ngân sách. Trong mọi trường hợp, vòng lặp tốn thêm lời gọi LLM hoặc công cụ.
 > 2. **Bộ ba** gọn nhưng có thể làm mất điều kiện như ngày tháng. **Câu** giữ được điều kiện và lọc nhiễu. **Đoạn văn** đầy đủ nhưng nhiều nhiễu. **Ô bảng** phải giữ tiêu đề và đơn vị. Việc chọn đơn vị là đánh đổi giữa độ chính xác của bằng chứng với ngữ cảnh và chi phí.
 > 3. **Chinese–Vietnamese Alignment** phải xử lý gộp n–1, dịch thoáng và lời bình không được dịch; dóng hàng là đơn điệu, nên áp dụng được quy hoạch động hoặc ánh xạ chỉ số bằng LLM. **Vietnamese Sense Tagging** chịu ảnh hưởng của lựa chọn khi dịch và của việc tách từ, và dóng hàng từ không đơn điệu. **Hán Nôm** gặp chữ bị mất, bị gộp và dị thể; giải bằng lưới ứng viên và dóng hàng quy hoạch động có chi phí chỉnh sửa.
-> 4. **Khớp chính xác không kèm đơn vị** chấp nhận giá trị sai đơn vị. **Chỉ F1** che giấu số token đã đọc và chi phí vòng lặp. **F1 trên tập Easy** che giấu thất bại ở các đoạn n–1 khó. **Precision không kèm độ phủ** che giấu các lần từ chối. **Số lượng ký tự** che giấu lỗi tách/gộp.
-> 5. **Prompt Compression** thử trên VIMQA với một mô hình hỗ trợ tiếng Việt (Qwen3-8B). **Table-Based QA** đưa báo cáo tiếng Việt với tiêu đề song ngữ vào hướng phát triển. **Vietnamese Sense Tagging** dùng tiếng Anh làm cầu nối vì dữ liệu nghĩa tiếng Việt khan hiếm. **Chinese–Vietnamese Alignment và Hán Nôm** xây dựng tài nguyên cho văn bản Hán Việt cổ.
-> 6. Văn bản do LLM sinh ra có thể trông hợp lý nhưng không có căn cứ; giữ bằng chứng ở dạng trích xuất, bám vào điểm ảnh hoặc được tính toán giúp câu trả lời kiểm chứng được và lỗi truy vết được.
+> 4. **Khớp chính xác không kèm đơn vị** chấp nhận giá trị sai đơn vị. **Chỉ F1** che giấu số token đã đọc và chi phí vòng lặp. **F1 trên tập Easy** che giấu thất bại ở các đoạn n–1 khó. **Precision không kèm độ phủ** che giấu các lần từ chối. **Số lượng ký tự** che giấu lỗi tách/gộp. **Accuracy thô trên HalOmi** che giấu việc bỏ sót toàn bộ ảo giác trên cặp sạch 96,6%. **Overlap F1 và chuẩn tổng hợp chưa kiểm chứng** che giấu lỗi đảo nghĩa (rơi `not`) và sự gãy chuyển giao xếp hạng.
+> 5. **Prompt Compression** thử trên VIMQA với một mô hình hỗ trợ tiếng Việt (Qwen3-8B). **Table-Based QA** đưa báo cáo tiếng Việt với tiêu đề song ngữ vào hướng phát triển. **Vietnamese Sense Tagging** dùng tiếng Anh làm cầu nối vì dữ liệu nghĩa tiếng Việt khan hiếm. **Chinese–Vietnamese Alignment và Hán Nôm** xây dựng tài nguyên cho văn bản Hán Việt cổ. **Giảm ảo giác MT** đề xuất cổng chọn lọc trên `VLSP 2022` (`Zh -> Vi`); **Độ tin cậy độ đo** phân tích ví dụ đảo nghĩa Việt–Anh và độ rơi chuyển giao `En -> Ha`.
+> 6. Văn bản do LLM sinh ra có thể trông hợp lý nhưng không có căn cứ; giữ bằng chứng ở dạng trích xuất, bám vào điểm ảnh, tính toán tất định hay đối chiếu lại câu nguồn giúp câu trả lời kiểm chứng được và lỗi truy vết được.
+> 7. **Prompt Compression** có nguy cơ bỏ sót chi phí vòng lặp khi chấm mức đủ bằng chứng; **Giảm ảo giác MT** bắt buộc dùng giám khảo mù *khác họ* và `> 8B` tham số (tránh thiên vị cùng họ và tránh giám khảo yếu cấp `8B`); **Độ tin cậy độ đo** cho thấy so cặp theo điểm neo người giúp hiệu chuẩn thang 1–5, còn Meta-Judge tổng hợp ngây thơ sụp đổ trên tóm tắt (`0.043`) và dịch ít tài nguyên (`0.032`) nếu thiếu đối chiếu chuyển giao với nhãn thật như **WMT MQM**.
 
 ## Tài liệu tham khảo
 
-- Sáu ghi chú seminar được liên kết ở Mục 1 (mỗi ghi chú liệt kê slide nguồn và các bài báo).
+- Tám ghi chú seminar được liên kết ở Mục 1 (mỗi ghi chú liệt kê slide nguồn và các bài báo).
 
 Quay lại [[vi/Library/natural-language-processing/research-seminars/index|Natural Language Processing Seminar]] · [[vi/Library/natural-language-processing/index|Natural Language Processing]].

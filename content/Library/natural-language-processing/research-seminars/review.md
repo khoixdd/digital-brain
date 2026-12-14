@@ -4,7 +4,7 @@ note_id: natural-language-processing-research-seminars-review
 lang: en
 type: article
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-15
 content_status: complete
 review_status: unreviewed
 tags:
@@ -17,13 +17,13 @@ source_type: lecture-derived
 copyright_review: pending
 visibility: default
 sources:
-  - The six research seminar notes linked below, based on locally held presentations.
+  - The eight research seminar notes linked below, based on locally held presentations.
 ---
 
 > [!info] How to use this page
-> A one-page review of the six group seminar presentations, compiled from the full seminar notes (each linked below; slide references are in those notes). It contains no official examination information. For each seminar: a one-minute answer, the terms you must be able to define, and the numbers worth remembering. The last section asks questions that connect several seminars. Each full note also ends with its own list of review and possible oral questions with short answers.
+> A one-page review of the eight group seminar presentations, compiled from the full seminar notes (each linked below; slide references are in those notes). It contains no official examination information. For each seminar: a one-minute answer, the terms you must be able to define, and the numbers worth remembering. The last section asks questions that connect several seminars. Each full note also ends with its own list of review and possible oral questions with short answers.
 
-## 1. The six seminars at a glance
+## 1. The eight seminars at a glance
 
 | Seminar | Task | Core reference | Key idea | How it is evaluated |
 | --- | --- | --- | --- | --- |
@@ -33,8 +33,10 @@ sources:
 | [[Library/natural-language-processing/research-seminars/chinese-vietnamese-sentence-alignment\|Chinese–Vietnamese Alignment]] | Classical Chinese – Vietnamese sentence alignment | AlignAR (2026) | LLM "translation mapping" with `§k§` sentence indices instead of embeddings + DP | Strict F1 on alignment beads (Easy vs. Hard sets) |
 | [[Library/natural-language-processing/research-seminars/vietnamese-sense-tagger\|Vietnamese Sense Tagging]] | Vietnamese word sense disambiguation | English pivot + Princeton WordNet | Translate → tokenize → POS tag → align → tag with a WordNet synset | Precision, recall, F1 **and coverage** on a gold subset |
 | [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Hán-Nôm]] | Hán-Nôm character detection with Quốc ngữ alignment across witnesses | Research proposal; EpiAgent, Soft Teacher, DINOv2 as starting points | Joint, evidence-driven inference; keep alternatives; never invent ink | Separate metrics for geometry, recognition, alignment, reliability; ablation A0–A6 |
+| [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|MT Hallucination Mitigation]] | Detection, decoding-time, and training-time hallucination mitigation in LLM MT | Benkirane et al. (2024); Sennrich et al. (2024); Tang et al. (2025) | Contrastive token penalty, offline Scaled CPO, and proposed `Zh -> Vi` selective gate | HalOmi binary MCC; `chrF2 < 10`, TNG loops, `chrF++`, `COMET-22`, blind LLM judge |
+| [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|NLP Metric Reliability]] | Validating automatic NLP metrics with synthetic test suites | CheckLists (2021); DEMETR (2022); Hu et al. (2025); Eigler et al. (2026) | Controlled edits, pairwise 1–5 anchor scaling, and meta-judge damage-level rankings | Meta-correlation vs. human benchmarks and proposed WMT MQM transfer check |
 
-Three seminars (Table-Based QA, Multi-Hop QA, Prompt Compression) are about **question answering with LLMs and retrieval**; three (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán-Nôm) are about **alignment and Vietnamese / Sino-Vietnamese language resources**.
+Three seminars (Table-Based QA, Multi-Hop QA, Prompt Compression) are about **question answering with LLMs and retrieval**; three (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán-Nôm) are about **alignment and Vietnamese / Sino-Vietnamese language resources**; two (MT Hallucination Mitigation, NLP Metric Reliability) address **trustworthiness, hallucination mitigation, and evaluation metric validity**.
 
 ## 2. Table-Based QA — Table question answering with LLMs
 
@@ -127,25 +129,43 @@ A Quốc ngữ reading is only a **soft constraint**: homophones and variant cha
 
 **Remember:** the five evidence channels are detection, ink/boundary, layout, reading and witnesses; a correct character count is not evidence of correct segmentation.
 
-## 8. Questions that connect the seminars
+## 8. MT Hallucination Mitigation — Detection, decoding-time, and training-time methods
+
+**One-minute answer.** Unlike omissions (dropping facts) or paraphrases (valid rewording), MT hallucinations inject unsupported facts, oscillatory loops (TNG), or untranslated source text into fluent output. Three intervention points trade off compute and latency: **Benkirane et al. (2024)** detect hallucinations post-MT on binarized HalOmi using MCC (`Llama3-70B` 0.63 HRL MCC, dropping below 0.35 on LRLs) without fixing them; **Sennrich et al. (2024)** apply reference-free Source- and Language-Contrastive Decoding at every token step (`-67–83%` severe errors, `-75–92%` TNG loops, but `3x` forward passes and `-0.6 chrF2` on clean HRLs); **Tang et al. (2025)** move mining and `Epsilon + LaBSE` repair (`99.6%` dev MR) offline into **Scaled CPO** (`-96%` HR from `0.127% -> 0.005%` while mixing general ALMA preference data to retain `81.6 COMET`). A proposed `Zh -> Vi` pipeline (`VLSP 2022`, `Qwen2.5-3B`) tests a selective gate (`Han leakage OR LaBSE < tau`) + 1-call source-guided repair (`A–D`).
+
+**Define:** omission vs. hallucination vs. paraphrase, HalOmi binary MCC, contrastive token rescoring, oscillatory loops (TNG), Scaled CPO (`L'_P + L_NLL`), selective gate (`Han leakage OR LaBSE < tau`).
+
+**Remember:** `EN -> RU` is `96.6%` clean (why MCC replaces accuracy); `1` random contrastive sentence captures `+1.34 chrF2`; `L'_P only` worsens HR (`3.556%` vs. `0.005%` full loss); `VLSP 2022` `Dev/Test` splits are `1,000` pairs each.
+
+## 9. NLP Metric Reliability — Evaluating automatic metrics using synthetic data
+
+**One-minute answer.** Naive lexical metrics fail meaning reversals (`Overlap F1` jumps from `0.471` for a valid paraphrase to `0.941` when `"not"` is dropped), while human meta-evaluation scales at `1,000 × 10 = 10,000` judgments, required `22,000` annotations in RoSE, and drops BLEU correlation (`0.85 -> 0.58`) when outlier systems are removed. Synthetic metric validation spans three approaches: **Controlled Perturbations** (**CheckLists**, **DEMETR**, where even `COMET-QE` ranked *"Murray won"* above *"Murray lost"*); **Anchor Comparisons** (`Hu et al., 2025`, estimating `3/5` via pairwise comparisons against human-rated anchors); and **Synthetic Meta-Judge** (`Eigler et al., 2026`, comparing metric rankings from damage levels `0..5` against human benchmarks). Because ranking transfer varies sharply (`0.956` Czech CUS-QA vs. `0.043` RoSE and `0.032` En→Ha WMT21), the proposed study pairs controlled edits with **WMT MQM** annotations.
+
+**Define:** meta-evaluation, Spearman rank correlation, controlled perturbation (DEMETR), anchor comparison, meta-correlation, label validity, error coverage, transfer.
+
+**Remember:** `Overlap F1` `0.471` vs. `0.941` (`not` dropped) and `0.588` (`avoid -> drink`); meta-correlation `0.50` when top two metrics swap; `0.956` vs. `0.043` vs. `0.032` published transfer range.
+
+## 10. Questions that connect the seminars
 
 1. **Iterative LLM loops.** Multi-Hop QA (ICI rounds), Prompt Compression (judge + follow-up queries), Chinese–Vietnamese Alignment (self-reflection) and Hán-Nôm (orchestrator) all iterate. What does each loop decide, when does it stop, and what does it cost?
 2. **Granularity of evidence.** Compare CIRAG's triples → sentences → passages fallback (Multi-Hop QA), IterCOMP's sentence filtering (Prompt Compression) and TableRAG's schema/cell retrieval (Table-Based QA). Why does the right unit of evidence matter?
 3. **Alignment everywhere.** Chinese–Vietnamese Alignment aligns sentences, Vietnamese Sense Tagging aligns words across languages, Hán-Nôm aligns characters with Quốc ngữ syllables. What makes each alignment hard, and which can be solved by dynamic programming (as in minimum edit distance, [[Library/natural-language-processing/coursera/edit-distance|Coursera 1.3]])?
-4. **Evaluation pitfalls.** Exact match with scale (Table-Based QA), EM/F1 with token share (Prompt Compression), strict alignment F1 (Chinese–Vietnamese Alignment), coverage (Vietnamese Sense Tagging), count accuracy vs. IoU (Hán-Nôm). In each case, what does a naive metric hide?
-5. **Vietnamese and low-resource settings.** How does each seminar handle Vietnamese or Sino-Vietnamese data (VIMQA in Prompt Compression, Vietnamese reports in Table-Based QA, OPUS-100 in Vietnamese Sense Tagging, chronicles in Chinese–Vietnamese Alignment, witnesses in Hán-Nôm)?
-6. **Not inventing evidence.** Prompt Compression extracts rather than rewrites; Hán-Nôm forbids fabricated ink; Table-Based QA executes arithmetic deterministically. Why does each design avoid letting an LLM generate the evidence?
+4. **Evaluation pitfalls.** Exact match with scale (Table-Based QA), EM/F1 with token share (Prompt Compression), strict alignment F1 (Chinese–Vietnamese Alignment), coverage (Vietnamese Sense Tagging), count accuracy vs. IoU (Hán-Nôm), accuracy vs. MCC on HalOmi (MT Hallucination Mitigation), and `Overlap F1` / meta-correlation failures (NLP Metric Reliability). In each case, what does a naive metric hide?
+5. **Vietnamese and low-resource settings.** How does each seminar handle Vietnamese or Sino-Vietnamese data (VIMQA in Prompt Compression, Vietnamese reports in Table-Based QA, OPUS-100 in Vietnamese Sense Tagging, chronicles in Chinese–Vietnamese Alignment, witnesses in Hán-Nôm, VLSP 2022 `Zh -> Vi` in MT Hallucination Mitigation, and Vietnamese medical translation examples / En→Ha WMT21 in Metric Reliability)?
+6. **Not inventing evidence.** Prompt Compression extracts rather than rewrites; Hán-Nôm forbids fabricated ink; Table-Based QA executes arithmetic deterministically; MT Hallucination Mitigation verifies drafts against the source. Why does each design avoid letting an LLM generate the evidence ungrounded?
+7. **Trustworthy evaluation and LLM judges.** Several proposals (Prompt Compression's judge, MT Hallucination Mitigation's blind judge `> 8B`, Anchor Comparisons, Meta-Judge) use an LLM to evaluate or generate test labels. What safeguards or validation failures appear across these designs?
 
 > [!question]- Short answers
 > 1. **ICI** decides which branches and facts to keep, for at most 4 rounds, using the knowledge discriminator. **IterCOMP** decides whether the evidence is sufficient and what to ask next, for at most 5 rounds; its savings exclude the loop's own cost. **Chinese–Vietnamese Alignment's self-reflection** re-checks uncertain alignments after mapping. **The Hán-Nôm orchestrator** chooses which hypothesis to test next and stops on sufficient evidence, no new evidence or an exhausted budget. In every case the loop costs extra LLM or tool calls.
 > 2. **Triples** are compact but can drop conditions such as dates. **Sentences** keep conditions and filter noise. **Passages** are complete but noisy. **Table cells** must keep their headers and units. Choosing the unit trades precision of the evidence against context and cost.
 > 3. **Chinese–Vietnamese Alignment** must handle n–1 merges, free translation and untranslated commentary; it is monotonic, so DP or LLM index mapping applies. **Vietnamese Sense Tagging** suffers from translation choices and segmentation, and word alignment is not monotonic. **Hán-Nôm** deals with missing and merged glyphs and variant characters; it is solved with a lattice and DP alignment with edit penalties.
-> 4. **Exact match without scale** accepts a value with the wrong unit. **F1 alone** hides how many tokens were read and what the loop cost. **Easy-set F1** hides failures on hard n–1 sections. **Precision without coverage** hides abstentions. **Character count** hides split/merge errors.
-> 5. **Prompt Compression** tests VIMQA with a model that supports Vietnamese (Qwen3-8B). **Table-Based QA** lists Vietnamese reports with bilingual headers as future work. **Vietnamese Sense Tagging** uses English as a pivot because Vietnamese sense data is scarce. **Chinese–Vietnamese Alignment and Hán-Nôm** build resources for historical Sino-Vietnamese texts.
-> 6. Generated text can look plausible but be unsupported; keeping the evidence extractive, pixel-grounded or computed makes answers verifiable and errors traceable.
+> 4. **Exact match without scale** accepts a value with the wrong unit. **F1 alone** hides how many tokens were read and what the loop cost. **Easy-set F1** hides failures on hard n–1 sections. **Precision without coverage** hides abstentions. **Character count** hides split/merge errors. **Raw accuracy** on HalOmi hides missing all hallucinations on 96.6%-clean pairs. **Surface Overlap F1 and unvalidated synthetic metrics** hide meaning reversals (`not` dropped) and benchmark non-transfer.
+> 5. **Prompt Compression** tests VIMQA with a model that supports Vietnamese (Qwen3-8B). **Table-Based QA** lists Vietnamese reports with bilingual headers as future work. **Vietnamese Sense Tagging** uses English as a pivot because Vietnamese sense data is scarce. **Chinese–Vietnamese Alignment and Hán-Nôm** build resources for historical Sino-Vietnamese texts. **MT Hallucination Mitigation** proposes `VLSP 2022` (`Zh -> Vi`) selective gating; **Metric Reliability** diagnoses Vietnamese-English reversal cases and low-resource `En -> Ha` transfer collapse.
+> 6. Generated text can look plausible but be unsupported; keeping evidence extractive, pixel-grounded, algebraically computed, or source-verified prevents fluent hallucinations and keeps errors traceable.
+> 7. **Prompt Compression** risks undercounting loop compute and relies on sufficiency judging; **MT Hallucination Mitigation** mandates a blind judge from a *different* model family and `> 8B` parameters (avoiding same-family bias and weak `8B` judges); **Metric Reliability** shows pairwise calibration against human anchors helps, whereas naive synthetic meta-judge rankings fail on summarization (`0.043`) and low-resource MT (`0.032`) without transfer validation against real human ratings like **WMT MQM**.
 
 ## References
 
-- The six seminar notes linked in Section 1 (each lists its slide sources and papers).
+- The eight seminar notes linked in Section 1 (each lists its slide sources and papers).
 
 Back to [[Library/natural-language-processing/research-seminars/index|Natural Language Processing Seminar]] · [[Library/natural-language-processing/index|Natural Language Processing]].

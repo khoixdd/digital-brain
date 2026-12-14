@@ -4,7 +4,7 @@ note_id: subject-natural-language-processing
 lang: en
 type: subject
 created: 2026-12-08
-modified: 2026-12-12
+modified: 2026-12-15
 content_status: draft
 review_status: unreviewed
 tags:
@@ -72,6 +72,8 @@ The folder names are those of the course archive; the lessons are the sub-folder
 | Chinese–Vietnamese Alignment | Classical Chinese–Vietnamese sentence alignment | `Chinese-Vietnamese Sentence Alignment (Seminar - Final) (local teaching source)` | [[Library/natural-language-processing/research-seminars/chinese-vietnamese-sentence-alignment\|Seminar Chinese–Vietnamese Alignment]] |
 | Vietnamese Sense Tagging | Vietnamese sense tagger via English and WordNet | `Sense Tagger (local teaching source)` | [[Library/natural-language-processing/research-seminars/vietnamese-sense-tagger\|Seminar Vietnamese Sense Tagging]] |
 | — | Improving Hán-Nôm OCR via Quốc Ngữ alignment | `Nâng cao độ chính xác nhận dạng chữ Hán Nôm nhờ dóng hàng Quốc ngữ (local teaching source)` | [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Seminar Hán-Nôm]] |
+| — | Hallucination detection and mitigation in LLM MT | `Mitigating Hallucinations in LLM Translation (local teaching source)` | [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|Seminar MT Hallucination Mitigation]] |
+| — | Evaluating NLP metrics with synthetic data | `Evaluating the Reliability of NLP Metrics Using Synthetic Data (local teaching source)` | [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|Seminar NLP Metric Reliability]] |
 
 ## Lecture notes
 
@@ -84,7 +86,7 @@ Each Coursera note works through the examples of its slides (with recomputed num
 
 ## Exam preparation
 
-No official examination information has been supplied. For the seminars, start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]], which summarizes all six presentations and connects them; each seminar note ends with review and possible oral questions, and each Coursera note with review questions.
+No official examination information has been supplied. For the seminars, start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]], which summarizes all eight presentations and connects them; each seminar note ends with review and possible oral questions, and each Coursera note with review questions.
 
 ## References
 
