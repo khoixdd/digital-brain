@@ -24,7 +24,7 @@ sources: []
 
 Notes on the group seminar presentations, one note per presentation. Each note explains the presented problem, methods, data and results, and ends with review and possible oral questions. Student names and IDs are omitted.
 
-Start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]]: a one-page summary of all eight presentations with questions that connect them.
+Start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]]: a one-page summary of all nine presentations with questions that connect them.
 
 ## Notes
 
@@ -36,5 +36,6 @@ Start with the [[Library/natural-language-processing/research-seminars/review|se
 - [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment|Seminar — Improving Hán-Nôm OCR via Quốc Ngữ alignment]]
 - [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt|Seminar Hallucination Mitigation in LLM MT — Detection, decoding-time, and training-time methods]]
 - [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability|Seminar NLP Metric Reliability — Evaluating automatic metrics using synthetic data]]
+- [[Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models|Seminar Text Recovery in Images (TeReDiff) — Text-aware image restoration with diffusion models]]
 
 Back to [[Library/natural-language-processing/index|Natural Language Processing — Natural Language Processing]].

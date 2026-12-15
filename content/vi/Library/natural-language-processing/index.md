@@ -8,7 +8,7 @@ modified: 2026-12-15
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "2a94f05684b7"
+source_revision: "d33f5a4bd433"
 tags:
   - natural-language-processing
   - course
@@ -76,6 +76,7 @@ Tên thư mục là tên trong kho lưu trữ của môn; các bài là các th�
 | — | Nâng cao độ chính xác OCR chữ Hán Nôm nhờ dóng hàng Quốc ngữ | `Nâng cao độ chính xác nhận dạng chữ Hán Nôm nhờ dóng hàng Quốc ngữ (local teaching source)` | [[vi/Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Seminar Hán-Nôm]] |
 | — | Phát hiện và giảm thiểu ảo giác dịch máy LLM | `Mitigating Hallucinations in LLM Translation (local teaching source)` | [[vi/Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|Seminar Giảm ảo giác MT]] |
 | — | Đánh giá độ tin cậy của độ đo NLP bằng dữ liệu tổng hợp | `Evaluating the Reliability of NLP Metrics Using Synthetic Data (local teaching source)` | [[vi/Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|Seminar Độ tin cậy độ đo NLP]] |
+| — | Khôi phục chữ trong ảnh bằng mô hình khuếch tán (TeReDiff) | `Research on Text Recovery in Images Using Diffusion Models (TeReDiff) (local teaching source)` | [[vi/Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models\|Seminar Khôi phục chữ (TeReDiff)]] |
 
 ## Ghi chú bài giảng
 
@@ -88,7 +89,7 @@ Mỗi ghi chú Coursera giải lại các ví dụ trên slide (có tính lại 
 
 ## Ôn thi
 
-Chưa có thông tin chính thức về thi cử. Với phần seminar, hãy bắt đầu từ [[vi/Library/natural-language-processing/research-seminars/review|trang ôn tập seminar]], nơi tóm tắt và nối cả tám bài trình bày; mỗi ghi chú seminar kết thúc bằng câu hỏi ôn tập và vấn đáp, mỗi ghi chú Coursera kết thúc bằng câu hỏi ôn tập.
+Chưa có thông tin chính thức về thi cử. Với phần seminar, hãy bắt đầu từ [[vi/Library/natural-language-processing/research-seminars/review|trang ôn tập seminar]], nơi tóm tắt và nối cả chín bài trình bày; mỗi ghi chú seminar kết thúc bằng câu hỏi ôn tập và vấn đáp, mỗi ghi chú Coursera kết thúc bằng câu hỏi ôn tập.
 
 ## Tài liệu tham khảo
 

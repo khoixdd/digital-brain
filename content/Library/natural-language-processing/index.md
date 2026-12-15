@@ -74,6 +74,7 @@ The folder names are those of the course archive; the lessons are the sub-folder
 | — | Improving Hán-Nôm OCR via Quốc Ngữ alignment | `Nâng cao độ chính xác nhận dạng chữ Hán Nôm nhờ dóng hàng Quốc ngữ (local teaching source)` | [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Seminar Hán-Nôm]] |
 | — | Hallucination detection and mitigation in LLM MT | `Mitigating Hallucinations in LLM Translation (local teaching source)` | [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|Seminar MT Hallucination Mitigation]] |
 | — | Evaluating NLP metrics with synthetic data | `Evaluating the Reliability of NLP Metrics Using Synthetic Data (local teaching source)` | [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|Seminar NLP Metric Reliability]] |
+| — | Text recovery in images using diffusion models | `Research on Text Recovery in Images Using Diffusion Models (TeReDiff) (local teaching source)` | [[Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models\|Seminar Text Recovery (TeReDiff)]] |
 
 ## Lecture notes
 
@@ -86,7 +87,7 @@ Each Coursera note works through the examples of its slides (with recomputed num
 
 ## Exam preparation
 
-No official examination information has been supplied. For the seminars, start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]], which summarizes all eight presentations and connects them; each seminar note ends with review and possible oral questions, and each Coursera note with review questions.
+No official examination information has been supplied. For the seminars, start with the [[Library/natural-language-processing/research-seminars/review|seminar review page]], which summarizes all nine presentations and connects them; each seminar note ends with review and possible oral questions, and each Coursera note with review questions.
 
 ## References
 

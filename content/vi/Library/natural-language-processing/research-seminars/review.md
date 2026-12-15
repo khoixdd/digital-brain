@@ -8,7 +8,7 @@ modified: 2026-12-15
 content_status: complete
 review_status: unreviewed
 translation_status: current
-source_revision: "841d8b54bf0b"
+source_revision: "2342b0222d07"
 tags:
   - natural-language-processing
   - seminar
@@ -19,13 +19,13 @@ source_type: lecture-derived
 copyright_review: pending
 visibility: default
 sources:
-  - The eight research seminar notes linked below, based on locally held presentations.
+  - The nine research seminar notes linked below, based on locally held presentations.
 ---
 
 > [!info] Cách dùng trang này
-> Một trang ôn tập cho cả tám bài trình bày seminar của các nhóm, tổng hợp từ các ghi chú seminar đầy đủ (mỗi ghi chú được liên kết bên dưới; số slide nằm trong các ghi chú đó). Trang không chứa thông tin chính thức nào về thi cử. Với mỗi seminar: một câu trả lời trong một phút, các thuật ngữ phải định nghĩa được, và các con số đáng nhớ. Mục cuối đặt các câu hỏi nối nhiều seminar với nhau. Mỗi ghi chú đầy đủ cũng kết thúc bằng danh sách câu hỏi ôn tập và câu hỏi vấn đáp có thể gặp, kèm đáp án ngắn.
+> Một trang ôn tập cho cả chín bài trình bày seminar của các nhóm, tổng hợp từ các ghi chú seminar đầy đủ (mỗi ghi chú được liên kết bên dưới; số slide nằm trong các ghi chú đó). Trang không chứa thông tin chính thức nào về thi cử. Với mỗi seminar: một câu trả lời trong một phút, các thuật ngữ phải định nghĩa được, và các con số đáng nhớ. Mục cuối đặt các câu hỏi nối nhiều seminar với nhau. Mỗi ghi chú đầy đủ cũng kết thúc bằng danh sách câu hỏi ôn tập và câu hỏi vấn đáp có thể gặp, kèm đáp án ngắn.
 
-## 1. Tám seminar trong một bảng
+## 1. Chín seminar trong một bảng
 
 | Seminar | Tác vụ | Tài liệu cốt lõi | Ý tưởng chính | Cách đánh giá |
 | --- | --- | --- | --- | --- |
@@ -37,8 +37,9 @@ sources:
 | [[vi/Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Hán Nôm]] | Phát hiện ký tự Hán Nôm kết hợp dóng hàng Quốc ngữ trên nhiều bản chứng | Đề xuất nghiên cứu; EpiAgent, Soft Teacher, DINOv2 làm điểm xuất phát | Suy luận chung dựa trên bằng chứng; giữ các phương án; không bao giờ bịa ra mực | Độ đo riêng cho hình học, nhận dạng, dóng hàng, độ tin cậy; thang ablation A0–A6 |
 | [[vi/Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|Giảm ảo giác MT]] | Phát hiện, giải mã và huấn luyện giảm ảo giác trong dịch máy LLM | Benkirane et al. (2024); Sennrich et al. (2024); Tang et al. (2025) | Phạt token tương phản, Scaled CPO ngoại tuyến, và cổng chọn lọc `Zh -> Vi` đề xuất | MCC nhị phân HalOmi; `chrF2 < 10`, vòng lặp TNG, `chrF++`, `COMET-22`, giám khảo LLM mù |
 | [[vi/Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|Độ tin cậy độ đo NLP]] | Thẩm định độ đo tự động NLP bằng dữ liệu tổng hợp | CheckLists (2021); DEMETR (2022); Hu et al. (2025); Eigler et al. (2026) | Nhiễu có kiểm soát, so sánh điểm neo 1–5 và meta-judge theo cấp hư hại | Meta-correlation với chuẩn người và nghiên cứu chuyển giao WMT MQM đề xuất |
+| [[vi/Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models\|Khôi phục chữ (TeReDiff)]] | Khôi phục ảnh khuếch tán nhận thức văn bản | TeReDiff (Min et al., 2025); SA-Text | Đặc trưng U-Net dùng chung + bộ đọc `TESTR`, prompt động ($t \to t-1$), train 3 giai đoạn | F1 đầu–cuối `TESTR` trên `SA-Text` và `Real-Text`, `SSIM`/`LPIPS`, ưu tiên người dùng |
 
-Ba seminar (Table-Based QA, Multi-Hop QA, Prompt Compression) về **hỏi đáp với LLM và truy xuất**; ba seminar (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán Nôm) về **dóng hàng và tài nguyên ngôn ngữ tiếng Việt / Hán Việt**; hai seminar (Giảm ảo giác MT, Độ tin cậy độ đo NLP) tập trung vào **độ tin cậy, giảm thiểu ảo giác và thẩm định độ đo đánh giá**.
+Ba seminar (Table-Based QA, Multi-Hop QA, Prompt Compression) về **hỏi đáp với LLM và truy xuất**; ba seminar (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán Nôm) về **dóng hàng và tài nguyên ngôn ngữ tiếng Việt / Hán Việt**; hai seminar (Giảm ảo giác MT, Độ tin cậy độ đo NLP) tập trung vào **độ tin cậy, giảm thiểu ảo giác và thẩm định độ đo đánh giá**; và một seminar (Khôi phục chữ với TeReDiff) kết nối **khôi phục ảnh khuếch tán đa phương thức với nhận dạng chữ**.
 
 ## 2. Table-Based QA — Hỏi đáp trên bảng với LLM
 
@@ -147,7 +148,15 @@ Một âm đọc Quốc ngữ chỉ là **ràng buộc mềm**: đồng âm và 
 
 **Cần nhớ:** `Overlap F1` `0.471` so với `0.941` (bỏ `not`) và `0.588` (`avoid -> drink`); meta-correlation `0.50` khi đổi chỗ hai độ đo đầu; khoảng chuyển giao công bố `0.956` so với `0.043` và `0.032`.
 
-## 10. Các câu hỏi nối các seminar
+## 10. Khôi phục chữ (TeReDiff) — Phục hồi ảnh nhận thức văn bản bằng mô hình khuếch tán
+
+**Trả lời trong một phút.** Các mô hình khuếch tán phục hồi ảnh thông thường (`DiffBIR`) làm ảnh sắc nét nhưng hay vẽ sai mặt chữ (biến `taxi` thành `126`), làm độ đọc `TESTR` trên ảnh thật tụt dưới cả ảnh mờ gốc (`39.27` so với `47.08`). **TeReDiff** (Min et al., 2025) nối `SwinIR + ControlNet + SD 2.1 U-Net` với bộ đọc **`TESTR`** qua bốn bản đồ đặc trưng decoder U-Net dùng chung ($F \in \mathbb{R}^{9{,}472 \times 256}$), huấn luyện 3 giai đoạn ($L = L_{\text{diff}} + 0.01(L_{\text{enc}} + L_{\text{dec}})$) và dẫn hướng động bằng `Prompter({r^(i)})` từ bước $t$ sang $t-1$ trên bộ **SA-Text** (`105.330` vùng `512x512` lọc qua phát hiện 2 lượt, đồng thuận `Qwen2.5-VL` + `OVIS2` và lọc sắc nét Mức 3). TeReDiff thắng `DiffBIR` ở cả 3 mức `SA-Text` (`+2.68 / +4.75 / +4.31`), vượt **`+10.12` / `+10.34`** F1 trên `Real-Text`, cải thiện `SSIM`/`LPIPS` và đạt `98,5%` phiếu chọn chất lượng chữ.
+
+**Cần định nghĩa:** text–image hallucination, text-aware image restoration (TAIR), lọc 3 bước SA-Text, chia sẻ đặc trưng U-Net đa nhiệm, huấn luyện chung 3 giai đoạn ($\lambda = 0.01$), dẫn hướng prompt động ($t \to t-1$).
+
+**Cần nhớ:** `105.330` mẫu SA-Text; F1 Real-Text `39.27 -> 49.39` (`+10.12`, so với ảnh mờ gốc `47.08`); `SSIM 0.4965 -> 0.5717`, `LPIPS 0.3636 -> 0.2828`; ưu tiên người đánh giá `98,5%` chữ / `89,0%` ảnh (21 người); dư địa dùng từ chuẩn thật ở Giai đoạn 3 `26.39 -> 33.31`.
+
+## 11. Các câu hỏi nối các seminar
 
 1. **Vòng lặp LLM.** Multi-Hop QA (các vòng ICI), Prompt Compression (giám khảo + câu hỏi tiếp theo), Chinese–Vietnamese Alignment (tự sửa lỗi) và Hán Nôm (bộ điều phối) đều lặp. Mỗi vòng lặp quyết định điều gì, khi nào dừng, và tốn chi phí gì?
 2. **Mức chi tiết của bằng chứng.** So sánh cách lùi bộ ba → câu → đoạn văn của CIRAG (Multi-Hop QA), việc lọc câu của IterCOMP (Prompt Compression) và việc truy xuất lược đồ/ô của TableRAG (Table-Based QA). Vì sao chọn đúng đơn vị bằng chứng lại quan trọng?
@@ -168,6 +177,6 @@ Một âm đọc Quốc ngữ chỉ là **ràng buộc mềm**: đồng âm và 
 
 ## Tài liệu tham khảo
 
-- Tám ghi chú seminar được liên kết ở Mục 1 (mỗi ghi chú liệt kê slide nguồn và các bài báo).
+- Chín ghi chú seminar được liên kết ở Mục 1 (mỗi ghi chú liệt kê slide nguồn và các bài báo).
 
 Quay lại [[vi/Library/natural-language-processing/research-seminars/index|Natural Language Processing Seminar]] · [[vi/Library/natural-language-processing/index|Natural Language Processing]].

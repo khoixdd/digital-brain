@@ -8,7 +8,7 @@ modified: 2026-12-15
 content_status: draft
 review_status: unreviewed
 translation_status: current
-source_revision: "ed075e28d7be"
+source_revision: "a89c66ab15db"
 tags:
   - natural-language-processing
   - seminar
@@ -26,7 +26,7 @@ sources: []
 
 Ghi chú cho các bài trình bày seminar của các nhóm, mỗi bài trình bày một ghi chú. Mỗi ghi chú giải thích bài toán, phương pháp, dữ liệu và kết quả được trình bày, và kết thúc bằng các câu hỏi ôn tập và câu hỏi vấn đáp có thể gặp. Không ghi lại tên hay mã số sinh viên.
 
-Hãy bắt đầu từ [[vi/Library/natural-language-processing/research-seminars/review|trang ôn tập seminar]]: một trang tóm tắt cả tám bài trình bày cùng các câu hỏi nối chúng với nhau.
+Hãy bắt đầu từ [[vi/Library/natural-language-processing/research-seminars/review|trang ôn tập seminar]]: một trang tóm tắt cả chín bài trình bày cùng các câu hỏi nối chúng với nhau.
 
 ## Ghi chú
 
@@ -38,5 +38,6 @@ Hãy bắt đầu từ [[vi/Library/natural-language-processing/research-seminar
 - [[vi/Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment|Seminar — Nâng cao độ chính xác OCR chữ Hán Nôm nhờ dóng hàng Quốc ngữ]]
 - [[vi/Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt|Seminar Giảm thiểu ảo giác trong dịch máy LLM — Phát hiện, giải mã và huấn luyện]]
 - [[vi/Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability|Seminar Độ tin cậy của độ đo NLP — Đánh giá các độ đo tự động bằng dữ liệu tổng hợp]]
+- [[vi/Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models|Seminar Khôi phục chữ trong ảnh (TeReDiff) — Phục hồi ảnh nhận thức văn bản bằng mô hình khuếch tán]]
 
 Quay lại [[vi/Library/natural-language-processing/index|Natural Language Processing — Xử lý ngôn ngữ tự nhiên]].

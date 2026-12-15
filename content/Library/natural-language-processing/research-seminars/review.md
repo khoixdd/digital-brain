@@ -17,13 +17,13 @@ source_type: lecture-derived
 copyright_review: pending
 visibility: default
 sources:
-  - The eight research seminar notes linked below, based on locally held presentations.
+  - The nine research seminar notes linked below, based on locally held presentations.
 ---
 
 > [!info] How to use this page
-> A one-page review of the eight group seminar presentations, compiled from the full seminar notes (each linked below; slide references are in those notes). It contains no official examination information. For each seminar: a one-minute answer, the terms you must be able to define, and the numbers worth remembering. The last section asks questions that connect several seminars. Each full note also ends with its own list of review and possible oral questions with short answers.
+> A one-page review of the nine group seminar presentations, compiled from the full seminar notes (each linked below; slide references are in those notes). It contains no official examination information. For each seminar: a one-minute answer, the terms you must be able to define, and the numbers worth remembering. The last section asks questions that connect several seminars. Each full note also ends with its own list of review and possible oral questions with short answers.
 
-## 1. The eight seminars at a glance
+## 1. The nine seminars at a glance
 
 | Seminar | Task | Core reference | Key idea | How it is evaluated |
 | --- | --- | --- | --- | --- |
@@ -35,8 +35,9 @@ sources:
 | [[Library/natural-language-processing/research-seminars/han-nom-ocr-quoc-ngu-alignment\|Hán-Nôm]] | Hán-Nôm character detection with Quốc ngữ alignment across witnesses | Research proposal; EpiAgent, Soft Teacher, DINOv2 as starting points | Joint, evidence-driven inference; keep alternatives; never invent ink | Separate metrics for geometry, recognition, alignment, reliability; ablation A0–A6 |
 | [[Library/natural-language-processing/research-seminars/llm-hallucination-detection-mt\|MT Hallucination Mitigation]] | Detection, decoding-time, and training-time hallucination mitigation in LLM MT | Benkirane et al. (2024); Sennrich et al. (2024); Tang et al. (2025) | Contrastive token penalty, offline Scaled CPO, and proposed `Zh -> Vi` selective gate | HalOmi binary MCC; `chrF2 < 10`, TNG loops, `chrF++`, `COMET-22`, blind LLM judge |
 | [[Library/natural-language-processing/research-seminars/synthetic-data-nlp-metric-reliability\|NLP Metric Reliability]] | Validating automatic NLP metrics with synthetic test suites | CheckLists (2021); DEMETR (2022); Hu et al. (2025); Eigler et al. (2026) | Controlled edits, pairwise 1–5 anchor scaling, and meta-judge damage-level rankings | Meta-correlation vs. human benchmarks and proposed WMT MQM transfer check |
+| [[Library/natural-language-processing/research-seminars/text-recovery-images-diffusion-models\|Text Recovery (TeReDiff)]] | Text-aware full-scene diffusion image restoration | TeReDiff (Min et al., 2025); SA-Text | Shared U-Net decoder features + `TESTR` spotter, dynamic prompts ($t \to t-1$), 3-stage training | `TESTR` end-to-end F1 on `SA-Text` and `Real-Text`, `SSIM`/`LPIPS`, human preference |
 
-Three seminars (Table-Based QA, Multi-Hop QA, Prompt Compression) are about **question answering with LLMs and retrieval**; three (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán-Nôm) are about **alignment and Vietnamese / Sino-Vietnamese language resources**; two (MT Hallucination Mitigation, NLP Metric Reliability) address **trustworthiness, hallucination mitigation, and evaluation metric validity**.
+Three seminars (Table-Based QA, Multi-Hop QA, Prompt Compression) are about **question answering with LLMs and retrieval**; three (Chinese–Vietnamese Alignment, Vietnamese Sense Tagging, Hán-Nôm) are about **alignment and Vietnamese / Sino-Vietnamese language resources**; two (MT Hallucination Mitigation, NLP Metric Reliability) address **trustworthiness, hallucination mitigation, and evaluation metric validity**; and one (Text Recovery with TeReDiff) couples **multimodal diffusion restoration with text spotting**.
 
 ## 2. Table-Based QA — Table question answering with LLMs
 
@@ -145,7 +146,15 @@ A Quốc ngữ reading is only a **soft constraint**: homophones and variant cha
 
 **Remember:** `Overlap F1` `0.471` vs. `0.941` (`not` dropped) and `0.588` (`avoid -> drink`); meta-correlation `0.50` when top two metrics swap; `0.956` vs. `0.043` vs. `0.032` published transfer range.
 
-## 10. Questions that connect the seminars
+## 10. Text Recovery (TeReDiff) — Text-aware image restoration with diffusion models
+
+**One-minute answer.** Standard diffusion image restorers (`DiffBIR`) sharpen degraded scenes visually yet hallucinate wrong characters (turning `taxi` into `126`), lowering real-world `TESTR` readability below the raw blurry input (`39.27` vs. `47.08`). **TeReDiff** (Min et al., 2025) unifies `SwinIR + ControlNet + SD 2.1 U-Net` with a **`TESTR` text-spotting reader** over shared U-Net decoder maps ($F \in \mathbb{R}^{9{,}472 \times 256}$), trained across 3 stages ($L = L_{\text{diff}} + 0.01(L_{\text{enc}} + L_{\text{dec}})$) and guided dynamically from step $t$ to $t-1$ using `Prompter({r^(i)})` on the curated **SA-Text** dataset (`105,330` `512x512` crops vetted by 2-pass detection, `Qwen2.5-VL` + `OVIS2` consensus, and Level-3 sharpness filtering). TeReDiff beats `DiffBIR` at all `SA-Text` severities (`+2.68 / +4.75 / +4.31`), leads by **`+10.12` / `+10.34`** F1 on `Real-Text`, improves `SSIM`/`LPIPS`, and wins `98.5%` text preference.
+
+**Define:** text–image hallucination, text-aware image restoration (TAIR), SA-Text 3-stage curation, multi-task U-Net feature sharing, three-stage joint training ($\lambda = 0.01$), dynamic prompt guidance ($t \to t-1$).
+
+**Remember:** `105,330` SA-Text crops; Real-Text F1 `39.27 -> 49.39` (`+10.12`, vs. raw LQ `47.08`); `SSIM 0.4965 -> 0.5717`, `LPIPS 0.3636 -> 0.2828`; human preference `98.5%` text / `89.0%` image (21 raters); Stage 3 GT-word room `26.39 -> 33.31`.
+
+## 11. Questions that connect the seminars
 
 1. **Iterative LLM loops.** Multi-Hop QA (ICI rounds), Prompt Compression (judge + follow-up queries), Chinese–Vietnamese Alignment (self-reflection) and Hán-Nôm (orchestrator) all iterate. What does each loop decide, when does it stop, and what does it cost?
 2. **Granularity of evidence.** Compare CIRAG's triples → sentences → passages fallback (Multi-Hop QA), IterCOMP's sentence filtering (Prompt Compression) and TableRAG's schema/cell retrieval (Table-Based QA). Why does the right unit of evidence matter?
@@ -166,6 +175,6 @@ A Quốc ngữ reading is only a **soft constraint**: homophones and variant cha
 
 ## References
 
-- The eight seminar notes linked in Section 1 (each lists its slide sources and papers).
+- The nine seminar notes linked in Section 1 (each lists its slide sources and papers).
 
 Back to [[Library/natural-language-processing/research-seminars/index|Natural Language Processing Seminar]] · [[Library/natural-language-processing/index|Natural Language Processing]].
