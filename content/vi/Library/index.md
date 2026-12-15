@@ -14,7 +14,7 @@ rights_basis: New editorial text and original examples written for this library;
 visibility: default
 publish: true
 translation_status: current
-source_revision: "744171f5f6a8"
+source_revision: "73a20b27d64b"
 ---
 
 Thư viện được tổ chức theo chủ đề và kiến thức nền thay vì học kỳ. Trang tổng quan nêu hướng học, không phải chương trình chính thức hay khẳng định mọi chủ đề đều đã có bài.
@@ -22,6 +22,7 @@ Thư viện được tổ chức theo chủ đề và kiến thức nền thay v
 ## Chủ đề
 
 - **[[vi/Library/programming-and-algorithms/index|Programming & Algorithmic Thinking — Lập trình và tư duy thuật toán]]** — Computer Science
+- **[[vi/Library/data-structures-and-algorithms/index|Data Structures & Algorithms — Cấu trúc dữ liệu & Giải thuật]]** — Computer Science
 - **[[vi/Library/database-systems/index|Database Systems — Hệ cơ sở dữ liệu]]** — Databases
 - **[[vi/Library/software-engineering/index|Software Engineering Foundations — Nền tảng kỹ nghệ phần mềm]]** — Software Engineering
 - **[[vi/Library/artificial-intelligence/index|Artificial Intelligence Foundations — Nền tảng trí tuệ nhân tạo]]** — Artificial Intelligence

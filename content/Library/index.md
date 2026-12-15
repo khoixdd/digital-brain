@@ -20,6 +20,7 @@ The library is organized by subject and prerequisite knowledge, rather than acad
 ## Subjects
 
 - **[[Library/programming-and-algorithms/index|Programming & Algorithmic Thinking]]** — Computer Science
+- **[[Library/data-structures-and-algorithms/index|Data Structures & Algorithms]]** — Computer Science
 - **[[Library/database-systems/index|Database Systems]]** — Databases
 - **[[Library/software-engineering/index|Software Engineering Foundations]]** — Software Engineering
 - **[[Library/artificial-intelligence/index|Artificial Intelligence Foundations]]** — Artificial Intelligence
